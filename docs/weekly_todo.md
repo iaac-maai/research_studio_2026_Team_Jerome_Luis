@@ -142,7 +142,7 @@ Owner: J = Jerome, L = Luis, C = coding agent (Claude). Fill in the blanks.
 ### Open from week 1
 - [ ] Calibrate the width: photograph known widths (printed 0.1 to 3 mm lines or a crack-width gauge) with the bank card and compare (L, C, 12 Nov)
 - [ ] The "close-up of a surface?" check; pilot photos with a bank card (C, J + L)
-- [ ] Engineering partners: requests to Engineers Without Borders and the structural engineer (__)
+- [ ] Request to a structural engineer (__)
 - [x] Old logo ideas removed from `branding/` (D47) (J, C, 4 Nov)
 - [ ] Decide what to do with the deleted `figures/01_pipeline.png` (still on GitHub) (J)
 
@@ -179,9 +179,8 @@ Owner: J = Jerome, L = Luis, C = coding agent (Claude). Fill in the blanks.
 - [ ] Thursday's slides in the new layout: tree, data map, first real-data test and its two findings (J + L)
 - [ ] Decide who presents what on Thursday (J + L)
 
-### Engineering partners (send early, replies take time)
-- [ ] Send a dated request to Engineers Without Borders: rate about 150 to 200 crack photos Category 1 / Category 2 / Category 3, at least 30 Category 3, by 20 Nov; put the scale card (or a coin) next to cracks in their own inspection photos (__)
-- [ ] Same request to the third-party structural engineer; confirm the agreement (__)
+### Engineer (send early, replies take time)
+- [ ] Send a dated request to a structural engineer: rate about 150 to 200 crack photos Category 1 / Category 2 / Category 3, at least 30 Category 3, by 20 Nov; put the scale card (or a coin) next to cracks in their own inspection photos (__)
 
 ### Data
 - [x] Haiti 2010 Earthquake Database: 4,450 photos and the ratings of 183 buildings recovered from a broken download, run through the quality gate (C, 25 Oct)

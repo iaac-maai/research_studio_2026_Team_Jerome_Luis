@@ -229,7 +229,7 @@ The concept is cracks in buildings in slum-like, informal neighbourhoods. See `d
 - From the EPFL group of E. Corres Sojo, our reference crack engineer: photos of plastered and masonry buildings cracked by earthquakes, with crack masks (TOPO-Loss, CC BY 4.0), lab walls with crack masks (DIC, CC BY 4.0), and test cracks with known movements (crack kinematics, CC BY 4.0). Crack model v5 learned from the first two.
 - Our own: the team's field photos with a bank card (in the README and its video with the cards blurred, with the team members' consent). On the wall, six of them are shown at real places chosen by the team (population C, D152); the places and the building's answers are a demo, not data.
 - The globe and the maps: NASA's Blue Marble (public domain), CARTO's dark map and OpenFreeMap's buildings, both from OpenStreetMap ([143] to [145] in `docs/sources.md`).
-- Still to collect: our own phone photos with a bank card next to the crack, rated by our engineering partners (Engineers Without Borders and a third-party structural engineer).
+- Still to collect: our own phone photos with a bank card next to the crack, rated by a structural engineer.
 
 **Can we train with it?** Partly. There is enough public data to train the step that finds cracks (segmentation and detection). There is not enough to train or prove the step that rates danger: no public dataset has our seven crack patterns, a scale for width in mm, or an engineer's rating per crack. Those come only from our own photos and the engineering partners (`docs/data_map.md`, section 0b).
 

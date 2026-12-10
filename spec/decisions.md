@@ -48,7 +48,7 @@ Status: open, to revisit before Phase 3.
 ## D10 (2026-10-25): engineering partners
 The engineering partners are Engineers Without Borders and a third-party structural engineer. The agreement with the structural engineer is under construction.
 They label photos, give the baseline ratings (an engineer's visual check), and sign off the risk matrix and thresholds.
-Status: Engineers Without Borders named; structural engineer to confirm.
+Status: replaced by D229 (Engineers Without Borders was never a partner).
 
 ## D11 (2026-10-25): plan follows the syllabus dates
 The plan runs to the final presentation on 17 Dec and the blog post by 24 Dec, with the midterm on 6 Nov, the hackathon (beta) on 16 to 20 Nov and the baseline comparison on 3 Dec (`spec/constitution/roadmap.md`). It replaces the earlier plan, which assumed a winter break and ran to 3 Jan.
@@ -779,3 +779,6 @@ Rule 4 asks an engineer to confirm every Category 3 and every referral, but a ca
 
 ## D228 (2026-12-08): a confirmation teaches the models, never the level
 What the engineer resolves in a confirmed case should improve the app. The crack viewer on the wall now sends each edit as a draft, and "Confirm" saves it and starts the crack model's retraining (D133, behind its gate): one click instead of "Done" then "Confirm". The confirm panel asks "Which element is it?" (optional); the answer is kept with the confirmation and as a training label for the element model (`src/element/labels.py`, in `data/element_labels/`, never committed), with photo 2 without marks only for cases that may be used for training (rule 9). The element model is retrained in a batch once there are enough labels (30, illustrative), not one at a time; that command is the next step. The level is never learned (rule 5): the confirmed levels show where the written rules disagree with the engineer, and a person changes the rule. Spec: `spec/features/engineer_confirm.md`.
+
+## D229 (2026-12-10): no engineering partners; Engineers Without Borders is a possible future user
+D10 named Engineers Without Borders as an engineering partner. That was wrong: the team never contacted them, and Second Look is a university project. We name no partner. Engineers Without Borders is only an idea of who could use the tool one day (an assumption). The same goes for who could pay: municipalities, NGOs like Engineers Without Borders, or countries that must assess a whole area after a disaster (an idea, not an agreement). The engineering checks come from a structural engineer reviewing our cases (the fifty cases sent to Enrique Corres Sojo, D224). D10 is replaced, and the README, roadmap, data map, weekly to-do, the roadmap figure and the midterm deck no longer call anyone a partner.

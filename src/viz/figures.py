@@ -1052,7 +1052,7 @@ def timeline():
              weight="bold", color=INK_2, va="center")
     fig.text(0.02, 1 - 1.25 / H, "We build the crack line of the pipeline: [n] = box n of the pipeline story (01d). Designed, "
              "not built: the field worker's app, the facade and element models (the field worker picks the element, D30).\n"
-             "At risk = needs Engineers Without Borders or the structural engineer. Fallback if no engineer ratings by 26 Nov: "
+             "At risk = needs a structural engineer. Fallback if no engineer ratings by 26 Nov: "
              "compare on pilot photos only. Source: spec/constitution/roadmap.md", fontsize=11, color=INK_2, va="top")
     fig.subplots_adjust(left=0.15, right=0.98, top=0.8, bottom=0.04)
     return fig

@@ -5,10 +5,9 @@
    Goal: flag every crack the engineer rated Category 3, and send only a few cases to an expert.
 3. Widen the scope, only if the Phase 2 goal is met: more materials, ground fissures, multi-storey frames, offline use.
 
-## Engineering partners
-- Engineers Without Borders: labelling photos, signing off the matrix and thresholds, access to assessed buildings.
-- A third-party structural engineer: independent check of thresholds and of the baseline ratings. Agreement under construction.
-Both are needed for every task marked "at risk" below (`spec/decisions.md` D10).
+## Engineers
+- A structural engineer: labels photos, checks the matrix, the thresholds and the baseline ratings. Needed for every task marked "at risk" below.
+- No partner organisation: this is a university project (`spec/decisions.md` D229). Engineers Without Borders could be a future user one day: an idea, not a contact.
 
 ## Status on 10 Nov 2026
 **Done:** quality gate; crack model v4 (U-Net, ResNet-34, 12,477 public photos, D48) in the class app; bank-card width and length in mm with the camera tilt, in the app and on the live wall (D41 to D46); dispatch rule and risk matrix v3 in code; a draft written suggestion of the crack pattern (D43); the class demo on a fixed link (D40).
@@ -49,7 +48,7 @@ Weeks start on Monday; the figure labels each week with its Thursday. The plan f
 | Written rules | [4] [7] Dispatch rule and risk matrix v3 in code (done) | 1 | |
 | Written rules | [8] Building risk score in code (`spec/features/building_score.md`) | 2 to 3 | |
 | Written rules | [7] Calibrate the matrix and thresholds with the engineer | 3 to 5 | yes |
-| Engineer | [9] Agree scope with Engineers Without Borders and the structural engineer | 1 to 2 | |
+| Engineer | [9] Agree scope with a structural engineer | 1 to 2 | |
 | Engineer | [9] Engineer-labelled photos and baseline ratings | 4 to 6 | yes |
 | Engineer | [9] Comparison against the non-AI baseline (3 Dec) | 6 | yes |
 | Prototype | First MCP: OpenStreetMap building data into the building case (12 Nov) | 3 | |
