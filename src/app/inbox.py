@@ -34,6 +34,7 @@ def process_case(case: Path, wall, model, device, gpu, element_model, scene_mode
                     bool(meta.get("card_placed")), test=demo is None)
         r.real_photos = str(meta.get("kind", "")).lower().startswith(("real", "field"))  # D113
         if demo is not None:
+            demo_answers(r, demo)  # D232: before photo 2, which gives the level
             show_demo(r, demo, wall, (case / "knock.wav").read_bytes() if (case / "knock.wav").exists() else None)
         info.update(number=r.wall_number, statement=r.statement, measured=r.measured)
         if (case / "element.jpg").exists() and r.statement in ("Crack found", "Expert needed"):
@@ -50,6 +51,20 @@ def process_case(case: Path, wall, model, device, gpu, element_model, scene_mode
     done.mkdir(exist_ok=True)
     shutil.move(str(case), str(done / f"{case.name}_{int(time.time())}"))
     return info
+
+
+RESIDENT_KEYS = {"earthquake", "changed", "sticking", "sounds", "offset", "sagging", "added_floors"}
+
+
+def demo_answers(r, demo: dict) -> None:
+    """D232: a demo case's building and the team's resident answers reach the rules as a phone's would (the drawing
+    through builder.answers, as on the phone page). Before D232 they were shown only, so every question counted as
+    "not known"."""
+    from app import builder
+    r.answers.update(builder.answers(demo.get("building")))
+    said = demo.get("answers") if isinstance(demo.get("answers"), dict) else {}
+    r.answers.update({k: v for k, v in said.items() if k in RESIDENT_KEYS and v in ("yes", "no", "dont_know",
+                                                                                       "little", "clear")})
 
 
 def show_demo(r, demo: dict, wall, knock_wav: bytes | None = None) -> None:

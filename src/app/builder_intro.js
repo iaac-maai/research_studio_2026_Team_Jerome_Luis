@@ -17,18 +17,18 @@ const INTRO_CSS = `
 .bb .intro{position:relative;height:min(78vh,620px);background:#060a12;overflow:hidden;cursor:pointer}
 .bb .intro canvas.gl{z-index:0}
 .bb .intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transition:transform .9s cubic-bezier(.6,0,.9,.4),opacity .9s}
-.bb .intro .ui{position:absolute;inset:0;pointer-events:none;color:#f2f2f2;font-family:var(--mono,ui-monospace,Menlo,monospace);transition:transform .9s cubic-bezier(.6,0,.9,.4),opacity .7s}
+.bb .intro .ui{position:absolute;inset:0;pointer-events:none;color:#f2f2f2;font-family:var(--mono,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif);transition:transform .9s cubic-bezier(.6,0,.9,.4),opacity .7s}
 .bb .intro.fall canvas,.bb .intro.fall .ui{transform:translateY(70px);opacity:0}
 .bb .intro .tl{position:absolute;left:16px;top:14px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
 .bb .intro .tr{position:absolute;right:16px;top:14px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.55}
-.bb .intro .big{position:absolute;left:16px;right:16px;bottom:54px;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-weight:800;font-size:clamp(34px,9vw,64px);line-height:.92;letter-spacing:-.045em;text-transform:uppercase}
+.bb .intro .big{position:absolute;left:16px;right:16px;bottom:54px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;font-weight:800;font-size:clamp(34px,9vw,64px);line-height:.92;letter-spacing:-.045em;text-transform:uppercase}
 .bb .intro .big em{font-style:normal;color:${CYAN}}
 .bb .intro .bl{position:absolute;left:16px;bottom:18px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
-.bb .intro .sk{position:absolute;right:12px;bottom:10px;pointer-events:auto;font:600 12px/1 var(--mono,ui-monospace,monospace);letter-spacing:.12em;text-transform:uppercase;color:#f2f2f2;background:none;border:1px solid rgba(255,255,255,.35);padding:10px 14px;cursor:pointer}
-.bb .intro .tap{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;border:1px solid rgba(255,255,255,.7);display:grid;place-items:center;font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.12em;color:#fff;animation:slpulse 1.6s ease-in-out infinite}
+.bb .intro .sk{position:absolute;right:12px;bottom:10px;pointer-events:auto;font:600 12px/1 var(--mono,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif);letter-spacing:.12em;text-transform:uppercase;color:#f2f2f2;background:none;border:1px solid rgba(255,255,255,.35);padding:10px 14px;cursor:pointer}
+.bb .intro .tap{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;border:1px solid rgba(255,255,255,.7);display:grid;place-items:center;font:600 11px/1 var(--mono,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif);letter-spacing:.12em;color:#fff;animation:slpulse 1.6s ease-in-out infinite}
 @keyframes slpulse{50%{transform:translate(-50%,-50%) scale(1.12);border-color:${CYAN}}}
 .bb .intro .bar{position:absolute;left:0;top:0;height:2px;background:${CYAN};width:0}
-.bb .intro .name{position:absolute;left:0;right:0;text-align:center;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:clamp(30px,8.5vw,46px);letter-spacing:-.03em;color:#f4f6f8;opacity:0;transform:translateY(10px);transition:opacity .6s,transform .6s}
+.bb .intro .name{position:absolute;left:0;right:0;text-align:center;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;font-weight:700;font-size:clamp(30px,8.5vw,46px);letter-spacing:-.03em;color:#f4f6f8;opacity:0;transform:translateY(10px);transition:opacity .6s,transform .6s}
 .bb .intro .name.on{opacity:1;transform:none}
 .bb .intro .name svg{display:inline-block;width:1.1em;height:.567em;vertical-align:-.02em;margin:0 .02em 0 .03em}
 .bb .intro .brk,.bb.framed::after{position:absolute;pointer-events:none;--k:${CYAN};--l:26px;--w:3px;background:
@@ -48,7 +48,7 @@ linear-gradient(var(--k),var(--k)) bottom right/var(--l) var(--w) no-repeat,line
 /* D211: the questions after igloo.inc: numbered answers in mono, each fading in from a blur, one after another */
 .bb .grid{counter-reset:o}
 .bb .pic{position:relative}
-.bb .pic::before{counter-increment:o;content:counter(o,decimal-leading-zero);position:absolute;left:8px;top:7px;z-index:1;font:600 10px/1 var(--mono,ui-monospace,monospace);letter-spacing:.1em;color:var(--mut)}
+.bb .pic::before{counter-increment:o;content:counter(o,decimal-leading-zero);position:absolute;left:8px;top:7px;z-index:1;font:600 10px/1 var(--mono,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif);letter-spacing:.1em;color:var(--mut)}
 .bb .q .grid .pic,.bb .q .plain,.bb .q .go,.bb .q .skip{animation:slin .55s cubic-bezier(.2,.7,.2,1) both}
 .bb .q .grid .pic:nth-child(2){animation-delay:.05s}.bb .q .grid .pic:nth-child(3){animation-delay:.1s}.bb .q .grid .pic:nth-child(4){animation-delay:.15s}
 .bb .q .grid .pic:nth-child(5){animation-delay:.2s}.bb .q .grid .pic:nth-child(6){animation-delay:.25s}.bb .q .grid .pic:nth-child(n+7){animation-delay:.3s}

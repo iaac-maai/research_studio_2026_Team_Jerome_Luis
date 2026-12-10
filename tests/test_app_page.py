@@ -81,7 +81,7 @@ def test_wall_sorts_by_risk_and_shows_photos_only_when_a_tab_is_clicked(page, mo
     page.query_params["wall"] = "right-key"
     at = page.run()
     assert not at.exception and not at.error
-    assert [b.label for b in at.button] == ["To review `9`", "Confirmed `0`",  # D227: the two views first
+    assert [b.label for b in at.button] == ["To review", "Confirmed",  # D227: the two views first
                                             "Category 3 `2`", "Expert needed `3`", "Category 2 `3`", "Category 1 `1`"]
     text = " ".join(m.value for m in at.markdown)
     assert "Crack found" not in text and "Retake" not in text
@@ -211,7 +211,6 @@ def test_the_engineer_confirms_a_case_and_it_moves_to_confirmed(page, monkeypatc
     from element import labels
     assert next(iter(labels.latest(tmp_path / "labels").values()))["class"] == "wall"  # D228: a training label
     assert at.session_state["item"] is None  # the window closed: the case left To review
-    assert [b.label for b in at.button][:2] == ["To review `1`", "Confirmed `1`"]
     at.button(key="view_confirmed").click().run()
     assert page.query_params.get("view") == "confirmed"
     at.button(key="open_Category 2").click().run()
@@ -220,3 +219,46 @@ def test_the_engineer_confirms_a_case_and_it_moves_to_confirmed(page, monkeypatc
     assert any("Confirmed: Category 2" in m.value for m in at.markdown)
     at.button(key="undo_2").click().run()
     assert confirm.active() == {}
+
+
+@NEEDS_MODEL
+def test_the_engineer_changes_the_risk_matrix_and_his_level_leads(page, monkeypatch, tmp_path):
+    """D231: the case window's "Risk matrix" tab shows the app's points; changing one gives the engineer's level by the
+    written rule, as the case's main level and its tab, with the app's level kept beside it, smaller."""
+    import io
+
+    from PIL import Image
+
+    from app import matrix_edit
+    from app.core import Wall, WallEntry
+    from triage import score
+    r = score.assess("diagonal_shear", "column", 0.46, 0.92, True, width_uncertainty_mm=0.11)
+    buf = io.BytesIO()
+    Image.new("RGB", (40, 30), "grey").save(buf, "JPEG")
+    fake = [WallEntry(1, "Crack found", buf.getvalue(), buf.getvalue(),
+                      {"statement": "Crack found", "reason": r.reason,
+                       "triage": {"level": r.level, "reason": r.reason, "score": r.score, "element": "column",
+                                  "element_name": "column", "pattern": "diagonal_shear",
+                                  "pattern_name": "diagonal (shear)", "confidence": 0.92,
+                                  "element_probability": 0.88, "position": "middle", "position_name": "middle",
+                                  "position_reason": "assumed", "source": "auto", "why": "", "next_step": r.next_step,
+                                  "engineer_review": True, "role": "main", "role_name": "main element",
+                                  "mode": "brittle", "risks": r.risks()}})]
+    assert r.level == "Category 3"
+    monkeypatch.setattr(Wall, "entries", lambda self: fake)
+    monkeypatch.setattr(Wall, "get", lambda self, n: next((e for e in fake if e.number == n), None))
+    monkeypatch.setattr(matrix_edit, "FILE", tmp_path / "matrix.jsonl")
+    page.query_params["wall"] = "right-key"
+    at = page.run()
+    at.button(key="open_Category 3").click().run()
+    assert any("mx-pop" in m.value and "Diagonal (shear)" in m.value for m in at.markdown)  # on hover
+    at.button(key="open-item-1").click().run()
+    assert not at.exception, at.exception[0].value if at.exception else ""
+    assert at.session_state["mx_E_1"] == 3 and at.session_state["mx_M_1"] == 3
+    at.segmented_control(key="mx_M_1").set_value(1).run()
+    row = next(iter(matrix_edit.active().values()))
+    assert row["points"] == {"E": 3, "M": 1, "S": 1, "C": 0} and row["level"] == "Category 2"
+    head = next(m.value for m in at.markdown if 'class="d-title"' in m.value)
+    assert "Category 2" in head and "the app decided Category 3" in head
+    at.button(key="mx_back_1").click().run()
+    assert matrix_edit.active() == {}

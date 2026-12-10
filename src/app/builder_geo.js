@@ -12,7 +12,7 @@ const GEO_CSS = `
 .bb .pane .geo.on{opacity:1}
 .bb.geoon .pane > canvas{visibility:hidden}
 .bb.geoon .pane .tag{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);z-index:2}
-.bb .pane .geo .cr{position:absolute;left:6px;right:6px;bottom:4px;z-index:2;font:500 8px/1.2 -apple-system,sans-serif;color:rgba(255,255,255,.85);text-shadow:0 1px 2px #000;pointer-events:none}
+.bb .pane .geo .cr{position:absolute;left:6px;right:6px;bottom:4px;z-index:2;font:500 8px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;color:rgba(255,255,255,.85);text-shadow:0 1px 2px #000;pointer-events:none}
 `;
 
 function geoStyle() {

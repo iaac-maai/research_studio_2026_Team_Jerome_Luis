@@ -35,7 +35,7 @@ export default function(component) {
     parentElement.appendChild(frame);
     window.addEventListener('message', function (e) {
       if (e.source === frame.contentWindow && e.data && e.data.type === 'sl-corrections' && frame._send)
-        frame._send('corrections', {removed: e.data.removed || [], added: e.data.added || [], draft: !!e.data.draft});
+        frame._send('corrections', {removed: e.data.removed || [], removed_spalling: e.data.removed_spalling || [], added: e.data.added || [], draft: !!e.data.draft});
     });
   }
   frame._send = setTriggerValue;
@@ -102,9 +102,16 @@ def explore(result, key: str, height: int = 560, wall=None) -> None:
                    "checks them, and they help the models learn. The level does not change by itself.")
 
 
+def may_train(entry) -> bool:
+    """D133, D229: a photo may train the models when it is a test case or the team's own demo photo (the team took it
+    and agrees); a resident's photo never: their consent covers the assessment, not training (rule 9)."""
+    return bool(entry.stats.get("test") or getattr(entry, "demo", None))
+
+
 def save_entry_corrections(entry, corr: dict, wall) -> dict:
     """D119 on the engineer's wall: the engineer's corrections, kept with the result and in data/corrections/."""
     e = {"at": round(time.time(), 1), "by": "engineer", "removed": [int(i) for i in corr.get("removed") or []],
+         "removed_spalling": [int(i) for i in corr.get("removed_spalling") or []],  # D229
          "added": [{"kind": a.get("kind"), "pts": a.get("pts")} for a in corr.get("added") or []
                    if a.get("kind") in ("crack", "spalling")]}
     stats = dict(entry.stats)
@@ -114,7 +121,7 @@ def save_entry_corrections(entry, corr: dict, wall) -> dict:
         CORRECTIONS_DIR.mkdir(parents=True, exist_ok=True)
         (CORRECTIONS_DIR / f"{int(e['at'] * 1000)}_{entry.number}_engineer.json").write_text(
             json.dumps({"wall_number": entry.number, **e}), encoding="utf-8")
-        if stats.get("test") and entry.zoom is not None:  # D133: a resident's consent does not cover training (rule 9)
+        if may_train(entry) and entry.zoom is not None:  # D133: a resident's consent does not cover training (rule 9)
             from segmentation import learn
             learn.save(entry.zoom, e, (entry.marks or {}).get("cracks") or [], CORRECTIONS_DIR)
             e["learn"] = True
@@ -131,11 +138,12 @@ export default function (component) {
   const b = document.createElement('button');
   b.textContent = 'Use my phone\\'s location';
   b.style.cssText = 'width:100%;min-height:46px;border-radius:999px;border:1px solid #0c9aab;background:#fff;color:#0c7a88;' +
-    'font:600 15px -apple-system,Segoe UI,Helvetica,Arial,sans-serif;cursor:pointer';
+    'font:600 15px -apple-system,BlinkMacSystemFont,SF Pro Display,Segoe UI,Noto Sans,Helvetica,Arial,sans-serif;cursor:pointer';
   const msg = document.createElement('p');
-  msg.style.cssText = 'font:12.5px -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#5f6672;margin:6px 2px 0';
+  msg.style.cssText = 'font:12.5px -apple-system,BlinkMacSystemFont,SF Pro Display,Segoe UI,Noto Sans,Helvetica,Arial,sans-serif;color:#5f6672;margin:6px 2px 0';
   b.onclick = function () {
     if (!navigator.geolocation) { msg.textContent = 'This phone does not give its location here.'; return; }
+    if (!window.isSecureContext) { msg.textContent = 'This link cannot ask for your location (it is not https).'; return; }
     msg.textContent = 'Asking the phone…';
     navigator.geolocation.getCurrentPosition(function (p) {
       msg.textContent = 'Location added.';
@@ -220,7 +228,7 @@ def before_after(result, wall) -> None:
 
 
 BA_PAGE = """<!doctype html><html><head><meta charset="utf-8"><style>
-html,body{margin:0;height:100%;background:#050607;font:12px -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#eef1f5}
+html,body{margin:0;height:100%;background:#050607;font:12px -apple-system,BlinkMacSystemFont,SF Pro Display,Segoe UI,Noto Sans,Helvetica,Arial,sans-serif;color:#eef1f5}
 #b{position:relative;height:100%;overflow:hidden;border-radius:18px;border:1px solid rgba(255,255,255,.12)}
 #b img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #now{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}

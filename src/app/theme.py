@@ -7,9 +7,9 @@ Spec: spec/features/class_demo.md (Look)."""
 import json
 import html
 
-FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif'
+# one type everywhere, the name's (Second Look): text differs only in size and weight
 DISPLAY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif'
-MONO = 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace'
+FONT = MONO = DISPLAY
 
 # Colours by role. "accent" is the interface's scan colour (links, focus, the opened tab); Category 1 has its own
 # blue ("info") so a level never borrows the interface's colour.
@@ -35,6 +35,8 @@ def label(text: str, kind: str | None = None) -> str:
 
 
 # D155: a sign for each answer, so a level is never told by its colour alone (colour-blind readers, projectors)
+# one colour per category, the same on the tabs, the legend and the map (never green: it reads as "safe")
+CATEGORY_HEX = {"Category 3": "#f85149", "Expert needed": "#b180d7", "Category 2": "#e5a50a", "Category 1": "#86c5ff"}
 ICONS = {"Category 3": "▲", "Expert needed": "?", "Category 2": "◆", "Category 1": "●", "Retake": "↺",
          "Crack found": "◌", "No crack found": "○"}
 
@@ -536,6 +538,17 @@ html, body {{ background: {t['page']}; }}
     right: 0; top: 100%; height: 28px; pointer-events: none;
     background: linear-gradient({t['page']}, rgba({_hex_rgb(t['page'])}, 0)); }}
 .stApp .st-key-sl-wallhead {{ height: 100%; justify-content: flex-end; }}
+/* D227: To review and Confirmed on the name's line, in its font but smaller; plain words, blue under the pointer */
+.stApp .st-key-sl-headrow {{ align-items: flex-end; position: relative; }}
+.stApp .st-key-sl-headrow .gh-header {{ padding: 0 0 14px; }}
+.stApp .st-key-sl-headrow .gh-right {{ width: 100%; text-align: right; }}
+.stApp [data-testid="stLayoutWrapper"]:has(> .st-key-sl-views) {{ position: absolute !important; left: 50%; bottom: 0; transform: translateX(-50%);
+    padding-bottom: 19px; z-index: 2; }}  /* in the middle of the page, on the name's line */
+.stApp .st-key-sl-views .stButton button {{ background: none !important; border: 0 !important; box-shadow: none !important;
+    padding: 0 !important; min-height: 0 !important; color: {t['muted']} !important; }}
+.stApp .st-key-sl-views .stButton button p {{ font-family: {DISPLAY} !important; font-size: 14px !important;
+    font-weight: 700; letter-spacing: -0.01em; }}
+.stApp .st-key-sl-views .stButton button:hover, .stApp .st-key-sl-views .stButton button:hover * {{ color: #2f81f7 !important; }}
 /* the style blocks and hidden helpers before the name take no room, so the name is at the very top from the start */
 .stApp [data-testid="stElementContainer"]:has(~ [data-testid="stLayoutWrapper"] > .st-key-sl-wallhead) {{
     position: absolute; }}
@@ -545,7 +558,6 @@ html, body {{ background: {t['page']}; }}
 .stApp .gh-dot {{ background: {a} !important; box-shadow: 0 0 10px {a}; }}
 .stApp .gh-h {{ color: {a} !important; }}
 .stApp .gh-blank {{ {card} color: {t['muted']} !important; border-style: dashed !important; }}
-.stApp .tab-desc {{ color: {t['muted']} !important; }}
 .stApp .st-key-gh-tabs {{ border-bottom-color: {t['border']} !important; }}
 .stApp .st-key-gh-tabs .stButton button p {{ color: {t['muted']} !important; }}
 .stApp .st-key-gh-tabs .stButton button:hover p {{ color: {t['fg']} !important; }}
@@ -602,7 +614,7 @@ SUI_WALL = """
 .stApp .wo-row, .stApp .ar-cell, .stApp .ct-card, .stApp .stButton button, .stApp .stDownloadButton button,
 .stApp [data-baseweb="tab"], .stApp [data-testid="stImage"] img, .stApp img.d-photo, .stApp .Label, .stApp .State,
 .stApp [data-testid="stSegmentedControl"] button, .stApp input, .stApp textarea { border-radius: 3px !important; }
-.stApp .stButton button, .stApp .stDownloadButton button { font-family: ui-monospace, "SF Mono", Menlo, monospace;
+.stApp .stButton button, .stApp .stDownloadButton button { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
   letter-spacing: .05em; text-transform: uppercase; font-size: 12.5px; }
 """
 

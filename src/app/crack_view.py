@@ -380,8 +380,8 @@ def mask_image(overlay: Image.Image) -> Image.Image:
 PAGE = r"""<!doctype html><html><head><meta charset="utf-8"><style>
 :root { --fg:#eef1f5; --muted:#8b95a3; --acc:#22d3ee; --glass:rgba(12,14,18,.86); --line:rgba(255,255,255,.12); --red:#ef4444; }
 * { box-sizing:border-box; }
-html,body { margin:0; height:100%; background:#050607; font:13px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Helvetica,Arial,sans-serif; color:var(--fg); -webkit-font-smoothing:antialiased; }
-.mono { font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; }
+html,body { margin:0; height:100%; background:#050607; font:13px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif; color:var(--fg); -webkit-font-smoothing:antialiased; }
+.mono { font-variant-numeric: tabular-nums; }
 #v { position:relative; height:100%; border-radius:18px; overflow:hidden; background:#050607; border:1px solid var(--line);
      user-select:none; -webkit-user-select:none; touch-action:none; outline:none; }
 #v:focus-visible { border-color:var(--acc); }
@@ -392,6 +392,7 @@ html,body { margin:0; height:100%; background:#050607; font:13px/1.35 -apple-sys
 #mask, #heat { opacity:0; transition:opacity .2s; }
 .df, .bn { position:absolute; transform:translate(-50%,-50%); pointer-events:none; white-space:nowrap; padding:3px 8px; border-radius:999px;
       background:var(--glass); border:1px dashed currentColor; font-size:11.5px; font-weight:600; }
+.df.add { transform:translate(0,-50%); }  /* D229: beside the drawn spall, not on it */
 .bn { border-style:solid; padding:1px 6px; font-size:11px; color:#fff; border-color:rgba(255,255,255,.5); }
 #dtags.off, #btags.off { display:none; }
 #lines { position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; pointer-events:none; transition:opacity .2s; }
@@ -420,7 +421,7 @@ html,body { margin:0; height:100%; background:#050607; font:13px/1.35 -apple-sys
 .hud > * { pointer-events:auto; }
 .chip { display:inline-flex; align-items:baseline; gap:6px; padding:6px 11px; border-radius:999px; background:var(--glass); border:1px solid var(--line);
         white-space:nowrap; color:var(--fg); }
-.chip .k { font:600 10px/1 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.chip .k { font:600 10px/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
 .chip .val { font-weight:700; font-size:14px; font-variant-numeric:tabular-nums; }
 button.chip { cursor:pointer; font:inherit; transition:border-color .15s, background .15s, transform .1s; }
 button.chip:hover { border-color:currentColor; }
@@ -438,7 +439,7 @@ button.chip:disabled { opacity:.4; cursor:default; }
 #tr { right:12px; top:12px; flex-direction:column; align-items:flex-end; }
 #panel { position:absolute; right:56px; top:12px; width:270px; max-height:calc(100% - 110px); overflow:auto; display:none; padding:12px 14px; border-radius:16px;
          background:var(--glass); border:1px solid var(--line); pointer-events:auto; }
-#panel h4 { margin:10px 0 6px; font:600 10px/1 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+#panel h4 { margin:10px 0 6px; font:600 10px/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
 #panel h4:first-child { margin-top:0; }
 #panel label { display:flex; align-items:center; gap:10px; padding:7px 0; cursor:pointer; border-bottom:1px solid rgba(255,255,255,.06); }
 #panel label:last-of-type { border-bottom:none; }
@@ -461,7 +462,7 @@ button.chip:disabled { opacity:.4; cursor:default; }
 #legend { position:absolute; left:12px; bottom:86px; padding:7px 11px; border-radius:12px; background:var(--glass); border:1px solid var(--line); pointer-events:auto; width:220px; max-width:calc(100% - 24px); cursor:help; }
 #legend .bar { height:10px; border-radius:5px; margin:6px 0 4px; }
 #legend .ticks { display:flex; justify-content:space-between; font-size:11px; font-variant-numeric:tabular-nums; }
-#legend .cap { font:600 10px/1.2 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+#legend .cap { font:600 10px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 #legend .sub { display:none; font-size:10.5px; color:var(--muted); margin-top:3px; } #legend:hover .sub { display:block; }
 #editbar { position:absolute; left:50%; bottom:86px; transform:translateX(-50%); display:none; gap:6px; flex-wrap:wrap; justify-content:center; pointer-events:auto; max-width:calc(100% - 24px); }
 #bot { left:12px; right:12px; bottom:12px; align-items:flex-end; justify-content:space-between; flex-wrap:nowrap; }
@@ -469,10 +470,10 @@ button.chip:disabled { opacity:.4; cursor:default; }
          cursor:crosshair; position:relative; }
 #spark svg { width:100%; height:38px; display:block; overflow:visible; }
 #spark .lanes { position:relative; height:20px; margin-top:4px; }
-#spark .lane { position:absolute; top:0; height:20px; min-width:18px; padding:0; border:0; border-radius:6px; background:transparent; font:700 11px/20px ui-monospace,"SF Mono",Menlo,monospace; cursor:pointer; }
+#spark .lane { position:absolute; top:0; height:20px; min-width:18px; padding:0; border:0; border-radius:6px; background:transparent; font:700 11px/20px -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; cursor:pointer; }
 #spark .lane:hover, #spark .lane.on { background:rgba(255,255,255,.1); }
 #spall { border:1px solid var(--line); border-radius:999px; background:transparent; color:var(--fg); font:600 10px/1 inherit; padding:3px 8px; cursor:pointer; }
-#spark .cap { display:flex; justify-content:space-between; font:600 10px/1.2 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+#spark .cap { display:flex; justify-content:space-between; font:600 10px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 #scale { display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex:0 0 auto; }
 #bar { height:6px; border:2px solid #fff; border-top:none; box-shadow:0 1px 3px rgba(0,0,0,.8); }
 #hint { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); padding:10px 16px; border-radius:999px; background:var(--glass);
@@ -546,7 +547,7 @@ const KIN = C.kin || [], HASKIN = KIN.some(function (k) { return k && k.st && k.
 const REF = C.ref || {}, FROMH = !!REF.from_horizontal, AREF = FROMH ? "from horizontal" : "from vertical";
 // D118: layers, all switchable; less on at first
 const L = {lines: HAS, mode: "width", nums: false, kin: false, def: DF.length > 0, heat: false, mask: false, grow: 0};
-const hidden = new Set(), removed = new Set(), added = []; let sel = -1, edit = false, tool = null, drawing = null, sent = true;
+const hidden = new Set(), removed = new Set(), removedDf = new Set(), added = []; let sel = -1, edit = false, tool = null, drawing = null, sent = true;
 
 photo.onload = function () { W = photo.naturalWidth; H = photo.naturalHeight; layer.style.width = W + "px"; layer.style.height = H + "px";
   lines.setAttribute("viewBox", "0 0 " + W + " " + H); redraw(); fit(false); };
@@ -557,6 +558,8 @@ const ENG = C.engineer !== false;  // the engineer's wall: corrections and the u
 if (!ENG) $("tedit").style.display = "none";  // D133: also without a crack line, the engineer draws the missed one
 ((C.corrected || {}).removed || []).forEach(function (i) { removed.add(i); });  // what was corrected before
 ((C.corrected || {}).added || []).forEach(function (a) { added.push(a); });
+((C.corrected || {}).removed_spalling || []).forEach(function (i) { removedDf.add(i); });  // D229: spalls the engineer took away
+const order = [];  // D229: what the engineer did, newest last, for Undo
 if (!HAS) $("spark").style.visibility = "hidden";
 
 // ---- which cracks count, and their widths, for the colours and the numbers ----
@@ -614,11 +617,12 @@ function drawLines() { let out = "";
         else { c = w == null ? "#ffffff" : wcol(w); if (w == null) o = .35; }
         if (focus && !gone) sw *= grow(w);
         out += ln(a[0] * W, a[1] * H, b[0] * W, b[1] * H, c, sw, o, gone ? "4 5" : null); } }); });
-  if (L.def) DF.forEach(function (d) { const pts = d.o.map(function (p) { return (p[0] * W).toFixed(1) + "," + (p[1] * H).toFixed(1); }).join(" ");
-    out += '<polygon points="' + pts + '" fill="' + DCOL[d.kind] + '" fill-opacity=".12" stroke="' + DCOL[d.kind] +
-      '" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>'; });
+  if (L.def) DF.forEach(function (d, i) { const pts = d.o.map(function (p) { return (p[0] * W).toFixed(1) + "," + (p[1] * H).toFixed(1); }).join(" ");
+    const gone = removedDf.has(i), c = gone ? "#9ca3af" : DCOL[d.kind];  // D229: taken away by the engineer
+    out += '<polygon points="' + pts + '" fill="' + c + '" fill-opacity="' + (gone ? ".04" : ".12") + '" stroke="' + c +
+      '" stroke-width="2" stroke-dasharray="' + (gone ? "2 6" : "6 4") + '" opacity="' + (gone ? .6 : 1) + '" vector-effect="non-scaling-stroke"/>'; });
   added.concat(drawing ? [drawing] : []).forEach(function (a) { const pts = a.pts.map(function (p) { return (p[0] * W).toFixed(1) + "," + (p[1] * H).toFixed(1); }).join(" ");
-    out += a.kind === "spalling" ? '<polygon points="' + pts + '" fill="#ff5c7a" fill-opacity=".25" stroke="#ff5c7a" stroke-width="2.5" vector-effect="non-scaling-stroke"/>'
+    out += a.kind === "spalling" ? '<polygon points="' + pts + '" fill="#ff5c7a" fill-opacity=".18" stroke="#ff5c7a" stroke-width="2.5" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>'
       : '<polyline points="' + pts + '" fill="none" stroke="#f472b6" stroke-width="3.5" stroke-dasharray="7 4" vector-effect="non-scaling-stroke" stroke-linecap="round"/>'; });
   if (L.kin) out += kinArrows();
   lines.innerHTML = '<g style="filter:drop-shadow(0 0 2px rgba(0,0,0,.9))">' + out + "</g>"; }
@@ -657,9 +661,17 @@ function freeTags(m) { const els = Array.from(m.children), sb = stage.getBoundin
     taken.push(tag.getBoundingClientRect()); }); }
 
 function placeTags() { const box = $("dtags"); box.classList.toggle("off", !L.def);
-  if (box.childElementCount !== DF.length) { box.innerHTML = ""; DF.forEach(function (d) { const el = document.createElement("div"); el.className = "df";
-    el.style.color = DCOL[d.kind] || "#fff"; el.textContent = DSHORT[d.kind] || d.kind; el.title = d.label + " (an engineer decides)"; box.appendChild(el); }); }
-  Array.prototype.forEach.call(box.children, function (el, i) { const p = scr(DF[i].c[0], DF[i].c[1]); el.style.left = p[0] + "px"; el.style.top = p[1] + "px"; });
+  const mine = added.filter(function (a) { return a.kind === "spalling" && a.pts && a.pts.length >= 3; });
+  if (box.childElementCount !== DF.length + mine.length) { box.innerHTML = ""; DF.forEach(function (d) { const el = document.createElement("div"); el.className = "df";
+    el.style.color = DCOL[d.kind] || "#fff"; el.textContent = DSHORT[d.kind] || d.kind; el.title = d.label + " (an engineer decides)"; box.appendChild(el); });
+    mine.forEach(function () { const el = document.createElement("div"); el.className = "df add"; el.style.color = DCOL.spalling;
+      el.textContent = "Spalling (added)"; el.title = "Drawn by the engineer"; box.appendChild(el); }); }
+  Array.prototype.forEach.call(box.children, function (el, i) {
+    if (i < DF.length) { const p = scr(DF[i].c[0], DF[i].c[1]); el.style.left = p[0] + "px"; el.style.top = p[1] + "px"; el.style.display = removedDf.has(i) ? "none" : ""; return; }
+    // D229: beside the drawn area's right edge, so a small spall stays readable and is not covered by its own label
+    const P = mine[i - DF.length].pts; let r = P[0]; P.forEach(function (q) { if (q[0] > r[0]) r = q; });
+    let cy = 0; P.forEach(function (q) { cy += q[1]; }); const p = scr(r[0], cy / P.length);
+    el.style.left = (p[0] + 10) + "px"; el.style.top = p[1] + "px"; });
   // D117: the branches' numbers, counted from the crack's centre
   const bt = $("btags"), on = L.nums && L.lines; bt.classList.toggle("off", !on); bt.innerHTML = "";
   if (on) CR.forEach(function (cr, ci) { if (!live(ci)) return; (cr.branches || []).forEach(function (b) { if (!b.mid) return; const el = document.createElement("div"); el.className = "bn";
@@ -669,6 +681,11 @@ function placeTags() { const box = $("dtags"); box.classList.toggle("off", !L.de
 function nearest(x, y, px) { if (!HAS) return null; let best = null, bd = 1e18;
   C.net.forEach(function (n) { const dx = (n[0] - x) * W * s, dy = (n[1] - y) * H * s, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = n; } });
   return Math.sqrt(bd) <= px ? best : null; }
+// D229: the detected spall (or other defect) under a tap, -1 when none
+function dfAt(x, y) { for (let i = DF.length - 1; i >= 0; i--) { const o = DF[i].o; let inside = false;
+    for (let a = 0, b = o.length - 1; a < o.length; b = a++) { const xa = o[a][0], ya = o[a][1], xb = o[b][0], yb = o[b][1];
+      if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) inside = !inside; }
+    if (inside) return i; } return -1; }
 function crackAt(x, y, px) { let best = -1, bd = px * px; CR.forEach(function (cr, ci) { if (hidden.has(ci)) return; cr.paths.forEach(function (P) { P.forEach(function (p) {
   const dx = (p[0] - x) * W * s, dy = (p[1] - y) * H * s, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = ci; } }); }); }); return best; }
 
@@ -804,21 +821,26 @@ function panel() { const p = $("panel"); if (p.style.display !== "block") return
 
 // ---- D119: corrections by the sender ----
 // D227: on the engineer's wall every edit goes out as a draft, so "Confirm" can save it and learn without "Done"
-function draft() { if (!ENG) return; try { window.parent.postMessage({type: "sl-corrections", draft: true, removed: Array.from(removed), added: added}, "*"); } catch (err) {} }
+function draft() { if (!ENG) return; try { window.parent.postMessage({type: "sl-corrections", draft: true, removed: Array.from(removed), removed_spalling: Array.from(removedDf), added: added}, "*"); } catch (err) {} }
 function editbar() { const e = $("editbar"); if (!edit) { e.style.display = "none"; stage.classList.remove("draw"); return; } e.style.display = "flex";
   const b = function (id, t, on, dis) { return '<button class="chip sm' + (on ? " on" : "") + '" id="' + id + '"' + (dis ? " disabled" : "") + '><span class="val">' + t + "</span></button>"; };
-  e.innerHTML = b("e-rm", sel >= 0 && removed.has(sel) ? "Bring this crack back" : "Remove this crack", false, sel < 0) + b("e-crack", "Draw a missed crack", tool === "crack") +
-    b("e-spall", "Draw spalling", tool === "spalling") + b("e-undo", "Undo", false, !added.length && !removed.size) +
+  const left = CR.length - removed.size;  // D229: tap to take away, as many as needed
+  e.innerHTML = '<span class="chip sm" style="cursor:default"><span class="val">Tap a crack or a spalling to remove it, tap again to bring it back</span></span>' +
+    b("e-all", "Remove all cracks (" + left + ")", false, !left) + b("e-back", "Bring all back", false, !removed.size && !removedDf.size) +
+    b("e-crack", "Draw a missed crack", tool === "crack") + b("e-spall", "Draw spalling", tool === "spalling") + b("e-undo", "Undo", false, !order.length) +
     b("e-done", sent ? "Done" : "Done: save and learn");
   stage.classList.toggle("draw", !!tool);
-  $("e-rm").onclick = function () { if (sel < 0) return; if (removed.has(sel)) removed.delete(sel); else removed.add(sel); sent = false; draft(); redraw(); };
+  $("e-all").onclick = function () { CR.forEach(function (_, i) { if (!removed.has(i)) { removed.add(i); order.push(["c", i]); } }); sel = -1; sent = false; draft(); redraw(); };
+  $("e-back").onclick = function () { removed.clear(); removedDf.clear(); order.length = 0; added.forEach(function () { order.push(["a"]); }); sent = false; draft(); redraw(); };
   $("e-crack").onclick = function () { tool = tool === "crack" ? null : "crack"; closeLens(); redraw(); };
   $("e-spall").onclick = function () { tool = tool === "spalling" ? null : "spalling"; closeLens(); redraw(); };
-  $("e-undo").onclick = function () { if (added.length) added.pop(); else if (removed.size) removed.delete(Array.from(removed).pop()); sent = false; draft(); redraw(); };
+  $("e-undo").onclick = function () { const u = order.pop(); if (!u) return;  // D229: the last step, whatever it was
+    if (u[0] === "a") added.pop(); else if (u[0] === "c") { if (removed.has(u[1])) removed.delete(u[1]); else removed.add(u[1]); }
+    else if (removedDf.has(u[1])) removedDf.delete(u[1]); else removedDf.add(u[1]); sent = false; draft(); redraw(); };
   $("e-done").onclick = function () {  // D133: Done saves, and the app learns from it
-    if (!sent) { try { window.parent.postMessage({type: "sl-corrections", removed: Array.from(removed), added: added}, "*"); } catch (err) {} sent = true; }
+    if (!sent) { try { window.parent.postMessage({type: "sl-corrections", removed: Array.from(removed), removed_spalling: Array.from(removedDf), added: added}, "*"); } catch (err) {} sent = true; }
     edit = false; tool = null; $("tedit").classList.remove("on"); redraw(); };
-  ["e-rm", "e-crack", "e-spall", "e-undo", "e-done"].forEach(function (id) { $(id).addEventListener("pointerdown", function (ev) { ev.stopPropagation(); }); }); }
+  ["e-all", "e-back", "e-crack", "e-spall", "e-undo", "e-done"].forEach(function (id) { $(id).addEventListener("pointerdown", function (ev) { ev.stopPropagation(); }); }); }
 
 // D134: every crack in the chart, side by side, each with its own number and colour; one scale for all, so they compare
 function lanes() { const out = [], ANG = L.mode === "angle";
@@ -906,7 +928,7 @@ stage.addEventListener("pointermove", function (e) { if (!ptr.has(e.pointerId)) 
   tx += dx; ty += dy; apply(); });
 function up(e) { if (!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId); if (ptr.size < 2) pinch = null; stage.classList.remove("drag");
   if (drawing) { if (drawing.pts.length >= 3) { drawing.pts = drawing.pts.filter(function (_, i) { return i % 2 === 0 || i === drawing.pts.length - 1; })
-      .map(function (p) { return [Math.round(p[0] * 1e5) / 1e5, Math.round(p[1] * 1e5) / 1e5]; }); added.push(drawing); sent = false; draft(); }
+      .map(function (p) { return [Math.round(p[0] * 1e5) / 1e5, Math.round(p[1] * 1e5) / 1e5]; }); added.push(drawing); order.push(["a"]); sent = false; draft(); }
     drawing = null; redraw(); return; }
   if (moved < 6 && ptr.size === 0 && e.type === "pointerup") {
     if (e.target.classList && e.target.classList.contains("x")) { closeLens(); return; }
@@ -914,6 +936,10 @@ function up(e) { if (!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId); if 
     const b = stage.getBoundingClientRect(), qq = img(e.clientX - b.left, e.clientY - b.top);
     if (qq[0] < 0 || qq[1] < 0 || qq[0] > 1 || qq[1] > 1) { closeLens(); return; }
     const ci = HAS ? crackAt(qq[0], qq[1], 18) : -1;
+    if (edit && !tool) {  // D229: a tap takes a crack (or a spalling) away; a second tap brings it back
+      if (ci >= 0) { if (removed.has(ci)) removed.delete(ci); else removed.add(ci); order.push(["c", ci]); }
+      else { const di = dfAt(qq[0], qq[1]); if (di < 0) return; if (removedDf.has(di)) removedDf.delete(di); else removedDf.add(di); order.push(["d", di]); }
+      sel = -1; sent = false; draft(); redraw(); return; }
     if (ci < 0) { if (sel >= 0) { sel = -1; closeLens(); redraw(); return; } }
     else if (ci !== sel && (MULTI || edit)) { sel = ci; redraw(); }
     const n = nearest(qq[0], qq[1], 26); if (U === "mm" || n) openLens(n ? n[0] : qq[0], n ? n[1] : qq[1], null); }

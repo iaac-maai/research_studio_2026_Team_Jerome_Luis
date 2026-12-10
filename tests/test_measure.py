@@ -110,3 +110,39 @@ def test_cli_demo_writes_report(tmp_path):
     assert saved["outcome"] == "Measured" and saved["card"]["status"] == "tilted"  # demo camera tilt 13 degrees
     assert (tmp_path / "demo_1mm_overlay.png").stat().st_size > 0
     assert not re.search(r"\bsafe\b|clearance|permit", json.dumps(saved).lower())  # AGENTS.md rule 1
+
+
+# ---------- D233: the width read only where the crack is a crack ----------
+
+def test_a_pocket_of_fallen_plaster_does_not_set_the_width():
+    """A crack 0.8 mm wide with a 5 mm pocket 1.2 mm long (a flake fell off its edge): the width stays the crack's."""
+    grey = _straight_crack(8.0)
+    grey[188:212, 240:252] = 50.0  # 24 px across, 12 px along: the pocket
+    scale = from_length((0, 0), (500, 0), 50)  # 0.1 mm per px
+    r = measure(grey, segment(grey), scale.to_mm, scale.rel_uncertainty)
+    assert r.width_max_mm == pytest.approx(0.8, abs=0.15)
+
+
+def test_the_edge_of_a_patch_where_plaster_came_off_is_no_crack():
+    """A dark groove between smooth plaster and the rough layer under it: two surfaces, an edge, not a crack."""
+    rng = np.random.default_rng(3)
+    grey = _straight_crack(8.0)
+    grey[205:, :] = 120.0 + rng.normal(0, 28, grey[205:, :].shape)  # under the groove: rough, darker
+    scale = from_length((0, 0), (500, 0), 50)
+    line = np.zeros(grey.shape, bool)
+    line[196:205, 100:400] = True  # the line the crack model marks along the groove
+    r = measure(grey, line, scale.to_mm, scale.rel_uncertainty)
+    assert r.edge_line and r.width_max_mm is None and r.matrix_input() is None
+    clean = measure(_straight_crack(8.0), line, scale.to_mm, scale.rel_uncertainty)  # the same line, one surface
+    assert not clean.edge_line and clean.width_max_mm == pytest.approx(0.8, abs=0.15)
+
+
+def test_no_width_is_read_at_the_photos_edge():
+    """A dark band along the photo's border (a door frame, a corner) is not read as the crack's width."""
+    grey = _straight_crack(8.0)
+    grey[:, :4] = 50.0  # at the very edge
+    scale = from_length((0, 0), (500, 0), 50)
+    r = measure(grey, segment(grey), scale.to_mm, scale.rel_uncertainty)
+    if r.found and r.widest_point_px is not None:
+        assert r.widest_point_px[0] > 10
+        assert r.width_max_mm == pytest.approx(0.8, abs=0.15)

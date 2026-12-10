@@ -14,7 +14,7 @@ from app.verdict import width_words
 HEIGHT = 380  # px of the frame on the phone page
 
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><style>
-html,body{margin:0;height:100%;background:transparent;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+html,body{margin:0;height:100%;background:transparent;font:600 15px -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
 #f{position:relative;height:100%;border-radius:20px;overflow:hidden;background:#050607}
 canvas{position:absolute;inset:0;width:100%;height:100%}
 #tag{position:absolute;left:12px;bottom:12px;display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:999px;

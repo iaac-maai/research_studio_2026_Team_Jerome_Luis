@@ -77,8 +77,12 @@ def group_pieces(mask: np.ndarray, gap_px: float, min_extent_px: float) -> list[
 def combine(parts: list[CrackMeasurement]) -> CrackMeasurement:
     """One answer for the photo from each crack's own measurement: the widest point over all cracks (with that
     crack's uncertainty and pixels across), the main crack's length and shape, every crack kept for drawing."""
-    found = [p for p in parts if p.found]
+    found = [p for p in parts if p.found and not p.edge_line]  # D233: an edge of paint or plaster loss is no crack
     if not found:
+        edges = [p for p in parts if p.edge_line]
+        if edges:
+            from measure.crack import EDGE_LINE_FLAG
+            return CrackMeasurement(False, edge_line=True, flags=[EDGE_LINE_FLAG], n_cracks=0)
         return parts[0] if parts else CrackMeasurement(False, flags=["no crack found: width could not be measured"])
     if len(found) == 1:
         return replace(found[0], n_cracks=1, cracks=[found[0]])

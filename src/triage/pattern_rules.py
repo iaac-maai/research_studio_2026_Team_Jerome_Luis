@@ -16,6 +16,7 @@ MIN_STRAIGHTNESS = 0.6
 MAP_MIN_LOOPS = 2
 MAP_MAX_COHERENCE = 0.35
 MAP_MIN_BRANCH_RATIO = 1.8
+WALL_STRAIGHT_DEG = 30.0  # D234: a straight wall crack this close to vertical or horizontal is the matrix's M 1 row
 AXIS_TO_VERTICAL_DEG = {"column": 0.0, "beam": 90.0}  # walls and slabs have no axis
 WALLS = {"load_bearing_wall", "infill_wall", "partition_wall"}  # partition wall: D164
 
@@ -93,7 +94,12 @@ def suggest(shape: dict | None, element: str | None, *, at_joint: bool | None = 
         if DIAGONAL_DEG[0] <= a <= DIAGONAL_DEG[1]:
             return PatternSuggestion("diagonal_shear", True, 8, f"Diagonal crack in a wall ({a:.0f} degrees from "
                                                                 "vertical).")
-        return PatternSuggestion(None, False, 9, f"Crack in a wall at {a:.0f} degrees from vertical: no rule yet.", a)
+        if a <= WALL_STRAIGHT_DEG or a >= 90.0 - WALL_STRAIGHT_DEG:  # D234: the matrix v1.1's wall rows, M 1
+            way = "vertical" if a <= WALL_STRAIGHT_DEG else "horizontal"
+            return PatternSuggestion("flexural", True, 16, f"Straight {way} crack in a wall ({a:.0f} degrees from "
+                                                           "vertical): a thin vertical crack, or a gap along the frame.")
+        return PatternSuggestion(None, False, 9, f"Crack in a wall at {a:.0f} degrees from vertical: between straight "
+                                                 "and diagonal, an engineer reads it.", a)
     phi = abs(a - AXIS_TO_VERTICAL_DEG[element])  # angle between crack and element axis, 0 to 90
     band = _band(phi)
     if band is None:

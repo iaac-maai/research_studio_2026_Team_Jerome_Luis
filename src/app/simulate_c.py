@@ -11,8 +11,9 @@ The list is data/inbox_cases/population_c.json (local, never committed: it point
 buildings, rule 9): each case names a field pair (data/field/team/) and carries "place" (a real building's centre,
 its country and continent, from OpenStreetMap through src/mcp_osm/) and "building" (what the resident's drawing
 would hold: the outline, floors and neighbours from the map; the rest filled by the team, an assumption) and "knock"
-("hollow" or "solid": a made-up knock sound is sent with it, to show the engineer's page). Neither the
-place nor the filled answers change a level: the level is the photos' own.
+("hollow" or "solid": a made-up knock sound is sent with it, to show the engineer's page) and "answers" (what a
+resident would say: earthquake, changed, sticking, sounds, offset; filled by the team). D232: the building and the
+answers reach the rules as a phone's would; the place stays context only.
 """
 
 import argparse
@@ -74,7 +75,7 @@ def cases(spec: list[dict], field: Path = FIELD):
         yield (_open(hits[0]), _open(element) if element.exists() else None,
                {"card_placed": True, "kind": f"FIELD: DEMO C{i} at {p['city']}, {p['country']} (team photo with a bank "
                                              "card, place chosen by the team, local only)",
-                "demo": {"place": p, "building": c["building"]}},
+                "demo": {"place": p, "building": c["building"], "answers": c.get("answers") or {}}},
                {"knock.wav": knock_wav(c["knock"], i)} if c.get("knock") in ("hollow", "solid") else {})
 
 

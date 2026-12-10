@@ -74,13 +74,16 @@ def test_margins_are_unclear():
 def test_overrides_and_unknowns():
     assert suggest(shape(45), "beam", exposed_steel=True).pattern == "spalling_exposed_bar"
     assert suggest(shape(10), "beam", at_joint=True).pattern == "joint"
-    assert suggest(shape(10), "load_bearing_wall", at_joint=True).pattern is None  # joint only for column, beam
+    assert suggest(shape(10), "load_bearing_wall", at_joint=True).pattern != "joint"  # joint only for column, beam
     assert suggest(shape(45), None).pattern is None
     assert suggest(shape(45), "slab").pattern is None
     assert suggest(shape(45, straightness=0.4), "beam").pattern is None
     assert suggest(None, "beam").pattern is None
     assert suggest(shape(45), "infill_wall").pattern == "diagonal_shear"
-    assert suggest(shape(5), "infill_wall").pattern is None
+    assert suggest(shape(5), "infill_wall").pattern == "flexural"  # D234: straight vertical, the M 1 row
+    assert suggest(shape(80), "load_bearing_wall").pattern == "flexural"  # straight horizontal
+    assert suggest(shape(30), "infill_wall").pattern == "flexural"
+    assert suggest(shape(58), "infill_wall").pattern is None  # between straight and diagonal: an engineer reads it
     with pytest.raises(ValueError):
         suggest(shape(45), "roof")
 

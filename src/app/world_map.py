@@ -38,12 +38,12 @@ CSS = """
 .slmap-root .slmap { position: absolute; inset: 0; }
 .slmap-root .slworld { position: absolute; left: 12px; top: 12px; z-index: 3; padding: 7px 12px; border-radius: 3px;
   background: #111418; color: #eef1f5; border: 1px solid rgba(255,255,255,.2); cursor: pointer;
-  font: 600 12px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .05em; text-transform: uppercase; }
+  font: 600 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
 .slmap-root .slworld:hover { border-color: #22d3ee; }
 .slmap-root .slproj { position: absolute; right: 12px; bottom: 12px; z-index: 3; display: flex; border-radius: 3px;
   overflow: hidden; border: 1px solid rgba(255,255,255,.2); background: #111418; }
 .slmap-root .slproj button { padding: 7px 11px; border: 0; background: transparent; color: #9aa4b1; cursor: pointer;
-  font: 600 12px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .05em; }
+  font: 600 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; letter-spacing: .05em; }
 .slmap-root .slproj button[aria-pressed="true"] { background: #22d3ee; color: #061015; }
 .slmap-root .pt { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; cursor: pointer;
   box-shadow: 0 0 0 3px rgba(0,0,0,.35), 0 0 10px currentColor; }
@@ -53,7 +53,7 @@ CSS = """
 @media (prefers-reduced-motion: reduce) { .slmap-root .pt::after { animation: none; } }
 .slmap-root .pt:hover { outline: 2px solid rgba(255,255,255,.6); outline-offset: 2px; }
 .slmap-root .maplibregl-popup-content { background: #111418; color: #eef1f5; border-radius: 8px; padding: 8px 10px;
-  font: 12px/1.45 -apple-system, "Segoe UI", sans-serif; border: 1px solid rgba(255,255,255,.15); }
+  font: 12px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif; border: 1px solid rgba(255,255,255,.15); }
 .slmap-root .maplibregl-popup-tip { display: none; }
 .slmap-root .maplibregl-ctrl-attrib { background: rgba(0,0,0,.55) !important; color: #9aa4b1; }
 .slmap-root .maplibregl-ctrl-attrib a { color: #22d3ee; }

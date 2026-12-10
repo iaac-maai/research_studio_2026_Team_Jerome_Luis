@@ -7,7 +7,7 @@ const MAX_FLOORS = 30, MAX_UNDER = 6;
 // the app's own font and colours (theme.py): the --gh- values follow the page, so light and dark both fit
 const CSS = `
 .bb{--fg:var(--gh-fg,#eef1f5);--mut:var(--gh-muted,#9aa3af);--bd:var(--gh-border-strong,rgba(255,255,255,.2));--ac:var(--gh-accent,#22d3ee);--on:#04222a;--tile:#1f242c;--pic:#161d26;
-font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;color:var(--fg);background:var(--gh-canvas,rgba(24,28,34,.84));border:1px solid rgba(255,255,255,.08);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3);-webkit-user-select:none;user-select:none}
+font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;color:var(--fg);background:var(--gh-canvas,rgba(24,28,34,.84));border:1px solid rgba(255,255,255,.08);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3);-webkit-user-select:none;user-select:none}
 .bb.lite{--on:#fff;--tile:#fff;--pic:#eaf1f6;border-color:rgba(255,255,255,.75)}
 .bb *{box-sizing:border-box}
 .bb .stage{display:grid;grid-template-columns:1.25fr 1fr;border-bottom:1px solid var(--bd);background:var(--pic)}
@@ -58,7 +58,7 @@ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Noto Sans
 .bb button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 @media (max-width:360px){.bb .pane{height:210px}.bb h2{font-size:21px}}
 /* D170: after sui.io: square boxes, thin rules, a numbered head in mono, line drawings on the page's own ground */
-.bb{--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;--tile:#0b0d11;--pic:#0b0d11;background:#07080b;border:1px solid rgba(255,255,255,.16);border-radius:4px;box-shadow:none}
+.bb{--mono:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;--tile:#0b0d11;--pic:#0b0d11;background:#07080b;border:1px solid rgba(255,255,255,.16);border-radius:4px;box-shadow:none}
 .bb.lite{--tile:#fbfcfd;--pic:#fbfcfd;--fg:var(--gh-fg,#14181d);--mut:var(--gh-muted,#5b6573);--bd:rgba(20,24,30,.18);background:#fff;border-color:rgba(20,24,30,.18)}
 .bb .stage{background:var(--pic)}
 .bb .chap{gap:4px}
@@ -409,7 +409,7 @@ function facade(S, mode) {
   // D174: an architect's elevation: walls and slabs in line, openings with sills, the earth in section hatch, a level
   // mark at each slab (3 m a floor: the drawing only, not a measurement). Each floor is still one big button.
   const n = S.floors, u = S.under, plus = mode === 'floors' || mode === 'level', rowH = n + u > 12 ? 30 : 38, W = 320, X = 92, BW = 168, pad = 10;
-  const rows = n + u + (plus ? 2 : 0), gy = pad + (n + (plus ? 1 : 0)) * rowH, Hh = pad + rows * rowH + 12, mono = 'font-family="SF Mono,ui-monospace,Menlo,monospace"';
+  const rows = n + u + (plus ? 2 : 0), gy = pad + (n + (plus ? 1 : 0)) * rowH, Hh = pad + rows * rowH + 12, mono = 'font-family="Segoe UI,Helvetica,Arial,sans-serif"';
   let o = `<rect x="0" y="0" width="${W}" height="${Hh}" fill="${K.sky}" stroke="none"/>`;
   // the earth, in section: light ground and a 45 degree hatch, cut around the floors underground
   o += `<rect x="0" y="${gy}" width="${W}" height="${Hh - gy}" fill="${K.soil}" fill-opacity=".18" stroke="none"/>`;
@@ -600,6 +600,7 @@ function make(root) {
         else if (k === 'type') { typing = true; show(); }
         else {
           if (!navigator.geolocation) { msg = 'This phone does not give its place here.'; show(); return; }
+          if (!window.isSecureContext) { msg = 'This link cannot ask for your place (it is not https). Write the address, or skip.'; show(); return; }
           busy = true; msg = 'Asking the phone…'; show();
           navigator.geolocation.getCurrentPosition((p) => { S.lat = p.coords.latitude; S.lon = p.coords.longitude; S.from = 'phone'; S.acc = Math.round(p.coords.accuracy); ask('near', {lat: S.lat, lon: S.lon}); },
             (e) => { busy = false; msg = e.code === 1 ? 'The phone did not allow it. Write the address, or skip.' : 'The phone did not find its place. Write the address, or skip.'; show(); }, {enableHighAccuracy: true, timeout: 15000});

@@ -24,6 +24,11 @@ BANDS = ((0, 3, "Category 1"), (4, 5, "Category 2"), (6, None, "Category 3"))  #
 U = "Expert needed"
 RISK_WORDS = {"Category 1": "Low", "Category 2": "Medium", "Category 3": "High"}
 CONTEXT_CAP = 2
+# D235 (Jerome): missing paint or plaster with no crack is not critical: advice and a new photo, never Category 3.
+# After the red flags and exposed steel, which still give Category 3. Category 2, not 1: the photo cannot tell paint
+# or plaster from the concrete under it, so a new photo follows (rule 3: Category 1 is earned).
+FINISH_LOSS_REASON = ("No crack: only missing paint or plaster. Advice and a new photo in a month; an engineer raises "
+                      "it if the wall under it is damaged.")
 
 # ---- E: element importance (question C1, here the element model on photo 2) ----------------------------------------
 E_POINTS = {"column": 3, "load_bearing_wall": 3, "beam": 2, "slab": 2, "infill_wall": 1, "partition_wall": 1}
@@ -328,6 +333,18 @@ def _case(e: int, m: int, s: int, c: int, now: bool, red_ok: bool, corrosion: bo
     return cat
 
 
+def level_of(e: int, m: int, s: int, c: int) -> str:
+    """D231: the category of one set of points, as the engineer sets them in the matrix: the bands and the same
+    overrides as the app's full score (E 3 and M 3 is Category 3, E 3 and S 1 or more at least Category 2, E 0 at most
+    Category 1). No gate and no estimate: the engineer has looked."""
+    return _case(e, m, s, c, False, True, False)
+
+
+def overridden(e: int, m: int, s: int, c: int) -> bool:
+    """D231: True when an override, not the total's band, gave the category."""
+    return level_of(e, m, s, c) != category(e + m + s + c)
+
+
 def _both(e: Range, m: Range, s: Range, c: Range, now: bool, corrosion: bool) -> tuple[str, str]:
     best = _case(e.lo, m.lo, s.lo, c.lo, now, e.lo == 3 and (s.lo >= 2 or m.lo == 3), corrosion)
     worst = _case(e.hi, m.hi, s.hi, c.hi, now, e.hi == 3 and (s.hi >= 2 or m.hi == 3), corrosion)
@@ -338,7 +355,8 @@ def assess(pattern: str | None, element: str | None, width_mm: float | None, con
            image_ok: bool, *, width_uncertainty_mm: float = 0.0, width_estimated: bool = False,
            material_confidence: float = 1.0, exposed_steel: bool = False, spalling: bool = False,
            rust_stain: bool = False, growing: bool = False, red_flags: tuple[str, ...] = (),
-           answers: dict | None = None, seismic: dict | None = None, wall_from_model: bool = True) -> ScoreResult:
+           answers: dict | None = None, seismic: dict | None = None, wall_from_model: bool = True,
+           finish_loss_only: bool = False) -> ScoreResult:
     """The category from E + M + S + C (matrix v1.1), after the gates. answers: the resident's answers, with the
     drawing's facts under "building" (app/builder.py). seismic: the place's earthquake context (D215)."""
     a = answers or {}
@@ -351,6 +369,9 @@ def assess(pattern: str | None, element: str | None, width_mm: float | None, con
     if exposed_steel is True:  # D112: S = 3 and bars visible; kept as its own rule, never lower
         return _result("Category 3", STEEL_REASON, now="Category 3", quake="Category 3",
                        why_now="Exposed steel.", why_quake="Exposed steel.")
+    if finish_loss_only:  # D235: no crack, only the edges of missing paint or plaster: never Category 3
+        return _result("Category 2", FINISH_LOSS_REASON, now="Category 2", quake="Category 2",
+                       why_now="Missing paint or plaster, no crack.", why_quake="Missing paint or plaster, no crack.")
     if not _valid(material_confidence) or not MATERIAL_THRESHOLD <= material_confidence <= 1:
         return _result(U, "Material unclear from the photo: an engineer decides.")
     if element not in E_POINTS:
@@ -376,7 +397,9 @@ def assess(pattern: str | None, element: str | None, width_mm: float | None, con
     total = e + m + s + c_full
     score = {"version": VERSION, "E": [e.lo, e.hi], "M": [m.lo, m.hi], "S": [s.lo, s.hi], "C": [c_full.lo, c_full.hi],
              "C_change": [ch.lo, ch.hi], "C_context": [ctx_full.lo, ctx_full.hi], "total": [total.lo, total.hi],
-             "best": best, "worst": worst, "S_estimated": s_estimated, "element": element_words}
+             "best": best, "worst": worst, "S_estimated": s_estimated, "element": element_words,
+             "materials": list(materials), "width_upper_mm": round(upper, 3) if upper is not None else None,
+             "spalling": bool(spalling), "offset": a.get("offset"), "raised_by": ch_why + ctx_why}  # D231: the proof
     level = best if best == worst else U
     now = now_b if now_b == now_w else None
     # D220: a width not measured is scored as the matrix says (S = 1, no card) or from a door (D116), and always marked

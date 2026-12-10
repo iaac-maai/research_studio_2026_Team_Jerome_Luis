@@ -326,6 +326,8 @@ STEEL_NOTE = ("Exposed steel on the photo (SAM 3.1): Category 3 with the element
               "like; the traced lines may follow the steel, so their widths are not used.")
 
 
+EDGE_ONLY = ("The lines found are the edges of a patch where paint or plaster came off, not a crack: no width is read. "
+             "An engineer looks whether it is only paint or a piece of the wall (D233).")
 SPALL_NOTE = ("Spalling on the photo (SAM 3.1): a piece of plaster or concrete has broken away. The crack is not "
               "traced or measured inside it; an engineer should look.")
 SPALL_ONLY = ("Spalling on the photo (SAM 3.1): a piece of plaster or concrete has broken away, and the line the crack "
@@ -345,6 +347,45 @@ def _check_spalling(full: Image.Image, prob: np.ndarray, d: Decision, card) -> l
         return spalling_sam.find(full, crack, exclude)
     except Exception:  # noqa: BLE001
         return None
+
+
+EIGHT_CONN = np.ones((3, 3), dtype=bool)
+EDGE_PATCH_LABEL = "Missing paint or plaster (its edge, unverified)"
+EDGE_MIN_SHARE = 0.01  # D236: of the photo: smaller patches are not shown (illustrative)
+EDGE_CLOSE_SHARE = 0.04  # D236: of the photo's long side: gaps this small in an edge line are closed to find the patch
+EDGE_BAND_SHARE = 0.006  # D236: an edge that does not close is shown as a band this wide on each side
+
+
+def edge_patches(edge_lines: list) -> list:
+    """D236: the edges of paint or plaster loss (D233) as outlines to draw dotted, like a spall. All edges together,
+    their gaps closed: an edge that closes (or nearly) shows the patch inside it, one that does not a band along it.
+    Only patches of at least EDGE_MIN_SHARE of the photo are shown; small bits (a finger's edge, a speck) are not.
+    Shown only, unverified."""
+    import cv2
+    lines = np.logical_or.reduce(edge_lines)
+    h, w = lines.shape
+    side = max(h, w)
+    closed = ndimage.binary_fill_holes(ndimage.binary_closing(
+        np.pad(lines, 1), structure=EIGHT_CONN, iterations=max(2, round(EDGE_CLOSE_SHARE * side))))[1:-1, 1:-1]
+    band = ndimage.binary_dilation(lines, iterations=max(2, round(EDGE_BAND_SHARE * side)))
+    labels, n = ndimage.label(closed | band)
+    out = []
+    for k in range(1, n + 1):
+        area = labels == k
+        if area.mean() < EDGE_MIN_SHARE:
+            continue
+        cs, _ = cv2.findContours(area.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        if not cs:
+            continue
+        c = cv2.approxPolyDP(max(cs, key=cv2.contourArea), 3.0, True).reshape(-1, 2)
+        if len(c) < 3:
+            continue
+        ys, xs = np.nonzero(area)
+        out.append({"kind": "spalling", "label": EDGE_PATCH_LABEL, "share": round(float(area.mean()), 4),
+                    "centre": [round(float(xs.mean()) / w, 5), round(float(ys.mean()) / h, 5)],
+                    "outline": [[round(float(x) / w, 5), round(float(y) / h, 5)] for x, y in c],
+                    "score": None, "delta_e": None, "elongation": None, "darker": None, "edge": True})
+    return out
 
 
 def _spall_mask(spall: list, w: int, h: int) -> np.ndarray:
@@ -596,6 +637,7 @@ def run_measured(photo: Image.Image, model, device: str = "cpu", scene_model=Non
         return r
 
     r = MeasuredResult(d.statement, line, d.confidence, work, d, card)
+    edge_only = False  # D233: every line found is the edge of a patch of paint or plaster loss
     traced_line = None  # the full-size line the cracks are traced from (D111: the red layer shows exactly it)
     r.scene = scene
     r.exposed_steel = steel
@@ -625,18 +667,27 @@ def run_measured(photo: Image.Image, model, device: str = "cpu", scene_model=Non
         # Every crack in the photo, not only the longest (D88): each is measured this way, and the level takes the
         # widest point over all of them (src/measure/cracks.py).
         found_edges = segment(grey, None, exclude, BACKGROUND_PX, None)
-        from_area = []
+        from_area, edge_lines = [], []
 
         def one(line_mask):
             along = measure(grey, line_mask, scale.to_mm, scale.rel_uncertainty, centre)
             edges = found_edges & ndimage.binary_dilation(line_mask, iterations=UNET_GROW)
             wide = measure(grey, edges, scale.to_mm, scale.rel_uncertainty, centre)
+            if wide.edge_line or along.edge_line:  # D233: the edge of a patch of paint or plaster loss, not a crack
+                edge_lines.append(line_mask)
+                return replace(along, edge_line=True, width_max_mm=None)
             if along.found and wide.found and wide.width_max_mm is not None:
                 return replace(wide, **{k: getattr(along, k) for k in LINE_FIELDS})
             from_area.append(along.found)
             return along
 
         r.crack = cracks_mod.measure_all(unet, one)
+        if edge_lines:  # D233: edges of paint or plaster loss are neither drawn nor counted as cracks
+            traced_line = unet & ~np.logical_or.reduce(edge_lines)
+            spall = (spall or []) + edge_patches(edge_lines)  # D236: shown as missing paint or plaster, dotted
+            if not r.crack.found:
+                r.statement, r.measure_note, edge_only = UNSURE, EDGE_ONLY, True
+                r.finish_loss_only = True  # D235: no crack, only missing paint or plaster: Category 2 at most
         if any(from_area):
             r.warnings.append("Width from the U-Net's crack area, which is wider than the crack: the width may "
                               "be too large.")
@@ -652,14 +703,16 @@ def run_measured(photo: Image.Image, model, device: str = "cpu", scene_model=Non
     elif d.statement == NO_CRACK and not seen_steel and not spall_only:
         r.measure_note = "Bank card found; there is no crack to measure."
 
-    if d.statement in (CRACK, UNSURE):
+    if d.statement in (CRACK, UNSURE) and not edge_only:
         found = r.crack is not None and r.crack.found
         m = None if found else pixel_line(full, prob, d.mask, cut)  # a tilted card spoils the mm, not the crack's place
         r.photo, r.pixel_crack = full, m
         traced = r.crack if found else m
         _keep_for_link(r, full, r.crack.main_path_px if found else (None if m is None else m.main_path_px), d.mask,
                        paths=None if traced is None else traced.branch_paths_px)
-    if r.measured:
+    if edge_only:
+        line = EDGE_ONLY
+    elif r.measured:
         c = r.crack
         line = (f"{d.reason} Confidence {d.confidence:.0%}. Widest {c.width_max_mm:.2f} ± "
                 f"{c.width_uncertainty_mm:.2f} mm, length {c.length_main_mm:.0f} mm (bank card).")
@@ -1315,7 +1368,8 @@ def level_for(result: MeasuredResult, element: str | None, position: str, patter
                         growing=(result.growth or {}).get("grown") is True,  # D103: grown beyond the error
                         red_flags=flags,  # D216; a sagging beam or ceiling after the photo is D2
                         answers=a, seismic=seismic_of(result) if hasattr(result, "place") else None,
-                        wall_from_model=model_wall)
+                        wall_from_model=model_wall,
+                        finish_loss_only=bool(getattr(result, "finish_loss_only", False)))  # D235
 
 
 def answer_signs(answers: dict | None) -> tuple[str, ...]:
@@ -1404,6 +1458,7 @@ def auto_triage(result: MeasuredResult, wall: Wall | None = None) -> LevelResult
                      "mode": MODES.get(pattern) if pattern else None,  # D167
                      "score": level.score,  # D219: E, M, S, C, best and worst
                      "estimated": getattr(level, "estimated", False),  # D220: the width, so S, is estimated
+                     "raised_by": list(getattr(level, "raised_by", []) or []),  # D231: what raised C, for the matrix
                      "risks": level.risks()}  # D219: risk now without the hazard, the next earthquake the full score
     if wall is not None and result.wall_number is not None:
         wall.update(result.wall_number, result.to_dict())

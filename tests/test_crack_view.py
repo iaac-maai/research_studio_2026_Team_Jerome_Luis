@@ -158,3 +158,36 @@ def test_the_width_chart_holds_every_crack():
     spark = PAGE[PAGE.index("function spark()"):PAGE.index("function scalebar()")]
     assert "CR.forEach" in lanes and "live(ci)" in lanes and "cr.paths" in lanes
     assert 'class="lane' in spark and "openLens(q.p[0], q.p[1], null)" in spark and "C.line" not in spark
+
+
+def test_the_engineer_removes_by_tapping_and_drawn_spalling_is_dashed_with_its_label(monkeypatch, tmp_path):
+    """D229: a tap takes a crack or a detected spalling away, "Remove all cracks", drawn spalling dashed and labelled
+    beside it; the removed spalls travel with the corrections."""
+    import io
+
+    from PIL import Image
+
+    from app import crack_view
+    from app.result_blocks import save_entry_corrections
+    from app.core import Wall
+    buf = io.BytesIO()
+    Image.new("RGB", (40, 30)).save(buf, "JPEG")
+    h = crack_view.viewer_html(buf.getvalue(), None, None, engineer=True)
+    for words in ("Remove all cracks", "Bring all back", "Tap a crack or a spalling to remove it", "Spalling (added)",
+                  "removed_spalling", "function dfAt"):
+        assert words in h
+    monkeypatch.setattr("app.result_blocks.CORRECTIONS_DIR", tmp_path)  # never into data/
+    wall = Wall()
+    n = wall.add("Crack found", Image.new("RGB", (40, 30)), {"statement": "Crack found"})
+    e = save_entry_corrections(wall.get(n), {"removed": [0, 2], "removed_spalling": [1], "added": []}, wall)
+    assert e["removed"] == [0, 2] and e["removed_spalling"] == [1]
+
+
+def test_only_test_cases_and_the_team_demo_photos_may_train():
+    """D229: the team's own demo photos may train the models; a resident's photo never (rule 9)."""
+    from types import SimpleNamespace
+
+    from app.result_blocks import may_train
+    assert may_train(SimpleNamespace(stats={"test": True}, demo=None))
+    assert may_train(SimpleNamespace(stats={}, demo={"city": "Naples"}))
+    assert not may_train(SimpleNamespace(stats={}, demo=None))

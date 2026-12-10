@@ -60,8 +60,7 @@ footer, .stApp footer, [data-testid="stFooter"], [class*="viewerBadge"], a[href*
                 border-radius: 24px; box-shadow: 0 0 80px rgba(34, 211, 238, 0.25); }  /* a QR scans on white */
 /* wall: one tab per risk level with its counter, a glowing cyan line under the opened one */
 .stApp .st-key-gh-tabs { gap: 8px; border-bottom: 1px solid var(--gh-border); margin-bottom: 16px; }
-.stApp .st-key-sl-views { justify-content: center; margin: 4px 0 14px; }  /* D227: To review, Confirmed */
-.stApp .st-key-sl-views .stButton button { border-radius: 999px; padding: 4px 18px; }
+.stApp .st-key-sl-views { justify-content: center; }  /* D227: To review, Confirmed; their look in theme.py */
 .stApp .sl-confirmed { border: 1px solid var(--gh-border); border-left: 4px solid var(--c, #8b949e); border-radius: 8px;
   padding: 10px 14px; margin: 6px 0 10px; display: flex; flex-direction: column; gap: 4px; }
 .stApp .sl-conf-level { font-weight: 700; font-size: 16px; }
@@ -70,14 +69,15 @@ footer, .stApp footer, [data-testid="stFooter"], [class*="viewerBadge"], a[href*
     background: transparent !important; border: none !important; border-bottom: 2px solid transparent !important;
     border-radius: 0 !important; box-shadow: none !important; min-height: 52px; padding: 0 12px; margin-bottom: -1px;
     color: var(--gh-muted) !important; backdrop-filter: none !important; }
-.stApp .st-key-gh-tabs .stButton button p { font-size: 15px; color: var(--gh-muted) !important; transition: color .18s ease; }
-.stApp .st-key-gh-tabs .stButton button:hover p { color: var(--gh-fg) !important; }
-.stApp .st-key-gh-tabs .stButton button:hover { border-bottom-color: var(--gh-border) !important; }
+.stApp .st-key-gh-tabs .stButton button p { font-size: 15px; font-weight: 700 !important; color: var(--gh-muted) !important; transition: color .18s ease; }
+.stApp .st-key-gh-tabs .stButton button:hover p, .stApp .st-key-gh-tabs .stButton button:hover p * { color: #2f81f7 !important; }  /* as the view buttons */
+.stApp .st-key-gh-tabs .stButton button:hover { border-bottom-color: var(--gh-border) !important;
+    background: transparent !important; box-shadow: none !important; transform: none !important; }
 .stApp .st-key-gh-tabs .stButton button[kind="primary"],
 .stApp .st-key-gh-tabs [data-testid="stBaseButton-primary"] { border-bottom-color: var(--gh-tab) !important;
     box-shadow: 0 10px 18px -12px rgba(34, 211, 238, 0.9) !important; }
 .stApp .st-key-gh-tabs .stButton button[kind="primary"] p,
-.stApp .st-key-gh-tabs [data-testid="stBaseButton-primary"] p { font-weight: 600; color: var(--gh-fg) !important; }
+.stApp .st-key-gh-tabs [data-testid="stBaseButton-primary"] p { font-weight: 700; color: var(--gh-fg) !important; }
 .stApp .st-key-gh-tabs button code { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px;
     font-family: """ + MONO + """ !important; font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; color: var(--gh-fg) !important;
     background: rgba(255, 255, 255, 0.08) !important; border-radius: 2em; }
@@ -85,17 +85,38 @@ footer, .stApp footer, [data-testid="stFooter"], [class*="viewerBadge"], a[href*
 .stApp .st-key-gh-tab-Expert-needed .stButton button p::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; background: #b180d7; box-shadow: 0 0 8px #b180d7; vertical-align: 1px; }
 .stApp .st-key-gh-tab-Category-2 .stButton button p::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; background: #e5a50a; box-shadow: 0 0 8px #e5a50a; vertical-align: 1px; }
 .stApp .st-key-gh-tab-Category-1 .stButton button p::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; background: #86c5ff; box-shadow: 0 0 8px #86c5ff; vertical-align: 1px; }
-/* D155: the status strip, the technical line, larger tabs with each level's sign */
-.stApp .kpi { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0 0 22px; }
-.stApp .kpi-cell { position: relative; padding: 14px 16px 12px; border-radius: 14px; background: var(--gh-canvas);
-    border: 1px solid var(--gh-border); overflow: hidden; }
-.stApp .kpi-cell::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--k, var(--gh-border-strong)); }
-.stApp .kpi-cell b { display: block; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 32px; font-weight: 700;
-    line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--k, var(--gh-fg)); }
-.stApp .kpi-cell span { display: block; font-size: 14px; font-weight: 600; color: var(--gh-fg); margin-top: 6px; }
-.stApp .kpi-cell small { display: block; font-size: 12px; color: var(--gh-muted); margin-top: 2px; }
-@media (max-width: 900px) { .stApp .kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.stApp .wo-tech { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0 0 8px; font-family: ui-monospace, "SF Mono", Menlo, monospace;
+/* D155, D230: the cases at a glance, one quiet line under the map; no boxes, so nothing looks like a button */
+.stApp .kpi { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 4px 22px; margin: 2px 0 18px; font-size: 12.5px; }
+.stApp .kpi-cell { position: relative; display: inline-flex; align-items: baseline; gap: 6px; color: var(--gh-muted);
+    cursor: default; transition: opacity .18s ease; }
+.stApp .kpi-cell b { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 700;
+    font-variant-numeric: tabular-nums; color: var(--k, var(--gh-fg)); }
+.stApp .kpi-cell span { color: var(--gh-fg); }
+.stApp .kpi-cell small { display: none; }
+/* on hover: the cases in it */
+.stApp .kpi-pop { display: none; position: absolute; top: calc(100% + 6px); left: 0;
+    z-index: 30; min-width: 220px; max-width: 360px; max-height: 260px; overflow: auto; padding: 8px 10px;
+    border-radius: 10px; background: var(--gh-canvas); border: 1px solid var(--gh-border);
+    box-shadow: 0 8px 24px rgba(0,0,0,.18); font-size: 12px; color: var(--gh-fg); white-space: normal; }
+.stApp .kpi-pop i { display: block; font-style: normal; color: var(--gh-muted); margin-bottom: 4px; }
+.stApp .kpi-pop em { display: block; font-style: normal; padding: 2px 0; }
+.stApp .kpi-pop em::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    margin-right: 6px; background: var(--c, var(--gh-muted)); }
+.stApp .kpi-cell:hover .kpi-pop { display: block; }
+/* D231: the risk matrix while the pointer rests on a case; under the card or the row, over what follows */
+.stApp [class*="st-key-card-"] [data-testid="stElementContainer"]:has(.mx-pop) { position: absolute !important; left: 0;
+    top: calc(100% - 6px); height: 0; z-index: 60; pointer-events: none; margin: 0; }
+/* on a row: at the row's right end, rising up from it, so the rows below stay readable */
+.stApp [class*="st-key-card-"]:has(.wo-row) [data-testid="stElementContainer"]:has(.mx-pop) { left: auto !important;
+    right: 8px; top: auto !important; bottom: 8px; width: max-content !important; max-width: none !important;
+    height: auto !important; overflow: visible !important; }
+.stApp [class*="st-key-card-"]:has(.wo-row) [data-testid="stElementContainer"]:has(.mx-pop) * { overflow: visible; }
+.stApp .mx-pop { display: none; filter: drop-shadow(0 12px 28px rgba(0,0,0,.22)); }
+.stApp [class*="st-key-card-"]:hover .mx-pop { display: block; animation: mx-in .18s ease .25s both; }
+@keyframes mx-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.stApp .app-said { font-size: 11.5px; font-weight: 400; color: var(--gh-muted); margin-left: 8px; }
+.stApp .app-said.big { display: block; margin: -4px 0 8px; font-size: 13px; }
+.stApp .wo-tech { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0 0 8px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
     font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .stApp .wo-tech span { padding: 2px 8px; border-radius: 6px; background: var(--gh-subtle); border: 1px solid var(--gh-border); color: var(--gh-fg); }
 .stApp .wo-tech sub { font-size: 0.75em; }
@@ -107,10 +128,6 @@ footer, .stApp footer, [data-testid="stFooter"], [class*="viewerBadge"], a[href*
 .stApp .st-key-gh-tab-Expert-needed .stButton button p::before { content: "?" !important; color: #b180d7; font-weight: 800; }
 .stApp .st-key-gh-tab-Category-2 .stButton button p::before { content: "◆" !important; color: #e5a50a; }
 .stApp .st-key-gh-tab-Category-1 .stButton button p::before { content: "●" !important; color: #86c5ff; }
-.stApp .map-legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: -2px 0 12px; font-size: 15.5px; font-weight: 700; color: var(--gh-fg); }
-.stApp .map-legend span { display: inline-flex; align-items: center; gap: 7px; }
-.stApp .map-legend i { font-style: normal; font-weight: 800; font-size: 1.05em; color: var(--c); }
-.stApp .map-legend b { color: var(--gh-fg); font-weight: 800; }
 /* Category 3 by waiting time (review 28 Nov), a work-order list for a wide screen */
 .stApp .wo-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 4px 0 18px; }
 .stApp .wo-stat { position: relative; padding: 16px 18px; border-radius: 14px; background: var(--gh-canvas);
@@ -128,7 +145,7 @@ footer, .stApp footer, [data-testid="stFooter"], [class*="viewerBadge"], a[href*
     border-left: 4px solid var(--band); margin: 0 0 10px; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
 .stApp [class*="st-key-card-"]:hover .wo-row { transform: translateY(-2px); border-color: var(--band); box-shadow: 0 12px 28px rgba(0,0,0,.3); }
 .stApp .wo-row img { width: 120px; height: 84px; object-fit: cover; border-radius: 10px; display: block; }
-.stApp .wo-id { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; color: var(--gh-muted); display: flex; gap: 6px; align-items: center; }
+.stApp .wo-id { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; font-size: 12px; color: var(--gh-muted); display: flex; gap: 6px; align-items: center; }
 .stApp .wo-title { font-size: 17px; font-weight: 700; color: var(--gh-fg); margin: 2px 0 6px; }
 .stApp .wo-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
 .stApp .wo-pills .pill { font-size: 12px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--gh-border-strong); color: var(--gh-fg);
@@ -148,8 +165,6 @@ footer, .stApp footer, [data-testid="stFooter"], [class*="viewerBadge"], a[href*
 @media (max-width: 900px) { .stApp .wo-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stApp .wo-row { grid-template-columns: 90px minmax(0, 1fr); } .stApp .wo-age { grid-column: span 2; text-align: left; }
   .stApp .wo-row img { width: 90px; height: 70px; } }
-.stApp p.tab-desc { margin: -4px 12px 18px !important; font-size: 12.5px !important; line-height: 1.4 !important;
-                    color: var(--gh-muted) !important; white-space: nowrap; }
 .stApp [class*="st-key-gh-tab-"] { gap: 0 !important; min-width: 250px; flex: 0 1 auto !important; }
 /* wall: each shared result is a card; a see-through button over it opens the result over the wall (D77) */
 .stApp .st-key-gh-cards { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
@@ -284,14 +299,14 @@ DETAIL_STYLE = """<style>
 .block-container { max-width: 100% !important; padding: 2rem clamp(16px, 3vw, 48px) 2rem !important; }
 .stApp a.d-back { font-size: 14px; }
 .stApp .d-title { font-size: 34px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; color: var(--gh-fg); margin: 8px 0; }
-.stApp .d-num { color: var(--gh-muted); font-weight: 400; margin-left: 10px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.7em; }
+.stApp .d-num { color: var(--gh-muted); font-weight: 400; margin-left: 10px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; font-size: 0.7em; }
 .stApp .d-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding-bottom: 16px; margin-bottom: 24px;
                  border-bottom: 1px solid var(--gh-border); }
 .stApp .d-meta p { margin: 0; color: var(--gh-muted); }
 .stApp .d-hero { border-bottom: 1px solid var(--gh-border); padding-bottom: 16px; margin-bottom: 16px; }
 .stApp .d-hero .d-val { font-size: 48px; letter-spacing: -0.03em; color: #ffffff; }
 .stApp .d-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin-bottom: 16px; }
-.stApp .d-lab { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gh-muted); }
+.stApp .d-lab { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gh-muted); }
 .stApp .d-val { font-size: 26px; font-weight: 600; color: var(--gh-fg); line-height: 1.25; font-variant-numeric: tabular-nums; }
 .stApp .d-unit { font-size: 0.6em; font-weight: 400; color: var(--gh-muted); margin-left: 2px; }
 .stApp .d-sub { font-size: 12px; color: var(--gh-muted); }
@@ -312,7 +327,7 @@ DETAIL_STYLE = """<style>
     background: var(--sl-win-bg, #000); }
 .stApp .st-key-sl-window .stTabs, .stApp .st-key-sl-window [data-baseweb="tabs"] { overflow: visible !important; }
 .stApp .sl-heat .d-views img { width: 100%; height: auto; max-height: none; object-fit: contain; display: block; }
-.stApp .gh-h { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.14em;
+.stApp .gh-h { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em;
                text-transform: uppercase; color: var(--gh-accent); margin: 32px 0 10px; padding-bottom: 8px;
                border-bottom: 1px solid var(--gh-border); }
 @media (max-width: 800px) { .stApp .d-title { font-size: 24px; } .stApp .d-hero .d-val { font-size: 32px; } }
@@ -411,7 +426,7 @@ def case_tabs(entry, number: int) -> None:
     mine = "Your reading ✓" if _rated(entry) else "Your reading"
     heat = _views_html(entry) + _steps_html(entry)  # D195: shown large, in their own tab, never folded away
     names = ((["Building"] if getattr(entry, "building", None) else []) + ["Crack"] + (["Heatmaps"] if heat else [])
-             + [mine])
+             + ["Risk matrix", mine])  # D231
     tabs = dict(zip(names, st.tabs(names)))
     if "Heatmaps" in tabs:
         with tabs["Heatmaps"]:
@@ -427,8 +442,55 @@ def case_tabs(entry, number: int) -> None:
         st.markdown(_window_html(entry), unsafe_allow_html=True)
         with st.expander("Crack types and how they fail"):  # D167, this case's type first
             st.markdown(gallery_html((entry.stats.get("triage") or {}).get("pattern")), unsafe_allow_html=True)
+    with tabs["Risk matrix"]:
+        matrix_tab(entry)
     with tabs[mine]:
         reading_form(entry)
+
+
+def matrix_tab(entry) -> None:
+    """D231: the matrix the app used, as a picture, and the engineer's own points. Changing one point makes his
+    level, by the written rule (triage.score.level_of), the case's main level; the app's stays beside it."""
+    from app import matrix_edit, matrix_view
+    t = entry.stats.get("triage") or {}
+    sc, case, n = t.get("score") or {}, _case_of(entry), entry.number
+    row = _matrix_edits().get(case)
+    keys = {k: f"mx_{k}_{n}" for k in matrix_edit.KEYS}
+
+    def app_value(k):
+        r = sc.get(k)
+        return r[1] if r else None  # a range starts at its worst
+
+    def changed():
+        pts = {k: st.session_state.get(keys[k]) for k in matrix_edit.KEYS}
+        if any(v is None for v in pts.values()):
+            return
+        same = all(sc.get(k) and sc[k][0] == sc[k][1] == pts[k] for k in matrix_edit.KEYS)
+        if same:
+            matrix_edit.undo(case, n)
+        else:
+            matrix_edit.save(case, n, pts, t.get("level"))
+        st.session_state.pop("_matrix_now", None)
+
+    def back():
+        matrix_edit.undo(case, n)
+        st.session_state.pop("_matrix_now", None)
+        for k in keys.values():
+            st.session_state.pop(k, None)
+
+    pts = row["points"] if row else None
+    picture = st.empty()
+    with st.container(key=f"mx-edit-{n}", horizontal=True, gap="medium"):
+        for k, name in matrix_view.PARTS:
+            if keys[k] not in st.session_state:
+                st.session_state[keys[k]] = pts[k] if pts else app_value(k)
+            st.segmented_control(f"{k} · {name}", list(matrix_edit.SCALE[k]), key=keys[k], on_change=changed,
+                                 format_func=lambda v, k=k: f"+{v}" if k == "C" and v > 0 else str(v))
+    row = _matrix_edits().get(case)
+    picture.markdown(matrix_view.html(entry.stats, row["points"] if row else None, with_css=False),
+                     unsafe_allow_html=True)
+    if row:
+        st.button("Back to the app's points", key=f"mx_back_{n}", icon=":material/undo:", on_click=back)
 
 
 def reading_form(entry) -> None:
@@ -478,6 +540,21 @@ def _confirmed() -> dict:
     return c[1]
 
 
+def _matrix_edits() -> dict:
+    """D231: the engineer's own matrix points, read again only when the file changed."""
+    from app import matrix_edit
+    c = st.session_state.get("_matrix_now")
+    if c is None or c[0] != matrix_edit.stamp():
+        c = (matrix_edit.stamp(), matrix_edit.active())
+        st.session_state["_matrix_now"] = c
+    return c[1]
+
+
+def engineer_level(e) -> str | None:
+    """D231: the level from the engineer's matrix points, or None when he has not changed them."""
+    return (_matrix_edits().get(_case_of(e)) or {}).get("level")
+
+
 def _case_of(e) -> str:
     from app.engineer_reading import case_id
     return case_id(e.thumb)
@@ -487,7 +564,7 @@ def group_of(e) -> str | None:
     """The tab a case is on: the app's level (D78), or in Confirmed the engineer's level (D227)."""
     if wall_view() == "confirmed":
         return (_confirmed().get(_case_of(e)) or {}).get("level")
-    return risk_group(e.stats)
+    return engineer_level(e) or risk_group(e.stats)  # D231: his matrix points move it to his level
 
 
 def _set_entries() -> list:
@@ -942,31 +1019,18 @@ def _wall_href(**extra) -> str:
     return "?" + urlencode({"wall": st.query_params.get("wall") or "", **extra})
 
 
-# what each risk tab means, in a line under it (the five outputs of AGENTS.md)
-TAB_WORDS = {"Category 3": "An engineer must confirm, sent now",
-             "Expert needed": "The app is unsure: an engineer decides",
-             "Category 2": "Low-cost advice, recheck in a month",
-             "Category 1": "Routine monitoring, recheck in 6 months"}
 
 
-CONFIRMED_WORDS = {"Category 3": "Confirmed by you: an engineer must act",
-                   "Expert needed": "Not used here: you give a category",
-                   "Category 2": "Confirmed by you: advice, recheck in a month",
-                   "Category 1": "Confirmed by you: recheck in 6 months"}
-
-
-@st.fragment(run_every=4)
+@st.fragment
 def view_switch() -> None:
     """D227: under the title, above the globe: the cases to review and the ones the engineer confirmed."""
     from app.confirm import CONFIRMED, REVIEW
-    es, done, view = _set_entries(), _confirmed(), wall_view()
-    n_done = sum(_case_of(e) in done for e in es)
-    n_review = sum(_case_of(e) not in done and risk_group(e.stats) is not None for e in es)
-    with st.container(key="sl-views", horizontal=True, gap="small"):
-        for v, name, n, icon in ((REVIEW, "To review", n_review, ":material/inbox:"),
-                                 (CONFIRMED, "Confirmed", n_done, ":material/verified:")):
-            if st.button(f"{name} `{n}`", key=f"view_{v}", icon=icon, width="content",
-                         type="primary" if view == v else "secondary") and view != v:
+    view = wall_view()
+    st.markdown(f"<style>.stApp .st-key-view_{view} button {{ color: var(--gh-fg) !important; }}</style>",
+                unsafe_allow_html=True)  # the open view in the name's colour, the other one grey
+    with st.container(key="sl-views", horizontal=True, gap="medium", width="content"):
+        for v, name in ((REVIEW, "To review"), (CONFIRMED, "Confirmed")):
+            if st.button(name, key=f"view_{v}", type="tertiary", width="content") and view != v:
                 if v == CONFIRMED:
                     st.query_params["view"] = CONFIRMED
                 else:
@@ -1002,8 +1066,6 @@ def wall_grid() -> None:
                              type="primary" if opened == s else "secondary"):
                     opened = None if opened == s else s  # a second click closes it
                     st.session_state["opened"] = opened
-                words = (CONFIRMED_WORDS[s] if wall_view() == "confirmed" else TAB_WORDS[s])
-                st.markdown(f'<p class="tab-desc">{words}</p>', unsafe_allow_html=True)
     if opened is None:
         st.markdown('<div class="gh-blank">Choose a tab to see its results.</div>', unsafe_allow_html=True)
         return
@@ -1033,24 +1095,33 @@ def _rated(e) -> bool:
 
 
 def status_strip(entries: list, groups: dict) -> str:
-    """D155: the wall's numbers at a glance: open cases, waiting for an engineer, over the time limit, exposed steel,
-    measured in mm. Counts only: no level is changed."""
+    """D155, D230: the wall's numbers at a glance, one quiet line under the map: open cases, waiting for an engineer,
+    over the time limit, exposed steel, measured in mm. Hovering one lists its cases. Counts only: no level is
+    changed."""
     import time
+    from html import escape
     now = time.time()
-    review = [e for e in entries if groups[e.number] in ("Category 3", "Expert needed")]
-    over = sum(age_band(age_days(e.stats, now), groups[e.number]) == "overdue" for e in entries)
-    steel = sum(bool((e.stats.get("exposed_steel") or {}).get("seen")
-                     or (e.stats.get("exposed_steel_on_element_photo") or {}).get("seen")) for e in entries)
-    measured = sum(bool(e.stats.get("measured")) for e in entries)
-    cells = (("Open cases", len(entries), "on the four tabs", ""),
-             ("Engineer review", len(review), "Category 3 and Expert needed", "#f85149" if review else ""),
-             ("Over the limit", over, "past the waiting or recheck time", "#e5a50a" if over else ""),
-             ("Exposed steel", steel, "Category 3 by rule (D112)", "#f85149" if steel else ""),
-             ("Measured in mm", measured, f"of {len(entries)} with a bank card", ""),
-             ("Rated by you", sum(_rated(e) for e in entries), f"of {len(entries)}: the two risks (D158)", ""))
+    steel = lambda e: bool((e.stats.get("exposed_steel") or {}).get("seen")  # noqa: E731
+                           or (e.stats.get("exposed_steel_on_element_photo") or {}).get("seen"))
+    cells = (("Open cases", entries, "on the four tabs", ""),
+             ("Engineer review", [e for e in entries if groups[e.number] in ("Category 3", "Expert needed")],
+              "Category 3 and Expert needed", "#f85149"),
+             ("Over the limit", [e for e in entries if age_band(age_days(e.stats, now), groups[e.number]) == "overdue"],
+              "past the waiting or recheck time", "#e5a50a"),
+             ("Exposed steel", [e for e in entries if steel(e)], "Category 3 by rule (D112)", "#f85149"),
+             ("Measured in mm", [e for e in entries if e.stats.get("measured")], "with a bank card", ""),
+             ("Rated by you", [e for e in entries if _rated(e)], "the two risks (D158)", ""))
+
+    def pop(name: str, sub: str, es: list) -> str:
+        rows = "".join(f'<em style="--c:{CATEGORY_HEX.get(groups[e.number], "#8b949e")}">#{e.number} · '
+                       f'{escape(str(groups[e.number]))}' + (f' · {escape(_demo_words(e))}' if _demo_words(e) else "")
+                       + "</em>" for e in es[:40])
+        more = f"<i>and {len(es) - 40} more</i>" if len(es) > 40 else ""
+        return f'<div class="kpi-pop"><i>{escape(name)}: {escape(sub)}</i>{rows or "<i>No case.</i>"}{more}</div>'
+
     return '<div class="kpi">' + "".join(
-        '<div class="kpi-cell"' + (' style="--k:' + c + '"' if c else "") + f'><b>{n}</b><span>{name}</span><small>{sub}</small></div>'
-        for name, n, sub, c in cells) + "</div>"
+        '<div class="kpi-cell"' + (f' style="--k:{c}"' if c and es else "") + f'><b>{len(es)}</b><span>{name}</span>'
+        f'{pop(name, sub, es)}</div>' for name, es, sub, c in cells) + "</div>"
 
 
 def tech_line(d: dict) -> str:
@@ -1135,13 +1206,32 @@ def _age_words(days: float) -> str:
     return f"{int(days)} day{'s' if int(days) != 1 else ''} open"
 
 
+def _app_said(e, level: str) -> str:
+    """D231: when the engineer's matrix gives another level, the app's, smaller."""
+    app = (e.stats.get("triage") or {}).get("level")
+    return f'<small class="app-said">the app decided {app}</small>' if app and engineer_level(e) and app != level else ""
+
+
+def matrix_pop(e) -> None:
+    """D231: the risk matrix the app used, shown while the pointer rests on a row (rows only, not the cards)."""
+    from app import matrix_view
+    t = e.stats.get("triage")
+    if not t:
+        return
+    row = _matrix_edits().get(_case_of(e))
+    st.markdown('<div class="mx-pop">' + matrix_view.html(e.stats, row["points"] if row else None, with_css=False)
+                + "</div>",
+                unsafe_allow_html=True)
+
+
 def _wo_row(e, days: float, level: str = "Category 3", why: str = "") -> str:
     """One case as a wide row: photo, number and title, labels, when and where, and how long it has waited."""
     d = e.stats
     t, c = d.get("triage") or {}, d.get("crack") or {}
     band, limit = age_band(days, level), bands_for(level)[0][3]
     col = AGE_COLOURS[band]
-    title = " · ".join(x for x in ((t.get("element_name") or (d.get("element") or {}).get("name") or "element not known").capitalize(),
+    title = " · ".join(x for x in ((((t.get("score") or {}).get("element")) or t.get("element_name")  # D232: as scored
+                                    or (d.get("element") or {}).get("name") or "element not known").capitalize(),
                                    (t.get("pattern_name") or "type not clear").capitalize()) if x)
     position = (t.get("position_name") or "not known").split(" (")[0]
     position = "position not known" if position == "not known" else position
@@ -1159,6 +1249,7 @@ def _wo_row(e, days: float, level: str = "Category 3", why: str = "") -> str:
     fill = min(100, max(4, days / limit * 100))
     return (f'<div class="wo-row" style="--band:{col}"><img src="data:image/jpeg;base64,{base64.b64encode(e.thumb).decode()}" '
             f'alt="Result {e.number}"><div class="wo-main"><div class="wo-id">#{e.number:03d} · {level}'
+            + _app_said(e, level)
             + (label("TEST", "demo") if d.get("test") else "") + (label("DEMO PLACE", "demo") if _demo_words(e) else "")
             + (label("✓ RATED", "rated") if _rated(e) else "")
             + ("" if t else label(WAITING_SHORT, "done"))
@@ -1209,6 +1300,7 @@ def category_board(mine: list, level: str) -> None:
         for e in groups[k]:
             with st.container(key=f"card-{e.number}"):
                 st.markdown(_wo_row(e, ages[e.number], level, why[e.number][1]), unsafe_allow_html=True)
+                matrix_pop(e)  # D231
                 if st.button(f"Open result {e.number}", key=f"open-item-{e.number}"):
                     st.session_state["item"] = e.number
                     st.rerun(scope="app")
@@ -1283,6 +1375,12 @@ def _head_html(entry) -> str:
     d = entry.stats
     level = (d.get("triage") or {}).get("level")
     group = risk_group(d) or (level or entry.statement)
+    mine = engineer_level(entry)  # D231: his level from the matrix is the title; the app's stays, smaller
+    if mine:
+        return (f'<p class="d-title">{mine}<span class="d-num">#{entry.number}</span></p>'
+                f'<p class="app-said big">the app decided {group} · yours from the risk matrix</p>'
+                f'<div class="d-meta">{state(level) if level else ""}'
+                f'{label("TEST", "demo") if d.get("test") else ""}<p>{d.get("reason", "")}</p></div>')
     return (f'<p class="d-title">{group}<span class="d-num">#{entry.number}</span></p>'
             f'<div class="d-meta">{state(level) if level else label(WAITING_SHORT, "done")}'
             f'{label("TEST", "demo") if d.get("test") else ""}<p>{d.get("reason", "")}</p></div>')
@@ -1412,7 +1510,7 @@ def _teach(entry, case: str, element: str | None) -> str:
         words += (" The crack model is learning from your edits." if e.get("learn") and learning.request(model, device, gpu)
                   else " Your crack edits are kept.")
     if element:
-        photo = entry.photo2_clean if entry.stats.get("test") else None  # rule 9: a resident's consent does not cover training
+        photo = entry.photo2_clean if blocks.may_train(entry) else None  # rule 9: a resident's consent does not cover training
         if labels.save(case, element, photo):
             words += f" Element saved for training ({labels.trainable()} of {labels.MIN_TO_RETRAIN} before a retraining)."
     return words
@@ -1452,9 +1550,13 @@ def confirm_panel(entry, overlay: bool) -> None:
         st.markdown(f'<p class="gh-h">Confirm · the app says <b>{escape(str(app_level))}</b>'
                     + (" · you must confirm it" if must else "") + "</p>", unsafe_allow_html=True)
         opts = list(confirm.LEVELS)
-        level = st.radio("Your level", opts, index=opts.index(app_level) if app_level in opts else None,
+        from app import matrix_edit
+        mx = _matrix_edits().get(case)  # D231: his level from the matrix is the one he confirms, unless he picks another
+        start = mx["level"] if mx else app_level
+        level = st.radio("Your level", opts, index=opts.index(start) if start in opts else None,
                          horizontal=True, key=f"conf_level_{entry.number}")
         why = st.text_input("Why, in one sentence", key=f"conf_why_{entry.number}",
+                            value=matrix_edit.changes(mx, (entry.stats.get("triage") or {}).get("score")) if mx else "",
                             placeholder="Needed when your level differs from the app's")
         from element import labels
         element = st.radio("Which element is it? (teaches the element model)", list(labels.CHOICES),
@@ -1608,9 +1710,13 @@ WALL_HEAD_STYLE = ("<style>:root { --sl-head: 84px; } .block-container { max-wid
 
 def wall_head() -> None:
     with st.container(key="sl-wallhead"):  # D192: the name stays at the top while the wall scrolls
-        st.markdown(f'<div class="gh-header gh-large">{logo_title()}'
-                    '<span class="gh-right"><span class="gh-dot"></span>Live · shared results appear by themselves'
-                    '</span></div>', unsafe_allow_html=True)
+        # D227: To review and Confirmed on the name's own line, so they stay with it
+        with st.container(key="sl-headrow", horizontal=True, vertical_alignment="bottom", gap="large"):
+            st.markdown(f'<div class="gh-header gh-large">{logo_title()}</div>', unsafe_allow_html=True,
+                        width="content")
+            view_switch()
+            st.markdown('<div class="gh-header gh-large"><span class="gh-right"><span class="gh-dot"></span>Live · '
+                        'shared results appear by themselves</span></div>', unsafe_allow_html=True, width="stretch")
 
 
 def wall_page() -> None:
@@ -1620,17 +1726,17 @@ def wall_page() -> None:
     st.markdown(wall_css(), unsafe_allow_html=True)  # the phone page's design, in VS Code's colours
     _mode_watcher()(key="sl_mode")  # light or dark, as chosen in the menu
     st.markdown(f"<style>{REVEAL_CSS}</style>", unsafe_allow_html=True)
+    from app import matrix_view
+    st.markdown(f"<style>{matrix_view.CSS}</style>", unsafe_allow_html=True)  # D231: the risk matrix's picture
     _reveal()(key="sl_reveal")
-    wall_head()
-    view_switch()  # D227: To review or Confirmed
+    wall_head()  # with To review and Confirmed on its line (D227)
     wall_map()  # D192: the map first, open, right under the name; then the queue
     wall_grid()
     learned = ", retrained on the engineer's corrections" if current_model() != MODEL else ""
     st.markdown(f'<div class="gh-footer">{MODEL_LINE}{learned}.</div>', unsafe_allow_html=True)
 
 
-# one colour per category, the same on the tabs, the legend and the map (never green: it reads as "safe")
-CATEGORY_HEX = {"Category 3": "#f85149", "Expert needed": "#b180d7", "Category 2": "#e5a50a", "Category 1": "#86c5ff"}
+from app.theme import CATEGORY_HEX  # noqa: E402  one colour per category (never green)
 MAP_COLOURS = {k: [int(v[i:i + 2], 16) for i in (1, 3, 5)] for k, v in CATEGORY_HEX.items()}
 
 
@@ -1658,10 +1764,8 @@ def wall_map() -> None:
                         "where": _demo_words(e) or f'{p["lat"]:.4f}, {p["lon"]:.4f}'})
             if demo.get("country"):
                 countries.setdefault((demo.get("continent") or "", demo["country"]), []).append(e.number)
-    st.markdown(f'<p class="gh-h">Map · {len(pts)} shared place{"s" if len(pts) != 1 else ""}</p>'
-                '<div class="map-legend">' + "".join(
-                    f'<span><i style="--c:{c}">{ICONS[k]}</i>{k} <b>{sum(p["level"] == k for p in pts)}</b></span>'  # D201
-                    for k, c in CATEGORY_HEX.items()) + "</div>", unsafe_allow_html=True)
+    st.markdown(f'<p class="gh-h">Map · {len(pts)} shared place{"s" if len(pts) != 1 else ""}</p>',
+                unsafe_allow_html=True)  # the levels and their counts are the tabs under the map, once (D201)
     from html import escape
     from app import world_map  # D196: MapLibre: one world, never repeated, names, darker tiles
     picked, here = world_map.show([{**p, "colour": CATEGORY_HEX[p["level"]], "tip": f'<b>#{p["number"]}</b> · {escape(p["level"])}'
@@ -1680,9 +1784,8 @@ def wall_map() -> None:
 
     if countries:  # D152: under the map, the countries of the places shown, by continent
         st.markdown('<div class="map-countries"><b>Countries</b>' + "".join(
-            chip(continent, country, n) for (continent, country), n in sorted(countries.items())) + "</div>"
-            + ('<p class="d-note">Demo places: chosen by the team to prepare for real cases; the photos were not '
-               'taken there.</p>'), unsafe_allow_html=True)
+            chip(continent, country, n) for (continent, country), n in sorted(countries.items())) + "</div>",
+            unsafe_allow_html=True)
     if picked and st.session_state.get("item") != picked:
         st.session_state["item"] = picked
         st.rerun(scope="app")

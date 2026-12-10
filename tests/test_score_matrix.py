@@ -141,3 +141,13 @@ def test_spalling_on_a_column_is_never_cosmetic():
         r = assess(pattern, "column", None, 0.95, True, spalling=True)
         assert r.score["M"][0] >= 1 and r.level == "Category 3"
     assert assess("surface_map", "column", None, 0.95, True).score["M"] == [0, 0]  # no spalling: unchanged
+
+
+def test_missing_paint_or_plaster_without_a_crack_is_never_category_3():
+    """D235: no crack, only the edges of missing paint or plaster: Category 2, even on a column, growing; steel and
+    red flags still come first."""
+    a = {"changed": "yes"}
+    r = score.assess(None, "column", None, 0.9, True, spalling=True, answers=a, finish_loss_only=True)
+    assert r.level == "Category 2"
+    assert score.assess(None, "column", None, 0.9, True, exposed_steel=True, finish_loss_only=True).level == "Category 3"
+    assert score.assess(None, "column", None, 0.9, True, red_flags=("lean",), finish_loss_only=True).level == "Category 3"

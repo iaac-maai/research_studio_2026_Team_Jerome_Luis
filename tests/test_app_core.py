@@ -88,3 +88,18 @@ def test_launcher_sees_a_port_already_in_use():
         port = s.getsockname()[1]
         assert port_in_use(port)
     assert not port_in_use(port)
+
+
+def test_edges_of_missing_plaster_are_shown_as_one_dotted_patch():
+    """D236: the edges of paint or plaster loss (D233) become one outline, like a spall; small bits are not shown."""
+    import numpy as np
+
+    from app.core import EDGE_PATCH_LABEL, edge_patches
+    ring = np.zeros((400, 400), bool)
+    ring[100:300, 100:104] = ring[100:300, 296:300] = ring[100:104, 100:300] = True
+    ring[296:300, 100:285] = True  # the ring nearly closes (a gap of 11 px)
+    speck = np.zeros((400, 400), bool)
+    speck[20:24, 20:26] = True
+    out = edge_patches([ring, speck])
+    assert len(out) == 1 and out[0]["label"] == EDGE_PATCH_LABEL and out[0]["kind"] == "spalling"
+    assert out[0]["share"] > 0.2  # the patch inside, not only its edge

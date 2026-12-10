@@ -20,7 +20,7 @@ function glLoad() {
 const GS_CSS = `
 .bb.globing > :not(.gs):not(style):not(link){display:none}
 .gs{position:relative;height:min(84vh,760px);min-height:520px;border-radius:14px;overflow:hidden;background:#000;color:#eef1f5;
-  font-family:ui-monospace,"SF Mono",Menlo,monospace}
+  font-family:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .gs .gsmap,.gs .gsstars{position:absolute;inset:0}
 .gs .gsstars{pointer-events:none}
 .gs .gsrings{position:absolute;left:50%;top:50%;width:var(--gd,520px);height:var(--gd,520px);transform:translate(-50%,-50%);
@@ -37,12 +37,12 @@ const GS_CSS = `
 @keyframes gsspin{to{transform:rotate(360deg)}}
 .gs .gshead{position:absolute;left:18px;right:18px;top:16px;display:flex;justify-content:space-between;font-size:11px;
   letter-spacing:.12em;text-transform:uppercase;color:#9aa4b1;z-index:3;pointer-events:none}
-.bb .gs .gstitle{color:#fff;font-weight:700;padding:0;position:absolute;left:18px;right:18px;top:44px;z-index:3;font:700 30px/1.05 -apple-system,"Helvetica Neue",Arial,sans-serif;
+.bb .gs .gstitle{color:#fff;font-weight:700;padding:0;position:absolute;left:18px;right:18px;top:44px;z-index:3;font:700 30px/1.05 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;
   letter-spacing:-.02em;margin:0;pointer-events:none;transition:opacity .6s}
 .gs .gstitle em{font-style:normal;color:#22d3ee}
 .gs .gsact{position:absolute;left:0;right:0;bottom:46px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;transition:opacity .5s}
 .gs .gsgo{display:inline-flex;align-items:center;gap:14px;background:#fff;color:#0b0d10;border:0;border-radius:999px;
-  padding:16px 18px 16px 24px;font:700 15px/1 -apple-system,"Helvetica Neue",Arial,sans-serif;cursor:pointer;
+  padding:16px 18px 16px 24px;font:700 15px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;cursor:pointer;
   box-shadow:0 0 0 1px rgba(255,255,255,.4),0 10px 40px rgba(34,211,238,.18);transition:transform .25s,box-shadow .25s}
 .gs .gsgo .ar{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0b0d10;color:#fff;overflow:hidden;position:relative}
 .gs .gsgo .ar svg{transition:transform .35s cubic-bezier(.6,0,.2,1)}
@@ -53,12 +53,12 @@ const GS_CSS = `
 .gs .gsgo:not(:hover) .ar svg:first-child{animation:gsnudge 2.4s ease-in-out infinite}
 @keyframes gsnudge{0%,70%,100%{transform:translateX(0)}80%{transform:translateX(4px)}90%{transform:translateX(0)}}
 .gs .gsalt{display:flex;gap:18px}
-.gs .gsalt button{background:none;border:0;color:#cfd6de;font:600 12px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.08em;
+.gs .gsalt button{background:none;border:0;color:#cfd6de;font:600 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;letter-spacing:.08em;
   text-transform:uppercase;cursor:pointer;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.3)}
 .gs .gsalt button:hover{color:#22d3ee;border-color:#22d3ee}
 .gs .gsaddr{display:flex;width:min(330px,86%);background:#fff;border-radius:999px;padding:5px 5px 5px 20px;box-shadow:0 0 0 1px rgba(255,255,255,.4),0 10px 40px rgba(34,211,238,.18)}
 .gs .gsaddr[hidden]{display:none}
-.gs .gsaddr input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#0b0d10;font:600 15px/1 -apple-system,"Helvetica Neue",Arial,sans-serif}
+.gs .gsaddr input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#0b0d10;font:600 15px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
 .gs .gsaddr button{width:40px;height:40px;border-radius:50%;border:0;background:#0b0d10;color:#fff;display:grid;place-items:center;cursor:pointer}
 .gs.seeking .gsaddr{opacity:.55;pointer-events:none}
 .gs.typing .gsgo{display:none}
@@ -71,7 +71,7 @@ const GS_CSS = `
 .gs.down .gsact{bottom:112px}
 .gs.down .gsmsg{background:rgba(0,0,0,.6);padding:6px 12px;border-radius:999px}
 .gs .gspin{width:16px;height:16px;border-radius:50%;background:#22d3ee;border:3px solid #fff;box-shadow:0 0 0 6px rgba(34,211,238,.25),0 0 24px #22d3ee}
-.gs .maplibregl-ctrl-attrib{background:rgba(0,0,0,.55)!important;color:#9aa4b1;font-family:-apple-system,sans-serif}
+.gs .maplibregl-ctrl-attrib{background:rgba(0,0,0,.55)!important;color:#9aa4b1;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
 .gs .maplibregl-ctrl-attrib a{color:#22d3ee}
 @media (prefers-reduced-motion:reduce){.gs .gsrings,.gs .gsload .arc,.gs .gsload .arc2,.gs .gsgo .ar svg{animation:none!important;transition:none!important}}
 `;
@@ -162,6 +162,8 @@ function globeStart(el, h) {
   box.querySelector('.gsgo').onclick = () => {
     if (seeking) return;
     if (!navigator.geolocation) { msg.textContent = 'This phone does not give its place here. Write the address.'; return; }
+    // browsers give the place only on a secure link (https, or localhost on this computer): say so plainly
+    if (!window.isSecureContext) { msg.textContent = 'This link cannot ask for your place (it is not https). Write the address, or skip.'; return; }
     seeking = true; box.classList.add('seeking'); msg.textContent = 'Looking for your place…';
     navigator.geolocation.getCurrentPosition((p) => { seeking = false; msg.textContent = ''; fly(p.coords.latitude, p.coords.longitude, Math.round(p.coords.accuracy)); },
       (e) => { seeking = false; box.classList.remove('seeking');

@@ -31,7 +31,22 @@ FAR_FROM_REFERENCE_MM = 150.0  # illustrative: beyond it the pixel size may diff
 DIRECTION_RADIUS_PX = 5
 SMOOTH_RADIUS_PX = 3
 STEP_PX = 0.25
+# D233: what may set the width the level reads (illustrative until calibrated on gauge-measured cracks)
+STEP_SHARE = 0.5  # the two sides differ by more than half the depth: an edge of paint or plaster loss, not a crack
+SUSTAIN_MM = 3.0  # the widest width must hold over about 2 x 3 mm of the crack: a chip or a fallen flake is shorter
+BORDER_SHARE = 0.02  # of the photo's long side: widths this close to the photo's edge are not read
+CHIP_WINDOW_MM, CHIP_RATIO = 25.0, 2.0  # D233: wider than twice the crack within 25 mm: a pocket, not the opening
+EDGE_LINE_SHARE = 0.45  # a line whose profiles are mostly edges (D233) is the edge of a patch, not a crack
 EIGHT = np.ones((3, 3), dtype=bool)
+
+
+# D233: the wall compared on each side from 4 to 12 mm off the crack's edge: brighter by more than 15 % of the brighter
+# side, or rougher by more than 2 times, and it is two surfaces (an edge), not one surface split by a crack. Set on the
+# team's six field cases with a card (4 cracks against 2 edges of plaster loss): illustrative until calibrated.
+FAR_NEAR_MM, FAR_MM = 4.0, 12.0
+FAR_BRIGHT, FAR_ROUGH = 0.15, 2.0
+EDGE_LINE_FLAG = ("this line is the edge of a patch where paint or plaster came off, not a crack: no width is read "
+                  "from it")
 
 
 # ---------- crack pixels ----------
@@ -238,12 +253,34 @@ def profile_width(grey_s, maskf, x, y, nx, ny, half):
     right = g[(t >= half + 2) & (t <= half + 6)]
     if len(left) and len(right):
         bl, br, c = float(np.median(left)), float(np.median(right)), float(g[ic])
+        # D233: a crack is a dark line with the wall about as bright on both sides; where one side is far darker than
+        # the other it is the edge of a patch where paint or plaster came off (a step), not an opening
+        if abs(bl - br) > STEP_SHARE * (max(bl, br) - c):
+            return ml, mr, "step"
         if min(bl, br) - c >= MIN_CONTRAST:
             gl = _crossing(t, g, ic, -1, bl - EDGE_DEPTH * (bl - c), True)
             gr = _crossing(t, g, ic, 1, br - EDGE_DEPTH * (br - c), True)
             if gl is not None and gr is not None and 0.5 * mask_w - 1 <= gr - gl <= 1.5 * mask_w + 2:
                 return gl, gr, "grey"
     return ml, mr, "mask"
+
+
+def far_sides(grey_s, x, y, nx, ny, half, near_px, far_px):
+    """D233: the wall a little away from the crack on each side (from half + near to half + far pixels, on five lines
+    along the crack): (brightness difference / brighter side, roughness ratio). Across a crack the two sides are the
+    same surface; at the edge of a patch where paint or plaster came off they are two different ones."""
+    tx, ty = -ny, nx
+    t = np.arange(half + near_px, half + far_px, 1.0)
+    out = []
+    for sgn in (-1, 1):
+        vals = []
+        for o in (-4, -2, 0, 2, 4):
+            cx, cy = x + sgn * t * nx + o * tx, y + sgn * t * ny + o * ty
+            vals.append(ndimage.map_coordinates(grey_s, [cy, cx], order=1, mode="nearest"))
+        v = np.concatenate(vals)
+        out.append((float(np.median(v)), float(np.std(v))))
+    (ml, sl), (mr, sr) = out
+    return abs(ml - mr) / max(ml, mr, 1e-6), max(sl, sr) / max(min(sl, sr), 1e-6)
 
 
 # ---------- result ----------
@@ -267,6 +304,10 @@ class CrackMeasurement:
     straightness: float | None = None  # end-to-end distance / length of the main path (1 = straight)
     coherence: float | None = None  # 1 = all of the centre line runs one way, 0 = no preferred direction
     n_loops: int = 0  # closed cells in the centre line (a network of cracks has many)
+    step_share: float | None = None  # D233: share of profiles that are steps (an edge of paint or plaster loss)
+    edge_line: bool = False  # D233: the line is mostly steps: the edge of a patch, not a crack
+    chip_share: float | None = None  # D233: share of the crack read as pockets of fallen paint or plaster
+    width_pocket_mm: float | None = None  # D233: the widest pocket left out, for the engineer
     branch_ratio: float | None = None  # length of all branches / main length
     flags: list[str] = field(default_factory=list)
     # for drawing, full-image pixel coordinates; not written to JSON
@@ -396,6 +437,12 @@ def measure(grey: np.ndarray, mask: np.ndarray, to_mm, rel_scale_uncertainty: fl
         n = np.array([-tangent[1], tangent[0]])
         x, y = pts[i]
         prof = profile_width(gs, mkf, x, y, n[0], n[1], max(float(edt[int(y), int(x)]), 0.5))
+        if prof is not None and prof[2] != "step":  # D233: two different surfaces either side: an edge, not a crack
+            mmpx = float(np.linalg.norm(tm(pts[i] + n) - tm(pts[i]))) or 1.0
+            bright, rough = far_sides(gs, x, y, n[0], n[1], max(float(edt[int(y), int(x)]), 0.5),
+                                      max(6.0, FAR_NEAR_MM / mmpx), max(12.0, FAR_MM / mmpx))
+            if bright > FAR_BRIGHT or rough > FAR_ROUGH:
+                prof = (prof[0], prof[1], "step")
         if prof is None:
             continue
         tl, tr, src = prof
@@ -410,14 +457,49 @@ def measure(grey: np.ndarray, mask: np.ndarray, to_mm, rel_scale_uncertainty: fl
     if len(samples) < 3:
         result.flags = flags + ["too few centre-line points to measure the width: width could not be measured"]
         return result
+    # D233: only clean profiles set the width: a dark line between two sides of about the same brightness, away
+    # from the photo's edge. Steps (the edge of a patch where paint or plaster came off) and mask guesses do not.
+    result.step_share = float(np.mean([s[5] == "step" for s in samples]))
+    result.width_source_grey = float(np.mean([s[5] == "grey" for s in samples]))
+    if result.step_share > EDGE_LINE_SHARE:
+        result.edge_line = True
+        result.flags = flags + [EDGE_LINE_FLAG]
+        return result
+    H, W = grey.shape[:2]
+    border = BORDER_SHARE * max(H, W)
+
+    def inside(q):
+        x, y = q + off
+        return border <= x <= W - 1 - border and border <= y <= H - 1 - border
+    every_xy = np.array([pts[s[0]] for s in samples])  # D233: every width read, for the pocket rule below
+    every_mm = np.array([s[2] for s in samples])
+    clean = [s for s in samples if s[5] == "grey" and inside(pts[s[0]])]
+    if len(clean) < 3:
+        result.flags = flags + ["no clean stretch of crack to read the width (edges of paint or plaster, or the "
+                                "photo's edge): width could not be measured"]
+        return result
+    samples = clean
 
     sp = np.array([pts[s[0]] for s in samples])
     wpx = np.array([s[1] for s in samples])
     wmm = np.array([s[2] for s in samples])
-    near = cKDTree(sp).query_ball_point(sp, r=SMOOTH_RADIUS_PX)
+    mm_px_med = float(np.median([s[6] for s in samples])) or 1.0
+    near = cKDTree(sp).query_ball_point(sp, r=max(SMOOTH_RADIUS_PX, SUSTAIN_MM / mm_px_med))  # D233: sustained
     wmm_s = np.array([np.median(wmm[k]) for k in near])
     wpx_s = np.array([np.median(wpx[k]) for k in near])
-    k = int(np.argmax(wmm_s))
+    # D233: a pocket where a flake of paint or plaster fell off the crack's edge is much wider than the crack around
+    # it; it does not set the width (a crack card is laid where the two faces are whole)
+    around = cKDTree(every_xy).query_ball_point(sp, r=CHIP_WINDOW_MM / mm_px_med)  # the crack around, all read
+    local = np.minimum([np.median(every_mm[k]) for k in around], np.median(every_mm))  # nor the whole crack's
+    whole = wmm_s <= CHIP_RATIO * local
+    result.chip_share = float(1.0 - whole.mean())
+    if not whole.all():  # kept for the engineer: what the pockets would have read
+        result.width_pocket_mm = float(wmm_s[~whole].max())
+        flags.append(f"pockets where paint or plaster fell off the crack's edge (up to {result.width_pocket_mm:.1f} mm) "
+                     "are left out of the width: the width is read where the two faces are whole")
+    if not whole.any():
+        whole[:] = True
+    k = int(np.flatnonzero(whole)[np.argmax(wmm_s[whole])])
     i, _, _, a, b, _, mm_px = samples[k]
     result.width_max_mm = float(wmm_s[k])
     result.width_median_mm = float(np.median(wmm))
@@ -426,7 +508,6 @@ def measure(grey: np.ndarray, mask: np.ndarray, to_mm, rel_scale_uncertainty: fl
     result.width_uncertainty_mm = WIDTH_UNCERTAINTY_PX * mm_px + result.width_max_mm * rel_scale_uncertainty
     result.widest_point_px = tuple(pts[i] + off)
     result.widest_edges_px = np.vstack([a, b]) + off
-    result.width_source_grey = float(np.mean([s[5] == "grey" for s in samples]))
     result.profile_px = sp + off
     result.profile_mm = wmm_s
     result.profile_edges_px = np.array([[s[3], s[4]] for s in samples]) + off
