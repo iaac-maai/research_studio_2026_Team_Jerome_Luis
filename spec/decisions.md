@@ -812,3 +812,18 @@ The one-page "Crack Assessment Matrix v1.1" (Jerome Eid and Luis Wulf) is kept i
 
 ## D239 (2026-12-10): no engineering partners; Engineers Without Borders is a possible future user
 D10 named Engineers Without Borders as an engineering partner. That was wrong: the team never contacted them, and Second Look is a university project. We name no partner. Engineers Without Borders is only an idea of who could use the tool one day (an assumption). The same goes for who could pay: municipalities, NGOs like Engineers Without Borders, or countries that must assess a whole area after a disaster (an idea, not an agreement). The engineering checks come from a structural engineer reviewing our cases (the fifty cases sent to Enrique Corres Sojo, D224). D10 is replaced, and the README, roadmap, data map, weekly to-do, the roadmap figure and the midterm deck no longer call anyone a partner.
+
+## D248 (2026-12-12): an unknown building no longer lowers a case (replaces part of D237)
+Jerome, after reading every case on the wall: risky cases sat in Category 2. D237 kept a case out of Category 3 when C (change, context) was 0, and C is 0 whenever nothing is known about the building, as in every survey photo. Not knowing is not good news (rule 2). Now only E, M or S at 0 keeps a case out of Category 3 (`score.zero_parts`); C does not. Luis decided D237: he must be told. D239 to D247 are used in the builder's code and are not all logged here yet.
+
+## D249 (2026-12-12): without a bank card the plaster-edge rules are off
+The rules that drop the edge of a fallen patch (step, far sides, straight edge) use sizes in millimetres. Without a card the same numbers were read as pixels, and real cracks were removed (seen on cases 011, 012, 013, 038 of the wall). `measure(..., scaled=False)` switches them off for the pixel reading of photo 1 and photo 2; with a card nothing changes.
+
+## D250 (2026-12-12): a "straight" crack on a wall is within 15 degrees, not 30
+A crack 20 or 30 degrees off the vertical on a wall was read as a plain vertical one. `WALL_STRAIGHT_DEG` is 15 in `src/triage/pattern_rules.py`; between 15 degrees and the diagonal the type is "not clear" and goes to an expert. Illustrative until calibrated.
+
+## D251 (2026-12-12): a lower bar for exposed steel on the close-up
+SAM 3.1's score from which a bar counts goes from 0.5 to 0.35 on the close-up (`steel.CLOSE_MIN_SCORE`); the element photo keeps 0.5, not tested lower. Chosen on the "fix" half of the checking set, judged on the other: photos with steel found 6 to 8 of 13 (1 more false alarm) and 1 to 5 of 7 (no more false alarms). Only the single-bar rule is counted here, not the "many bars" rule (D137). Extra words ("corroded reinforcement") found little more and gave more false alarms, so they are not asked. Still missed: some bars under dust or in shadow.
+
+## D252 (2026-12-12): the engineer wall's new look
+Jerome chose two product pages as the model for the layout, type and way to click. The wall (`src/app/wall_look.py`) now has a floating white bar, an opening sentence with the globe beside it, the four categories as cards with a round arrow, the cases as a list or three cards at a time, and an open case as photo left, level and "Confirm" right, with rows that unfold instead of tabs. The risk matrix still shows under the pointer, now on the cards too. Our own name, colours, signs and pictures; Inter and JetBrains Mono (open licence) in `src/app/vendor/`. No level or rule changes. Replaces the look of D170.

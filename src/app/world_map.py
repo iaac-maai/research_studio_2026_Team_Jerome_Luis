@@ -19,7 +19,15 @@ MAPLIBRE = "https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl"
 
 CSS = """
 .slmap-root { position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: transparent; }
-.slmap-root.flat { background: #000; }
+/* D252: flat and seen from far, the water is the page itself: the black sea is added to a dark page (screen) or, turned
+   to its negative, taken from a light one (multiply), and the map thins out at its edges, so no picture frame shows */
+.slmap-root.blend, .slmap-root.blend .maplibregl-map { overflow: visible; background: none; }
+.slmap-root.blend .slmap { z-index: auto; }
+.slmap-root.blend .maplibregl-canvas { mix-blend-mode: screen;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 12%, #000 84%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 12%, #000 84%, transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.slmap-root.blend.light .maplibregl-canvas { mix-blend-mode: multiply; filter: invert(1); }
 .slmap-root .slshade { position: absolute; border-radius: 50%; pointer-events: none; opacity: 0;
   background: radial-gradient(circle at 28% 24%, rgba(255,255,255,.10) 0%, rgba(0,0,0,0) 38%, rgba(0,0,0,.22) 64%,
     rgba(0,0,0,.55) 88%, rgba(0,0,0,.7) 100%);
@@ -39,12 +47,12 @@ CSS = """
 .slmap-root .slworld { position: absolute; left: 12px; top: 12px; z-index: 3; padding: 7px 12px; border-radius: 3px;
   background: #111418; color: #eef1f5; border: 1px solid rgba(255,255,255,.2); cursor: pointer;
   font: 600 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
-.slmap-root .slworld:hover { border-color: #22d3ee; }
+.slmap-root .slworld:hover { border-color: #fff; }
 .slmap-root .slproj { position: absolute; right: 12px; bottom: 12px; z-index: 3; display: flex; border-radius: 3px;
   overflow: hidden; border: 1px solid rgba(255,255,255,.2); background: #111418; }
 .slmap-root .slproj button { padding: 7px 11px; border: 0; background: transparent; color: #9aa4b1; cursor: pointer;
   font: 600 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; letter-spacing: .05em; }
-.slmap-root .slproj button[aria-pressed="true"] { background: #22d3ee; color: #061015; }
+.slmap-root .slproj button[aria-pressed="true"] { background: #ffffff; color: #111213; }
 .slmap-root .pt { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; cursor: pointer;
   box-shadow: 0 0 0 3px rgba(0,0,0,.35), 0 0 10px currentColor; }
 .slmap-root .pt::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; background: currentColor;
@@ -55,8 +63,8 @@ CSS = """
 .slmap-root .maplibregl-popup-content { background: #111418; color: #eef1f5; border-radius: 8px; padding: 8px 10px;
   font: 12px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif; border: 1px solid rgba(255,255,255,.15); }
 .slmap-root .maplibregl-popup-tip { display: none; }
-.slmap-root .maplibregl-ctrl-attrib { background: rgba(0,0,0,.55) !important; color: #9aa4b1; }
-.slmap-root .maplibregl-ctrl-attrib a { color: #22d3ee; }
+.slmap-root .maplibregl-ctrl-attrib { background: none !important; color: #7d8791; font-size: 11px; }
+.slmap-root .maplibregl-ctrl-attrib a { color: inherit; text-decoration: underline; }
 .slmap-root .maplibregl-ctrl-group { background: #111418 !important; border: 1px solid rgba(255,255,255,.15); }
 .slmap-root .maplibregl-ctrl-group button + button { border-top-color: rgba(255,255,255,.15) !important; }
 .slmap-root .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
@@ -97,6 +105,14 @@ function colours(map) {
     paint: {'raster-saturation': -1, 'raster-contrast': 0.2, 'raster-brightness-min': 0.1,
             'raster-opacity': FAR(1, 0), 'raster-fade-duration': 300}}, under && under.id);
 }
+function sea(map, flat) {  // flat: the land in an even grey and the sea pure black on top of it, so only the land shows
+  if (!map.getLayer('sl-earth')) return;
+  const ls = map.getStyle().layers, under = ls.find((l) => l.type === 'symbol'), to = under && under.id;
+  map.setPaintProperty('sl-earth', 'raster-brightness-min', flat ? 0.24 : 0.1);
+  map.setPaintProperty('sl-earth', 'raster-brightness-max', flat ? 0.72 : 1);
+  if (flat) ls.filter((l) => l.type === 'fill' && /water|ocean|sea/.test(l.id)).forEach((l) => map.moveLayer(l.id, to));
+  else map.moveLayer('sl-earth', to);
+}
 function shade(root) {  // light from the top left over the globe, the night side bottom right: placed on the globe itself
   const m = root._map, el = root.querySelector('.slshade'); if (!m || !el) return;
   const z = m.getZoom(), k = root._flat ? 0 : Math.max(0, Math.min(1, (3.5 - z) / 1.2));
@@ -134,6 +150,11 @@ function lightPage() {  // the wall's own theme, read from its background: rings
 }
 function space(root) {  // the rings and stars, only while it is a globe seen from far
   const m = root._map, far = !root._flat && m.getZoom() < 3.5;
+  const blend = !!root._flat && m.getZoom() < 4.5;  // D252: flat and far, the sea is the page
+  if (root.classList.contains('blend') !== blend) {
+    root.classList.toggle('blend', blend);
+    sea(m, blend);
+  }
   root.classList.toggle('space', far); shade(root);
 }
 // D197: real buildings in 3D around the case, from OpenStreetMap (OpenFreeMap's tiles, OpenMapTiles heights)

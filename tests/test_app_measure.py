@@ -171,9 +171,11 @@ def test_result_page_shows_the_stats_large(page, monkeypatch):
     page.query_params["item"] = "7"
     at = page.run()
     assert not at.exception and not at.error
+    at.button(key="acc_crack_7").click().run()  # D252: the crack's row unfolds
+    assert not at.exception
     text = " ".join(m.value for m in at.markdown)
     assert "Width, widest point" in text and f'{r.crack.width_max_mm:.2f}' in text and "Camera angle to the wall" in text
-    assert "Back to the wall" in text and "#7" in text
+    assert "Back to the wall" in text and "Case 007" in text
     page.query_params["item"] = "8"
     assert "Result gone" in " ".join(m.value for m in page.run().markdown)
 

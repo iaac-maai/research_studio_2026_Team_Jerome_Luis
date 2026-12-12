@@ -506,10 +506,10 @@ VSCODE_DARK = {"fg": "#cccccc", "muted": "#9d9d9d", "canvas": "rgba(31, 31, 31, 
                "subtle": "rgba(255, 255, 255, 0.04)", "border": "#2b2b2b", "border-strong": "#3c3c3c",
                "accent": ACCENT_DARK, "info": "#86c5ff", "attention": "#e5a50a", "severe": "#d18616",
                "danger": "#f85149", "done": "#b180d7", "tab": ACCENT_DARK, "page": "#181818"}
-VSCODE_LIGHT = {"fg": "#3b3b3b", "muted": "#616161", "canvas": "rgba(255, 255, 255, 0.92)", "solid": "#ffffff",
-                "subtle": "rgba(0, 0, 0, 0.03)", "border": "#e5e5e5", "border-strong": "#cecece",
+VSCODE_LIGHT = {"fg": "#111213", "muted": "#59616a", "canvas": "#ffffff", "solid": "#ffffff",
+                "subtle": "#f4f6f7", "border": "#e1e3e6", "border-strong": "#ced1d5",
                 "accent": ACCENT_LIGHT, "info": "#4aa3f0", "attention": "#bf8803", "severe": "#c2410c",
-                "danger": "#e51400", "done": "#652d90", "tab": ACCENT_LIGHT, "page": "#ffffff"}  # D196: white
+                "danger": "#e51400", "done": "#652d90", "tab": ACCENT_LIGHT, "page": "#eaf1f1"}  # D252
 
 
 def _wall_css(t: dict, texture: str, veil: str, button: str, shadow: str) -> str:
@@ -596,27 +596,13 @@ html, body {{ background: {t['page']}; }}
 
 
 def wall_css() -> str:
-    """The engineer wall in light and dark mode (menu, top right), as the phone page; VS Code's colours."""
+    """The engineer wall in light and dark mode (menu, top right); its look is wall_look.py since D252."""
+    from app import wall_look
     light = _wall_css(VSCODE_LIGHT, LIGHT_CONCRETE, "rgba(248, 248, 248, .35)", ACCENT_LIGHT,  # D162: the phone's blue
                         "0 8px 24px rgba(0, 0, 0, .10)")
     dark = _wall_css(VSCODE_DARK, CONCRETE, "rgba(24, 24, 24, .25)", ACCENT_DARK, "0 12px 32px rgba(0, 0, 0, .45)")
     return ("<style>" + _scoped(light, 'html:not([data-sl-mode="dark"])') + _scoped(dark, 'html[data-sl-mode="dark"]')
-            + ".stApp .st-key-sl_mode { display: none; }" + SUI_WALL + "</style>")
-
-
-# D170: the wall as sui.io's pages: square boxes with thin rules, every section head numbered in a box, in mono
-SUI_WALL = """
-.stApp { counter-reset: slh; }
-.stApp .gh-h { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(127,127,127,.28); }
-.stApp .gh-h::before { counter-increment: slh; content: counter(slh, decimal-leading-zero); flex: none; display: inline-grid;
-  place-items: center; min-width: 30px; height: 30px; border: 1px solid currentColor; font-size: 12px; letter-spacing: .04em; }
-.stApp [class*="st-key-card-"], .stApp [data-testid="stVerticalBlockBorderWrapper"], .stApp [data-testid="stExpander"] details,
-.stApp .wo-row, .stApp .ar-cell, .stApp .ct-card, .stApp .stButton button, .stApp .stDownloadButton button,
-.stApp [data-baseweb="tab"], .stApp [data-testid="stImage"] img, .stApp img.d-photo, .stApp .Label, .stApp .State,
-.stApp [data-testid="stSegmentedControl"] button, .stApp input, .stApp textarea { border-radius: 3px !important; }
-.stApp .stButton button, .stApp .stDownloadButton button { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-  letter-spacing: .05em; text-transform: uppercase; font-size: 12.5px; }
-"""
+            + ".stApp .st-key-sl_mode { display: none; }" + wall_look.css() + "</style>")
 
 
 # D160: pictures on the engineer's wall come in as they scroll into view, like the reference portfolio's "scroll
@@ -665,7 +651,29 @@ export default function () {
     new ResizeObserver(size).observe(head); size();
   };
   pin(); new MutationObserver(pin).observe(document.body, {childList: true, subtree: true});
+  // D252: the risk matrix under the pointer opens downward when its row is near the top, so it is never cut
+  document.addEventListener('pointerover', (e) => {
+    const row = e.target.closest && e.target.closest('[class*="st-key-card-"]');
+    if (row) row.dataset.mxDown = row.getBoundingClientRect().bottom < 640 ? '1' : '0';
+  }, {passive: true});
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // D252: a very large, very light green glow behind the page that drifts slowly after the mouse
+  const glow = document.createElement('div'); glow.className = 'sl-glow'; glow.setAttribute('aria-hidden', 'true');
+  let gx = null, gy = 0, tx = 0, ty = 0, moving = false;
+  const drift = () => {
+    const app = document.querySelector('.stApp');
+    if (app && glow.parentNode !== app) app.appendChild(glow);
+    gx += (tx - gx) * 0.05; gy += (ty - gy) * 0.05;
+    glow.style.transform = 'translate(' + gx.toFixed(1) + 'px,' + gy.toFixed(1) + 'px)';
+    moving = Math.abs(tx - gx) + Math.abs(ty - gy) > 0.5;
+    if (moving) requestAnimationFrame(drift);
+  };
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    tx = e.clientX; ty = e.clientY;
+    if (gx === null) { gx = tx; gy = ty; }
+    if (!moving) { moving = true; requestAnimationFrame(drift); }
+  }, {passive: true});
   const SEL = __SEL__, seen = new Set();
   const keyOf = (el) => {
     const k = [...el.classList].find((c) => c.indexOf('st-key-') === 0);

@@ -11,7 +11,8 @@ import numpy as np
 from PIL import Image
 
 PROMPTS = ["rebar", "exposed rebar", "rusty steel bar"]  # "steel bar" also finds railings and gates: not asked
-MIN_SCORE = 0.5
+MIN_SCORE = 0.5  # the element photo: whole rooms and facades, where a lower bar was not tested
+CLOSE_MIN_SCORE = 0.35  # D251: the close-up; chosen on the fix half of the checking set, judged on the other half
 MIN_SHARE = 0.002  # of the photo
 SIDE = 1024
 LABEL = "Possible exposed steel (SAM 3.1): the concrete cover is gone here"
@@ -69,11 +70,11 @@ def many(photo: Image.Image, predictor) -> dict | None:
     return {"seen": True, "score": round(max(scores), 2), "prompt": "many bars", "mask": union}
 
 
-def decide(sam_out: list) -> dict:
+def decide(sam_out: list, min_score: float = MIN_SCORE) -> dict:
     """From SAM's answers [(prompt, mask, score)]: {seen, score, prompt, mask}. Only the three bar prompts count."""
     best = None
     for word, m, s in sam_out:
-        if word not in PROMPTS or s < MIN_SCORE or m.mean() < MIN_SHARE:
+        if word not in PROMPTS or s < min_score or m.mean() < MIN_SHARE:
             continue
         if best is None or s > best[2]:
             best = (word, m, float(s))
@@ -81,7 +82,7 @@ def decide(sam_out: list) -> dict:
         return {"seen": False, "score": None, "prompt": None, "mask": None}
     union = np.zeros_like(best[1], dtype=bool)
     for word, m, s in sam_out:
-        if word in PROMPTS and s >= MIN_SCORE and m.mean() >= MIN_SHARE:
+        if word in PROMPTS and s >= min_score and m.mean() >= MIN_SHARE:
             union |= m
     return {"seen": True, "score": round(best[2], 2), "prompt": best[0], "mask": union}
 
@@ -128,7 +129,7 @@ def find(photo: Image.Image, keep_mask: bool = False) -> dict | None:
     k = min(1.0, SIDE / max(im.size))
     small = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.BILINEAR) if k < 1 else im
     sam_out = sam_segmenter(p, PROMPTS + [w for ws in CAUSES.values() for w in ws])(np.asarray(small))
-    out = decide(sam_out)
+    out = decide(sam_out, MIN_SCORE if keep_mask else CLOSE_MIN_SCORE)
     if not out["seen"] and not keep_mask:  # D137: the close-up only, and only when nothing clear was seen
         out = many(im, p) or out
     if out["seen"]:

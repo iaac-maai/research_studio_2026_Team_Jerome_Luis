@@ -16,7 +16,8 @@ MIN_STRAIGHTNESS = 0.6
 MAP_MIN_LOOPS = 2
 MAP_MAX_COHERENCE = 0.35
 MAP_MIN_BRANCH_RATIO = 1.8
-WALL_STRAIGHT_DEG = 30.0  # D234: a straight wall crack this close to vertical or horizontal is the matrix's M 1 row
+WALL_STRAIGHT_DEG = 15.0  # D234, D250: a straight wall crack this close to vertical or horizontal is the matrix's M 1
+# row. 30 until 12 Dec 2026: cracks leaning 20 to 30 degrees got M 1 for certain; now their type is open (rule 2)
 AXIS_TO_VERTICAL_DEG = {"column": 0.0, "beam": 90.0}  # walls and slabs have no axis
 WALLS = {"load_bearing_wall", "infill_wall", "partition_wall"}  # partition wall: D164
 

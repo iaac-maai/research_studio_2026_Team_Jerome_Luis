@@ -1,7 +1,8 @@
 """D219: the crack assessment matrix v1.1 (Jerome Eid and Luis Wulf, Dec 2026) as the app's category:
 Score = E + M + S + C. E element importance, M mechanism, S severity (each 0 to 3), C the change modifiers (no cap)
 and the context modifiers (at most +2 together). 0 to 3 is Category 1, 4 to 5 Category 2, 6 or more Category 3;
-then the overrides; last, a part at 0 (E, M, S or C; C also below 0) keeps it out of Category 3 (Luis Wulf, 10 Dec 2026). An answer the resident did not know is scored at its best and its worst: the same category is
+then the overrides; last, E, M or S at 0 keeps it out of Category 3 (D237); C at 0 does not (D248: it often means
+nothing is known about the building, and not knowing must never lower a level, rule 2). An answer the resident did not know is scored at its best and its worst: the same category is
 shown, different categories give U, "Expert needed". Red flags first: any one is Category 3.
 
 Written rules (rule 5), merged from FEMA 306 [93], JBDPA [98], AeDES [100], ATC-20 [103], EMS-98 [119] and
@@ -318,8 +319,10 @@ def context_points(a: dict, seismic: dict | None, e: Range) -> tuple[Range, Rang
 # ---- the score ------------------------------------------------------------------------------------------------------
 
 def zero_parts(e: int, m: int, s: int, c: int) -> list[str]:
-    """The parts at 0 (C also below 0, an old unchanged crack): any one keeps the matrix out of Category 3."""
-    return [n for n, v in (("E", e), ("M", m), ("S", s), ("C", c)) if v <= 0]
+    """The parts of the crack itself at 0 (E, M, S): any one keeps the matrix out of Category 3 (D237). C is not one of
+    them (D248): it only adds to the score or, for an old unchanged crack, takes 1 away, and it is 0 whenever nothing
+    was answered about the building, which says nothing about the danger."""
+    return [n for n, v in (("E", e), ("M", m), ("S", s)) if v <= 0]
 
 
 def _case(e: int, m: int, s: int, c: int, now: bool, red_ok: bool, corrosion: bool, cap: bool = True) -> str:
@@ -336,7 +339,7 @@ def _case(e: int, m: int, s: int, c: int, now: bool, red_ok: bool, corrosion: bo
         cat = min(cat, "Category 2", key=_rank)
     if now and corrosion:  # corrosion along a bar without spalling: risk now at most 2
         cat = min(cat, "Category 2", key=_rank)
-    if cap and zero_parts(e, m, s, c):  # every part must count for Category 3
+    if cap and zero_parts(e, m, s, c):  # E, M and S must each count for Category 3
         cat = min(cat, "Category 2", key=_rank)
     return cat
 
@@ -344,7 +347,7 @@ def _case(e: int, m: int, s: int, c: int, now: bool, red_ok: bool, corrosion: bo
 def level_of(e: int, m: int, s: int, c: int) -> str:
     """D231: the category of one set of points, as the engineer sets them in the matrix: the bands and the same
     overrides as the app's full score (E 3 and M 3 is Category 3, E 3 and S 1 or more at least Category 2, E 0 at most
-    Category 1, a part at 0 at most Category 2, D237). No gate and no estimate: the engineer has looked."""
+    Category 1, E, M or S at 0 at most Category 2, D237, D248). No gate and no estimate: the engineer has looked."""
     return _case(e, m, s, c, False, True, False)
 
 

@@ -4,7 +4,7 @@
 Jerome, 22 Nov, on a real case: a column whose cover has fallen off, a vertical bar and a stirrup in the open. The app traced "cracks" along the stones and the stirrup's shadow, put the widest point on the stirrup, and did not say what mattered: the steel is exposed. The spalling rule of D93 needs sound wall around the broken area, and here the whole close-up is broken concrete.
 
 ## What it does
-1. **SAM 3.1 looks for exposed steel on photo 1** (`src/element/steel.py`), asked for "rebar", "exposed rebar" and "rusty steel bar". Seen when one answer scores at least `MIN_SCORE` 0.5 and covers at least `MIN_SHARE` 0.2 % of the photo (illustrative, chosen by eye on 100 real close-ups, see Evidence). "Steel bar" is not asked: it also finds railings and gates.
+1. **SAM 3.1 looks for exposed steel on photo 1** (`src/element/steel.py`), asked for "rebar", "exposed rebar" and "rusty steel bar". Seen when one answer scores at least `CLOSE_MIN_SCORE` 0.35 (D251; 0.5 before, and still 0.5 on the element photo) and covers at least `MIN_SHARE` 0.2 % of the photo (illustrative, chosen by eye on 100 real close-ups, see Evidence). "Steel bar" is not asked: it also finds railings and gates.
 2. **When steel is seen:**
    - the reason says so in one sentence, and the crack viewer outlines the steel (a "Steel?" chip, its own colour, like the other defects);
    - the traced crack lines may follow the steel and the broken concrete, so their widths are not used: the width is reported as not measured, and the level gets no width;

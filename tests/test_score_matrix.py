@@ -19,10 +19,10 @@ def run(pattern, element, width, answers=None, **kw):
     ("beam, vertical 0.5 mm, before 1980", ("flexural", "beam", 0.5), B(age="old"), {}, "Category 2", 5),
     ("infill, stepped diagonal 3 mm", ("diagonal_shear", "infill_wall", 3.0), {}, {"wall_from_model": False},
      "Category 2", 4),
-    # 10 Dec 2026: a part at 0 keeps it out of Category 3; these two have C 0, so 7 points give Category 2
-    ("column, diagonal 0.3 mm", ("diagonal_shear", "column", 0.3), {}, {}, "Category 2", 7),
+    # D248: C 0 (nothing known about the building) does not hold 7 points back: Category 3, as the matrix says
+    ("column, diagonal 0.3 mm", ("diagonal_shear", "column", 0.3), {}, {}, "Category 3", 7),
     ("load-bearing brick, diagonal 3 mm", ("diagonal_shear", "load_bearing_wall", 3.0), B(frame="brick"), {},
-     "Category 2", 7),
+     "Category 3", 7),
     ("column, diagonal 0.3 mm, before 1980", ("diagonal_shear", "column", 0.3), B(age="old"), {}, "Category 3", 8),
     ("column, horizontal at top, 0.5 mm, 1975, 6 floors", ("column_horizontal", "column", 0.5),
      B(age="old", floors=6), {}, "Category 3", 7),
@@ -43,10 +43,10 @@ def test_old_partition_crack_unchanged_is_category_1():
 
 def test_a_wall_of_unknown_type_is_scored_best_and_worst():
     r = run("diagonal_shear", "load_bearing_wall", 2.0)  # the model says "wall"; what carries it is not known
-    assert r.score["best"] == "Category 2" and r.score["worst"] == "Category 2"  # worst held at 2: C is 0
+    assert r.score["best"] == "Category 2" and r.score["worst"] == "Category 3"
     assert r.level == "Expert needed" and r.engineer_review and "worst case Category 3" in r.reason  # still a doubt
     assert run("diagonal_shear", "load_bearing_wall", 2.0, B(frame="infill")).level == "Category 2"
-    assert run("diagonal_shear", "load_bearing_wall", 2.0, B(frame="brick")).level == "Category 2"  # C 0
+    assert run("diagonal_shear", "load_bearing_wall", 2.0, B(frame="brick")).level == "Category 3"  # D248: C 0 is no bar
     assert run("diagonal_shear", "load_bearing_wall", 2.0, B(frame="brick", age="old")).level == "Category 3"
 
 
@@ -54,23 +54,26 @@ def test_the_categories_and_the_overrides():
     assert [category(s) for s in (-1, 0, 3, 4, 5, 6, 9)] == ["Category 1"] * 3 + ["Category 2"] * 2 + ["Category 3"] * 2
     # E = 3 and S >= 1: at least 2, whatever the sum (3 + 1 + 1 = 5 would be 2 anyway; flexural 0.4 mm on a column)
     assert run("flexural", "column", 0.4).level == "Category 2"
-    # E = 3 and M = 3: at least 3, even hair-thin, unless a part is 0 (here S and C, 10 Dec 2026)
+    # E = 3 and M = 3: at least 3, even hair-thin, unless a part is 0 (here S, D237)
     assert run("diagonal_shear", "column", 0.05).level == "Category 2"
     assert run("diagonal_shear", "column", 0.3, B(age="old")).level == "Category 3"
 
 
-def test_a_part_at_zero_keeps_it_out_of_category_3():
-    """10 Dec 2026 (Luis Wulf): if E, M, S or C is 0 (C also below 0), the matrix gives at most Category 2. Red flags
+def test_e_m_or_s_at_zero_keeps_it_out_of_category_3_but_not_c():
+    """D237, D248: if E, M or S is 0 the matrix gives at most Category 2; C at 0 (nothing known about the building) or
+    below never does: not knowing must not lower a level (rule 2). Red flags
     and bare steel come before the matrix and stay Category 3; a doubt stays Expert needed (rule 2)."""
     from triage.score import zero_parts
-    assert zero_parts(3, 3, 1, 0) == ["C"] and zero_parts(3, 0, 3, 2) == ["M"] and zero_parts(2, 1, 1, -1) == ["C"]
+    assert zero_parts(3, 3, 1, 0) == [] and zero_parts(3, 0, 3, 2) == ["M"] and zero_parts(2, 1, 1, -1) == []
     assert zero_parts(3, 3, 1, 1) == []
     m0 = run("surface_map", "column", 3.5, B(age="old", floors=8))  # 3 + 0 + 3 + 2 = 8
     assert m0.level == "Category 2" and "not Category 3 because M is 0" in m0.reason
     s0 = run("diagonal_shear", "column", 0.05, B(age="old"))  # 3 + 3 + 0 + 1 = 7
     assert s0.level == "Category 2" and "because S is 0" in s0.reason
     c0 = run("diagonal_shear", "column", 0.3)  # 3 + 3 + 1 + 0 = 7
-    assert c0.level == "Category 2" and "because C is 0" in c0.reason and not c0.engineer_review
+    assert c0.level == "Category 3" and c0.engineer_review and "because" not in c0.reason
+    for pattern, kw in (("diagonal_shear", {}), ("flexural", {}), ("diagonal_shear", {"spalling": True})):
+        assert run(pattern, "column", 5.0, **kw).level == "Category 3"  # 5 mm on a column, nothing else known
     assert run("diagonal_shear", "column", 0.3, B(age="old")).level == "Category 3"  # every part counts
     assert run("diagonal_shear", "column", 0.3, red_flags=("xcol",)).level == "Category 3"  # a red flag first
     assert run("diagonal_shear", "column", 0.3, exposed_steel=True).level == "Category 3"  # bare steel first
@@ -159,11 +162,11 @@ def test_a_diagonal_crack_on_any_wall_stays_m3():
         assert r.score["M"] == [3, 3]
 
 def test_spalling_on_a_column_is_never_cosmetic():
-    """D225: a column with spalling and an unclear or map-like crack is M at least 1: with S 2 and C at least 1 that
-    is Category 3; with C 0 Category 2 (a part at 0, 10 Dec 2026)."""
+    """D225: a column with spalling and an unclear or map-like crack is M at least 1: with S 2 that is Category 3,
+    also when nothing is known about the building (C 0, D248)."""
     for pattern in (None, "surface_map"):
         r = assess(pattern, "column", None, 0.95, True, spalling=True)
-        assert r.score["M"][0] >= 1 and r.level == "Category 2"
+        assert r.score["M"][0] >= 1 and r.level == "Category 3"
         r = assess(pattern, "column", None, 0.95, True, spalling=True, answers=B(age="old"))
         assert r.score["M"][0] >= 1 and r.level == "Category 3"
     assert assess("surface_map", "column", None, 0.95, True).score["M"] == [0, 0]  # no spalling: unchanged

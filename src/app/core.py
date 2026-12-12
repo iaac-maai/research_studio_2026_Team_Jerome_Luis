@@ -246,7 +246,8 @@ def pixel_line(full: Image.Image, prob: np.ndarray, keep: np.ndarray,
     if not line.any():
         return None
     grey = np.asarray(full.convert("L"), dtype=float)
-    m = cracks_mod.measure_all(line, lambda g: measure(grey, g, lambda p: np.asarray(p, dtype=float)))  # D88
+    m = cracks_mod.measure_all(line, lambda g: measure(grey, g, lambda p: np.asarray(p, dtype=float),
+                                                        scaled=False))  # D88; D249: no card, no edge rule
     return m if m.found else None
 
 

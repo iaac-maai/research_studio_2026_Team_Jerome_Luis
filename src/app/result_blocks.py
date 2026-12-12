@@ -41,7 +41,7 @@ export default function(component) {
   frame._send = setTriggerValue;
   // D171: height 0 means the whole screen (the opened case on the wall), with square corners
   // D195: under the wall's name, which stays on screen, so the viewer's bottom strip (the width legend) shows whole
-  frame.style.height = data.height ? data.height + 'px' : 'calc(100vh - var(--sl-head, 0px))';
+  frame.style.height = data.height ? data.height + 'px' : 'calc(100vh - var(--sl-view-off, var(--sl-head, 0px)))';
   frame.style.borderRadius = data.height ? '18px' : '0';
   frame.onload = function () {  // D171: on the whole screen the viewer is flat black, edge to edge
     try { if (!data.height) frame.contentDocument.head.insertAdjacentHTML('beforeend', '<style>html,body,#v{background:#fff !important}#v{border-radius:0 !important;border:0 !important}</style>'); } catch (e) {}

@@ -10,7 +10,7 @@ from triage import score
     ((1, 0, 1, 0), "Category 1", False),
     ((2, 1, 1, 0), "Category 2", False),
     ((3, 3, 0, -1), "Category 2", False),  # 5 points: E 3 and M 3, but S is 0 (D237)
-    ((3, 3, 1, 0), "Category 2", True),  # 7 points, but C is 0: at most Category 2 (D237)
+    ((3, 3, 1, 0), "Category 3", False),  # 7 points: C at 0 does not hold it back (D248)
     ((3, 0, 1, 0), "Category 2", False),  # 4 points: the band
     ((0, 3, 3, 3), "Category 1", True),  # E 0: at most Category 1
 ])

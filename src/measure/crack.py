@@ -233,7 +233,7 @@ def _crossing(t, v, start, step, level, rising):
     return None
 
 
-def profile_width(grey_s, maskf, x, y, nx, ny, half):
+def profile_width(grey_s, maskf, x, y, nx, ny, half, steps=True):
     """Width in pixels across the crack at (x, y) along the normal (nx, ny): (left t, right t, source)."""
     span = 2 * half + 6
     t = np.arange(-span, span + 1e-9, STEP_PX)
@@ -255,7 +255,7 @@ def profile_width(grey_s, maskf, x, y, nx, ny, half):
         bl, br, c = float(np.median(left)), float(np.median(right)), float(g[ic])
         # D233: a crack is a dark line with the wall about as bright on both sides; where one side is far darker than
         # the other it is the edge of a patch where paint or plaster came off (a step), not an opening
-        if abs(bl - br) > STEP_SHARE * (max(bl, br) - c):
+        if steps and abs(bl - br) > STEP_SHARE * (max(bl, br) - c):
             return ml, mr, "step"
         if min(bl, br) - c >= MIN_CONTRAST:
             gl = _crossing(t, g, ic, -1, bl - EDGE_DEPTH * (bl - c), True)
@@ -374,8 +374,11 @@ def shape_features(pts, main, tm, length_main, length_total, n_edges, n_pieces) 
 
 
 def measure(grey: np.ndarray, mask: np.ndarray, to_mm, rel_scale_uncertainty: float = 0.0,
-            reference_centre_mm=None) -> CrackMeasurement:
-    """Width and length of the crack in `mask` (full image, True = crack). `to_mm` maps (n, 2) pixel (x, y) to mm."""
+            reference_centre_mm=None, scaled: bool = True) -> CrackMeasurement:
+    """Width and length of the crack in `mask` (full image, True = crack). `to_mm` maps (n, 2) pixel (x, y) to mm.
+    scaled=False: no bank card, `to_mm` gives pixels. Then the rules for edges of paint or plaster loss (D233 of this
+    code) are off: they compare the wall 4 to 12 mm off the crack and were set on photos with a card; read in pixels they
+    threw away real cracks (D249)."""
     if not mask.any():
         return CrackMeasurement(False, flags=["no crack found in the search box: width could not be measured"])
     ys, xs = np.nonzero(mask)
@@ -436,8 +439,8 @@ def measure(grey: np.ndarray, mask: np.ndarray, to_mm, rel_scale_uncertainty: fl
         tangent = np.linalg.eigh(q.T @ q)[1][:, -1]
         n = np.array([-tangent[1], tangent[0]])
         x, y = pts[i]
-        prof = profile_width(gs, mkf, x, y, n[0], n[1], max(float(edt[int(y), int(x)]), 0.5))
-        if prof is not None and prof[2] != "step":  # D233: two different surfaces either side: an edge, not a crack
+        prof = profile_width(gs, mkf, x, y, n[0], n[1], max(float(edt[int(y), int(x)]), 0.5), scaled)
+        if scaled and prof is not None and prof[2] != "step":  # D233: two different surfaces either side: an edge, not a crack
             mmpx = float(np.linalg.norm(tm(pts[i] + n) - tm(pts[i]))) or 1.0
             bright, rough = far_sides(gs, x, y, n[0], n[1], max(float(edt[int(y), int(x)]), 0.5),
                                       max(6.0, FAR_NEAR_MM / mmpx), max(12.0, FAR_MM / mmpx))
@@ -473,7 +476,7 @@ def measure(grey: np.ndarray, mask: np.ndarray, to_mm, rel_scale_uncertainty: fl
         return border <= x <= W - 1 - border and border <= y <= H - 1 - border
     every_xy = np.array([pts[s[0]] for s in samples])  # D233: every width read, for the pocket rule below
     every_mm = np.array([s[2] for s in samples])
-    clean = [s for s in samples if s[5] == "grey" and inside(pts[s[0]])]
+    clean = [s for s in samples if s[5] == "grey" and inside(pts[s[0]])] if scaled else samples
     if len(clean) < 3:
         result.flags = flags + ["no clean stretch of crack to read the width (edges of paint or plaster, or the "
                                 "photo's edge): width could not be measured"]

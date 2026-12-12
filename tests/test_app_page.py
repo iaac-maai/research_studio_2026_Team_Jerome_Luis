@@ -81,7 +81,7 @@ def test_wall_sorts_by_risk_and_shows_photos_only_when_a_tab_is_clicked(page, mo
     page.query_params["wall"] = "right-key"
     at = page.run()
     assert not at.exception and not at.error
-    assert [b.label for b in at.button] == ["To review", "Confirmed",  # D227: the two views first
+    assert [b.label for b in at.button] == ["To review", "Confirmed", "Open the most urgent",  # D227, D252
                                             "Category 3 `2`", "Expert needed `3`", "Category 2 `3`", "Category 1 `1`"]
     text = " ".join(m.value for m in at.markdown)
     assert "Crack found" not in text and "Retake" not in text

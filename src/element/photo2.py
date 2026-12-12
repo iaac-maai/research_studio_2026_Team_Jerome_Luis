@@ -79,7 +79,7 @@ def measure_px(grey: np.ndarray, mask: np.ndarray):
     from measure.crack import measure
     if not mask.any():
         return None
-    m = measure(grey, longest_piece(mask), lambda p: np.asarray(p, dtype=float), 0.0)
+    m = measure(grey, longest_piece(mask), lambda p: np.asarray(p, dtype=float), 0.0, scaled=False)
     return m if m.found and m.main_path_px is not None and len(m.main_path_px) >= 2 else None
 
 
