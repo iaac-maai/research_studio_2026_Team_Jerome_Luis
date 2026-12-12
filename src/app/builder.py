@@ -15,7 +15,7 @@ INSIDE_ROOMS = ("living", "kitchen", "bath", "corridor", "shopr", "hallr", "gara
 
 
 PHOTOS = HERE / "photos"
-PHOTO_SETS = {"kind": "KINDS", "frame": "FRAMES"}  # D172: questions 4 and 8 answered by photos
+PHOTO_SETS = {"kind": "KINDS", "frame": "FRAMES", "built": "BUILDERS"}  # D172: answers shown by photos (who built it: 10 Dec 2026)
 FLOOR_M = 3.0  # assumption: one floor is about 3 m, to read floors from a mapped height (illustrative until calibrated)
 
 
@@ -50,12 +50,32 @@ def three() -> str:
         ",".join(f"{b}:{a}" for a, b in pairs) + "};\n})(); return THREE_; }"
 
 
+FILES = ("builder_lang.js", "builder_art.js", "builder_three.js", "builder_pics.js", "builder_intro.js", "builder_globe.js",
+         "builder_stage.js", "builder_cam.js", "builder.js")  # joined in this order into the component's one script
+
+
 def source() -> str:
-    """The drawings (builder_art.js), the way in (builder_intro.js, D207) and the chain (builder.js) as one script, with the photos that replace drawings."""
+    """The drawings (builder_art.js), the way in (builder_intro.js, D207, and the globe, D219), the 3D scene
+    (builder_stage.js, D229) and the chain (builder.js) as one script, with the photos that replace drawings."""
     import json
-    js = "\n".join([three()] + [(HERE / f).read_text(encoding="utf-8") for f in ("builder_art.js", "builder_three.js", "builder_intro.js", "builder_globe.js", "builder_geo.js", "builder.js")])
+    js = "\n".join([three()] + [(HERE / f).read_text(encoding="utf-8") for f in FILES])
     put = "".join(f"usePhotos({name}, PHOTOS.{group} || {{}});" for group, name in PHOTO_SETS.items())
-    return js.replace("/*PHOTOS*/", f"const PHOTOS = {json.dumps(photos())};{put}", 1)
+    return js.replace("/*PHOTOS*/", f"const PHOTOS = {json.dumps(photos())};{put}", 1).replace(
+        "/*I18N*/", f"const I18N = {json.dumps(languages(), ensure_ascii=False)};", 1)
+
+
+I18N = HERE / "i18n.json"  # D232: the resident's page in five languages, English as the key
+
+
+def languages() -> dict:
+    """{"languages": {code: name}, code: {English: translation}}; English alone when the table is missing."""
+    import json
+    try:
+        t = json.loads(I18N.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"languages": {"en": "English"}}
+    names = t.get("languages") if isinstance(t.get("languages"), dict) else {"en": "English"}
+    return {"languages": names, **{c: t[c] for c in names if c != "en" and isinstance(t.get(c), dict)}}
 
 
 def storeys(b: dict) -> tuple[int | None, str | None]:
@@ -93,6 +113,12 @@ def reply(ask: dict, call=None, aerial=None, street=None) -> dict:
         return out
     if call is None:
         from mcp_osm.client import call
+    if ask.get("kind") == "find":  # a typed address: only where it is, so the globe flies at once; the buildings next
+        p = call("find_place", text=str(ask.get("text") or "")[:200])
+        if not p.get("found"):
+            return {"ticket": ask.get("ticket"), "kind": "find", "found": False, "lat": None, "lon": None,
+                    "reason": "no_such_place" if p.get("reason") in ("no_such_place", "bad_input") else "unavailable"}
+        return {"ticket": ask.get("ticket"), "kind": "find", "found": True, "lat": p["lat"], "lon": p["lon"], "reason": None}
     if aerial is None:
         from app.aerial import image as aerial
     from app.household import household
@@ -201,8 +227,9 @@ FACT_KEYS = ("use", "people", "floors", "under", "kind", "base", "built", "frame
              "stairsn", "age", "upper", "ground", "soil", "floors_map", "year_map")  # D219: what the score reads
 DUNNO_KEYS = ("age", "built", "upper", "frame", "flats", "floors", "ground", "past", "others", "state")  # D219
 # D219: the state now (A19) that the matrix v1.1 reads as a red flag: leans D1, the ground or one side went down D6,
-# pieces fall off D7
-STATE_FLAGS = {"leans": "lean", "sunk": "ground", "half": "ground", "pieces": "loose"}
+# pieces fall off D7; since the red flags show at most six pictures, the ground (D6) and gas, wires or flooding (D8) are
+# asked in "How is it now?" and read here as the same red flags
+STATE_FLAGS = {"leans": "lean", "sunk": "ground", "half": "ground", "pieces": "loose", "danger": "danger"}
 
 
 def building_facts(b: dict | None) -> dict:

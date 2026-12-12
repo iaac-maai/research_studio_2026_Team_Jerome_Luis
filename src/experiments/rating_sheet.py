@@ -230,7 +230,8 @@ best and worst case differ: <b class="cu">U, Expert needed</b>.</div>
 next earthquake: the full score. 7. A building takes the highest category of its cracks.</p>
 <h3>Overrides (always)</h3>
 <p>E = 3 and M = 3 (brittle on a key element) → at least Category 3, whatever the width. E = 3 and S ≥ 1 → at least 2.
-E = 0 (finish only) → at most 1. A corrosion crack along a bar without spalling → risk now at most 2.</p>
+E = 0 (finish only) → at most 1. A corrosion crack along a bar without spalling → risk now at most 2.
+Last: if E, M, S or C is 0 (C also below 0) → at most Category 2, also after E = 3 and M = 3.</p>
 <table><tr><th style="width:9mm">E</th><th>Element (C1)</th><th style="width:9mm">S</th><th>Concrete</th><th>Masonry (BRE 251)</th><th>Without a card</th></tr>
 <tr><td class="k">3</td><td>Column, load-bearing wall, beam–column joint, foundation or wall base</td><td class="k">0</td><td>&lt; 0.3 mm</td><td>&lt; 1 mm</td><td>hair-thin, visible only up close</td></tr>
 <tr><td class="k">2</td><td>Beam, slab, stairs, spandrel above a door</td><td class="k">1</td><td>0.3–1 mm</td><td>1–5 mm</td><td>visible from 2 m</td></tr>

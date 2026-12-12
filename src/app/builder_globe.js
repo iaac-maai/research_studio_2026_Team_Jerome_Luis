@@ -7,7 +7,8 @@ const GL_STYLE = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.js
 const GL_EARTH = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/'
   + 'GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg';
 const GL_BUILDINGS = 'https://tiles.openfreemap.org/planet';
-const GS_FIT = 1.6;  // the globe about 0.8 of the panel's height, as on the wall
+// the light the crack opens into (builder_intro.js): the globe's page has its colour, so the one becomes the other
+const GS_LIGHT = 'radial-gradient(circle at 50% 48%,#ffffff 0%,#f1fcfe 38%,#dcf3f7 78%,#cbe9ef 100%)';
 
 function glLoad() {
   if (window.maplibregl) return Promise.resolve();
@@ -18,9 +19,32 @@ function glLoad() {
 }
 
 const GS_CSS = `
-.bb.globing > :not(.gs):not(style):not(link){display:none}
+.bb.globing > :not(.gs):not(style):not(link):not(.intro){display:none}
 .gs{position:relative;height:min(84vh,760px);min-height:520px;border-radius:14px;overflow:hidden;background:#000;color:#eef1f5;
-  font-family:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+  font-family:ui-monospace,"SF Mono",Menlo,monospace}
+/* the way in fills the whole screen, in the light of the crack, until the place is given */
+.bb.globing{border:0;background:transparent}
+.bb.globing::after{display:none}
+.bb.globing > .gs{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;min-height:0;border-radius:0;z-index:2147482000;background:${GS_LIGHT};color:#0b1418}
+.bb.globing > .gs .gsrings{stroke:rgba(8,46,58,.22)}
+.bb.globing > .gs .gshead{color:#47575f}
+.bb.globing > .gs .gstitle{color:#0b1418}
+.bb.globing > .gs .gstitle em{color:#0597ae}
+.bb.globing > .gs .gsgo{background:#0b0d10;color:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.2),0 14px 40px rgba(5,60,75,.25)}
+.bb.globing > .gs .gsgo .ar{background:#22d3ee;color:#04222a}
+.bb.globing > .gs .gsgo:hover,.bb.globing > .gs .gsgo:focus-visible{box-shadow:0 0 0 1px #0b0d10,0 18px 50px rgba(5,90,110,.35)}
+.bb.globing > .gs .gsalt button{color:#13232a;border-bottom-color:rgba(0,0,0,.35)}
+.bb.globing > .gs .gsalt button:hover{color:#0597ae;border-color:#0597ae}
+.bb.globing > .gs .gsaddr{box-shadow:0 0 0 1px rgba(0,0,0,.18),0 14px 40px rgba(5,60,75,.2)}
+.bb.globing > .gs .gsmsg{color:#24353d}
+.bb.globing > .gs.down .gsmsg{background:rgba(255,255,255,.85)}
+.bb.globing > .gs .maplibregl-ctrl-attrib{background:rgba(255,255,255,.7)!important;color:#47575f}
+.bb.globing > .gs .maplibregl-ctrl-attrib a{color:#0597ae}
+.bb.globing > .gs .sllang > button{background:rgba(255,255,255,.75);color:#0b1418;border-color:rgba(0,0,0,.25)}
+@media (max-width:560px){.bb .gs .gstitle{font-size:27px}.gs .gsact{bottom:34px}}
+/* made under the crack's film (builder_intro.js) and shown as its light fades: the globe grows out of the light */
+.gs .gshead,.bb .gs .gstitle,.gs .gsact{transition:opacity 1s ease .7s}
+.gs.waiting .gshead,.bb .gs.waiting .gstitle,.gs.waiting .gsact,.gs.waiting .gsrings{opacity:0}
 .gs .gsmap,.gs .gsstars{position:absolute;inset:0}
 .gs .gsstars{pointer-events:none}
 .gs .gsrings{position:absolute;left:50%;top:50%;width:var(--gd,520px);height:var(--gd,520px);transform:translate(-50%,-50%);
@@ -35,14 +59,15 @@ const GS_CSS = `
 .gs.down .gsrings,.gs.down .gsstars{opacity:0}
 @keyframes gsturn{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 @keyframes gsspin{to{transform:rotate(360deg)}}
-.gs .gshead{position:absolute;left:18px;right:18px;top:16px;display:flex;justify-content:space-between;font-size:11px;
+.gs .gsr{display:flex;align-items:center;gap:12px}
+.gs .gshead{position:absolute;left:18px;right:18px;top:16px;display:flex;align-items:center;justify-content:space-between;font-size:11px;
   letter-spacing:.12em;text-transform:uppercase;color:#9aa4b1;z-index:3;pointer-events:none}
-.bb .gs .gstitle{color:#fff;font-weight:700;padding:0;position:absolute;left:18px;right:18px;top:44px;z-index:3;font:700 30px/1.05 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;
+.bb .gs .gstitle{color:#fff;font-weight:700;padding:0;position:absolute;left:18px;right:18px;top:44px;z-index:3;font:700 30px/1.05 -apple-system,"Helvetica Neue",Arial,sans-serif;
   letter-spacing:-.02em;margin:0;pointer-events:none;transition:opacity .6s}
 .gs .gstitle em{font-style:normal;color:#22d3ee}
 .gs .gsact{position:absolute;left:0;right:0;bottom:46px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;transition:opacity .5s}
 .gs .gsgo{display:inline-flex;align-items:center;gap:14px;background:#fff;color:#0b0d10;border:0;border-radius:999px;
-  padding:16px 18px 16px 24px;font:700 15px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;cursor:pointer;
+  padding:16px 18px 16px 24px;font:700 15px/1 -apple-system,"Helvetica Neue",Arial,sans-serif;cursor:pointer;
   box-shadow:0 0 0 1px rgba(255,255,255,.4),0 10px 40px rgba(34,211,238,.18);transition:transform .25s,box-shadow .25s}
 .gs .gsgo .ar{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0b0d10;color:#fff;overflow:hidden;position:relative}
 .gs .gsgo .ar svg{transition:transform .35s cubic-bezier(.6,0,.2,1)}
@@ -53,12 +78,12 @@ const GS_CSS = `
 .gs .gsgo:not(:hover) .ar svg:first-child{animation:gsnudge 2.4s ease-in-out infinite}
 @keyframes gsnudge{0%,70%,100%{transform:translateX(0)}80%{transform:translateX(4px)}90%{transform:translateX(0)}}
 .gs .gsalt{display:flex;gap:18px}
-.gs .gsalt button{background:none;border:0;color:#cfd6de;font:600 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;letter-spacing:.08em;
+.gs .gsalt button{background:none;border:0;color:#cfd6de;font:600 12px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.08em;
   text-transform:uppercase;cursor:pointer;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.3)}
 .gs .gsalt button:hover{color:#22d3ee;border-color:#22d3ee}
 .gs .gsaddr{display:flex;width:min(330px,86%);background:#fff;border-radius:999px;padding:5px 5px 5px 20px;box-shadow:0 0 0 1px rgba(255,255,255,.4),0 10px 40px rgba(34,211,238,.18)}
 .gs .gsaddr[hidden]{display:none}
-.gs .gsaddr input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#0b0d10;font:600 15px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.gs .gsaddr input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#0b0d10;font:600 15px/1 -apple-system,"Helvetica Neue",Arial,sans-serif}
 .gs .gsaddr button{width:40px;height:40px;border-radius:50%;border:0;background:#0b0d10;color:#fff;display:grid;place-items:center;cursor:pointer}
 .gs.seeking .gsaddr{opacity:.55;pointer-events:none}
 .gs.typing .gsgo{display:none}
@@ -71,7 +96,7 @@ const GS_CSS = `
 .gs.down .gsact{bottom:112px}
 .gs.down .gsmsg{background:rgba(0,0,0,.6);padding:6px 12px;border-radius:999px}
 .gs .gspin{width:16px;height:16px;border-radius:50%;background:#22d3ee;border:3px solid #fff;box-shadow:0 0 0 6px rgba(34,211,238,.25),0 0 24px #22d3ee}
-.gs .maplibregl-ctrl-attrib{background:rgba(0,0,0,.55)!important;color:#9aa4b1;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.gs .maplibregl-ctrl-attrib{background:rgba(0,0,0,.55)!important;color:#9aa4b1;font-family:-apple-system,sans-serif}
 .gs .maplibregl-ctrl-attrib a{color:#22d3ee}
 @media (prefers-reduced-motion:reduce){.gs .gsrings,.gs .gsload .arc,.gs .gsload .arc2,.gs .gsgo .ar svg{animation:none!important;transition:none!important}}
 `;
@@ -91,7 +116,7 @@ function gsStars(c) {
   const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   for (let i = 0; i < w * h / 1800; i++) {
     const a = 0.15 + 0.75 * Math.pow(r(), 3), s = r() < 0.03 ? 2 : 1;
-    g.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`; g.fillRect(Math.floor(r() * w), Math.floor(r() * h), s, s);
+    g.fillStyle = `rgba(${c.dataset.ink || '255,255,255'},${(a * (c.dataset.ink ? .35 : 1)).toFixed(2)})`; g.fillRect(Math.floor(r() * w), Math.floor(r() * h), s, s);
   }
 }
 
@@ -113,62 +138,95 @@ function gsColours(map) {  // as the wall (D199): the Earth in grey far out, the
             'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0]}});
 }
 
-// el: the builder's card; h: {place(lat, lon, acc), type(), skip()}, each called once the globe is gone
-function globeStart(el, h) {
+// el: the builder's card; h: {place(lat, lon, acc), find(text), skip(), adopt(box, map)}. o.hidden: made under the
+// crack's film and shown by reveal(), the globe growing out of the light
+function globeStart(el, h, o = {}) {
   const box = document.createElement('div'); box.className = 'gs'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Start: share your location');
   box.innerHTML = `<canvas class="gsstars"></canvas>${GS_RINGS}<div class="gsmap"></div>${GS_LOAD}
-    <div class="gshead"><span>Second Look</span><span>Step 1 · your place</span></div>
+    <div class="gshead"><span>Second Look</span><span class="gsr"><span>Step 1 · your place</span></span></div>
     <h2 class="gstitle">Every crack<br>has a place. <em>Start with yours.</em></h2>
     <div class="gsact"><button class="gsgo" type="button">Share my location<span class="ar">${GS_ARROW}${GS_ARROW}</span></button>
       <form class="gsaddr" hidden><input type="text" aria-label="Street and city" placeholder="Street and city" maxlength="200" autocomplete="street-address"><button type="submit" aria-label="Find">${GS_ARROW}</button></form>
       <div class="gsalt"><button type="button" data-k="type">Write the address</button><button type="button" data-k="skip">Skip</button></div>
       <p class="gsmsg" role="status"></p></div>`;
   const st = document.createElement('style'); st.textContent = GS_CSS; box.prepend(st);
+  box.querySelector('.gsr').appendChild(langButton());  // D232: the language, at the top, before anything is asked
+  if (o.hidden) box.classList.add('waiting');
   el.prepend(box); el.classList.add('globing');
   const mapEl = box.querySelector('.gsmap'), msg = box.querySelector('.gsmsg'), calm = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let map = null, dead = false, seeking = false;
+  let map = null, dead = false, seeking = false, shown = !o.hidden;
+  box.querySelector('.gsstars').dataset.ink = '8,46,58';
   requestAnimationFrame(() => gsStars(box.querySelector('.gsstars')));
-  const size = () => { const d = Math.min(box.clientWidth, box.clientHeight) * 1.25; box.style.setProperty('--gd', d + 'px'); };
+  // the globe fills the page: about .62 of its long side, at most 1.3 times its short side (it may pass the edges of a phone)
+  const diam = () => { const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight; return Math.max(240, Math.min(Math.max(w, h) * .62, Math.min(w, h) * 1.3)); };
+  const size = () => { box.style.setProperty('--gd', diam() * 1.22 + 'px'); };
   size(); new ResizeObserver(size).observe(box);
-  const worldZ = () => Math.log2(Math.min(mapEl.clientWidth, mapEl.clientHeight) / 512) + GS_FIT;
+  const worldZ = () => Math.log2(diam() * Math.PI / 512), smallZ = () => worldZ() - 3.4;  // out of the crack's light: small, then large
   const finish = (f) => { if (dead) return; dead = true; el.classList.remove('globing'); box.remove(); if (map) map.remove(); f(); };
+  // D229: landed at the place, the globe's box and map stay and become the scene of the building (builder_stage.js)
+  let pinM = null;
+  const give = (f) => {
+    if (dead) return; if (!map || !h.adopt) { finish(f); return; }
+    dead = true; box.classList.remove('seeking'); if (pinM) pinM.remove(); h.adopt(box, map); el.classList.remove('globing'); f();
+  };
   glLoad().then(() => {
     if (dead) return;
     const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = GL_LIB + '.css'; box.prepend(link);
-    map = new maplibregl.Map({container: mapEl, style: GL_STYLE, center: [10, 24], zoom: worldZ(), maxZoom: 19, maxPitch: 70,
+    map = new maplibregl.Map({container: mapEl, style: GL_STYLE, center: [10, 24], zoom: shown ? worldZ() : smallZ(), maxZoom: 19, maxPitch: 70,
       renderWorldCopies: false, attributionControl: false, interactive: true});
     map.addControl(new maplibregl.AttributionControl({compact: true}), 'bottom-right');
-    map.on('style.load', () => { map.setProjection({type: 'globe'}); gsColours(map); map.jumpTo({zoom: worldZ()}); });
+    map.on('style.load', () => {
+      map.setProjection({type: 'globe'}); gsColours(map);
+      if (box.classList.contains('down')) return;  // never into the flight to the place
+      if (!shown) map.jumpTo({zoom: smallZ()}); else if (!map.isMoving()) map.easeTo({zoom: worldZ(), duration: calm ? 1400 : 0});
+    });
     map.on('sourcedata', (e) => { if (e.tile || e.isSourceLoaded) map.triggerRepaint(); });
     let still = 0; ['mousedown', 'touchstart', 'wheel'].forEach((ev) => map.on(ev, () => { still = performance.now(); }));
     const spin = () => {
       if (dead) return;
-      if (calm && !box.classList.contains('down') && !map.isMoving() && performance.now() - still > 3000) {
+      if (calm && shown && !box.classList.contains('down') && !map.isMoving() && performance.now() - still > 3000) {
         const c = map.getCenter(); map.setCenter([c.lng + (seeking ? 0.12 : 0.025), c.lat]);  // faster while looking
       }
       requestAnimationFrame(spin);
     };
     requestAnimationFrame(spin);
   }).catch(() => {});  // offline: the stars, the rings and the button are enough
-  const fly = (lat, lon, acc) => {
+  // the flight down to the place, then `then`. It counts as arrived also when the move was cut short (a touch, the map's
+  // style loading late) or there was none ("reduce motion"), and at the latest a little after its time: the camera is
+  // then put at the place. (Waiting for the move's end alone left the phone on the map, without the questions.)
+  const fly = (lat, lon, then) => {
     box.classList.remove('seeking'); box.classList.add('down');
-    if (!map) { h.place(lat, lon, acc); return; }
+    if (!map) { then(); return; }
     const pin = document.createElement('div'); pin.className = 'gspin';
-    new maplibregl.Marker({element: pin}).setLngLat([lon, lat]).addTo(map);
-    map.flyTo({center: [lon, lat], zoom: 17.4, pitch: 58, bearing: -24, duration: calm ? 6500 : 0, curve: 1.5, essential: true});
-    // down at the place: the builder looks for the building now; the globe stays until the map answers (stop())
-    map.once('moveend', () => { msg.textContent = 'Finding your building…'; box.querySelector('.gsact').style.opacity = 1; h.place(lat, lon, acc); });
+    if (pinM) pinM.remove(); pinM = new maplibregl.Marker({element: pin}).setLngLat([lon, lat]).addTo(map);
+    const at = {center: [lon, lat], zoom: 17.4, pitch: 58, bearing: -24}, dur = calm ? 6500 : 0;
+    let over = false, t = 0;
+    const end = () => {
+      if (over || dead) return; over = true; clearTimeout(t); map.off('moveend', end);
+      if (map.getZoom() < 16) map.jumpTo(at);
+      msg.textContent = 'Finding your building…'; box.querySelector('.gsact').style.opacity = 1; then();
+    };
+    if (!dur) map.once('moveend', end);  // without motion the move ends at once, inside flyTo
+    map.flyTo(Object.assign({duration: dur, curve: 1.5, essential: true}, at));
+    if (dur) map.once('moveend', end);
+    t = setTimeout(end, dur + 2500);
   };
   box.querySelector('.gsgo').onclick = () => {
     if (seeking) return;
     if (!navigator.geolocation) { msg.textContent = 'This phone does not give its place here. Write the address.'; return; }
-    // browsers give the place only on a secure link (https, or localhost on this computer): say so plainly
-    if (!window.isSecureContext) { msg.textContent = 'This link cannot ask for your place (it is not https). Write the address, or skip.'; return; }
+    // browsers give the place only on a secure link (a secure link, or localhost on this computer): say so plainly
+    if (!window.isSecureContext) { msg.textContent = 'This link cannot ask for your place (it is not a secure link). Write the address, or skip.'; return; }
     seeking = true; box.classList.add('seeking'); msg.textContent = 'Looking for your place…';
-    navigator.geolocation.getCurrentPosition((p) => { seeking = false; msg.textContent = ''; fly(p.coords.latitude, p.coords.longitude, Math.round(p.coords.accuracy)); },
-      (e) => { seeking = false; box.classList.remove('seeking');
-        msg.textContent = e.code === 1 ? 'The phone did not allow it. Write the address, or skip.' : 'The phone did not find its place. Write the address, or skip.'; },
-      {enableHighAccuracy: true, timeout: 15000});
+    // first the precise place (GPS); indoors that often fails or takes too long: then the network's place, coarser
+    const locate = (high) => navigator.geolocation.getCurrentPosition((p) => {
+      seeking = false; msg.textContent = ''; const la = p.coords.latitude, lo = p.coords.longitude, acc = Math.round(p.coords.accuracy);
+      fly(la, lo, () => h.place(la, lo, acc));
+    }, (e) => {
+      if (e.code !== 1 && high) { msg.textContent = 'Still looking…'; locate(false); return; }
+      seeking = false; box.classList.remove('seeking');
+      msg.textContent = e.code === 1 ? "The phone did not allow it. Allow the location for this browser in the phone's settings, or write the address." : 'The phone did not find its place. Write the address, or skip.';
+    }, high ? {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000} : {enableHighAccuracy: false, timeout: 20000, maximumAge: 600000});
+    locate(true);
   };
   const form = box.querySelector('.gsaddr'), input = form.querySelector('input'), typeBtn = box.querySelector('.gsalt [data-k=type]');
   typeBtn.onclick = () => {  // the address on the globe itself; the button goes back to the location
@@ -182,13 +240,16 @@ function globeStart(el, h) {
   };
   box.querySelector('.gsalt [data-k=skip]').onclick = () => finish(h.skip);
   return {
-    stop: () => finish(() => {}),
+    stop: () => (box.classList.contains('down') ? give : finish)(() => {}),
     say: (t) => { seeking = false; box.classList.remove('seeking'); msg.textContent = t; },  // not found: try again
     land: (lat, lon, then) => {  // the map found it: fly there (unless already down), then the questions
       seeking = false;
-      if (box.classList.contains('down') || !map) { finish(then); return; }
-      h.place = () => {}; fly(lat, lon, null);
-      map.once('moveend', () => setTimeout(() => finish(then), 500));
+      if (box.classList.contains('down') || !map) { give(then); return; }
+      fly(lat, lon, () => setTimeout(() => give(then), 500));
+    },
+    reveal: () => {  // the crack's light fades: the globe grows out of it, then the words come
+      if (shown) return; shown = true; box.classList.remove('waiting');
+      if (map && !box.classList.contains('down')) map.easeTo({zoom: worldZ(), duration: calm ? 2200 : 0, easing: (t) => 1 - Math.pow(1 - t, 3)});
     },
   };
 }

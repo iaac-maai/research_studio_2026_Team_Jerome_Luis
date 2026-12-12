@@ -1,54 +1,42 @@
-// D207 to D210: the way in, after basement.studio, in the app's own cyan. A drawn concrete-frame building among its
-// neighbours, seen from above at a slant, like a drone; inside, a hall (columns, beams, a slab, infill walls) with one
-// white crack in the far wall, the crack of the logo (logo.py CRACK). It waits for a tap. Then the drone flies down
-// into the open ground floor and on, close to the crack (D210), the crack glows cyan, the logo's scan bracket
-// (logo.py FRAME) closes around it, the name "Second Look" appears, everything falls away, and the bracket opens out
-// to hold the questions. A drawing, not a real building and not a real crack. No library, no network: one canvas.
-// A second tap or "Skip →" ends it. Once a session; never with "reduce motion". Only the look: no answer, no level.
+// D230: the way in starts at the crack. The far wall of a drawn concrete hall (columns, beams, a slab, infill walls),
+// full screen, the name Second Look on it, its only words. The name breaks along the crack in its second "o" and its
+// halves move apart; at that moment the crack of the logo (logo.py CRACK) starts to grow in the wall, and the wall
+// shakes harder as it grows: at its full length the shaking is at its strongest, never more. The crack never opens.
+// Then, quickly, the camera flies into it while it glows cyan and white, the light fills the screen and the globe (D219)
+// comes towards you out of it, from small to large, in about four seconds. A touch, scroll or key makes it go faster. A drawing, not a real building and not a
+// real crack. Three.js when it can (builder_three.js, D211), else one canvas; no network. Once a session; never with
+// "reduce motion". Only the look: no answer, no level.
+// (D207 to D210, the drone flight, and D220, the written prompt to scroll, are replaced.)
 const INTRO_KEY = 'sl-intro-1';
-// the film after the tap, in ms (D209)
-const T_FLY = 8600, T_GLOW = 9700, T_FRAME = 10700, T_NAME = 12100, T_FALL = 13300, T_END = 13700;  // D210: the drone first
+// from the start, in ms: the name parts, the crack starts and the shaking with it; the crack has its length and the
+// shaking its peak, and the flight into it starts, glowing on the way; the white; the globe; the end
+const T_LOGO = 900, T_SHAKE = T_LOGO, T_GROWN = 2900, T_GLOW0 = T_GROWN, T_GLOW1 = 3500, T_IN0 = T_GROWN, T_IN1 = 4000, T_WHITE0 = 3500, T_WHITE = 4000, T_END = 4900;
 const CYAN = '#22d3ee';  // the app's scan cyan (theme.py, logo.py GREY)
 // the logo's own drawing, in its 50 x 50 box (logo.py FRAME and CRACK; a test keeps them equal)
 const LOGO_FRAME = 'M5 18 L5 5 L18 5 M32 5 L45 5 L45 18 M45 32 L45 45 L32 45 M18 45 L5 45 L5 32';
 const LOGO_CRACK = 'M25 2 L22 10 L27 17 L23 25 L28 33 L24 40 L26 48';
 const INTRO_CSS = `
 .bb{position:relative}
-.bb .intro{position:relative;height:min(78vh,620px);background:#060a12;overflow:hidden;cursor:pointer}
+.bb .intro{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483000;background:#060a12;overflow:hidden;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
+.bb .intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bb .intro canvas.gl{z-index:0}
-.bb .intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transition:transform .9s cubic-bezier(.6,0,.9,.4),opacity .9s}
-.bb .intro .ui{position:absolute;inset:0;pointer-events:none;color:#f2f2f2;font-family:var(--mono,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif);transition:transform .9s cubic-bezier(.6,0,.9,.4),opacity .7s}
-.bb .intro.fall canvas,.bb .intro.fall .ui{transform:translateY(70px);opacity:0}
-.bb .intro .tl{position:absolute;left:16px;top:14px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
-.bb .intro .tr{position:absolute;right:16px;top:14px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.55}
-.bb .intro .big{position:absolute;left:16px;right:16px;bottom:54px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;font-weight:800;font-size:clamp(34px,9vw,64px);line-height:.92;letter-spacing:-.045em;text-transform:uppercase}
-.bb .intro .big em{font-style:normal;color:${CYAN}}
-.bb .intro .bl{position:absolute;left:16px;bottom:18px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
-.bb .intro .sk{position:absolute;right:12px;bottom:10px;pointer-events:auto;font:600 12px/1 var(--mono,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif);letter-spacing:.12em;text-transform:uppercase;color:#f2f2f2;background:none;border:1px solid rgba(255,255,255,.35);padding:10px 14px;cursor:pointer}
-.bb .intro .tap{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;border:1px solid rgba(255,255,255,.7);display:grid;place-items:center;font:600 11px/1 var(--mono,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif);letter-spacing:.12em;color:#fff;animation:slpulse 1.6s ease-in-out infinite}
-@keyframes slpulse{50%{transform:translate(-50%,-50%) scale(1.12);border-color:${CYAN}}}
-.bb .intro .bar{position:absolute;left:0;top:0;height:2px;background:${CYAN};width:0}
-.bb .intro .name{position:absolute;left:0;right:0;text-align:center;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;font-weight:700;font-size:clamp(30px,8.5vw,46px);letter-spacing:-.03em;color:#f4f6f8;opacity:0;transform:translateY(10px);transition:opacity .6s,transform .6s}
-.bb .intro .name.on{opacity:1;transform:none}
-.bb .intro .name svg{display:inline-block;width:1.1em;height:.567em;vertical-align:-.02em;margin:0 .02em 0 .03em}
-.bb .intro .brk,.bb.framed::after{position:absolute;pointer-events:none;--k:${CYAN};--l:26px;--w:3px;background:
+.bb .intro .ilogo{position:absolute;left:0;top:0;z-index:2;pointer-events:none;opacity:0}
+.bb .intro .ilogo .h{position:absolute;left:0;top:0;white-space:nowrap;font:700 clamp(38px,11.5vw,76px)/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:-.02em;color:#f4f6f8;text-shadow:0 2px 22px rgba(0,0,0,.5);will-change:transform,opacity}
+.bb .intro .ilogo svg{display:inline-block;width:1.35em;height:.695em;vertical-align:-.03em;margin:0 .02em 0 .03em;overflow:visible}
+.bb .intro .flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 48%,#ffffff 0%,#f1fcfe 38%,#dcf3f7 78%,#cbe9ef 100%)}
+.bb .intro.gone{opacity:0;transition:opacity .9s ease}
+.bb.framed::after{position:absolute;pointer-events:none;--k:${CYAN};--l:26px;--w:3px;background:
 linear-gradient(var(--k),var(--k)) top left/var(--l) var(--w) no-repeat,linear-gradient(var(--k),var(--k)) top left/var(--w) var(--l) no-repeat,
 linear-gradient(var(--k),var(--k)) top right/var(--l) var(--w) no-repeat,linear-gradient(var(--k),var(--k)) top right/var(--w) var(--l) no-repeat,
 linear-gradient(var(--k),var(--k)) bottom left/var(--l) var(--w) no-repeat,linear-gradient(var(--k),var(--k)) bottom left/var(--w) var(--l) no-repeat,
 linear-gradient(var(--k),var(--k)) bottom right/var(--l) var(--w) no-repeat,linear-gradient(var(--k),var(--k)) bottom right/var(--w) var(--l) no-repeat}
-.bb .intro .brk{opacity:0;transform:scale(1.18);transition:opacity .5s,transform .6s cubic-bezier(.2,.7,.2,1)}
-.bb .intro .brk.on{opacity:1;transform:none}
-.bb .intro .brk.open{transition:left .8s cubic-bezier(.7,0,.2,1),top .8s cubic-bezier(.7,0,.2,1),width .8s cubic-bezier(.7,0,.2,1),height .8s cubic-bezier(.7,0,.2,1)}
 .bb.framed::after{content:"";inset:6px;z-index:5;--l:22px}
 .bb.playing::after{display:none}
-.bb .intro.gone{opacity:0;transition:opacity .3s}
-.bb.playing > :not(.intro):not(style){display:none}
-.bb .q.rise,.bb .stage.rise,.bb .chap.rise{animation:slrise .7s cubic-bezier(.2,.7,.2,1) both}
-@keyframes slrise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.bb.playing > :not(.intro):not(style):not(.gs){display:none}
 /* D211: the questions after igloo.inc: numbered answers in mono, each fading in from a blur, one after another */
 .bb .grid{counter-reset:o}
 .bb .pic{position:relative}
-.bb .pic::before{counter-increment:o;content:counter(o,decimal-leading-zero);position:absolute;left:8px;top:7px;z-index:1;font:600 10px/1 var(--mono,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif);letter-spacing:.1em;color:var(--mut)}
+.bb .pic::before{counter-increment:o;content:counter(o,decimal-leading-zero);position:absolute;left:8px;top:7px;z-index:1;font:600 10px/1 var(--mono,ui-monospace,monospace);letter-spacing:.1em;color:var(--mut)}
 .bb .q .grid .pic,.bb .q .plain,.bb .q .go,.bb .q .skip{animation:slin .55s cubic-bezier(.2,.7,.2,1) both}
 .bb .q .grid .pic:nth-child(2){animation-delay:.05s}.bb .q .grid .pic:nth-child(3){animation-delay:.1s}.bb .q .grid .pic:nth-child(4){animation-delay:.15s}
 .bb .q .grid .pic:nth-child(5){animation-delay:.2s}.bb .q .grid .pic:nth-child(6){animation-delay:.25s}.bb .q .grid .pic:nth-child(n+7){animation-delay:.3s}
@@ -57,7 +45,6 @@ linear-gradient(var(--k),var(--k)) bottom right/var(--l) var(--w) no-repeat,line
 @media (prefers-reduced-motion:reduce){.bb .q *{animation:none!important}}
 `;
 
-// the hall, in metres: x across, y up, z away from the camera; the far wall stands at z = HALL_D
 const HALL_W = 5.2, HALL_H = 3.1, HALL_D = 15;
 const CRACK_AT = [0.9, 1.55], CRACK_BOX = 2.4;  // the logo's 50 x 50 box, as a square of the far wall (m)
 
@@ -66,8 +53,8 @@ function logoPoints(d) {  // "M25 2 L22 10 ..." to [[25, 2], [22, 10], ...] per 
 }
 const onWall = ([u, v]) => [CRACK_AT[0] + (u - 25) / 50 * CRACK_BOX, CRACK_AT[1] - (v - 25) / 50 * CRACK_BOX];
 
-// the drone's path (D210): a cubic curve from above and in front, down through the open ground floor to the crack
-const DRONE = [[-16, 17, -20], [-5, 7, -16], [0.6, 1.2, -6]], LOOK_FROM = [0, 3, 7];
+// the camera at rest, in front of the crack (D230), and where it ends: just before the wall, inside the tear
+const REST = [CRACK_AT[0] - .32, 1.45, HALL_D - 3.1], INTO = [CRACK_AT[0], CRACK_AT[1], HALL_D - .1];
 const LIGHT = (() => { const v = [-.45, .8, -.4], n = Math.hypot(...v); return v.map((c) => c / n); })();
 
 function hallScene() {
@@ -129,130 +116,148 @@ function hallScene() {
   return P;
 }
 
+// the name as in the app's header (logo.py logo_title): "Second L", the two frames, the crack in the second, "k"
+const INTRO_LOGO = (() => {
+  const oo = `<svg viewBox="0 0 264 136" aria-hidden="true"><g transform="translate(139 10) scale(2.28)"><path d="${LOGO_FRAME}" fill="none" stroke="#eef1f5" stroke-width="10"/>`
+    + `<path d="${LOGO_CRACK}" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`
+    + `<g transform="translate(13 10) scale(2.28)"><path d="${LOGO_FRAME}" fill="none" stroke="${CYAN}" stroke-width="10"/></g></svg>`;
+  const one = (side) => `<span class="h ${side}">Second L${oo}k</span>`;
+  return `<div class="ilogo" aria-hidden="true">${one('l')}${one('r')}</div>`;
+})();
+
 function intro(el, done) {
   let seen = false;
   try { seen = sessionStorage.getItem(INTRO_KEY) === '1'; } catch (e) {}
   if (seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-  const box = document.createElement('div'); box.className = 'intro'; box.setAttribute('role', 'img');
-  box.setAttribute('aria-label', 'A concrete building seen from above; the view flies into its ground floor, to a crack in the far wall, and the name Second Look appears');
-  const mark = `<svg viewBox="0 0 264 136" aria-hidden="true"><g transform="translate(13 10) scale(2.28)"><path d="${LOGO_FRAME}" fill="none" stroke="${CYAN}" stroke-width="10"/></g><g transform="translate(139 10) scale(2.28)"><path d="${LOGO_FRAME}" fill="none" stroke="#f4f6f8" stroke-width="10"/><path d="${LOGO_CRACK}" fill="none" stroke="${CYAN}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
-  box.innerHTML = `<canvas></canvas><div class="bar"></div><div class="ui"><div class="tl">Second Look / 001</div><div class="tr">Scroll or tap twice</div><div class="big">Every crack<br>tells <em>a story.</em></div><div class="bl">A drawing, not your building</div><div class="name" role="img" aria-label="Second Look">Second L${mark}k</div><button class="sk">Skip →</button></div><div class="tap" aria-hidden="true">SCROLL</div><div class="brk"></div>`;
+  const box = document.createElement('div'); box.className = 'intro'; box.setAttribute('role', 'img'); box.tabIndex = 0;
+  box.setAttribute('aria-label', 'A crack in a concrete wall. Touch the screen, scroll or press a key to begin.');
+  box.innerHTML = '<canvas></canvas><div class="flash"></div>' + INTRO_LOGO;
   el.prepend(box); el.classList.add('playing');
-  const cv = box.querySelector('canvas'), cx = cv.getContext('2d'), big = box.querySelector('.big'), bar = box.querySelector('.bar');
-  const name = box.querySelector('.name'), brk = box.querySelector('.brk');
-  const G = film3d(box, cv);  // D211: Three.js when it can; else the canvas film below
-  const P = G ? [] : hallScene(), CR = logoPoints(LOGO_CRACK).map((s) => s.map(onWall));
+  const cv = box.querySelector('canvas'), cx = cv.getContext('2d'), flash = box.querySelector('.flash');
+  const lg = box.querySelector('.ilogo'), lh = lg.querySelector('.h.l'), rh = lg.querySelector('.h.r');
+  const G = film3d(box, cv);  // D211: Three.js when it can; else the canvas drawing below
+  const P = G ? [] : hallScene(), CM = crackOnce().main, CR = [CM.filter((_, i) => i % 4 === 0 || i === CM.length - 1)];  // the real crack's course
   const grain = document.createElement('canvas'); grain.width = grain.height = 128;  // a fixed grain, drawn once
   { const g = grain.getContext('2d'), im = g.createImageData(128, 128); let s = 7;
     for (let i = 0; i < im.data.length; i += 4) { s = (s * 16807) % 2147483647; const v = s % 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 22; }
     g.putImageData(im, 0, 0); }
-  const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  // the tear: the crack's line, on to the floor and the ceiling once it opens; a fixed roughness along its edges
+  const line = CR[0], jag = line.map((_, i) => .55 + .45 * Math.abs(Math.sin(i * 2.7 + 1.3)));
+  const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, easeIn = (t) => t * t * t;
   const span = (ms, a, b) => Math.max(0, Math.min(1, (ms - a) / (b - a)));
-  let t0 = null, over = false, started = false, W = 0, H = 0, dpr = 1, rect = null, stage = 0;
-  function size() { dpr = Math.min(2, window.devicePixelRatio || 1); W = box.clientWidth; H = box.clientHeight; cv.width = W * dpr; cv.height = H * dpr; }
-  size();
+  let last = null, ms = 0, fast = false, over = false, handed = false, W = 0, H = 0, dpr = 1, nextBuzz = 0;
+  // the phone shakes with the wall: Android's vibration; on an iPhone (iOS 18) the tick of a switch, the only touch
+  // feedback a page has there. Either only when the browser allows it (mostly after a first touch); else nothing
+  const tick = document.createElement('label'); tick.setAttribute('aria-hidden', 'true'); tick.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+  tick.innerHTML = '<input type="checkbox" switch tabindex="-1">'; box.appendChild(tick);
+  const vib = typeof navigator.vibrate === 'function';
+  const buzz = (len) => { try { if (vib) navigator.vibrate(Math.round(len)); else tick.click(); } catch (e) {} };
+  function size() { dpr = Math.min(2, window.devicePixelRatio || 1); W = box.clientWidth; H = box.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cut(); }
+  // the name cut along the crack in its second "o": two copies of it, each clipped to its side of the crack; the name
+  // in the middle of the screen
+  function cut() {
+    const sv = lh.querySelector('svg'), sb = sv.getBoundingClientRect(), lb = lh.getBoundingClientRect(); if (!sb.width) return;
+    const k = sb.width / 264, pts = logoPoints(LOGO_CRACK)[0].map(([u, v]) => [sb.left - lb.left + (139 + 2.28 * u) * k, sb.top - lb.top + (10 + 2.28 * v) * k]);
+    const line = [[pts[0][0], -60], ...pts, [pts[pts.length - 1][0], lb.height + 60]];
+    const poly = (x) => 'polygon(' + [[x, -60], ...line, [x, lb.height + 60]].map(([a, b]) => `${a}px ${b}px`).join(',') + ')';
+    lh.style.clipPath = lh.style.webkitClipPath = poly(-60); rh.style.clipPath = rh.style.webkitClipPath = poly(lb.width + 60);
+    lg.style.transform = `translate(${(W - lb.width) / 2}px, ${H * .46 - lb.height / 2}px)`;
+  }
+  size(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(cut);
   function frame(now) {
     if (over) return;
-    if (!started) t0 = now; else if (t0 === null) t0 = now;  // D208: still until the first tap
-    const ms = now - t0, k = ease(span(ms, 0, T_FLY));
+    if (last === null) last = now;
+    ms += Math.min(80, now - last) * (fast ? 2.2 : 1); last = now;  // the film's own time: faster after a touch
+    const idle = ms / 1000;
     if (W !== box.clientWidth || H !== box.clientHeight) size();
-    const f = Math.max(W, H) * .62, side = Math.min(W * .62, H * .5);  // the bracket's size on screen at the end
-    const endZ = HALL_D - f * CRACK_BOX / side, near = .05;
-    const pts = [...DRONE, [CRACK_AT[0], CRACK_AT[1], endZ]], u = k, w4 = [(1 - u) ** 3, 3 * (1 - u) ** 2 * u, 3 * (1 - u) * u * u, u ** 3];
-    const pos = [0, 1, 2].map((i) => pts.reduce((a, p, j) => a + w4[j] * p[i], 0));
-    const turn = (x) => x * x * (3 - 2 * x), lk = turn(Math.max(0, Math.min(1, (u - .3) / .5)));
-    const aim = [0, 1, 2].map((i) => LOOK_FROM[i] + ([CRACK_AT[0], CRACK_AT[1], HALL_D][i] - LOOK_FROM[i]) * lk);
+    const f = Math.max(W, H) * .62;
+    // the shaking and the crack grow together; then the glow; then the flight into it (slow first, then fast)
+    const quake = ease(span(ms, T_SHAKE, T_GROWN)), grown = .04 + .96 * quake;
+    const glow = .1 + 1.5 * ease(span(ms, T_GLOW0, T_GLOW1)), k = easeIn(span(ms, T_IN0, T_IN1)), o = 0, ext = 0;
+    // the shaking: subtle, slow and smooth, a sway of a few millimetres (slow waves, a faint quicker one on top)
+    const amp = ms < T_SHAKE ? 0 : (.0006 + .0085 * quake) * (1 - .85 * k);
+    const wave = (a, b, c) => Math.sin(ms * a + c) * .75 + Math.sin(ms * b + c * 2) * .25;
+    const shake = [amp * wave(.0105, .031, 1), amp * .8 * wave(.0083, .027, 2)];
+    const pos = [0, 1, 2].map((i) => REST[i] + (INTO[i] - REST[i]) * k + (i < 2 ? shake[i] : 0));
+    const aim = [CRACK_AT[0], CRACK_AT[1], HALL_D];
     const norm = (v) => { const n = Math.hypot(...v) || 1; return v.map((c) => c / n); };
-    const fw = norm(aim.map((c, i) => c - pos[i])), rt = norm([fw[2], 0, -fw[0]]), up = [fw[1] * rt[2] - fw[2] * rt[1], fw[2] * rt[0] - fw[0] * rt[2], fw[0] * rt[1] - fw[1] * rt[0]];  // up = forward x right
+    const fw = norm(aim.map((c, i) => c - pos[i])), rt = norm([fw[2], 0, -fw[0]]), up = [fw[1] * rt[2] - fw[2] * rt[1], fw[2] * rt[0] - fw[0] * rt[2], fw[0] * rt[1] - fw[1] * rt[0]];
     const view = (p) => { const v = [p[0] - pos[0], p[1] - pos[1], p[2] - pos[2]]; return [v[0] * rt[0] + v[1] * rt[1] + v[2] * rt[2], v[0] * up[0] + v[1] * up[1] + v[2] * up[2], v[0] * fw[0] + v[1] * fw[1] + v[2] * fw[2]]; };
-    const roll = .03 * Math.sin(k * Math.PI);
-    const glow = span(ms, T_FLY, T_GLOW); let pr;
+    const roll = .004 * quake * (1 - k) * Math.sin(ms * .0071);
+    let pr;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (G) { pr = G.draw(pos, aim, roll, glow, f, W, H, started ? ms : 0); cx.clearRect(0, 0, W, H); } else {
-    cx.fillStyle = '#050506'; cx.fillRect(0, 0, W, H);
-    cx.save(); cx.translate(W / 2, H * .46); cx.rotate(roll);
-    const prv = ([x, y, d]) => [f * x / d, -f * y / d, d];
-    pr = (p) => prv(view(p));
-    const clip = (pts) => {  // in camera space: keep what is in front of the camera (one plane)
-      const out = []; for (let i = 0; i < pts.length; i++) {
-        const a = pts[i], b = pts[(i + 1) % pts.length], da = a[2] - near, db = b[2] - near;
-        if (da >= 0) out.push(a);
-        if ((da >= 0) !== (db >= 0)) { const s = da / (da - db); out.push([a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s]); }
-      } return out;
-    };
-    const polys = []; let walls = 0;
-    for (const p of P) {
-      const m = [0, 1, 2].map((i) => p.pts.reduce((a, v) => a + v[i], 0) / p.pts.length), to = [pos[0] - m[0], pos[1] - m[1], pos[2] - m[2]];
-      const facing = to[0] * p.n[0] + to[1] * p.n[1] + to[2] * p.n[2];
-      if (p.one && facing <= 0) continue;  // the back of a closed box
-      const c = clip(p.pts.map(view)); if (c.length < 3) continue;
-      polys.push({q: c.map(prv), d: p.line === 'ground' ? 3e9 : p.line === 'street' ? 2e9 : p.line === 'floor' ? 1e9 : Math.hypot(...to), p, lit: Math.abs(p.n[0] * LIGHT[0] + p.n[1] * LIGHT[1] + p.n[2] * LIGHT[2]) * (facing < 0 ? .6 : 1)});
-      if (p.line === 'wall') walls++;
-    }
-    polys.sort((a, b) => b.d - a.d);
-    for (const {q, d, p, lit} of polys) {
-      const fog = Math.max(.3, 1 - Math.min(d, Math.hypot(...p.pts[0].map((v, i) => v - pos[i]))) / 85), g = Math.round(p.c * (.62 + .5 * lit) * fog + 6 * (1 - fog));
-      cx.beginPath(); q.forEach(([x, y], i) => (i ? cx.lineTo(x, y) : cx.moveTo(x, y))); cx.closePath();
-      cx.fillStyle = `rgb(${g},${g},${g + 2})`; cx.fill();
-      cx.strokeStyle = p.line === 'floor' || p.line === 'ground' ? `rgba(255,255,255,${.05 * fog})` : `rgb(${g},${g},${g + 2})`; cx.lineWidth = .8; cx.stroke();
-      if (p.line === 'wall' && --walls > 0) continue;  // the crack goes on after the last piece of the far wall
-      if (p.line === 'wall') {  // the logo's crack, white, then glowing cyan (D209)
-        const d0 = Math.max(.1, view([CRACK_AT[0], CRACK_AT[1], HALL_D])[2]), w = Math.max(1.2, f * .022 / d0);
-        cx.lineCap = cx.lineJoin = 'round';
-        const col = `rgb(${Math.round(255 + (34 - 255) * glow)},${Math.round(255 + (211 - 255) * glow)},${Math.round(255 + (238 - 255) * glow)})`;
-        for (const s of CR) {
-          cx.beginPath(); s.forEach((pt, i) => { const [x, y] = pr([pt[0], pt[1], HALL_D - .001]); i ? cx.lineTo(x, y) : cx.moveTo(x, y); });
-          if (glow > 0) { cx.shadowColor = CYAN; cx.shadowBlur = 28 * glow; cx.strokeStyle = `rgba(34,211,238,${.35 * glow})`; cx.lineWidth = w * 4; cx.stroke(); }
-          cx.shadowBlur = 0; cx.strokeStyle = col; cx.lineWidth = w; cx.stroke();
-        }
+    const part = ease(span(ms, T_LOGO, T_LOGO + 850)), gone = span(ms, T_LOGO + 350, T_LOGO + 1000), show = Math.min(1, ms / 260);
+    if (G) { pr = G.draw(pos, aim, roll, glow, f, W, H, ms, {grow: grown, split: 0, shake: ms < T_SHAKE ? 0 : (.08 + .42 * quake) * (1 - k), logo: {show, part, fade: gone}}); cx.clearRect(0, 0, W, H); } else {
+      cx.fillStyle = '#050506'; cx.fillRect(0, 0, W, H);
+      cx.save(); cx.translate(W / 2, H * .46); cx.rotate(roll);
+      const near = .05, prv = ([x, y, d]) => [f * x / d, -f * y / d, d];
+      pr = (p) => prv(view(p));
+      const clip = (pts) => {  // in camera space: keep what is in front of the camera (one plane)
+        const out = []; for (let i = 0; i < pts.length; i++) {
+          const a = pts[i], b = pts[(i + 1) % pts.length], da = a[2] - near, db = b[2] - near;
+          if (da >= 0) out.push(a);
+          if ((da >= 0) !== (db >= 0)) { const s = da / (da - db); out.push([a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s]); }
+        } return out;
+      };
+      const polys = [];
+      for (const p of P) {
+        const m = [0, 1, 2].map((i) => p.pts.reduce((a, v) => a + v[i], 0) / p.pts.length), to = [pos[0] - m[0], pos[1] - m[1], pos[2] - m[2]];
+        const facing = to[0] * p.n[0] + to[1] * p.n[1] + to[2] * p.n[2];
+        if (p.one && facing <= 0) continue;
+        const c = clip(p.pts.map(view)); if (c.length < 3) continue;
+        polys.push({q: c.map(prv), d: p.line === 'ground' ? 3e9 : p.line === 'street' ? 2e9 : p.line === 'floor' ? 1e9 : Math.hypot(...to), p, lit: Math.abs(p.n[0] * LIGHT[0] + p.n[1] * LIGHT[1] + p.n[2] * LIGHT[2]) * (facing < 0 ? .6 : 1)});
       }
+      polys.sort((a, b) => b.d - a.d);
+      for (const {q, d, p, lit} of polys) {
+        const fog = Math.max(.3, 1 - Math.min(d, Math.hypot(...p.pts[0].map((v, i) => v - pos[i]))) / 85), g = Math.round(p.c * (.62 + .5 * lit) * fog + 6 * (1 - fog));
+        cx.beginPath(); q.forEach(([x, y], i) => (i ? cx.lineTo(x, y) : cx.moveTo(x, y))); cx.closePath();
+        cx.fillStyle = `rgb(${g},${g},${g + 2})`; cx.fill();
+        cx.strokeStyle = p.line === 'floor' || p.line === 'ground' ? `rgba(255,255,255,${.05 * fog})` : `rgb(${g},${g},${g + 2})`; cx.lineWidth = .8; cx.stroke();
+      }
+      cx.restore();
     }
-    cx.restore();
-    const gl = cx.createRadialGradient(W * .12, H * .35, 0, W * .12, H * .35, W * .9); gl.addColorStop(0, 'rgba(255,255,255,.07)'); gl.addColorStop(1, 'rgba(0,0,0,.35)');
-    cx.fillStyle = gl; cx.fillRect(0, 0, W, H);
+    // the crack in screen space: a thin line at rest, a glowing tear once it opens
+    const at = (p) => { const q = pr([p[0], p[1], HALL_D - .001]); return [W / 2 + q[0], H * .46 + q[1]]; };
+    const pts = [[line[0][0], line[0][1] + (HALL_H - line[0][1]) * ext], ...line, [line[line.length - 1][0], line[line.length - 1][1] * (1 - ext)]];
+    const n = pts.length, half = pts.map((p, i) => (i === 0 || i === n - 1 ? .25 : jag[i - 1]) * o * .6 * Math.sin(Math.PI * (.12 + .76 * i / (n - 1))));
+    if (o > 0 && !G) {  // the canvas drawing's tear; in 3D the wall itself opens (film3d)
+      const L = pts.map((p, i) => at([p[0] - half[i], p[1]])), R = pts.map((p, i) => at([p[0] + half[i], p[1]])).reverse(), c = at([CRACK_AT[0], CRACK_AT[1]]);
+      cx.save(); cx.beginPath(); L.concat(R).forEach(([x, y], i) => (i ? cx.lineTo(x, y) : cx.moveTo(x, y))); cx.closePath();
+      const gr = cx.createRadialGradient(c[0], c[1], 0, c[0], c[1], Math.max(40, Math.abs(L[0][1] - L[L.length - 1][1]) * .7));
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(.35, '#d4fbff'); gr.addColorStop(1, CYAN);
+      cx.shadowColor = CYAN; cx.shadowBlur = 30 + 60 * o; cx.fillStyle = gr; cx.fill();
+      cx.shadowBlur = 0; cx.strokeStyle = 'rgba(4,8,14,.55)'; cx.lineWidth = 1.2; cx.stroke(); cx.restore();
+    } else if (!G) {  // the canvas drawing: the crack itself, white with its faint glow
+      cx.save(); cx.lineCap = cx.lineJoin = 'round'; cx.beginPath(); line.forEach((p, i) => { const [x, y] = at(p); i ? cx.lineTo(x, y) : cx.moveTo(x, y); });
+      cx.shadowColor = CYAN; cx.shadowBlur = 18 * glow; cx.strokeStyle = '#ffffff'; cx.lineWidth = Math.max(1.4, f * .02 / Math.max(.5, HALL_D - pos[2])); cx.stroke(); cx.restore();
     }
-    if (G) { const vg = cx.createRadialGradient(W / 2, H * .46, H * .2, W / 2, H * .46, H * .8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(2,4,10,.55)'); cx.fillStyle = vg; cx.fillRect(0, 0, W, H); }
+    const vg = cx.createRadialGradient(W / 2, H * .46, H * .2, W / 2, H * .46, H * .85); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(2,4,10,.6)');
+    cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
     cx.fillStyle = cx.createPattern(grain, 'repeat'); cx.fillRect(0, 0, W, H);
-    big.style.opacity = started ? Math.max(0, 1 - span(ms, T_FLY * .35, T_FLY * .7)) : 1;
-    bar.style.width = (started ? Math.min(100, ms / T_END * 100) : 0) + '%';
-    // the bracket: the logo's frame around the crack, where the crack's 50 x 50 box stands on the screen
-    if (!rect || stage < 3) {
-      const a = pr([...onWall([0, 0]), HALL_D]), b = pr([...onWall([50, 50]), HALL_D]);
-      if (a[2] > 0 && b[2] > 0) {
-      const pad = (b[0] - a[0]) * 5 / 50;  // the frame's corners are drawn 5 units inside the box
-      rect = {x: W / 2 + a[0] + pad, y: H * .46 + a[1] + pad, w: b[0] - a[0] - 2 * pad, h: b[1] - a[1] - 2 * pad};
-      Object.assign(brk.style, {left: rect.x + 'px', top: rect.y + 'px', width: rect.w + 'px', height: rect.h + 'px'});
-      name.style.top = Math.min(H - 110, rect.y + rect.h + 22) + 'px';
-    } }
-    if (started && stage < 1 && ms >= T_GLOW) { stage = 1; brk.classList.add('on'); }
-    if (started && stage < 2 && ms >= T_FRAME) { stage = 2; name.classList.add('on'); scramble(name, 700); }
-    if (started && stage < 3 && ms >= T_NAME) {  // everything falls away; the bracket opens out to the card
-      stage = 3; box.classList.add('fall'); brk.classList.add('open'); void brk.offsetWidth;
-      Object.assign(brk.style, {left: '6px', top: '6px', width: (W - 12) + 'px', height: (H - 12) + 'px'});
-    }
-    if (started && ms >= T_END) return end();
+    // the name: there at once, then its halves part along the crack and fade, the left one left, the right one right.
+    // In 3D it stands in the scene (film3d); this flat one is for the canvas drawing only
+    lg.style.opacity = G && G.logo ? 0 : ms > T_LOGO + 1000 ? 0 : show;
+    lh.style.transform = `translate(${-part * W * .42}px, ${part * 6}px) rotate(${-part * 5}deg)`; rh.style.transform = `translate(${part * W * .42}px, ${-part * 6}px) rotate(${part * 5}deg)`;
+    lh.style.opacity = rh.style.opacity = 1 - gone;
+    if (ms >= T_SHAKE && ms < T_IN0 + 300 && ms >= nextBuzz) { buzz(10 + 30 * quake); nextBuzz = ms + 300 - 190 * quake; }
+    flash.style.opacity = ease(span(ms, T_WHITE0, T_WHITE));
+    if (!handed && ms >= T_WHITE) hand();
+    if (ms >= T_END) return end();
     requestAnimationFrame(frame);
   }
-  function end() {
-    if (over) return; over = true; unhook();
+  function hand() {  // in the full light: the globe is laid under it, then the light fades away
+    if (handed) return; handed = true; unhook();
     try { sessionStorage.setItem(INTRO_KEY, '1'); } catch (e) {}
-    box.classList.add('gone'); if (G) setTimeout(() => G.stop(), 320);
-    setTimeout(() => {
-      box.remove(); el.classList.remove('playing');  // the questions, inside the bracket (.bb.framed)
-      for (const s of el.querySelectorAll('.stage,.chap,.q')) { s.classList.remove('rise'); void s.offsetWidth; s.classList.add('rise'); }
-      if (done) done();
-    }, 300);
+    el.classList.remove('playing'); if (done) done();
+    box.classList.add('gone');
   }
-  // D220: the film starts when the resident tries to scroll (wheel, a swipe) or taps twice; once it runs, a tap ends it
-  const go = () => { if (started || over) return; started = true; t0 = null; const tp = box.querySelector('.tap'); if (tp) tp.remove(); };
-  let lastTap = 0;
-  box.addEventListener('click', () => { if (started) return end(); const t = performance.now(); if (t - lastTap < 450) go(); lastTap = t; });
-  box.addEventListener('dblclick', go);
-  const tries = ['wheel', 'touchmove'], tryGo = () => go();
-  tries.forEach((ev) => { window.addEventListener(ev, tryGo, {passive: true}); box.addEventListener(ev, tryGo, {passive: true}); });
-  const unhook = () => tries.forEach((ev) => window.removeEventListener(ev, tryGo));
-  box.querySelector('.sk').addEventListener('click', (e) => { e.stopPropagation(); end(); });
-  for (const n of box.querySelectorAll('.tl,.tr,.big,.bl')) scramble(n, 900);  // D211: igloo.inc's settling letters
+  function end() { if (over) return; over = true; hand(); if (G) G.stop(); box.remove(); }
+  // a touch, scroll or key makes the film go faster; nothing on the screen says so (D230)
+  const go = (e) => { if (over) return; if (e && e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) return; fast = true; };
+  const tries = [['pointerdown', box], ['wheel', window], ['touchstart', window], ['keydown', window]];
+  tries.forEach(([ev, on]) => on.addEventListener(ev, go, {passive: true}));
+  const unhook = () => tries.forEach(([ev, on]) => on.removeEventListener(ev, go));
   requestAnimationFrame(frame);
+  box.focus({preventScroll: true});
   return true;
 }

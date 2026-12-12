@@ -1,13 +1,13 @@
 # Feature: the score of the crack assessment matrix v1.1 (`spec/features/score_matrix.md`)
 
 Status: in the app since 8 Dec 2026 (D219). Code: `src/triage/score.py`, called by `app/core.py` `level_for`. Tests: `tests/test_score_matrix.py`.
-Source: "Second Look · Crack Assessment Matrix v1.1" (Jerome Eid and Luis Wulf, IAAC, Dec 2026), merged from FEMA 306 [93], JBDPA [98], AeDES [100], ATC-20 [103], EMS-98 [119] and BRE Digest 251 [122]. Every point value and threshold is our proposal, **illustrative until calibrated** on 30 expert-rated cases and with Enrique Corres Sojo.
+Source: "Second Look · Crack Assessment Matrix v1.1" (Jerome Eid and Luis Wulf, IAAC, Dec 2026; the sheet in `docs/matrix/Second_Look_Assessment_Matrix_v1.1.pdf`), merged from FEMA 306 [93], JBDPA [98], AeDES [100], ATC-20 [103], EMS-98 [119] and BRE Digest 251 [122]. Every point value and threshold is our proposal, **illustrative until calibrated** on 30 expert-rated cases and with Enrique Corres Sojo.
 
 ## Decision order
 1. **Gates first** (AGENTS.md rules 2 and 3): any red flag gives Category 3. An unusable photo gives Retake. Exposed steel gives Category 3 (D112). An unclear material, an element the model is unsure of, or a model confidence under 0.8 gives Expert needed. **No measured width** (no bank card): S = 1, as the matrix says, and the category it adds up to, always marked "estimated" (in the reason, on the triage and on the resident's card); an estimated Category 1 becomes Expert needed (rule 3, D220).
 2. **Score = E + M + S + C.** 0 to 3 is Category 1, 4 to 5 is Category 2, 6 or more is Category 3.
-3. **Overrides:** E = 3 and M = 3 gives at least 3. E = 3 and S ≥ 1 gives at least 2. E = 0 gives at most 1.
-4. **Unknown answers:** each "I don't know" is scored at its best and its worst. If both give the same category, it is shown; if not, the result is U, "Expert needed".
+3. **Overrides:** E = 3 and M = 3 gives at least 3. E = 3 and S ≥ 1 gives at least 2. E = 0 gives at most 1. **Last (D237):** if E, M, S or C is 0 (C also below 0), at most Category 2, also after E = 3 and M = 3; the reason names the part ("not Category 3 because C is 0").
+4. **Unknown answers:** each "I don't know" is scored at its best and its worst. If both give the same category, it is shown; if not, the result is U, "Expert needed". The doubt is read before the rule of a part at 0 (D237): a best and a worst case that differ stay U even when that rule brings both to Category 2.
 5. **Two risks:** the risk now is the score without the hazard modifier; it is Category 3 only if E = 3 and (S ≥ 2 or M = 3), or a red flag, and at most Category 2 for a corrosion crack along a bar without spalling. The next-earthquake risk is the full score, and the app's level is this full score.
 6. A width estimated from a door (D116) is marked "estimated" the same way and never gives Category 1 (rule 3).
 
@@ -30,6 +30,7 @@ No points: what carries it (A3) except for resolving a wall, earlier damage, fir
 - Cracking sounds and the offset are asked after the photo only, not in the drawing.
 
 ## Acceptance
-- The six worked examples of the matrix give the matrix's category and total (`tests/test_score_matrix.py`).
+- The worked examples of the matrix give the matrix's total, and its category after D237: the column and the load-bearing brick wall with C 0 (7 points) give 2; with one context point they give 3 (`tests/test_score_matrix.py`).
+- A part at 0 keeps any score out of Category 3; a red flag or exposed steel is still 3; an unclear crack type is still U.
 - An unknown wall type, diagonal, 2 mm, gives U; with the frame answered it gives 2 (infill) or 3 (brick).
 - No reason contains "safe", a clearance or a permit.

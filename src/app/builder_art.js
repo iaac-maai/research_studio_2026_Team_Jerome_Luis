@@ -153,14 +153,12 @@ const UPPERS = {
   steps: ['In steps, like a terrace', LAND + rc(20, 76, 120, 28, K.t) + rc(20, 46, 86, 30, K.t) + rc(20, 16, 50, 30, K.t)],
 };
 const FRAMES = {
-  concrete: ['Concrete posts and beams', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + [14, 50, 86].map((y) => rc(14, y, 132, 9, K.f)).join('') + [16, 74, 132].map((x) => rc(x, 14, 12, 100, K.f)).join('')],
-  infill: ['Concrete posts with blocks between', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(14, 14, 132, 100, '#c98f6b') + ln('M14 34H146M14 46H146M14 72H146M14 84H146M14 98H146M44 23V50M60 34V50M100 23V50M116 34V50M44 59V86M100 59V86M58 72V86M116 72V86M44 95V114M104 95V114', '#8c5c3c', 1.5) + [14, 50, 86].map((y) => rc(14, y, 132, 9, K.f)).join('') + [16, 74, 132].map((x) => rc(x, 14, 12, 100, K.f)).join('')],
-  brick: ['Brick or block walls, no posts', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(14, 12, 132, 102, '#c98f6b') + ln('M14 26H146M14 40H146M14 54H146M14 68H146M14 82H146M14 96H146' + [12, 40, 68, 96].map((y) => `M44 ${y}v14M80 ${y}v14M116 ${y}v14`).join('') + [26, 54, 82].map((y) => `M28 ${y}v14M62 ${y}v14M98 ${y}v14M132 ${y}v14`).join(''), '#8c5c3c', 1.5)],
-  shear: ['Solid concrete walls', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(14, 12, 132, 102, K.f) + rc(34, 34, 26, 26, '#3d444a') + rc(100, 34, 26, 26, '#3d444a') + rc(66, 78, 28, 36, '#3d444a')],
-  stone: ['Stone', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(14, 12, 132, 102, '#c9bfa8') + ln('M14 38l36 4 30-6 36 6 30-4M14 66l30-4 40 6 34-6 28 4M14 92l40 4 34-6 58 4M50 12l-4 30M104 12l4 30M36 40l4 24M84 36l-2 32M124 42l-4 22M60 66l4 28M104 64l-6 28M44 94l-4 20M110 92l6 22', '#7c7260', 2)],
-  steel: ['Steel', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + ln('M24 10V114M80 10V114M136 10V114M24 22H136M24 66H136', '#4a6a86', 8) + ln('M24 66L80 22M80 66l56-44', '#4a6a86', 3)],
-  wood: ['Wood, metal sheets', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(20, 40, 120, 74, '#c59a63') + ln('M38 40V114M56 40V114M74 40V114M92 40V114M110 40V114M128 40V114', '#8a6535', 2) + pl('10 42L26 18H150L134 42', '#9aa7b0')],
-  mud: ['Earth, mud', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + `<path d="M18 114V30q60-14 124 0v84z" fill="#c59a6a"/>` + rc(66, 66, 28, 48, '#5e4327')],
+  concrete: ['Concrete frame: posts, beams, floors', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + [14, 50, 86].map((y) => rc(14, y, 132, 9, K.f)).join('') + [16, 74, 132].map((x) => rc(x, 14, 12, 100, K.f)).join('')],
+  infill: ['Concrete frame, brick or block walls between', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(14, 14, 132, 100, '#c98f6b') + ln('M14 34H146M14 46H146M14 72H146M14 84H146M14 98H146M44 23V50M60 34V50M100 23V50M116 34V50M44 59V86M100 59V86M58 72V86M116 72V86M44 95V114M104 95V114', '#8c5c3c', 1.5) + [14, 50, 86].map((y) => rc(14, y, 132, 9, K.f)).join('') + [16, 74, 132].map((x) => rc(x, 14, 12, 100, K.f)).join('')],
+  brick: ['Brick or block walls, no concrete posts', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(14, 12, 132, 102, '#c98f6b') + ln('M14 26H146M14 40H146M14 54H146M14 68H146M14 82H146M14 96H146' + [12, 40, 68, 96].map((y) => `M44 ${y}v14M80 ${y}v14M116 ${y}v14`).join('') + [26, 54, 82].map((y) => `M28 ${y}v14M62 ${y}v14M98 ${y}v14M132 ${y}v14`).join(''), '#8c5c3c', 1.5)],
+  shear: ['Concrete walls, no posts', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(14, 12, 132, 102, K.f) + rc(34, 34, 26, 26, '#3d444a') + rc(100, 34, 26, 26, '#3d444a') + rc(66, 78, 28, 36, '#3d444a')],
+  stone: ['Stone, earth or mud walls', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(14, 12, 132, 102, '#c9bfa8') + ln('M14 38l36 4 30-6 36 6 30-4M14 66l30-4 40 6 34-6 28 4M14 92l40 4 34-6 58 4M50 12l-4 30M104 12l4 30M36 40l4 24M84 36l-2 32M124 42l-4 22M60 66l4 28M104 64l-6 28M44 94l-4 20M110 92l6 22', '#7c7260', 2)],
+  wood: ['Steel, wood or metal sheets', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(20, 40, 120, 74, '#c59a63') + ln('M38 40V114M56 40V114M74 40V114M92 40V114M110 40V114M128 40V114', '#8a6535', 2) + pl('10 42L26 18H150L134 42', '#9aa7b0')],
 };
 const HAS = {
   lift: ['Lift', rc(0, 0, 160, 120, K.room, 'stroke="none"') + rc(48, 12, 64, 102, K.d) + rc(56, 24, 22, 90, K.t) + rc(82, 24, 22, 90, K.t) + arrow('M124 50V28m-7 8l7-8 7 8M124 70v22m-7-8l7 8 7-8')],
@@ -195,11 +193,9 @@ const SIDES = {
   outside: ['Outside', ROOMS.outside[1]],
   both: ['Both sides of the wall', rc(0, 0, 160, 120, K.room, 'stroke="none"') + rc(68, 0, 24, 120, K.t) + cr('M82 8l-6 32 8 30-6 42') + man(34, 110, 1) + man(126, 110, 1)],
 };
-const AGES = {
-  fresh: ['Still new', LAND + rc(50, 26, 60, 78, '#fff') + [36, 60].map((y) => win(60, y, 14, 14, 2, 26)).join('') + rc(72, 82, 16, 22, '#8e6b43') + ln('M126 18l3 9 9 3-9 3-3 9-3-9-9-3 9-3z', C.amb, 2.5, `fill="${C.amb}"`) + ln('M30 34l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', C.amb, 2.5, `fill="${C.amb}"`)],
-  me: ['About as old as me', LAND + rc(60, 20, 70, 84, K.t) + [30, 54].map((y) => win(72, y, 14, 14, 2, 30)).join('') + man(30, 106, 1.7)],
-  parents: ['As old as my parents', LAND + rc(74, 20, 70, 84, K.f) + [30, 54].map((y) => win(86, y, 14, 14, 2, 30)).join('') + man(22, 106, 1.7) + man(50, 106, 1.7)],
-  old: ['Older than my parents', LAND + rc(74, 20, 70, 84, K.d) + [30, 54].map((y) => win(86, y, 14, 14, 2, 30)).join('') + pl('74 20h26l-8 12-10 4-8 12z', '#8b8378') + man(28, 106, 1.6) + ln('M44 78l6 28', C.ink, 4)],
+const AGES = {  // two answers: the rules read before or after 1980 (score.py AGE_BEFORE_1980)
+  fresh: ['Quite new: built after 1980, probably', LAND + rc(50, 26, 60, 78, '#fff') + [36, 60].map((y) => win(60, y, 14, 14, 2, 26)).join('') + rc(72, 82, 16, 22, '#8e6b43') + ln('M126 18l3 9 9 3-9 3-3 9-3-9-9-3 9-3z', C.amb, 2.5, `fill="${C.amb}"`) + ln('M30 34l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', C.amb, 2.5, `fill="${C.amb}"`)],
+  old: ['Quite old: built before 1980, probably', LAND + rc(74, 20, 70, 84, K.d) + [30, 54].map((y) => win(86, y, 14, 14, 2, 30)).join('') + pl('74 20h26l-8 12-10 4-8 12z', '#8b8378') + man(28, 106, 1.6) + ln('M44 78l6 28', C.ink, 4)],
 };
 const NEARS = {
   river: ['River, sea or lake', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(16, 26, 46, 60, K.t) + pl('0 86H70L84 120H0', K.grass) + wet('M70 86H160V120H84z') + ln('M92 98q8-7 16 0t16 0M110 110q8-7 16 0t16 0', '#fff', 3)],
@@ -233,7 +229,7 @@ const SOILS = {
   sand: ['Sand', rc(0, 0, 160, 120, '#ecd9a6', 'stroke="none"') + ln('M0 40q20-12 40 0t40 0 40 0 40 0M0 76q20-12 40 0t40 0 40 0 40 0', '#cbb06a', 4) + ln('M20 20h1M60 24h1M108 16h1M140 58h1M34 60h1M90 62h1M60 98h1M120 100h1M16 104h1', '#a78a45', 5)],
   clay: ['Sticky mud, cracks when dry', rc(0, 0, 160, 120, '#b98b5e', 'stroke="none"') + ln(net(6, 6, 148, 108), '#6f4d2c', 4)],
   wetland: ['Wet, soft ground', rc(0, 0, 160, 120, '#8a7350', 'stroke="none"') + wet('M0 70q40-14 80 0t80 0v50H0z') + ln('M30 70V34M38 70V44M110 70V30M120 70V42M128 70V36', '#4f7a35', 4)],
-  fill: ['Filled with rubble or rubbish', rc(0, 0, 160, 120, K.soil2, 'stroke="none"') + rc(16, 20, 30, 18, '#c98f6b') + rc(70, 44, 26, 26, K.f) + rc(112, 16, 30, 22, C.pick) + rc(28, 78, 34, 22, K.d) + rc(108, 82, 34, 18, '#c98f6b') + `<circle cx="88" cy="96" r="10" fill="#fff"/>`],
+  fill: ['Soft: wet, or filled with rubble', rc(0, 0, 160, 120, K.soil2, 'stroke="none"') + rc(16, 20, 30, 18, '#c98f6b') + rc(70, 44, 26, 26, K.f) + rc(112, 16, 30, 22, C.pick) + rc(28, 78, 34, 22, K.d) + rc(108, 82, 34, 18, '#c98f6b') + `<circle cx="88" cy="96" r="10" fill="#fff"/>`],
   paved: ['All covered, I cannot see it', rc(0, 0, 160, 120, '#9aa1a6', 'stroke="none"') + ln('M0 40H160M0 80H160M40 0V40M100 0V40M70 40V80M130 40V80M30 80V120M90 80V120', '#5f676d', 3)],
 };
 const NEXTS = {
@@ -277,35 +273,25 @@ const PAST = {
   added: ['Floors were built on top later', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(46, 54, 68, 60, K.t) + rc(46, 18, 68, 36, K.f, 'stroke-dasharray="6 4"') + rc(0, 112, 160, 8, K.grass, 'stroke="none"')],  // D188: was its own question
   openfloor: ['Ground floor opened up: only posts, cars or a shop', BASES.open[1]],  // D188: for the soft-storey rule (two_risks.py)
   quake: ['Earthquake', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + EARTH(104) + BLD(52, 56, 4) + ln('M0 104q10-5 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0', C.ink, 1.6) + BOTH('M24 114H136m-8-5l8 5-8 5M32 109l-8 5 8 5') + cr('M60 68l9 9-3 6 8 8', 2.6) + cr('M100 50l-8 8 3 5', 2.2)],
-  fire: ['Fire', SEC() + BLD(48, 64, 4) + `<path d="M66 50c0-8-6-10-4-18 4 4 6 2 6-4 6 4 10 12 6 22z" fill="${C.amb}" stroke="${C.ink}" stroke-width=".8"/>` + `<path d="M60 48c-2-10 2-20 10-30 0 10 8 14 6 30z" fill="${K.d}" fill-opacity=".55" stroke="none"/>`],
-  flood: ['Flood', SEC() + BLD(48, 64, 4) + wet('M0 88q10-4 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0V104H0z') + ln('M48 84H112', C.mut, 1.2, 'stroke-dasharray="3 3"') + ln('M118 84h20M128 80v8', C.ink, 1)],
-  blast: ['Explosion, war', SEC() + BLD(44, 72, 4) + hole('M86 52l10-4 8 6 2 10-6 8-12-2-6-8z') + pl('112 104l6-6 6 4-4 6', K.d) + pl('124 104l4-4 5 2-2 2', K.d) + ln('M96 44l6-10M108 50l10-4M108 66l12 2', C.amb, 2)],
-  repair: ['It was repaired', SEC() + BLD(44, 64, 4) + rc(60, 52, 26, 20, K.d, 'stroke-dasharray="3 2"') + ln('M60 72l26-20M64 72l22-17M70 72l16-12', C.mut, .8) + ln('M116 104V30M132 104V30M116 48h16M116 68h16M116 88h16M116 48l16 20M116 68l16 20', C.mut, 1.3)],
   heavier: ['Its use changed, more weight', SEC() + BLD(48, 64, 3) + rc(56, 38, 18, 14, K.d) + rc(78, 32, 26, 20, K.wet, 'fill-opacity=".7"') + arrow('M40 30v22m-6-7l6 7 6-7M120 30v22m-6-7l6 7 6-7')],
-  damaged: ['It was damaged before: cracks or worse', SEC() + BLD(44, 72, 4) + cr('M58 52l8 10-3 6 8 10', 2.6) + rc(92, 66, 18, 14, K.d, 'stroke-dasharray="3 2"') + ln('M120 30h24M132 18v24', C.mut, 1.6)],  // D216: earlier damage
+  damaged: ['Damaged before: fire, flood, a blast, cracks', SEC() + BLD(44, 72, 4) + cr('M58 52l8 10-3 6 8 10', 2.6) + rc(92, 66, 18, 14, K.d, 'stroke-dasharray="3 2"') + ln('M120 30h24M132 18v24', C.mut, 1.6)],  // D216: earlier damage
   opened: ['A wall was removed or cut', rc(0, 0, 160, 120, K.room, 'stroke="none"') + rc(8, 8, 144, 10, C.ink, 'fill-opacity=".85"') + rc(8, 102, 144, 10, C.ink, 'fill-opacity=".85"') + rc(18, 18, 14, 84, K.d) + rc(128, 18, 14, 84, K.d) + `<rect x="62" y="18" width="36" height="84" stroke="${C.red}" stroke-width="2" stroke-dasharray="6 4"/>` + ln('M62 18L98 102M98 18L62 102', C.red, 2.6) + arrow('M80 30v18m-6-6l6 6 6-6')],
 };
-const STATES = {
-  leans: ['It leans', SEC() + `<g transform="rotate(6 52 104)">${BLD(52, 52, 5)}</g>` + ln('M52 104V12', C.red, 1.4, 'stroke-dasharray="4 4"') + `<path d="M52 40A64 64 0 0 1 59 41" stroke="${C.red}" stroke-width="1.4"/>` + `<circle cx="52" cy="12" r="2.5" fill="${C.red}" stroke="none"/>`],
+const STATES = {  // D231: asked once as red flags (ALARMS): "It leans" (lean), "The ground around it went down" and "One side went down" (ground), "Pieces fall off" (loose)
   split: ['Gap opened to the next building', SEC() + BLD(16, 52, 4) + `<g transform="rotate(4 74 104)">${BLD(74, 58, 4)}</g>` + `<path d="M68 104L68 32L78 32z" fill="${C.red}" fill-opacity=".18" stroke="${C.red}" stroke-width="1.6"/>`],
-  sunk: ['The ground around it went down', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + BLD(52, 56, 4) + `<path d="M0 104H30Q40 104 44 114H116Q120 104 130 104H160V120H0z" fill="${K.soil}" fill-opacity=".35" stroke="${C.ink}" stroke-width="1.6"/>` + ln('M52 104H108', C.mut, 1, 'stroke-dasharray="3 3"') + arrow('M22 90v14m-5-5l5 5 5-5M138 90v14m-5-5l5 5 5-5')],
-  half: ['One side went down', SEC(106) + `<g transform="rotate(-5 112 104)">${BLD(52, 60, 4)}</g>` + cr('M62 64l8 8-2 6 8 8', 2.2) + cr('M60 44l7 7', 2) + arrow('M36 84v20m-5-5l5 5 5-5')],
   basement: ['Water in the basement', (rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(0, 58, 160, 62, K.soil, 'stroke="none" fill-opacity=".25"') + EARTH(58) + ln('M0 58H160', C.ink, 1.6) + rc(46, 18, 68, 40, K.t) + ln('M44 38H116', C.ink, 2.4) + rc(46, 58, 68, 48, K.room) + ln('M44 58H116M44 106H116', C.ink, 2.4) + wet('M46 88q11-4 22 0t23 0 23 0V106H46z') + ln('M46 82H114', C.mut, 1, 'stroke-dasharray="3 3"'))],
   drips: ['Water comes through the roof', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(30, 20, 100, 10, C.ink, 'fill-opacity=".85"') + rc(30, 30, 100, 74, K.room) + ln('M30 104H130', C.ink, 2.4) + `<path d="M70 30q6 8 0 14q-6-6 0-14z" fill="${K.wet}" fill-opacity=".6" stroke="none"/>` + ln('M56 34v10M56 52v8M84 34v8M84 50v10M108 34v12M108 56v8', K.wet, 3) + rc(96, 30, 26, 6, K.wet, 'stroke="none" fill-opacity=".35"')],
   shakes: ['It shakes when trucks pass', SEC() + BLD(70, 52, 4) + CAR(16, 104, K.d) + ln('M62 40q-5 6 0 12t0 12M130 40q5 6 0 12t0 12M60 96q-4 4 0 8', C.red, 1.6)],
-  pieces: ['Pieces fall off', SEC() + BLD(40, 64, 4) + hole('M82 58l10-2 4 8-6 6-8-4z') + bars('M82 62h16') + pl('112 74l6-2 2 6-6 2', K.d) + pl('118 90l5-1 1 5-5 1', K.d) + ln('M114 80v6M120 96v5', C.red, 1.6)],
 };
 // ---------- D216: Enrique's red flags (D1 to D8), one question; any one tapped is Category 3 (src/triage/red_flags.py) ----------
 const POSTX = (x, y, h, f = K.f) => rc(x, y, 18, h, f);
 const ALARMS = {
-  lean: ['The building or one floor leans', SEC() + `<g transform="rotate(7 60 104)">${BLD(60, 50, 5)}</g>` + ln('M60 104V10', C.red, 1.4, 'stroke-dasharray="4 4"')],  // D1
-  collapse: ['Part fell down, or a floor or ceiling sags', SEC() + BLD(30, 50, 4) + pl('80 104L84 70L104 62L128 80L132 104', K.d) + ln('M30 52Q55 66 80 52', C.red, 3)],  // D2
-  bars: ['A post or wall: bent bars, or crushed concrete', ROOM + POSTX(64, 8, 104, K.f) + hole('M62 46l22-4 2 30-24 4z') + ln('M68 42q8 18 0 34M78 42q-8 18 0 34', K.steel, 4)],  // D3
+  sinks: ['It leans or sinks, or the ground cracks or slides', SEC() + `<g transform="rotate(7 60 104)">${BLD(60, 50, 5)}</g>` + ln('M60 104V10', C.red, 1.4, 'stroke-dasharray="4 4"')],  // D1 and D6 (red_flags.py)
+  falls: ['Part fell down, a floor sags, or the stairs broke away', SEC() + BLD(30, 50, 4) + pl('80 104L84 70L104 62L128 80L132 104', K.d) + ln('M30 52Q55 66 80 52', C.red, 3)],  // D2 and D5
+  bars: ['A post or wall crushed: bent bars, broken concrete', ROOM + POSTX(64, 8, 104, K.f) + hole('M62 46l22-4 2 30-24 4z') + ln('M68 42q8 18 0 34M78 42q-8 18 0 34', K.steel, 4)],  // D3
   xcol: ['A post with an X crack, pieces falling off', ROOM + POSTX(64, 8, 104, K.f) + cr('M66 30L82 74M82 30L66 74', 2.6) + pl('100 88l6-2 2 6-6 2', K.d) + pl('108 102l5-1 1 5-5 1', K.d) + ln('M104 76v8', C.red, 1.6)],  // D4
-  stairs: ['The stairs came away from the floor or wall', ROOM + rc(14, 16, 18, 88, K.d) + `<path d="M44 104h18v-14h18v-14h18v-14h18v-14h18v-12" stroke="${C.ink}" stroke-width="2.4" fill="${K.t}"/>` + ln('M134 36l6 4-4 6 6 6', C.red, 3)],  // D5
-  ground: ['Cracks in the ground, the slope moves, it sinks', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + BLD(30, 50, 4) + `<path d="M0 104H90L160 74V120H0z" fill="${K.soil}" fill-opacity=".35" stroke="${C.ink}" stroke-width="1.6"/>` + cr('M96 102l8 6-4 6', 2.4) + cr('M122 90l6 8-3 8', 2.4) + arrow('M140 66l10 10m-9 1l9-1 -1-9')],  // D6
   loose: ['Loose parapet, chimney, gable or wall panel', SEC() + BLD(40, 70, 4) + rc(40, 34, 70, 10, K.d) + `<g transform="rotate(14 110 40)">${rc(96, 22, 14, 22, K.d)}</g>` + ln('M118 50v10M124 58v8', C.red, 2) + man(132, 104, .8)],  // D7: that area is red
-  danger: ['Gas smell, live wires, or flooding', rc(0, 0, 160, 120, K.room, 'stroke="none"') + rc(0, 88, 160, 32, K.wood) + wet('M0 94q10-4 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0V120H0z') + ln('M30 10v30l-8 10m8-10l8 10', C.ink, 2) + ln('M18 54l-6 6M42 54l6 6M30 58v8', C.amb, 2.4) + `<path d="M104 30q-8 10 0 20t0 20" stroke="${C.mut}" stroke-width="3" fill="none"/><path d="M120 26q-8 10 0 20t0 20" stroke="${C.mut}" stroke-width="3" fill="none"/>`],  // D8: emergency advice
+  danger: ['Gas smell, live wires, or flooding', rc(0, 0, 160, 120, K.room, 'stroke="none"') + rc(0, 88, 160, 32, K.wood) + wet('M0 94q10-4 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0V120H0z') + ln('M30 10v30l-8 10m8-10l8 10', C.ink, 2) + ln('M18 54l-6 6M42 54l6 6M30 58v8', C.amb, 2.4) + `<path d="M104 30q-8 10 0 20t0 20" stroke="${C.mut}" stroke-width="3" fill="none"/><path d="M120 26q-8 10 0 20t0 20" stroke="${C.mut}" stroke-width="3" fill="none"/>`],  // D8
 };
 const FUSES = {home: ['Homes', '#f6c453'], shop: ['Shops', '#5aa9e6'], work: ['Work, school', '#9b8cd9'], crowd: ['Many people', '#e57a9a'], park: ['Cars', '#a3adb8'], store: ['Storage', '#cf9d66'], void: ['Empty', '#ffffff']};
 
@@ -361,9 +347,7 @@ const ISOFRAMES = {
   infill: () => { const o = IO(6.5, 6.6); return igrid(o, 8) + iframe(-3, -3, 2, 2, 3, 2, 3.4, o, true); },
   brick: () => { const o = IO(7, 7); const b = ibox(-3.5, -3.5, 0, 7, 7, 6, o, {t: K.t, l: '#c98f6b', r: '#8c5c3c'}); let c = ''; for (let z = .75; z < 6; z += .75) c += iline([[-3.5, 3.5, z], [3.5, 3.5, z], [3.5, -3.5, z]], o, C.mut, .6); return igrid(o) + b + c; },
   stone: () => { const o = IO(7, 7); let c = ''; [[.9, .2], [1.9, -.2], [2.9, .25], [3.9, -.15], [4.9, .2]].forEach(([z, k]) => { c += iline([[-3.5, 3.5, z], [-1, 3.5, z + k], [1.5, 3.5, z - k], [3.5, 3.5, z], [3.5, 1, z + k], [3.5, -1.5, z - k], [3.5, -3.5, z]], o, C.mut, .7); }); return igrid(o) + ibox(-3.5, -3.5, 0, 7, 7, 5.6, o, {t: K.t, l: '#c9bfa8', r: '#9aa1a6'}) + c; },
-  steel: () => { const o = IO(6.5, 6.6); let s = igrid(o, 8); for (const [i, j] of [[0, 0], [2, 0], [0, 2], [2, 2], [1, 2], [2, 1]]) s += ibox(-3 + i * 3 - .12, -3 + j * 3 - .12, 0, .24, .24, 7, o, {t: K.d, l: K.d, r: K.d}); return s + iline([[-3, 3, 3.5], [3, 3, 3.5], [3, -3, 3.5]], o, C.ink, 1.6) + iline([[-3, 3, 7], [3, 3, 7], [3, -3, 7], [-3, -3, 7], [-3, 3, 7]], o, C.ink, 1.6) + iline([[-3, 3, 0], [0, 3, 3.5]], o, C.ink, .9) + iline([[3, 3, 3.5], [3, 0, 7]], o, C.ink, .9); },
   wood: () => { const o = IO(7.5, 6.4); let c = ''; for (let t = -2.5; t < 3; t += 1) c += iline([[t, 3, 0], [t, 3, 4.2]], o, C.mut, .7) + iline([[3, t, 0], [3, t, 4.2 + (3 - t) * .15]], o, C.mut, .7); return igrid(o) + ibox(-3, -3, 0, 6, 6, 4.2, o, {t: K.t, l: '#e5d5bd', r: '#b7a183'}) + c + iface([[-3.4, 3.4, 4.2], [3.4, 3.4, 4.2], [3.4, -3.4, 5.4], [-3.4, -3.4, 5.4]], K.d, o); },
-  mud: () => { const o = IO(7.5, 7); let c = ''; for (const z of [1.2, 2.4, 3.6]) c += iline([[-3.5, 3.5, z], [3.5, 3.5, z + .1], [3.5, -3.5, z - .1]], o, C.mut, .6, 'stroke-dasharray="5 2"'); return igrid(o) + ibox(-3.5, -3.5, 0, 7, 7, 4.4, o, {t: K.t, l: '#c59a63', r: '#8a6535'}) + c + iface([[-.8, 3.5, 0], [.8, 3.5, 0], [.8, 3.5, 2.2], [-.8, 3.5, 2.2]], K.d, o); },
   shear: () => { const o = IO(7, 7); return igrid(o) + ibox(-3.5, -3.5, 0, 7, 7, 6, o) + ifloors(-3.5, -3.5, 0, 7, 7, 6, 2, o) + iface([[-1, 3.5, .4], [1, 3.5, .4], [1, 3.5, 2.2], [-1, 3.5, 2.2]], K.glass, o) + iface([[3.5, -1, 3.4], [3.5, 1, 3.4], [3.5, 1, 5.2], [3.5, -1, 5.2]], K.glass, o); },
 };
 const ISOCORES = {
@@ -499,5 +483,21 @@ for (const [set, iso] of [[PARTS, ISOPARTS], [STARTS, ISOSTARTS], [NEARBY, ISONE
 SINCE.grown[1] = (() => { const o = RO(); return IROOM(o) + iline([[0, -4, 4.8], [.5, -4, 3.4], [-.1, -4, 2], [.4, -4, .6]], o, C.mut, 1.2, 'stroke-dasharray="3 3"') + icr([[0, -4, 4.8], [.5, -4, 3.4], [-.1, -4, 2.4]], o) + iline([[2, -4, 3], [2, -4, 1]], o, '#22d3ee', 1.4) + iline([[1.6, -4, 1.5], [2, -4, 1], [2.4, -4, 1.5]], o, '#22d3ee', 1.4); })();
 
 // D172: a photo in place of a drawing, where photos/credits.json has one (builder.py inlines them here)
-function usePhotos(o, ph) { for (const k in ph) if (o[k]) { o[k][1] = `<image href="${ph[k].src}" x="0" y="0" width="160" height="120" preserveAspectRatio="xMidYMid slice"/>`; o[k].credit = ph[k].credit; } }
+// D172: a photo for an answer; an answer that stands for two or three (FRAME_PAIRS) shows them side by side
+const FRAME_PAIRS = {stone: ['stone', 'mud'], wood: ['wood', 'steel', 'metal']};
+// what carries the building, cut out of each photo (pixels of its 480 x 360 file): the walls, posts or frame, not the
+// sky and the grass around; a part of a pair or a three is upright
+const FRAME_CROP = {brick: [0, 68, 220, 165], concrete: [20, 40, 420, 315], shear: [0, 0, 480, 360], infill: [10, 0, 460, 345],
+  stone: [140, 30, 200, 300], mud: [44, 86, 160, 240], wood: [40, 0, 190, 354], steel: [120, 30, 180, 300], metal: [0, 30, 210, 320]};
+const cropped = (src, crop, x, y, w, h) => { const [a, b, c, d] = crop || [0, 0, 480, 360];
+  return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${a} ${b} ${c} ${d}" preserveAspectRatio="xMidYMid slice"><image href="${src}" x="0" y="0" width="480" height="360"/></svg>`; };
+function usePhotos(o, ph) {
+  const crop = o === FRAMES ? FRAME_CROP : {};
+  for (const k in ph) if (o[k]) { o[k][1] = cropped(ph[k].src, crop[k], 0, 0, 160, 120); o[k].credit = ph[k].credit; }
+  if (o === FRAMES) for (const [k, keys] of Object.entries(FRAME_PAIRS)) if (o[k] && keys.every((p) => ph[p])) {
+    const w = 160 / keys.length;
+    o[k][1] = keys.map((p, i) => cropped(ph[p].src, crop[p], i * w, 0, w, 120)).join('') + keys.slice(1).map((_, i) => `<path d="M${(i + 1) * w} 0V120" stroke="#ffffff" stroke-width="2"/>`).join('');
+    o[k].credit = keys.map((p) => ph[p].credit).join('; ');
+  }
+}
 /*PHOTOS*/

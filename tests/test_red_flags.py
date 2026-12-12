@@ -17,7 +17,7 @@ APP = Path(__file__).resolve().parents[1] / "src" / "app"
 
 
 def test_eight_flags_in_enriques_order():
-    assert [v[0] for v in rf.FLAGS.values()] == [f"D{i}" for i in range(1, 9)]
+    assert [v[0] for v in rf.FLAGS.values()] == [f"D{i}" for i in range(1, 9)] + ["D1/D6", "D2/D5"]  # two pictures, two flags each
 
 
 @pytest.mark.parametrize("flag", list(rf.FLAGS))
@@ -80,6 +80,12 @@ def test_short_is_no_longer_kept_with_the_building_facts():
 def test_the_pictures_and_the_question_are_in_the_drawing():
     art, flow = (APP / "builder_art.js").read_text(), (APP / "builder.js").read_text()
     block = art[art.index("const ALARMS = {"):art.index("};", art.index("const ALARMS = {"))]
-    assert re.findall(r"^  (\w+): \[", block, re.M) == list(rf.FLAGS)
+    asked = re.findall(r"^  (\w+): \[", block, re.M)
+    from app.builder import STATE_FLAGS
+    states = art[art.index("const STATES = {"):art.index("};", art.index("const STATES = {"))]
+    in_states = {STATE_FLAGS[k] for k in re.findall(r"^  (\w+): \[", states, re.M) if k in STATE_FLAGS}
+    covers = {"sinks": {"lean", "ground"}, "falls": {"collapse", "stairs"}}
+    shown = set(asked) | {k for a in asked for k in covers.get(a, ())} | in_states
+    assert len(asked) <= 6 and shown == set(rf.FLAGS)  # every red flag asked, at most six pictures a question
     assert "const SHORTS = {" not in art and "  damaged: [" in art  # D219: the short-columns question is deleted
     assert "['Building', [['alarm']" in flow and "['short'," not in flow and "alarm() {" in flow

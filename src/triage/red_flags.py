@@ -17,6 +17,11 @@ FLAGS = {
               "keep everyone away from below and around it: that area is red"),
     "danger": ("D8", "there is a gas smell, exposed live wires or flooding",
                "leave, do not switch anything on or off, and call the emergency number and the gas or power company"),
+    # the resident sees at most six pictures, so two pictures stand for two red flags each; the rule is the same (any one
+    # is Category 3) and the reason names both, as the resident saw one or the other
+    "sinks": ("D1/D6", "the building or a storey leans, or the ground cracks, slides or sinks", "leave the building"),
+    "falls": ("D2/D5", "part has collapsed, a floor or ceiling sags, or the stairs have come away",
+              "leave the building, not by damaged stairs"),
 }
 
 

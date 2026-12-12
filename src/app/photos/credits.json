@@ -1,5 +1,5 @@
 {
- "_how": "D172: a photo for an answer of question 4 (kind) or 8 (frame). Put photos/<group>/<key>.jpg (about 480 px wide, no faces, no house numbers) and add its credit here: {\"author\": ..., \"licence\": ..., \"source\": ...}. Only licensed photos (CC0, CC BY, CC BY-SA, or the team's own); record each in docs/sources.md. A key without a file keeps its drawing.",
+ "_how": "D172: a photo for an answer of question 4 (kind), 8 (frame) or 6 (built: who built it, 10 Dec 2026). Put photos/<group>/<key>.jpg (about 480 px wide, no faces, no house numbers) and add its credit here: {\"author\": ..., \"licence\": ..., \"source\": ...}. Only licensed photos (CC0, CC BY, CC BY-SA, or the team's own); record each in docs/sources.md. A key without a file keeps its drawing.",
  "kind": {},
  "frame": {
   "concrete": {
@@ -21,10 +21,10 @@
    "file": "File:Dawn Matema.JPG"
   },
   "shear": {
-   "author": "WTF Formwork",
+   "author": "mechanik",
    "licence": "CC BY-SA 3.0",
-   "source": "https://commons.wikimedia.org/wiki/File:Concrete_Housing.jpg",
-   "file": "File:Concrete Housing.jpg"
+   "source": "https://commons.wikimedia.org/wiki/File:Georgia,_Abkhazia,_Gudauta_-_An_unfinished_residential_building_(Gudauta)_WMID5112287.jpg",
+   "file": "File:Georgia, Abkhazia, Gudauta - An unfinished residential building (Gudauta) WMID5112287.jpg"
   },
   "stone": {
    "author": "Nikolče Stojanoski",
@@ -33,22 +33,55 @@
    "file": "File:An old house in Belovište, Macedonia. - panoramio.jpg"
   },
   "steel": {
-   "author": "Andy Mabbett",
-   "licence": "CC BY-SA 3.0",
-   "source": "https://commons.wikimedia.org/wiki/File:Construction_of_Oaks_Medical_Centre_-_Shady_Lane_-_Great_Barr_01.jpg",
-   "file": "File:Construction of Oaks Medical Centre - Shady Lane - Great Barr 01.jpg"
+   "author": "Dwight Burdette",
+   "licence": "CC BY 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Steel_Frame_Commercial_Building_Under_Construction,_Ann_Arbor_Township,_Michigan.JPG",
+   "file": "File:Steel Frame Commercial Building Under Construction, Ann Arbor Township, Michigan.JPG"
   },
   "wood": {
-   "author": "santiago",
-   "licence": "CC BY-SA 3.0",
-   "source": "https://commons.wikimedia.org/wiki/File:Bidonville.jpg",
-   "file": "File:Bidonville.jpg"
+   "author": "Basile Morin",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Wooden_house_in_Laos.jpg",
+   "file": "File:Wooden house in Laos.jpg"
+  },
+  "metal": {
+   "author": "SuSanA Secretariat",
+   "licence": "CC BY 2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Iron_sheet_and_mud_houses_in_Mathare_(Nairobi)_(5163712556).jpg",
+   "file": "File:Iron sheet and mud houses in Mathare (Nairobi) (5163712556).jpg"
   },
   "mud": {
    "author": "Juan Carlos Fonseca Mata",
    "licence": "CC BY-SA 4.0",
    "source": "https://commons.wikimedia.org/wiki/File:Casa_de_adobe_abandonada_I.jpg",
    "file": "File:Casa de adobe abandonada I.jpg"
+  }
+ },
+ "built": {
+  "firm": {
+   "author": "U.S. Army Corps of Engineers",
+   "licence": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Chief_of_Engineers_visits_USACE_Afghanistan_Engineer_District-South_construction_sites_(7348887610).jpg",
+   "file": "File:Chief of Engineers visits USACE Afghanistan Engineer District-South construction sites (7348887610).jpg",
+   "note": "faces blurred"
+  },
+  "mason": {
+   "author": "Johnnybam",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Setting_the_Block.jpg",
+   "file": "File:Setting the Block.jpg"
+  },
+  "family": {
+   "author": "U.S. Department of Agriculture",
+   "licence": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:20150608-RD-ST-0017_(18731985152).jpg",
+   "file": "File:20150608-RD-ST-0017 (18731985152).jpg"
+  },
+  "aid": {
+   "author": "Gualberto107",
+   "licence": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:The_old_Municipal_Palace_of_Panama_City,_Panama.jpg",
+   "file": "File:The old Municipal Palace of Panama City, Panama.jpg"
   }
  }
 }

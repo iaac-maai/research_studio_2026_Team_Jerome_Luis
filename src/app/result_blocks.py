@@ -143,7 +143,7 @@ export default function (component) {
   msg.style.cssText = 'font:12.5px -apple-system,BlinkMacSystemFont,SF Pro Display,Segoe UI,Noto Sans,Helvetica,Arial,sans-serif;color:#5f6672;margin:6px 2px 0';
   b.onclick = function () {
     if (!navigator.geolocation) { msg.textContent = 'This phone does not give its location here.'; return; }
-    if (!window.isSecureContext) { msg.textContent = 'This link cannot ask for your location (it is not https).'; return; }
+    if (!window.isSecureContext) { msg.textContent = 'This link cannot ask for your location (it is not a secure link).'; return; }
     msg.textContent = 'Asking the phone…';
     navigator.geolocation.getCurrentPosition(function (p) {
       msg.textContent = 'Location added.';

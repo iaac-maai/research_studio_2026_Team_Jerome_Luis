@@ -149,7 +149,7 @@ No validation site is chosen: the architecture is general. Places named in the p
 3. **Building-like data first:** Haiti and Nepal engineer surveys (real buildings, engineer ratings), then Darbhanga and Strathclyde (brick), PHI-Net (damaged buildings), METU (building concrete). CODEBRIM is off-concept (bridges): use it only if no building photos of spalling with rust turn up.
 4. **Find informal-housing crack photos:** post-disaster housing surveys, reconnaissance photo sets, shelter assessments (section 0).
 5. **Pilot photos this week:** about 30 cracks on public facades in Barcelona, following `spec/features/photo_protocol.md`. Tests the protocol and gives the quality gate real phone photos.
-6. **A structural engineer, now:** for labelled photos, baseline ratings and sign-off. Everything in Phase 2 waits on this. No partner organisation (D229).
+6. **A structural engineer, now:** for labelled photos, baseline ratings and sign-off. Everything in Phase 2 waits on this. No partner organisation (D239).
 
 ## 5. Open items
 - Consent and data rules for Phase 2: the deck says "photos stay with the household"; labelling needs copies. Write who keeps what, for how long, and how faces and addresses are removed.

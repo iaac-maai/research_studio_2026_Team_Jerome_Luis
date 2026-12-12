@@ -583,15 +583,44 @@ def _demo_words(entry) -> str:
     return ", ".join(x for x in (d.get("city"), d.get("country")) if x)
 
 
+# The drawing's page (10 Dec 2026): the name's bar is the top of the page, nothing above it and nothing to pull down
+# past it; white, from edge to edge. Behind the questions the 3D scene is the background; under it the page is white
+# (in dark mode its own dark colour, plain). The style blocks before the bar take no room.
+_BAR = 'html:root .stApp.stApp [data-testid="stElementContainer"]:has(.gh-header)'
+BUILD_PAGE_CSS = (
+    "<style>"
+    "html, body, .stApp [data-testid='stMain'], .stApp [data-testid='stAppViewContainer'] { overscroll-behavior-y: none; }"
+    ".stApp .block-container.block-container.block-container { max-width: 1440px; padding-top: 0 !important; }"
+    ".stApp [data-testid='stVerticalBlock'] > [data-testid='stElementContainer']"
+    ":has(~ [data-testid='stElementContainer'] .gh-header) { position: absolute; }"
+    f"{_BAR} {{ width: 100vw !important; max-width: none !important; margin: 0 0 0 calc(50% - 50vw) !important;"
+    " padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)) !important;"
+    " box-sizing: border-box; }"
+    "html:not([data-sl-mode='dark']), html:not([data-sl-mode='dark']) body { background: #ffffff !important; }"
+    "html:not([data-sl-mode='dark']) .stApp.stApp { background: #ffffff !important; background-image: none !important; }"
+    f"html:not([data-sl-mode='dark']) {_BAR.replace('html:root ', '')} {{ background: #ffffff !important;"
+    " backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }"
+    "html[data-sl-mode='dark'] .stApp.stApp { background-image: none !important; }"
+    f"html[data-sl-mode='dark'] {_BAR.replace('html:root ', '')} {{ backdrop-filter: none !important;"
+    " -webkit-backdrop-filter: none !important; background: var(--gh-page) !important; }"
+    ".stApp [class*='st-key-ph-'] { max-width: 640px; margin-left: auto; margin-right: auto }"
+    "</style>")
+
+
 def build_page() -> None:
     """First trial (spec/features/building_builder.md): the resident draws the building tap by tap, then the photo."""
     from app import builder
     st.markdown(phone_css(), unsafe_allow_html=True)
     _mode_watcher()(key="sl_mode")
     st.markdown(f'<div class="gh-header">{logo_title()}</div>', unsafe_allow_html=True)
+    # D229: the scene and the questions side by side need the width; the photo part keeps the phone's column
+    st.markdown(BUILD_PAGE_CSS, unsafe_allow_html=True)
     box = st.session_state.setdefault("builder_reply", {})
-    out = _builder(tuple((builder.HERE / f).stat().st_mtime for f in ("builder_art.js", "builder_three.js", "builder_intro.js", "builder_globe.js", "builder_geo.js", "builder.js")))(key="sl_builder", data={"reply": box.get("r"), "crack": box.get("crack")}, on_ask_change=lambda: None,
-                     on_building_change=lambda: None)
+    told_done = bool((st.session_state.get("cam") or {}).get("done"))  # the answer to the camera's photos is there
+    out = _builder(tuple((builder.HERE / f).stat().st_mtime for f in (*builder.FILES, "i18n.json") if (builder.HERE / f).exists()))(
+        key="sl_builder", data={"reply": box.get("r"), "crack": box.get("crack"), "cam": {"done": told_done}},
+        on_ask_change=lambda: None, on_building_change=lambda: None, on_photo_change=lambda: None)
+    camera_photo(getattr(out, "photo", None))  # builder_cam.js: each photo as soon as it is taken
     ask = getattr(out, "ask", None)
     if isinstance(ask, dict) and ask.get("ticket") != (box.get("r") or {}).get("ticket"):
         with st.spinner("Looking at the map..."):
@@ -605,6 +634,49 @@ def build_page() -> None:
     if st.session_state["building_crack"] != box.get("crack"):  # the photo completes the drawing's last card
         box["crack"] = st.session_state["building_crack"]
         st.rerun()
+    if bool((st.session_state.get("cam") or {}).get("done")) != told_done:  # the drawing learns that the answer is there
+        st.rerun()
+
+
+class _Photo:
+    """A photo from the drawing's camera, read like an upload (getvalue, file_id, name)."""
+
+    def __init__(self, data: bytes, file_id: str):
+        self._data, self.file_id, self.name = data, file_id, "crack.jpg"
+
+    def getvalue(self) -> bytes:
+        return self._data
+
+
+CAM_MAX_BYTES = 15_000_000
+
+
+def camera_photo(photo) -> bool:
+    """Keep one photo of the drawing's camera (builder_cam.js) in the session: {"n": 1 or 2, "data": a JPEG data URL,
+    "id": the pair's id, "share", "where", "ticket"}. Photo 1 starts a new pair. Only a JPEG within the size limit is
+    kept; nothing is written to disk (rule 9). Returns whether a photo was kept."""
+    if not isinstance(photo, dict) or photo.get("n") not in (1, 2) or not isinstance(photo.get("data"), str):
+        return False
+    cam = st.session_state.get("cam") or {}
+    if photo.get("ticket") is not None and photo.get("ticket") in cam.get("tickets", ()):
+        return False
+    head, _, b64 = photo["data"].partition(",")
+    pid = str(photo.get("id") or "")[:40]
+    if head != "data:image/jpeg;base64" or not pid.isalnum() or len(b64) > CAM_MAX_BYTES * 4 // 3 + 8:
+        return False
+    try:
+        data = base64.b64decode(b64, validate=True)
+    except ValueError:
+        return False
+    if not data.startswith(b"\xff\xd8"):
+        return False
+    if photo["n"] == 1 or cam.get("id") != pid:
+        cam = {"id": pid, "p1": None, "p2": None, "done": False, "tickets": [],
+               "share": bool(photo.get("share")), "where": bool(photo.get("share")) and bool(photo.get("where"))}
+    cam[f'p{photo["n"]}'] = data
+    cam["tickets"] = (cam.get("tickets") or [])[-8:] + [photo.get("ticket")]
+    st.session_state["cam"] = cam
+    return True
 
 
 def phone_page(header: bool = True) -> None:
@@ -616,51 +688,59 @@ def phone_page(header: bool = True) -> None:
         st.markdown(f"<style>{REVEAL_CSS}</style>", unsafe_allow_html=True)  # D170: the scroll rail on the phone too
         _reveal()(key="sl_reveal")
         st.markdown(f'<div class="gh-header">{logo_title()}</div>', unsafe_allow_html=True)
-    with st.container(key="ph-intro"):
-        st.markdown('<p class="lead">Photograph a crack.<br>See it measured.</p>'
-                    '<p class="lead-sub">Free, about a minute. An engineer looks at anything serious.</p>'
-                    + ('<div class="ph-doors"><a class="door door-main" href="?build" target="_self"><b>Show your building '
-                       'first</b><span>About 3 minutes of tapping drawings. The engineer understands much more.</span></a>'
-                       '<a class="door" href="#ph-photo-start"><b>Just the photo</b><span>Straight to the crack.</span>'
-                       '</a></div>' if header else '')
-                    + '<div class="tips" id="ph-photo-start">'
-                    f'<span>{TIP_SKETCHES["close"]}<span><b><span class="step-n">1</span>Close</b>within 1 m, the wall '
-                    'fills the photo</span></span>'
-                    f'<span>{TIP_SKETCHES["card"]}<span><b><span class="step-n">2</span>Card</b>a bank or credit card '
-                    'flat beside the crack gives mm; cover its number</span></span>'
-                    f'<span>{TIP_SKETCHES["wall"]}<span><b><span class="step-n">3</span>Wall only</b>no windows, sky '
-                    'or people</span></span>'
-                    '</div>'
-                    # D99: the photo advice of a crack engineer's method ([46] ch. 5.2)
-                    '<p class="note">Tip: hold the phone flat to the wall, wipe the dust off the crack, and on a shiny '
-                    'wall try without flash.</p>', unsafe_allow_html=True)
-    with st.container(key="ph-options"):
-        st.markdown('<p class="m-head">Before the photo</p>', unsafe_allow_html=True)
-        card_placed = st.checkbox("I put a bank or credit card next to the crack")  # no tick: no card search (D56)
-        share = st.checkbox("Share with the engineers' wall")
-        share_location = st.checkbox("Share where the photo was taken (only engineers see it, on their map)",
-                                     disabled=not share) and share
-        # D99: a second visit of the same crack, compared only beyond the measurement's error ([46])
-        before = st.text_input("Photographed this crack before? Its result number", placeholder="optional, e.g. 12",
-                               max_chars=6)
-        # one confirmation (D34): it is the consent, so its terms stand right above the button
-        st.markdown('<p class="note">By confirming you agree: you took the photo, it shows no faces, house numbers '
-                    'or addresses, and it is analysed. It is analysed in memory, not saved. Its location is read only '
-                    'if you tick "Share where the photo was taken", and then only the engineers see it.</p>',
-                    unsafe_allow_html=True)
+    cam = None if header else st.session_state.get("cam")
+    if cam and cam.get("p1"):  # the drawing's camera (builder_cam.js): its consent, its card, its two photos
+        upload = _Photo(cam["p1"], f'{cam["id"]}-1')
+        card_placed, share, share_location, previous, consent = True, cam["share"], cam["where"], None, True
+        st.markdown('<div id="ph-results"></div>', unsafe_allow_html=True)
+    elif not header:  # after the drawing the photos come only from its camera (it opens the phone's camera if need be)
+        return
+    else:
+        with st.container(key="ph-intro"):
+            st.markdown('<p class="lead">Photograph a crack.<br>See it measured.</p>'
+                        '<p class="lead-sub">Free, about a minute. An engineer looks at anything serious.</p>'
+                        + ('<div class="ph-doors"><a class="door door-main" href="?build" target="_self"><b>Show your building '
+                           'first</b><span>About 3 minutes of tapping drawings. The engineer understands much more.</span></a>'
+                           '<a class="door" href="#ph-photo-start"><b>Just the photo</b><span>Straight to the crack.</span>'
+                           '</a></div>' if header else '')
+                        + '<div class="tips" id="ph-photo-start">'
+                        f'<span>{TIP_SKETCHES["close"]}<span><b><span class="step-n">1</span>Close</b>within 1 m, the wall '
+                        'fills the photo</span></span>'
+                        f'<span>{TIP_SKETCHES["card"]}<span><b><span class="step-n">2</span>Card</b>a bank or credit card '
+                        'flat beside the crack gives mm; cover its number</span></span>'
+                        f'<span>{TIP_SKETCHES["wall"]}<span><b><span class="step-n">3</span>Wall only</b>no windows, sky '
+                        'or people</span></span>'
+                        '</div>'
+                        # D99: the photo advice of a crack engineer's method ([46] ch. 5.2)
+                        '<p class="note">Tip: hold the phone flat to the wall, wipe the dust off the crack, and on a shiny '
+                        'wall try without flash.</p>', unsafe_allow_html=True)
+        with st.container(key="ph-options"):
+            st.markdown('<p class="m-head">Before the photo</p>', unsafe_allow_html=True)
+            card_placed = st.checkbox("I put a bank or credit card next to the crack")  # no tick: no card search (D56)
+            share = st.checkbox("Share with the engineers' wall")
+            share_location = st.checkbox("Share where the photo was taken (only engineers see it, on their map)",
+                                         disabled=not share) and share
+            # D99: a second visit of the same crack, compared only beyond the measurement's error ([46])
+            before = st.text_input("Photographed this crack before? Its result number", placeholder="optional, e.g. 12",
+                                   max_chars=6)
+            # one confirmation (D34): it is the consent, so its terms stand right above the button
+            st.markdown('<p class="note">By confirming you agree: you took the photo, it shows no faces, house numbers '
+                        'or addresses, and it is analysed. It is analysed in memory, not saved. Its location is read only '
+                        'if you tick "Share where the photo was taken", and then only the engineers see it.</p>',
+                        unsafe_allow_html=True)
+            if not st.session_state.get("ph_ready"):
+                if st.button("Confirm", key="ph-confirm", type="primary", width="stretch"):
+                    st.session_state["ph_ready"] = True
+                    st.rerun()
         if not st.session_state.get("ph_ready"):
-            if st.button("Confirm", key="ph-confirm", type="primary", width="stretch"):
-                st.session_state["ph_ready"] = True
-                st.rerun()
-    if not st.session_state.get("ph_ready"):
-        return
-    with st.container(key="ph-photo"):
-        upload = st.file_uploader("📷  Take or choose a photo", type=["jpg", "jpeg", "png", "heic", "heif"],
-                                  max_upload_size=10)
-    previous = int(before.strip().lstrip("#")) if before.strip().lstrip("#").isdigit() else None
-    consent = True
-    if upload is None:
-        return
+            return
+        with st.container(key="ph-photo"):
+            upload = st.file_uploader("📷  Take or choose a photo", type=["jpg", "jpeg", "png", "heic", "heif"],
+                                      max_upload_size=10)
+        previous = int(before.strip().lstrip("#")) if before.strip().lstrip("#").isdigit() else None
+        consent = True
+        if upload is None:
+            return
     done = st.session_state.setdefault("done", {})
     key = f"{upload.file_id}-{int(card_placed)}-{int(share)}-{previous}-{int(share_location)}"  # an option changed: read again
     if key not in done:  # analyse each upload once, even when the page reruns
@@ -677,6 +757,8 @@ def phone_page(header: bool = True) -> None:
                 wait.empty()
         except (ConsentMissing, PhotoRejected) as e:
             st.error(str(e))
+            if cam and cam.get("p1"):
+                cam["done"] = True  # the drawing stops waiting: the reason is here
             return
     upload_key = key
     result = done[upload_key]
@@ -701,6 +783,11 @@ def phone_page(header: bool = True) -> None:
             wall.update(result.wall_number, result.to_dict())
         from app.core import red_flag_first
         red_flag_first(result, wall)  # D216: a red flag tapped in the drawing is Category 3 at once
+    if cam and cam.get("p1") and not cam.get("p2"):  # both photos first, then the answer: photo 2 is on its way
+        st.markdown('<p class="note">Photo 1 is read. Photo 2 is on its way…</p>', unsafe_allow_html=True)
+        return
+    if cam and cam.get("p1") and result.statement not in (CRACK, UNSURE):
+        cam["done"] = True  # no crack to place on an element: the answer is complete without photo 2
     if share_location:
         blocks.where(result, upload_key, wall)  # the photo's place, or the phone's, for the engineer's map
     blocks.steel_alert(result)  # D115: exposed steel first
@@ -805,12 +892,18 @@ def classification_block(result, key: str) -> None:
     second photo; the element model and the written rules read element and type; the written risk matrix gives the
     level by itself (D55). Any doubt gives Expert needed."""
     _, device, gpu, wall, element_model, scene_model, _ = shared()
+    cam = st.session_state.get("cam") or {}
+    camera = bool(cam.get("p2")) and key == f'{cam.get("id")}-1'  # photo 2 from the drawing's camera
     with st.container(key=f"ph-step2-{key}"):  # its own card on the phone page
-        st.markdown('<p class="m-head">Step 2 · the whole element</p>', unsafe_allow_html=True)
-        st.markdown('<p class="lead-s">Step back: photograph the whole column, beam or wall, phone upright.</p>',
+        st.markdown('<p class="m-head">' + ("Photo 2 · the whole element" if camera else "Step 2 · the whole element") + '</p>',
                     unsafe_allow_html=True)
-        second = st.file_uploader("Photo of the whole element", type=["jpg", "jpeg", "png", "heic", "heif"], max_upload_size=10,
-                                  key=f"element_{key}")
+        if camera:
+            second = _Photo(cam["p2"], f'{cam["id"]}-2')
+        else:
+            st.markdown('<p class="lead-s">Step back: photograph the whole column, beam or wall, phone upright.</p>',
+                        unsafe_allow_html=True)
+            second = st.file_uploader("Photo of the whole element", type=["jpg", "jpeg", "png", "heic", "heif"], max_upload_size=10,
+                                      key=f"element_{key}")
         seen = st.session_state.setdefault("element_seen", {})
         if second is not None and seen.get(key) != second.file_id:
             try:
@@ -826,9 +919,14 @@ def classification_block(result, key: str) -> None:
                 finally:
                     wait.empty()
                 seen[key] = second.file_id
+                if camera:
+                    cam["done"] = True
                 st.rerun()  # the level, the advice and the viewer at the top follow photo 2
             except PhotoRejected as e:
                 st.error(str(e))
+                if camera:
+                    seen[key] = second.file_id
+                    cam["done"] = True
         a, s = result.element, result.suggested_pattern()
         cells = [_cell("Element", "—" if a is None else (ELEMENT_WORDS.get(a.element, a.element)),
                        "send the photo above" if a is None else

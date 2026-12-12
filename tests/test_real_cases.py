@@ -58,7 +58,8 @@ def test_a_test_case_gets_its_level_from_both_photos():
     r.estimate = estimate_from_photo2(r)
     level = auto_triage(r)
     assert r.triage["pattern"] == "column_horizontal"  # the shape came from photo 2: the same crack
-    assert level.level == "Category 3" and "not measured" in r.triage["why"]
+    assert level.level == "Category 2" and "not measured" in r.triage["why"]  # 7 points, but C is 0 (10 Dec 2026)
+    assert "not Category 3 because C is 0" in level.reason
 
 
 def test_both_photos_reach_the_wall():

@@ -127,6 +127,11 @@ def view_data(result, size: tuple[int, int] | None = None) -> dict | None:
     n = lambda xy: [round(float(xy[0]) / W, 5), round(float(xy[1]) / H, 5)]  # noqa: E731
     prof = np.asarray(c.profile_px, float)
     wid = np.asarray(c.profile_mm, float) * k
+    # D233: the width the level uses holds along the crack; a wider pixel is a pocket where paint or plaster fell
+    # off its edge (outlined as spalling), so the viewer never shows a crack wider than the measured one
+    w_max = float(c.width_max_mm) * k if getattr(c, "width_max_mm", None) else None
+    if w_max is not None:
+        wid = np.minimum(wid, w_max)
     edges = np.asarray(c.profile_edges_px, float) if c.profile_edges_px is not None else None
     from scipy.spatial import cKDTree
     tree = cKDTree(prof)
@@ -159,7 +164,8 @@ def view_data(result, size: tuple[int, int] | None = None) -> dict | None:
     parts = [p for p in (getattr(c, "cracks", None) or [c]) if p is not None]
     cracks = crack_paths(parts, tree, wid, near_px, n, k if unit != "none" else None, len_k, seg_px, ref)
 
-    j_max = int(np.argmax(wid))
+    wp = getattr(c, "widest_point_px", None)
+    j_max = int(np.argmin(np.linalg.norm(prof - np.asarray(wp, float), axis=1))) if wp is not None else int(np.argmax(wid))
     keep = np.ones(len(prof), bool)
     for part in parts:  # away from both ends of every crack's main line (D88)
         pp = getattr(part, "main_path_px", None)
@@ -174,6 +180,8 @@ def view_data(result, size: tuple[int, int] | None = None) -> dict | None:
     cand = np.flatnonzero(keep) if keep.any() else np.flatnonzero(wid > 0)
     j_min = int(cand[np.argmin(wid[cand])]) if len(cand) else int(np.argmin(wid))
     widest = point(j_max)
+    if w_max is not None:
+        widest["w"] = round(w_max, 4)
     if unit == "mm" and est is None and c.width_uncertainty_mm is not None:
         widest["u"] = round(float(c.width_uncertainty_mm), 3)
     elif est and est.get("crack"):

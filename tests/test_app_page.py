@@ -232,7 +232,8 @@ def test_the_engineer_changes_the_risk_matrix_and_his_level_leads(page, monkeypa
     from app import matrix_edit
     from app.core import Wall, WallEntry
     from triage import score
-    r = score.assess("diagonal_shear", "column", 0.46, 0.92, True, width_uncertainty_mm=0.11)
+    r = score.assess("diagonal_shear", "column", 0.46, 0.92, True, width_uncertainty_mm=0.11,
+                     growing=True)  # D237: C 1, so every part counts
     buf = io.BytesIO()
     Image.new("RGB", (40, 30), "grey").save(buf, "JPEG")
     fake = [WallEntry(1, "Crack found", buf.getvalue(), buf.getvalue(),
@@ -255,9 +256,9 @@ def test_the_engineer_changes_the_risk_matrix_and_his_level_leads(page, monkeypa
     at.button(key="open-item-1").click().run()
     assert not at.exception, at.exception[0].value if at.exception else ""
     assert at.session_state["mx_E_1"] == 3 and at.session_state["mx_M_1"] == 3
-    at.segmented_control(key="mx_M_1").set_value(1).run()
+    at.segmented_control(key="mx_M_1").set_value(0).run()
     row = next(iter(matrix_edit.active().values()))
-    assert row["points"] == {"E": 3, "M": 1, "S": 1, "C": 0} and row["level"] == "Category 2"
+    assert row["points"] == {"E": 3, "M": 0, "S": 1, "C": 1} and row["level"] == "Category 2"
     head = next(m.value for m in at.markdown if 'class="d-title"' in m.value)
     assert "Category 2" in head and "the app decided Category 3" in head
     at.button(key="mx_back_1").click().run()

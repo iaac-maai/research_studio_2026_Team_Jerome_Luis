@@ -11,7 +11,7 @@ import re
 
 from app import builder
 
-FILES = ("builder_art.js", "builder_case.js", "builder.js")
+FILES = ("builder_lang.js", "builder_art.js", "builder_pics.js", "builder_case.js", "builder.js")  # D232, D233: builder.js uses tr and p3forms
 KEY = re.compile(r"^[a-z]{2,12}$")
 ONE = ("from", "ground", "soil", "use", "blocks", "age", "base", "upper", "roof", "frame", "room", "side", "nexts", "added_said",
        "outline_from", "kind", "built", "front", "deep", "people", "core", "made",  # D158

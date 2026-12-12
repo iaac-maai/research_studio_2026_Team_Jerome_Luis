@@ -7,7 +7,7 @@ const MAX_FLOORS = 30, MAX_UNDER = 6;
 // the app's own font and colours (theme.py): the --gh- values follow the page, so light and dark both fit
 const CSS = `
 .bb{--fg:var(--gh-fg,#eef1f5);--mut:var(--gh-muted,#9aa3af);--bd:var(--gh-border-strong,rgba(255,255,255,.2));--ac:var(--gh-accent,#22d3ee);--on:#04222a;--tile:#1f242c;--pic:#161d26;
-font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;color:var(--fg);background:var(--gh-canvas,rgba(24,28,34,.84));border:1px solid rgba(255,255,255,.08);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3);-webkit-user-select:none;user-select:none}
+font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;color:var(--fg);background:var(--gh-canvas,rgba(24,28,34,.84));border:1px solid rgba(255,255,255,.08);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3);-webkit-user-select:none;user-select:none}
 .bb.lite{--on:#fff;--tile:#fff;--pic:#eaf1f6;border-color:rgba(255,255,255,.75)}
 .bb *{box-sizing:border-box}
 .bb .stage{display:grid;grid-template-columns:1.25fr 1fr;border-bottom:1px solid var(--bd);background:var(--pic)}
@@ -15,11 +15,6 @@ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto S
 .bb .pane+.pane{border-left:1px solid var(--bd)}
 .bb .pane canvas{width:100%;height:100%;display:block;touch-action:none}
 .bb .tag{position:absolute;left:10px;top:7px;font-size:13px;font-weight:600;color:var(--mut);pointer-events:none}
-.bb .chap{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:14px 18px 0}
-.bb .chap span{font-size:12px;font-weight:600;color:var(--mut);text-align:center}
-.bb .chap i{display:block;height:6px;border-radius:4px;background:var(--bd);overflow:hidden;margin-bottom:4px}
-.bb .chap i b{display:block;height:100%;background:var(--ac)}
-.bb .chap .now{color:var(--ac)}
 .bb .q{padding:14px 18px 18px}
 .bb .head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .bb h2{font-family:inherit;font-size:25px;line-height:1.2;letter-spacing:-.015em;margin:0;flex:1;font-weight:600;color:var(--fg);padding:0}
@@ -58,12 +53,9 @@ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto S
 .bb button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 @media (max-width:360px){.bb .pane{height:210px}.bb h2{font-size:21px}}
 /* D170: after sui.io: square boxes, thin rules, a numbered head in mono, line drawings on the page's own ground */
-.bb{--mono:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;--tile:#0b0d11;--pic:#0b0d11;background:#07080b;border:1px solid rgba(255,255,255,.16);border-radius:4px;box-shadow:none}
+.bb{--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;--tile:#0b0d11;--pic:#0b0d11;background:#07080b;border:1px solid rgba(255,255,255,.16);border-radius:4px;box-shadow:none}
 .bb.lite{--tile:#fbfcfd;--pic:#fbfcfd;--fg:var(--gh-fg,#14181d);--mut:var(--gh-muted,#5b6573);--bd:rgba(20,24,30,.18);background:#fff;border-color:rgba(20,24,30,.18)}
 .bb .stage{background:var(--pic)}
-.bb .chap{gap:4px}
-.bb .chap span{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
-.bb .chap i{height:2px;border-radius:0}
 .bb .q{position:relative;padding:16px 18px 18px 18px}
 .bb .head{gap:12px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--bd)}
 .bb .head .no{flex:none;min-width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--bd);font-family:var(--mono);font-size:17px;letter-spacing:.04em;color:var(--fg)}
@@ -72,6 +64,7 @@ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto S
 .bb .grid{gap:8px}
 .bb .pic{border-radius:2px;border:1px solid var(--bd);background:var(--tile);font-size:14.5px;font-weight:500;gap:0;padding:0;align-items:stretch;text-align:left}
 .bb .pic svg{border-bottom:1px solid var(--bd)}
+.bb .pic img.p3{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-bottom:1px solid var(--bd);background:#dfe6ea}
 .bb .pic span{padding:9px 10px 10px;line-height:1.3}
 .bb .pic.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
 .bb .pic.on::after{content:"";right:8px;top:8px;width:14px;height:14px;border-radius:0;background:var(--ac)}
@@ -89,6 +82,97 @@ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto S
 .bb .count output b{font-family:var(--mono);font-size:42px;font-weight:500;color:var(--ac);line-height:1}
 .bb .count output span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 `;
+// D229: the scene sticks (left on a wide screen, on top on a phone) and the questions run beside it, one under the other
+const QS_CSS = `
+.bb{overflow:clip}
+.bb.staged:not(.globing):not(.playing){display:grid;grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);align-items:start;background:transparent;border:0}
+.bb.staged:not(.globing)::after{display:none}
+.bb.staged:not(.globing) > .gs{position:sticky;top:58px;height:calc(100vh - 70px);min-height:440px;max-height:1000px;grid-column:1;grid-row:1;border:1px solid rgba(255,255,255,.14);transition:height .9s cubic-bezier(.2,.7,.2,1)}
+.bb.staged > .col{grid-column:2;grid-row:1;min-width:0;padding:0 0 45vh 18px}
+.bb{--glass:rgba(10,12,16,.82);--glassbd:rgba(255,255,255,.14)}.bb.lite{--glass:rgba(252,253,254,.86);--glassbd:rgba(20,24,30,.14)}
+.bb .qs{display:flex;flex-direction:column;gap:7px}
+.bb .qch{display:flex;align-items:center;gap:10px;margin:16px 0 1px;font:600 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.bb .qch:first-child{margin-top:0}
+.bb .qch::after{content:"";flex:1;height:1px;background:var(--bd)}
+.bb .qc{scroll-margin-top:70px}
+.bb .qc.now{position:relative;border:1px solid var(--bd);background:var(--tile)}
+.bb .qc.now::after{content:"";position:absolute;inset:-5px;pointer-events:none;--k:var(--ac);--l:18px;--w:2px;background:
+linear-gradient(var(--k),var(--k)) top left/var(--l) var(--w) no-repeat,linear-gradient(var(--k),var(--k)) top left/var(--w) var(--l) no-repeat,
+linear-gradient(var(--k),var(--k)) top right/var(--l) var(--w) no-repeat,linear-gradient(var(--k),var(--k)) top right/var(--w) var(--l) no-repeat,
+linear-gradient(var(--k),var(--k)) bottom left/var(--l) var(--w) no-repeat,linear-gradient(var(--k),var(--k)) bottom left/var(--w) var(--l) no-repeat,
+linear-gradient(var(--k),var(--k)) bottom right/var(--l) var(--w) no-repeat,linear-gradient(var(--k),var(--k)) bottom right/var(--w) var(--l) no-repeat}
+.bb .qc.fresh{animation:qcin .65s cubic-bezier(.2,.7,.2,1) both}
+@keyframes qcin{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.bb .qc.done{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:9px 12px;border:1px solid var(--bd);background:transparent;color:var(--fg);font-family:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+.bb .qc.done:hover,.bb .qc.done:focus-visible{border-color:var(--ac);background:var(--tile)}
+.bb .qc.done .no{height:30px;display:grid;place-items:center;border:1px solid var(--bd);font:500 12.5px/1 var(--mono);color:var(--mut)}
+.bb .qc.done .tx span{display:block;font-size:12.5px;line-height:1.3;color:var(--mut)}
+.bb .qc.done .tx b{display:block;margin-top:2px;font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.bb .qc.done .ed{font:600 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ac);opacity:.6}
+.bb .qc.done:hover .ed,.bb .qc.done:focus-visible .ed{opacity:1}
+.bb .qc.skipped .tx b{color:var(--mut);font-weight:500}
+.bb .lead3{margin:0 0 6px;font-size:15px;line-height:1.45;color:var(--mut)}
+.bb .fl{display:grid;gap:8px;margin:0 0 12px}
+.bb .flr{display:grid;grid-template-columns:minmax(0,1fr) 56px 58px 56px;align-items:center;gap:6px;padding:6px 6px 6px 12px;border:1px solid var(--bd);background:var(--tile)}
+.bb .flr span{font-size:15px;font-weight:600;line-height:1.25}
+.bb .flr .flb{height:54px;border:1px solid var(--bd);border-radius:2px;background:transparent;color:var(--fg);font:500 30px/1 var(--mono);cursor:pointer;padding:0}
+.bb .flr .flb:hover:not(:disabled),.bb .flr .flb:focus-visible{border-color:var(--ac);color:var(--ac)}
+.bb .flr .flb:disabled{opacity:.22;cursor:default}
+.bb .flr output{text-align:center;font:500 30px/1 var(--mono);color:var(--ac)}
+/* the phone: the logo's bar stays at the top (--slbar, measured); under it the scene fills the screen, edge to edge,
+   and the open question lies in the picture under the building (--slsee: the building's part of the screen), as glass;
+   the answers follow under it, over the scene, when the page is scrolled */
+@media (max-width:820px){
+.bb.staged:not(.globing):not(.playing){--slsee:36vh;--slsee:36dvh;grid-template-columns:minmax(0,1fr);width:100vw;margin-left:calc(50% - 50vw);border:0;border-radius:0;scroll-margin-top:var(--slbar,52px)}
+.bb.staged:not(.globing) > .gs{grid-column:1;grid-row:1;position:sticky;top:var(--slbar,52px);height:calc(100vh - var(--slbar,52px));height:calc(100dvh - var(--slbar,52px));min-height:0;max-height:none;z-index:1;border:0}
+.bb.staged > .col{grid-column:1;grid-row:1;position:relative;z-index:2;padding:var(--slsee) 8px 34vh;pointer-events:none}
+.bb.staged > .col .qs > *{pointer-events:auto}
+.bb.staged .qs{gap:6px}
+.bb.staged .qc.now{background:var(--glass);border-color:var(--glassbd);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.bb.staged .qc.now::after{inset:-3px}
+.bb.staged .qc.done{background:var(--glass);border-color:var(--glassbd);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:8px 10px}
+.bb.staged .qch{margin:10px 0 0;padding:6px 10px;width:max-content;max-width:100%;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--fg)}
+.bb.staged .qch::after{display:none}
+.bb .qc.now .q{padding:12px 12px 14px}.bb .qc.now h2{font-size:15.5px;letter-spacing:.02em}.bb .qc.now .head{gap:8px;padding-bottom:10px;margin-bottom:10px}
+.bb .qc.now .say,.bb .qc.now .back,.bb .qc.now .head .no{width:36px;min-width:36px;height:36px}
+.bb .qc.now .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bb .qc.now .grid.n2,.bb .qc.now .grid.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bb .qc.now .grid.n2 img.p3,.bb .qc.now .grid.n4 img.p3{aspect-ratio:16/9}
+.bb .qc.now .pic{font-size:12.5px}.bb .qc.now .pic span{padding:6px 7px 7px;line-height:1.25}
+.bb .qc.now .pic::before{left:5px;top:4px;font-size:9px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.bb .qc.now .go{min-height:48px;margin-top:10px}.bb .qc.now .plain{min-height:44px;margin-top:8px}
+.bb .qc.now .lead3{font-size:14px}.bb .qc.now .small{font-size:12px}
+.bb .one3d canvas.c-all{height:44vh}
+}
+/* the building's passport: six facts as tiles, the parts as lists that open; the camera glows under it */
+.bb .pp{display:grid;gap:8px;margin:0 0 14px}
+.bb .pp-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bb .pp-f{border:1px solid var(--bd);padding:9px 10px 10px;min-height:78px;display:flex;flex-direction:column;gap:3px;background:var(--tile)}
+.bb .pp-f span{font:600 9.5px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.bb .pp-f b{font:500 21px/1.1 var(--mono);color:var(--fg);overflow-wrap:anywhere}
+.bb .pp-f i{font-style:normal;font-size:12px;line-height:1.3;color:var(--mut)}
+.bb .pp-f.bad{border-color:#ff3b5c}.bb .pp-f.bad b{color:#ff3b5c}
+.bb .pp-sec{border:1px solid var(--bd);background:var(--tile)}
+.bb .pp-sec summary{cursor:pointer;list-style:none;padding:11px 12px;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg);display:flex;justify-content:space-between}
+.bb .pp-sec summary::after{content:"+";color:var(--ac)}.bb .pp-sec[open] summary::after{content:"−"}
+.bb .pp-sec summary::-webkit-details-marker{display:none}
+.bb .pp-sec dl{margin:0;padding:0 12px 10px}
+.bb .pp-r{display:grid;grid-template-columns:minmax(90px,38%) 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--bd);font-size:14px;line-height:1.35}
+.bb .pp-r dt{color:var(--mut)}.bb .pp-r dd{margin:0;color:var(--fg)}.bb .pp-r em{font-style:normal;color:var(--ac);font-size:12px}
+.bb .shoot{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 12px 16px;border:1px solid var(--ac);background:linear-gradient(180deg,rgba(34,211,238,.12),rgba(34,211,238,.02));color:var(--fg);cursor:pointer;font-family:inherit;border-radius:2px}
+.bb .shoot .lens{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;background:#22d3ee;color:#04222a;box-shadow:0 0 0 0 rgba(34,211,238,.6),0 0 26px rgba(34,211,238,.75);animation:slglow 1.9s ease-out infinite}
+.bb .shoot b{font-size:18px;font-weight:700;margin-top:6px}.bb .shoot i{font-style:normal;font-size:13px;color:var(--mut)}
+@keyframes slglow{0%{box-shadow:0 0 0 0 rgba(34,211,238,.55),0 0 22px rgba(34,211,238,.7)}70%{box-shadow:0 0 0 22px rgba(34,211,238,0),0 0 34px rgba(34,211,238,.9)}100%{box-shadow:0 0 0 0 rgba(34,211,238,0),0 0 22px rgba(34,211,238,.7)}}
+.bb .opt{display:flex;gap:10px;align-items:flex-start;margin:10px 2px 0;font-size:14px;line-height:1.35;color:var(--fg)}
+.bb .opt input{width:20px;height:20px;margin:0;flex:none;accent-color:#22d3ee}
+.bb .shot-st{display:grid;justify-items:center;gap:8px;padding:18px 12px;border:1px solid var(--ac);text-align:center}
+.bb .shot-st b{font-size:16px}.bb .shot-st i{font-style:normal;font-size:13px;color:var(--mut)}
+.bb .spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(34,211,238,.25);border-top-color:#22d3ee;animation:slspin 1s linear infinite}
+.bb .spin.ok{animation:none;border-color:#22d3ee;background:#22d3ee}
+@keyframes slspin{to{transform:rotate(360deg)}}
+@media (max-width:380px){.bb .pp-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.bb .qc.fresh{animation:none}.bb.staged > .gs{transition:none}.bb .shoot .lens,.bb .spin{animation:none}}
+`;
 const I = {
   here: pic0(rc(0, 0, 160, 120, '#e6f0ff', 'stroke="none"') + `<path d="M80 12c-20 0-34 15-34 33 0 25 34 63 34 63s34-38 34-63c0-18-14-33-34-33z" fill="${C.red}"/><circle cx="80" cy="46" r="13" fill="#fff"/>`),
   type: pic0(rc(0, 0, 160, 120, '#e6f0ff', 'stroke="none"') + rc(14, 34, 132, 52, '#fff', 'rx="9"') + [30, 48, 66, 84, 102, 120].map((x) => rc(x, 44, 10, 10, K.d) + rc(x, 58, 10, 10, K.d)).join('') + rc(48, 72, 64, 8, K.d)),
@@ -100,10 +184,11 @@ const FORMS = {
   tee: [[[-9, -7], [9, -7], [9, -1], [3, -1], [3, 8], [-3, 8], [-3, -1], [-9, -1]]],
   you: [[[-9, -7], [9, -7], [9, 7], [4, 7], [4, -1], [-4, -1], [-4, 7], [-9, 7]]],
   court: [[[-9, -8], [9, -8], [9, 8], [-9, 8]], [[-4, -3.5], [4, -3.5], [4, 3.5], [-4, 3.5]]],
-  wedge: [[[-8, -7], [8, -7], [8, 1], [-1, 7], [-8, 7]]],
-  round: [Array.from({length: 16}, (_, i) => [8 * Math.cos(i * Math.PI / 8 + .2), 8 * Math.sin(i * Math.PI / 8 + .2)])],
-};
-const FORM_WORDS = {block: 'Block', long: 'Long', ell: 'L', tee: 'T', you: 'U', court: 'With a yard in the middle', wedge: 'Cut corner', round: 'Round'};
+};  // at most six answers to a question
+const FORM_WORDS = {block: 'Block', long: 'Long', ell: 'L', tee: 'T', you: 'U', court: 'With a yard in the middle'};
+p3forms(FORMS);  // the shapes as blocks in 3D (builder_pics.js)
+// the answers' sets and their scenes in 3D (builder_pics.js P3_SCENES)
+const P3_OF = new Map([[ALARMS, 'alarm'], [PAST, 'past'], [AGES, 'age'], [BUILDERS, 'built'], [UPPERS, 'upper'], [OTHERS, 'others'], [SIDES, 'side']]);
 const ON_SIDE = Object.keys(NEAR_TONE);
 // the order of the questions; a second entry says when one is asked
 const FLOW = [['City', [['where'], ['pick'], ['others']]],
@@ -111,7 +196,7 @@ const FLOW = [['City', [['where'], ['pick'], ['others']]],
   // D180: 'kind' (which one looks most like it) and 'deep' (the side in steps) are no longer asked; D182: nor 'use'; D183: nor 'blocks'; D184: nor 'front'; D185: nor 'uses', nor 'tall'; D186: nor soil, base, roof, stairs, core, start, made; D187: nor nexts; D188: 'added' and 'has' merged into 'past', soil into 'ground'; D189: nor near, nearside, stairsn, part, since, posts; 'others' first. All deleted, not hidden
   // D213: 'room' and 'nearby' are no longer asked; 'side' (inside or outside) instead. What nearby asked (the element, an opening, a joint, sticking, damp, sagging) is asked after the photo (D169)
   // D216: the red flags first (one question, any one is Category 3)
-  ['Building', [['alarm'], ['age'], ['built'], ['floors'], ['flats'], ['upper', (S) => S.floors > 1], ['frame'], ['past'], ['state']]],  // D219: 'short' and 'shaking' deleted; the earthquake comes from the place and the date (D215)
+  ['Building', [['alarm'], ['age'], ['built'], ['floors'], ['flats'], ['upper', (S) => S.floors > 1], ['frame'], ['past']]],  // 'state' deleted: the red flags ask what it asked  // D219: 'short' and 'shaking' deleted; the earthquake comes from the place and the date (D215)
   ['Floor', [['level'], ['side'], ['spot', (S) => typeof S.level === 'number']]],
   ['Photo', [['end']]]];
 const STEPS = FLOW.flatMap(([, st]) => st);
@@ -358,7 +443,7 @@ function drawPlan(cv, S, opt = {}) {
   const a = turn(S), lv = opt.level !== undefined ? opt.level : typeof S.level === 'number' ? S.level : 0, poly = floorPoly(S, lv, S.outline), R = radius(S.outline) * 1.05, pad = opt.pad || 30, k = (Math.min(w, h) / 2 - pad) / R, big = !!opt.big;
   const P = (p) => { const r = rot(p, a); return [w / 2 + r[0] * k, h / 2 - 6 - r[1] * k]; }, M = (x, y) => rot([(x - w / 2) / k, (h / 2 - 6 - y) / k], -a);
   (S.around || []).forEach((o) => { path(g, o.map(P)); g.fillStyle = '#f0f1f2'; g.fill(); g.strokeStyle = '#b6bec4'; g.lineWidth = 1; g.stroke(); });
-  if (S.street !== null) { g.fillStyle = '#7f8a92'; const y = h - (big ? 30 : 20); g.fillRect(0, y, w, h); g.fillStyle = '#fff'; g.font = (big ? '700 17px' : '700 12px') + ' ' + FONT; g.textAlign = 'center'; g.fillText('street', w / 2, h - (big ? 9 : 6)); }
+  if (S.street !== null) { g.fillStyle = '#7f8a92'; const y = h - (big ? 30 : 20); g.fillRect(0, y, w, h); g.fillStyle = '#fff'; g.font = (big ? '700 17px' : '700 12px') + ' ' + FONT; g.textAlign = 'center'; g.fillText(tr('street'), w / 2, h - (big ? 9 : 6)); }
   path(g, poly.map(P)); g.fillStyle = lv < 0 ? 'rgba(142,107,67,.14)' : 'rgba(130,150,165,.1)'; g.fill(); g.lineJoin = 'round'; g.lineWidth = big ? 3 : 2; g.strokeStyle = '#23282d'; g.stroke();  // D170: a thin plan line
   if (S.hole) { path(g, floorPoly(S, lv, S.hole).map(P)); g.fillStyle = '#dcead0'; g.fill(); g.lineWidth = big ? 6 : 4; g.stroke(); }
   const side = (j, c) => { const p = P(poly[j]), q = P(poly[(j + 1) % poly.length]); g.strokeStyle = c; g.lineWidth = big ? 11 : 7; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); };
@@ -367,7 +452,7 @@ function drawPlan(cv, S, opt = {}) {
   S.near.forEach((key) => {
     const j = S.nearAt[key]; if (typeof j !== 'number' || !poly[j]) return; const o = outOf(poly, j), d = (big ? 26 : 13) / k, c = P([o.m[0] + o.n[0] * d, o.m[1] + o.n[1] * d]);
     if (j !== S.street && !S.touch.includes(j)) side(j, `rgb(${NEAR_TONE[key]})`);
-    if (big && !opt.quiet) { g.font = '700 15px ' + FONT; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#fffffe'; const x = Math.max(46, Math.min(w - 46, c[0])); g.strokeText(NEAR_SHORT[key], x, c[1] + 5); g.fillStyle = '#23282d'; g.fillText(NEAR_SHORT[key], x, c[1] + 5); }
+    if (big && !opt.quiet) { g.font = '700 15px ' + FONT; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#fffffe'; const x = Math.max(46, Math.min(w - 46, c[0])); g.strokeText(tr(NEAR_SHORT[key]), x, c[1] + 5); g.fillStyle = '#23282d'; g.fillText(tr(NEAR_SHORT[key]), x, c[1] + 5); }
   });
   if (typeof S.level === 'number' && lv === S.level) S.posts.forEach((p) => { const c = P([p.x, p.y]), z = big ? 8 : 4; g.fillStyle = '#23282d'; g.fillRect(c[0] - z, c[1] - z, 2 * z, 2 * z); });
   if (S.stairs && (opt.handle || stairsOn(S, lv))) {
@@ -386,30 +471,13 @@ function drawPlan(cv, S, opt = {}) {
   if (S.spot && !opt.noSpot) { const c = P([S.spot.x, S.spot.y]); g.fillStyle = C.red; g.beginPath(); g.arc(c[0], c[1], big ? 13 : 8, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke(); }
   return M;
 }
-const PHOTO_UP = {};  // D172: the photo from above, decoded once per place
-function drawMap(cv, S, list, chosen, air, ready) {
-  const [g, w, h] = ctxOf(cv), R = 48, k = Math.min(w, h) / 2 / R, P = (p) => [w / 2 + p[0] * k, h / 2 - p[1] * k];
-  let im = null;
-  if (air && air.src) {
-    im = PHOTO_UP[air.src];
-    if (!im) { im = PHOTO_UP[air.src] = new Image(); im.onload = () => { if (ready) ready(); }; im.src = air.src; }
-    if (im.complete && im.naturalWidth) { const s = 2 * air.half_m * k; g.drawImage(im, w / 2 - s / 2, h / 2 - s / 2, s, s); } else im = null;
-  }
-  list.forEach((b, i) => {
-    path(g, b.outline.map(P)); g.fillStyle = i === chosen ? 'rgba(10,108,255,' + (im ? '.35' : '.55') + ')' : im ? 'rgba(255,255,255,.08)' : '#d5d9db'; g.fill();
-    g.strokeStyle = i === chosen ? (im ? '#fff' : C.pick) : im ? 'rgba(255,255,255,.75)' : '#23282d'; g.lineWidth = i === chosen ? 3 : 1.2; g.stroke();
-  });
-  g.fillStyle = C.red; g.beginPath(); g.arc(w / 2, h / 2, 7, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
-  return (x, y) => [(x - w / 2) / k, (h / 2 - y) / k];
-}
-
 const floorName = (i) => i < 0 ? String(i) : i === 0 ? 'G' : String(i);
 // the front of the building as a drawing to tap: floors above, earth and floors below. Each floor is one big button.
 function facade(S, mode) {
   // D174: an architect's elevation: walls and slabs in line, openings with sills, the earth in section hatch, a level
   // mark at each slab (3 m a floor: the drawing only, not a measurement). Each floor is still one big button.
-  const n = S.floors, u = S.under, plus = mode === 'floors' || mode === 'level', rowH = n + u > 12 ? 30 : 38, W = 320, X = 92, BW = 168, pad = 10;
-  const rows = n + u + (plus ? 2 : 0), gy = pad + (n + (plus ? 1 : 0)) * rowH, Hh = pad + rows * rowH + 12, mono = 'font-family="Segoe UI,Helvetica,Arial,sans-serif"';
+  const n = S.floors, u = S.under, plus = mode === 'floors', rowH = n + u > 12 ? 30 : 38, W = 320, X = 92, BW = 168, pad = 10;
+  const rows = n + u + (plus ? 2 : 0), gy = pad + (n + (plus ? 1 : 0)) * rowH, Hh = pad + rows * rowH + 12, mono = 'font-family="SF Mono,ui-monospace,Menlo,monospace"';
   let o = `<rect x="0" y="0" width="${W}" height="${Hh}" fill="${K.sky}" stroke="none"/>`;
   // the earth, in section: light ground and a 45 degree hatch, cut around the floors underground
   o += `<rect x="0" y="${gy}" width="${W}" height="${Hh - gy}" fill="${K.soil}" fill-opacity=".18" stroke="none"/>`;
@@ -428,10 +496,11 @@ function facade(S, mode) {
     if (i < 0) in_ = [0, 1, 2, 3].map((j) => `<rect x="${X + 20 + j * 40}" y="${y + 4}" width="7" height="${rowH - 6}" fill="none" stroke="${C.mut}" stroke-width="1" stroke-dasharray="3 3"/>`).join('');
     else if (i === 0) in_ = `<rect x="${X + 74}" y="${y + rowH * .2}" width="20" height="${rowH * .8 - 2}" fill="none" stroke="${C.ink}" stroke-width="1.2"/>` + op_(X + 18, 36, rowH * .42, y + rowH * .24) + op_(X + 114, 36, rowH * .42, y + rowH * .24);
     else in_ = [14, 56, 98, 140].map((x) => op_(X + x, 16, rowH * .44, y + rowH * .22)).join('');
-    o += `<g ${dead ? '' : `data-f="${i}" style="cursor:pointer"`} opacity="${dead ? .4 : 1}"><rect x="${X - 44}" y="${y}" width="${BW + 44}" height="${rowH}" fill="transparent" stroke="none"/><rect x="${X}" y="${y}" width="${BW}" height="${rowH}" fill="${fill}" fill-opacity="${op}" stroke="none"/>`
+    o += `<g ${dead || mode === 'floors' ? '' : `data-f="${i}" style="cursor:pointer"`} opacity="${dead ? .4 : 1}"><rect x="${X - 44}" y="${y}" width="${BW + 44}" height="${rowH}" fill="transparent" stroke="none"/><rect x="${X}" y="${y}" width="${BW}" height="${rowH}" fill="${fill}" fill-opacity="${op}" stroke="none"/>`
       + `<path d="M${X} ${y}V${y + rowH}M${X + BW} ${y}V${y + rowH}" stroke="${C.ink}" stroke-width="1.6"/>${in_}`
       + `<text x="${X - 10}" y="${y + rowH / 2 + 6}" text-anchor="end" font-size="16" ${mono} font-weight="600" fill="${on ? (mode === 'level' ? C.red : '#b35f00') : C.ink}" stroke="none">${floorName(i)}</text></g>`;
     o += slab(y + rowH) + level(y + rowH, i);
+    if (mode === 'floors' && (i < 0 || n > 1)) o += `<g data-f="x${i}" style="cursor:pointer" role="button" aria-label="Take this floor away"><circle cx="${X + BW + 30}" cy="${y + rowH / 2}" r="${Math.min(14, rowH / 2 - 3)}" fill="${K.sky}" stroke="${C.red}" stroke-width="1.8"/><path d="M${X + BW + 23} ${y + rowH / 2}h14" stroke="${C.red}" stroke-width="2.6"/></g>`;
     if (on) o += `<path d="M${X + BW + 12} ${y + rowH / 2}h24m-24 0l8-7m-8 7l8 7" stroke="${mode === 'level' ? C.red : C.amb}" stroke-width="3" fill="none"/>`;
   }
   const top = gy - n * rowH;
@@ -443,15 +512,16 @@ function facade(S, mode) {
     if (S.level === i) o += `<rect x="${X}" y="${y}" width="${BW}" height="${rowH}" fill="${C.red}" fill-opacity=".3" stroke="${C.red}" stroke-width="3"/>`;
     if (t || S.level === i) o += `<text x="${X + BW + 8}" y="${y + rowH / 2 + 5}" font-size="13" ${mono} stroke="none" fill="${S.level === i ? C.red : C.amb}">${S.level === i ? 'crack' : t}</text>`;
   }
-  if (plus || mode === 'uses') o += man(292, gy, 1) + tree(310, gy);
+  if (mode === 'uses') o += man(292, gy, 1) + tree(310, gy);
   return `<svg class="draw" viewBox="0 0 ${W} ${Hh}" style="max-height:560px" fill="none" stroke="${C.ink}" stroke-width="1.4">${o}</svg>`;
 }
 // D172: the people from the homes and the country's household size, the upper end of the range (household.py)
-const peopleWords = (S) => (typeof S.flats === 'number' && S.hh ? `about ${Math.ceil(S.flats * S.hh.size)} (${S.hh.size} per home in ${S.hh.country}, UN ${S.hh.year})` : '');
-const levelWords = (S) => typeof S.level !== 'number' ? 'Floor not known' : S.level < 0 ? 'Underground ' + S.level : S.level === 0 ? 'Ground floor' : 'Floor ' + S.level;
+const peopleWords = (S) => (typeof S.flats === 'number' && S.hh ? trf('about {n} ({s} per home in {c}, UN {y})', {n: Math.ceil(S.flats * S.hh.size), s: S.hh.size, c: S.hh.country, y: S.hh.year}) : '');
+const levelWords = (S) => typeof S.level !== 'number' ? tr('Floor not known') : S.level < 0 ? trf('Underground {n}', {n: S.level}) : S.level === 0 ? tr('Ground floor') : trf('Floor {n}', {n: S.level});  // D232
 const word = (set, k) => (set[k] ? set[k][0] : 'not known');
 
 const boot = new WeakMap();
+const PHONE = matchMedia('(max-width:820px)');  // as the CSS: the phone's layout
 
 export default function (component) {
   if (component.data && component.data.view) return showCase(component);  // the engineer's page (builder_case.js)
@@ -466,57 +536,140 @@ export default function (component) {
 
 function make(root) {
   const el = document.createElement('div'); el.className = 'bb framed';  // D209: the questions sit inside the logo's bracket
-  el.innerHTML = `<style>${CSS}</style><style>${INTRO_CSS}</style><div class="stage"><div class="pane"><canvas class="v3" aria-label="The building in 3D, drag to turn"></canvas><span class="tag">turn me</span></div><div class="pane"><canvas class="vp" aria-label="The floor from above"></canvas><span class="tag t2">from above</span></div></div><div class="chap"></div><div class="q"></div>`;
+  // D229: one 3D scene (builder_stage.js) and, beside it, the questions one under the other: no new page
+  el.innerHTML = `<style>${CSS}</style><style>${INTRO_CSS}</style><style>${QS_CSS}</style><style>${LANG_CSS}</style><div class="col"><div class="qs"></div></div>`;
   root.appendChild(el);
-  const v3 = el.querySelector('.v3'), vp = el.querySelector('.vp'), q = el.querySelector('.q'), chap = el.querySelector('.chap');
-  let S = fresh(), paintUse = 'home', list = [], aerial = null, streetPic = null, chosen = -1, busy = false, msg = '', typing = false, hits = [], seen = null, finished = false, GS = null;
+  langWatch(el);  // D232: every text in the chosen language, also what comes later
+  const qs = el.querySelector('.qs');
+  let q = qs;  // the open question's box, inside its card
+  let S = fresh(), list = [], aerial = null, streetPic = null, chosen = -1, busy = false, msg = '', typing = false, finished = false, GS = null, hotK = null, before = null, beforeK = null, seeking = false;
+  const pending = new Set();  // the questions to the map still open: every answer is taken, not only the last one
+  let notHere = false;  // "My building is not here": the map's buildings, if they come later, are not shown again
   try { const k = sessionStorage.getItem('sl-builder-4'); if (k) S = Object.assign(fresh(), JSON.parse(k)); } catch (e) {}
   S.full = true;  // D178: every question, straight away (no short path, no choice)
-  const view = {yaw: .6, pitch: .45, auto: true}, calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const B = {send() {}, keep() {}, answer};
 
-  const GEO = geoStage(el);  // D221: the real place at the top, once the building is on the map
-  function paint() { GEO.update(S); hits = draw3d(v3, S, view); drawPlan(vp, S); const all3 = q.querySelector('.c-all'); if (all3) draw3d(all3, S, view); el.querySelector('.t2').textContent = typeof S.level === 'number' ? levelWords(S) : 'from above'; }
-  let drag = null;
-  v3.addEventListener('pointerdown', (e) => { drag = {x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch, far: 0}; view.auto = false; v3.setPointerCapture(e.pointerId); });
-  v3.addEventListener('pointermove', (e) => {
-    if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.far = Math.max(drag.far, Math.hypot(dx, dy));
-    view.yaw = drag.yaw + dx * .012; view.pitch = Math.max(.1, Math.min(1.3, drag.pitch + dy * .008)); paint();
+  // the logo's bar (second_look.py, sticky at the top): the scene sits under it, so the name stays in view
+  const bar = () => { const b = document.querySelector('[data-testid="stElementContainer"]:has(.gh-header)') || document.querySelector('.gh-header');
+    const hb = b ? Math.round(b.getBoundingClientRect().height) : 0; el.style.setProperty('--slbar', (hb > 20 && hb < 140 ? hb : 52) + 'px'); };
+  bar(); setTimeout(bar, 600); addEventListener('resize', bar);
+  PHONE.addEventListener('change', () => { if (el.isConnected && !el.classList.contains('globing')) show(); });
+  const STAGE = stage3d(el);
+  STAGE.onTap((u) => {  // a tap in the scene: the building in the choice, a floor for the crack
+    if (S.step === 'pick' && list.length && Number.isInteger(u.pick)) { chosen = u.pick; show(); }
+    else if (S.step === 'level' && Number.isInteger(u.floor)) { setLevel(u.floor); show(); }
   });
-  v3.addEventListener('pointerup', (e) => {
-    const d = drag; drag = null;
-    if (!d || d.far > 8 || S.step !== 'level') return;  // a tap on a floor of the model
-    const r = v3.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    for (let i = hits.length - 1; i >= 0; i--) if (hits[i].polys.some((p) => within(x, y, p))) { setLevel(hits[i].i); show(); break; }
-  });
-  v3.addEventListener('pointercancel', () => { drag = null; });
-  (function loop() { if (!el.isConnected && B.was) return; if (el.isConnected) B.was = true; if (view.auto && !calm && S.outline && !document.hidden) { view.yaw += .006; paint(); } requestAnimationFrame(loop); })();
-  if (window.ResizeObserver) new ResizeObserver(paint).observe(el);
+  function stageCtx() {
+    const pick = S.step === 'pick' && list.length > 0, lat = S.geo ? S.geo[0] : S.lat;
+    const place = !pick && S.geo && S.lat !== null ? [(S.lon - S.geo[1]) * 111320 * Math.cos(lat * Math.PI / 180), (S.lat - S.geo[0]) * 110540] : null;
+    return {mode: pick ? 'pick' : 'build', list: pick ? list : null, chosen, aerial, place,
+      origin: pick ? [S.lon, S.lat] : S.geo ? [S.geo[1], S.geo[0]] : S.lat !== null ? [S.lon, S.lat] : null};
+  }
+  function paint() { STAGE.update(S, stageCtx()); }
   new MutationObserver(() => { if (el.isConnected) show(); }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-sl-mode']});
+  LANG_HOOKS.push(() => { if (el.isConnected && !el.classList.contains('globing')) show(); });  // D232: a new language: the list again
 
   function setLevel(i) { if (S.level !== i) { S.spot = null; S.posts = []; S.postsSaid = false; } S.level = i; }
   function save() { try { sessionStorage.setItem('sl-builder-4', JSON.stringify(S)); } catch (e) {} }
-  function next(step) { S.trail.push(S.step); S.step = step; msg = ''; save(); show(true); }
-  const on_ = () => next(after(S, S.step));
+  // D229: the steps answered stay in S.trail, in the order of the questions; the next one is the first not answered
+  // (an answer changed above can add one, as "How does it go up?" once there are more floors, or drop one)
+  const applies = (k) => { const s = STEPS.find(([x]) => x === k); return !!s && (!s[1] || s[1](S)) && asked(S, k); };
+  function frontier() { for (const [k] of STEPS) if (applies(k) && !S.trail.includes(k) && !(S.skip || []).includes(k)) return k; return 'end'; }
+  const pathSteps = () => STEPS.map(([k]) => k).filter((k) => applies(k) && (S.trail.includes(k) || (S.skip || []).includes(k) || k === S.step));
+  function next(step) {  // the answered question closes into its line; the next one opens under it, the page scrolls
+    const was = S.step;
+    if (was !== 'end' && !S.trail.includes(was)) S.trail.push(was);
+    S.skip = (S.skip || []).filter((k) => k !== was);
+    S.step = step || frontier(); S.trail = S.trail.filter(applies); msg = ''; save(); told(was); show(true);
+  }
+  const on_ = () => next(null);
   function undone() { if (finished) { finished = false; B.keep('building', null); } }
-  function back() { if (S.trail.length) { S.step = S.trail.pop(); if (S.step === 'nearside' && S.trail.length) S.step = S.trail.pop(); undone(); msg = ''; save(); show(true); } }
-  function say(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en'; u.rate = .9; speechSynthesis.speak(u); } catch (e) {} }
+  function edit(k) {  // "Change": the question opens again in its place
+    if (k === 'where') { again(true); return; }
+    if (k === S.step) return;
+    undone(); S.step = k; msg = ''; typing = false;
+    if (k === 'pick') notHere = false;
+    if (k === 'pick' && !list.length && S.lat !== null) { ask('near', {lat: S.lat, lon: S.lon}); STAGE.tiles(S.lat, S.lon, (L) => { if (S.step === 'pick' && !list.length && L.length) { list = L; chosen = firstOf(L); show(); } }); }  // the buildings again
+    save(); show(true);
+  }
+  const prevOf = () => { const ks = pathSteps().filter((k) => S.trail.includes(k) && k !== 'where'), i = ks.indexOf(S.step); return i > 0 ? ks[i - 1] : i < 0 ? ks[ks.length - 1] || null : null; };
+  function back() { const p = prevOf(); if (p) edit(p); }
+  function again(ask_) {  // back to the globe, with nothing kept
+    if (ask_ && !window.confirm(tr('Start again? Your answers are cleared and the globe comes back.'))) return;
+    try { sessionStorage.removeItem('sl-builder-4'); } catch (e) {}
+    B.keep('building', null); location.reload();
+  }
+  // what each answer says, in the list and on its label in the scene
+  const TABLE = {others: OTHERS, alarm: ALARMS, past: PAST, state: STATES, age: AGES, built: BUILDERS, upper: UPPERS, frame: FRAMES, side: SIDES};
+  const TAG = {where: 'Place', pick: 'Your building', others: 'Other cracks', ground: 'Ground', alarm: 'Red flags', age: 'Age', built: 'Built by', floors: 'Floors',
+    flats: 'Homes', upper: 'Form', frame: 'Carried by', past: 'Happened', state: 'Now', level: 'Crack floor', side: 'Inside or outside', spot: 'The crack'};
+  const TITLES = {where: 'Where is the building?', pick: 'Is this your building?', end: 'This is your building'};
+  const STATE_RED = new Set(['leans', 'sunk', 'half', 'pieces', 'danger']);  // as builder.py STATE_FLAGS: red flags (D219)
+  const FOCUS = {where: 'pick', pick: 'pick', ground: 'ground', side: 'side', spot: 'spot', end: 'end'};
+  const IDK = "I don't know", esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const noOf = (k) => { if (UNNUMBERED.has(k)) return 0; let n = 0; for (const [x, ok] of STEPS) { if ((!ok || ok(S)) && asked(S, x) && !UNNUMBERED.has(x)) n++; if (x === k) return n; } return 0; };
+  const total = () => STEPS.filter(([k, ok]) => (!ok || ok(S)) && asked(S, k) && !UNNUMBERED.has(k)).length;
+  function saidOf(k) {
+    const dn = (S.dunno || []).includes(k) || S[k] === 'unknown', w = (o, x) => (o && o[x] ? tr(o[x][0]) : ''), IDK = tr("I don't know");
+    const many = (key) => (S[key + 'Said'] ? (S[key].length ? S[key].map((x) => w(TABLE[key], x)).filter(Boolean).join(' · ') : tr('None of these')) : '');
+    if (k === 'where') return S.from === 'phone' ? tr("The phone's place") + (S.acc ? ` (± ${S.acc} m)` : '') : tr(S.from === 'address' ? 'The address you wrote' : 'Not given');
+    if (k === 'pick') return S.formFrom === 'map' ? tr('From the map') + (S.mapFloors ? ' · ' + trf(S.mapFloors === 1 ? '{n} floor' : '{n} floors', {n: S.mapFloors}) : '') : S.formFrom === 'unknown' || !S.outline ? IDK : tr('A shape') + (FORM_WORDS[S.formKey] ? ': ' + tr(FORM_WORDS[S.formKey]) : '');
+    if (k === 'ground') return [w(GROUNDS, S.ground), w(SOILS, S.soil)].filter(Boolean).join(' · ') || (dn ? IDK : tr('None of these'));
+    if (k === 'floors') return trf('{n} above', {n: S.floors}) + (S.under ? ' · ' + trf('{n} underground', {n: S.under}) : '');
+    if (k === 'flats') return typeof S.flats === 'number' ? trf(S.flats === 1 ? '{n} home' : '{n} homes', {n: S.flats}) + (S.hh ? ' · ' + trf('about {n} people', {n: Math.ceil(S.flats * S.hh.size)}) : '') : IDK;
+    if (k === 'level') return typeof S.level === 'number' ? levelWords(S) : IDK;
+    if (k === 'spot') return S.spot ? (S.spot.kind === 'inside' ? tr('Inside the building') : tr(S.spot.kind[0].toUpperCase() + S.spot.kind.slice(1)) + (S.spot.street ? ', ' + tr('street side') : '') + (S.spot.touch ? ', ' + tr('next to another building') : '')) : IDK;
+    if (k === 'end') return '';
+    if (['others', 'alarm', 'past', 'state'].includes(k)) return many(k) || (dn ? IDK : '');
+    return dn ? IDK : w(TABLE[k], S[k]);
+  }
+  const toneOf = (k) => (['level', 'side', 'spot', 'others'].includes(k) || (k === 'alarm' && S.alarm.length) || (k === 'state' && S.state.some((x) => STATE_RED.has(x))) ? ST.red
+    : (k === 'past' && S.past.length) || (k === 'state' && S.state.length) ? ST.amb : ST.cy);
+  function diffOf(k) {  // FRAME FIT's "Roundness 3.0 → 2.4": what the answer changed
+    const b = before && before.step === k ? before : null, now = saidOf(k);
+    if (k === 'floors') { const f = (x) => x.floors + (x.under ? ' + ' + trf('{n} under', {n: x.under}) : ''); return b && f(b) !== f(S) ? trf('Floors {a} → {b}', {a: f(b), b: f(S)}) : S.mapFloors === S.floors ? tr('As the map says') : ''; }
+    if (k === 'pick' && S.formFrom === 'map') return S.mapFloors ? trf(S.mapFloors === 1 ? '{n} floor from the map' : '{n} floors from the map', {n: S.mapFloors}) : tr('The map has no floors: asked next');
+    if (k === 'flats' && typeof S.flats === 'number' && S.hh) return trf('{s} people a home in {c} (UN {y})', {s: S.hh.size, c: S.hh.country, y: S.hh.year});
+    if (k === 'level' && typeof S.level === 'number') { const a = Math.max(0, S.floors - 1 - S.level); return trf(a === 1 ? '{n} floor above it' : '{n} floors above it', {n: a}); }
+    if (b && b.trail.includes(k)) { const keep = S; S = Object.assign(fresh(), b); const old = saidOf(k); S = keep; if (old && old !== now) return `${old} → ${now}`; }
+    return '';
+  }
+  function told(k) {  // the scene says what the answer was, under the building
+    if (!k || k === 'end' || !applies(k)) return;
+    hotK = k; STAGE.say({n: noOf(k), title: tr(TAG[k] || k), value: esc(saidOf(k)), diff: esc(diffOf(k)), tone: toneOf(k)});
+  }
+  const labelItems = () => pathSteps().filter((k) => S.trail.includes(k) && TAG[k]).map((k) => ({k, n: noOf(k), title: tr(TAG[k]), value: esc(saidOf(k)), tone: toneOf(k), anchor: k}))
+    .filter((t) => t.value && ![IDK, 'None of these', 'Not given'].map(tr).includes(t.value));
+  const line = (k) => { const sk = (S.skip || []).includes(k) && !S.trail.includes(k), n = noOf(k);
+    return `<button class="qc done${sk ? ' skipped' : ''}" type="button" data-s="${k}"><span class="no">${n ? String(n).padStart(2, '0') : '··'}</span><span class="tx"><span>${esc((S.titles || {})[k] || TITLES[k] || TAG[k] || k)}</span><b>${esc(sk ? 'Skipped' : saidOf(k) || '—')}</b></span><span class="ed">${k === 'where' ? 'Start again' : 'Change'}</span></button>`; };
+  function say(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = LANG; u.rate = .9; speechSynthesis.speak(u); } catch (e) {} }
 
   const pic = (key, art, words, on) => `<button class="pic${on ? ' on' : ''}" data-k="${key}" ${on !== undefined ? `aria-pressed="${!!on}"` : ''}>${art}<span>${words}</span></button>`;
-  const set = (o, cur) => { const cr_ = Object.keys(o).filter((k) => o[k].credit).map((k) => o[k].credit); return `<div class="grid">${Object.keys(o).map((k) => pic(k, pic0(o[k][1]), o[k][0], cur === undefined ? undefined : Array.isArray(cur) ? cur.includes(k) : cur === k)).join('')}</div>${cr_.length ? `<p class="small">Photos: ${[...new Set(cr_)].join('; ')}</p>` : ''}`; };
+  // the answers as pictures: a photo where there is one (credited under them), else the answer's scene in 3D
+  // (builder_pics.js), else its line drawing; at most six to a question
+  const set = (o, cur, name = P3_OF.get(o)) => {
+    const ks = Object.keys(o), cr_ = ks.filter((k) => o[k].credit).map((k) => o[k].credit);
+    const art = (k) => (!o[k].credit && name && p3img(name, k)) || pic0(o[k][1]);
+    return `<div class="grid n${ks.length}">${ks.map((k) => pic(k, art(k), o[k][0], cur === undefined ? undefined : Array.isArray(cur) ? cur.includes(k) : cur === k)).join('')}</div>${cr_.length ? `<p class="small">${tr('Photos:')} ${[...new Set(cr_)].join('; ')}</p>` : ''}`;
+  };
   const SV_STEPS = ['near', 'ground', 'nearside'];  // D179: where the street picture helps
   const unknown = (w = "I don't know") => `<button class="plain" data-k="unknown">${w}</button>`;
   function page(title, body) {
     const MAPPED = {street: (S) => S.fromMap && S.fromMap.street !== null && S.street === S.fromMap.street, touch: (S) => S.fromMap && S.fromMap.touch.length, near: (S) => S.fromMap && S.fromMap.near.length};
     if (MAPPED[S.step] && MAPPED[S.step](S)) body = `<p class="frommap">Already marked from the map (OpenStreetMap). Check it, and change it if it is wrong.</p>` + body;  // D181
-    if (streetPic && SV_STEPS.includes(S.step)) body = `<figure class="sv"><img src="${streetPic.src}" alt="The street near your building, from Google Street View"><figcaption>Your street, seen from the road${streetPic.date ? ' (' + streetPic.date + ')' : ''}. Google Street View, ${streetPic.credit}</figcaption></figure>` + body;  // D179
+    if (streetPic && SV_STEPS.includes(S.step)) body = `<figure class="sv"><img src="${streetPic.src}" alt="The street near your building, from Google Street View"><figcaption>${tr('Your street, seen from the road')}${streetPic.date ? ' (' + streetPic.date + ')' : ''}. Google Street View, ${streetPic.credit}</figcaption></figure>` + body;  // D179
     const ch = chapterOf(S.step), skip = (ch === 1 || ch === 2) && S.step !== 'floors';
-    el.classList.toggle('lite', !isDark());
-    q.innerHTML = tint(`<div class="head">${S.trail.length ? '<button class="back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M15 4l-8 8 8 8"/></svg></button>' : ''}<span class="no" aria-hidden="true">${String(stepNo(S)).padStart(2, '0')}</span><h2>${title}</h2><button class="say" aria-label="Read aloud"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l6 5V4L8 9z"/><path d="M18 8c2 2 2 6 0 8"/></svg></button></div>${body}<div class="msg" role="status">${msg}</div>${skip ? `<button class="skip">Skip to: ${FLOW[ch + 1][0].toLowerCase()} →</button>` : ''}`);
+    S.titles = Object.assign({}, S.titles, {[S.step]: title});  // D229: the line it closes into keeps its question
+    q.innerHTML = tint(`<div class="head">${prevOf() ? '<button class="back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M15 4l-8 8 8 8"/></svg></button>' : ''}<span class="no" aria-hidden="true">${String(stepNo(S)).padStart(2, '0')}</span><h2>${title}</h2><button class="say" aria-label="Read aloud"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l6 5V4L8 9z"/><path d="M18 8c2 2 2 6 0 8"/></svg></button></div>${body}<div class="msg" role="status">${msg}</div>${skip ? `<button class="skip">${trf('Skip to: {x} →', {x: tr(FLOW[ch + 1][0]).toLowerCase()})}</button>` : ''}`);
+    trTree(q);  // D232: in the chosen language before the title settles
     scramble(q.querySelector('h2'), 450);  // D211: the question settles in, letter by letter
-    const sk = q.querySelector('.skip'); if (sk) sk.onclick = () => next(ch === 2 && !S.floorsSaid ? 'floors' : FLOW[ch + 1][1][0][0]);
+    const sk = q.querySelector('.skip'); if (sk) sk.onclick = () => {  // the chapter's open questions stay in the list, skipped
+      const ks = FLOW[ch][1].map(([k]) => k).filter((k) => !S.trail.includes(k) && !(k === 'floors' && !S.floorsSaid));
+      S.skip = [...new Set((S.skip || []).concat(ks))]; S.step = frontier(); msg = ''; save(); show(true);
+    };
     const b = q.querySelector('.back'); if (b) b.onclick = back;
-    q.querySelector('.say').onclick = () => say([title].concat([...q.querySelectorAll('.pic span')].map((s) => s.textContent)).join('. '));
+    q.querySelector('.say').onclick = () => say([tr(title)].concat([...q.querySelectorAll('.pic span')].map((s) => s.textContent)).join('. '));
   }
   const on = (f) => q.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => f(b.dataset.k); });
   const go = (f) => { const b = q.querySelector('.go'); if (b) b.onclick = f; };
@@ -545,7 +698,10 @@ function make(root) {
   const planTap = (f, opt) => { const cv = q.querySelector('.plan'), M = drawPlan(cv, S, Object.assign({big: true, pad: 48}, opt)); cv.onclick = (e) => { const r = cv.getBoundingClientRect(), [x, y] = M(e.clientX - r.left, e.clientY - r.top); f(x, y); show(); }; };
   const planPage = '<canvas class="draw plan" aria-label="The floor from above"></canvas>';
 
-  function ask(kind, extra) { busy = true; msg = kind === 'place' ? 'Looking for the place…' : 'Looking at the map…'; B.ticket = Date.now() + Math.random(); B.send('ask', Object.assign({kind, ticket: B.ticket}, extra)); show(); }
+  function ask(kind, extra) {
+    busy = true; if (kind === 'place' || kind === 'find') msg = 'Looking for the place…';
+    B.ticket = Date.now() + Math.random(); pending.add(B.ticket); B.send('ask', Object.assign({kind, ticket: B.ticket}, extra)); show();
+  }
   // D181: the map's reading of what is around the chosen building, ticked for the resident to confirm; never over
   // what the resident already said. S.fromMap keeps what the map said, so the engineer sees who said what.
   function fromMap(m) {
@@ -565,29 +721,86 @@ function make(root) {
   function answer(d) {
     const c = d.crack || null;  // what the photo showed, after it was read (builder.crack_card)
     if (JSON.stringify(c) !== JSON.stringify(B.crack || null)) { B.crack = c; if (S.step === 'end') show(); }
+    if (d.cam && d.cam.done && photoState !== 'done' && photoState !== 'none') { photoState = 'done'; if (S.step === 'end') show(); toAnswer(); }
     const r = d.reply;
-    if (!r || r.ticket === undefined || r.ticket === seen || r.ticket !== B.ticket) return;
-    seen = r.ticket; busy = false; msg = '';
-    if (GS && r.kind !== 'street') {  // D219: the map answered: the globe flies to the place (a typed address), then gives way
-      const g = GS;
-      if (r.reason === 'no_such_place') { g.say('We did not find this place. Check the address, or skip.'); return; }
-      GS = null;
-      if (r.lat !== undefined && r.lat !== null) { g.land(r.lat, r.lon, () => placed(r)); return; }
-      g.stop();
+    if (!r || r.ticket === undefined || !pending.has(r.ticket)) return;
+    pending.delete(r.ticket); busy = pending.size > 0; if (r.kind !== 'street') msg = '';
+    if (r.kind === 'find' || r.kind === 'place') {  // D219: a typed address: the globe flies there, then the buildings
+      if (!r.found || r.lat === null || r.lat === undefined) {
+        const t = r.reason === 'no_such_place' ? 'We did not find this place. Check the address, or skip.' : 'The map does not answer now. Try again, or skip.';
+        if (GS) GS.say(t); else { msg = t; show(); }
+        return;
+      }
+      if (GS) GS.land(r.lat, r.lon, () => landed(r.lat, r.lon, 'address', null)); else landed(r.lat, r.lon, 'address', null);
+      return;
     }
     placed(r);
   }
+  // D172: the building the point is in, else the nearest within 15 m (an address often lands in the street), to confirm
+  const firstOf = (L) => { const i = L.findIndex((b) => b.contains); return i >= 0 ? i : L.length && L[0].distance_m <= 15 ? 0 : -1; };
+  const hit = (L, c) => { const i = L.findIndex((b) => within(c[0], c[1], b.outline)); if (i >= 0) return i;
+    let best = -1, d = 8; L.forEach((b, j) => { const q = centre(b.outline), e = Math.hypot(q[0] - c[0], q[1] - c[1]); if (e < d) { d = e; best = j; } }); return best; };
+  // landed at the place (the phone's or a typed address): the questions start at once with the map's own blocks in the
+  // scene, to tap; OpenStreetMap's buildings, with their floors, follow when our map server answers
+  // the answers' pictures (builder_pics.js) made ahead, one at a time, while the resident looks at the building, so a
+  // question never waits for its pictures
+  let warmed = false;
+  function warm() {
+    if (warmed) return; warmed = true;
+    const todo = [...P3_OF.entries()].flatMap(([o, n]) => Object.keys(o).map((k) => [n, k]));
+    ['flat', 'slope', 'cut', 'top', 'low', 'fill'].forEach((k) => todo.splice(4, 0, ['ground', k]));
+    const one = () => { const t = todo.shift(); if (!t || !el.isConnected) return; try { p3img(t[0], t[1]); } catch (e) {} setTimeout(one, 70); };
+    setTimeout(one, 2500);
+  }
+  function landed(lat, lon, from, acc) {
+    S.lat = lat; S.lon = lon; S.from = from; if (acc !== null && acc !== undefined) S.acc = acc;
+    warm();
+    list = []; chosen = -1; seeking = true; aerial = null; notHere = false;
+    next('pick');  // first the scene learns the place (it still waits), then it takes the globe's map and shows it
+    const g = GS; GS = null; if (g) g.stop(); STAGE.hold(false); show(true);
+    setTimeout(() => { if (PHONE.matches && el.isConnected && S.step === 'pick') el.scrollIntoView({block: 'start', inline: 'nearest', behavior: calm ? 'auto' : 'smooth'}); }, 1800);  // once the globe's box has its place
+    ask('near', {lat, lon});
+    STAGE.tiles(lat, lon, (L) => {
+      if (S.step !== 'pick' || list.length || notHere) return;
+      if (L.length) { list = L; chosen = firstOf(L); } else if (!pending.size) seeking = false;
+      show();
+    });
+  }
   function placed(r) {
     if (r.kind === 'street') { streetPic = r.street || null; fromMap(r.map); if (SV_STEPS.includes(S.step)) show(); return; }  // D179, D181
-    if (r.lat !== undefined && r.lat !== null) { S.lat = r.lat; S.lon = r.lon; }
-    aerial = r.aerial || null; S.hh = r.hh || null;
-    if (r.found && (r.buildings || []).length) { list = r.buildings; chosen = list.findIndex((b) => b.contains); if (chosen < 0 && list[0].distance_m <= 15) chosen = 0; /* D172: an address often lands in the street: the nearest building, to confirm */ if (S.step === 'where') next('pick'); else show(); }
-    else if (r.reason === 'no_such_place') { msg = 'We did not find this place. Try again, or skip.'; show(); }
-    else if (S.step === 'where') { list = []; next('pick'); if (r.reason === 'unavailable') { msg = 'The map does not answer now. Choose a shape.'; show(); } }
+    aerial = r.aerial || aerial; S.hh = r.hh || S.hh;
+    const L = r.found ? (r.buildings || []).filter((b) => Array.isArray(b.outline) && b.outline.length > 2) : [];
+    if (S.step === 'pick' || S.step === 'where') {
+      if (L.length && !notHere) { const was = chosen >= 0 && list[chosen] ? centre(list[chosen].outline) : null; list = L; chosen = was ? hit(L, was) : firstOf(L); }
+      seeking = false;
+      if (!list.length && r.reason === 'unavailable') msg = 'The map does not answer now. Choose a shape.';
+      if (S.step === 'where') next('pick'); else show();
+      return;
+    }
+    // the building was chosen from the map's blocks before our map server answered: its floors and year, if it knows them
+    if (L.length && S.geo && S.lat !== null && S.formFrom === 'map') {
+      const c = [(S.geo[1] - S.lon) * 111320 * Math.cos(S.lat * Math.PI / 180), (S.geo[0] - S.lat) * 110540], i = hit(L, c), b = L[i];
+      if (b) {
+        if (!S.mapYear && b.year_built) S.mapYear = b.year_built;
+        if (!S.mapFloors && b.floors && S.step !== 'floors' && !S.trail.includes('floors')) {
+          Object.assign(S, {mapFloors: b.floors, floorsFrom: b.floors_from || null, floors: Math.max(1, Math.min(MAX_FLOORS, b.floors)), floorsSaid: true});
+          if (b.underground) S.under = Math.max(0, Math.min(MAX_UNDER, b.underground));
+        }
+        save(); show();
+      }
+    }
   }
   // a new outline: what was placed on the old one no longer means anything
-  function outline(o) { Object.assign(S, {geo: null, hole: null, around: [], mapFloors: null, floorsFrom: null, mapYear: null, floors: 1, floorsSaid: false, under: 0, floorUse: {}, tall: [], tallSaid: false, added: [], addedSaid: null}, PLACED(), o); on_(); }
+  function outline(o) { Object.assign(S, {geo: null, hole: null, around: [], aroundH: [], formKey: null, mapFloors: null, floorsFrom: null, mapYear: null, floors: 1, floorsSaid: false, under: 0, floorUse: {}, tall: [], tallSaid: false, added: [], addedSaid: null}, PLACED(), o); on_(); }
 
+  // D231: the floors above and under the ground, each with a large − and +
+  function setFloors(up, down) {
+    S.floors = Math.max(1, Math.min(MAX_FLOORS, up)); S.under = Math.max(0, Math.min(MAX_UNDER, down));
+    S.added = S.added.filter((a) => a < S.floors); S.tall = S.tall.filter((a) => a < S.floors && a >= -S.under);
+    Object.keys(S.floorUse).forEach((a) => { if (+a >= S.floors || +a < -S.under) delete S.floorUse[a]; });
+    if (typeof S.level === 'number' && (S.level >= S.floors || S.level < -S.under)) { S.level = null; S.spot = null; }
+    undone(); show();
+  }
   const pages = {
     where() {
       page('Where is the building?', (typing
@@ -596,44 +809,41 @@ function make(root) {
         + `<button class="plain" data-k="skip">Skip</button><p class="small">Your place is sent to OpenStreetMap, a public map, and to an aerial and a street photo service, to find your building. Engineers see it only if you share it.</p>`);
       on((k) => {
         if (busy && k !== 'skip') return;
-        if (k === 'skip') { busy = false; B.ticket = null; list = []; next('pick'); }
+        if (k === 'skip') { busy = false; pending.clear(); list = []; seeking = false; next('pick'); }
         else if (k === 'type') { typing = true; show(); }
         else {
           if (!navigator.geolocation) { msg = 'This phone does not give its place here.'; show(); return; }
-          if (!window.isSecureContext) { msg = 'This link cannot ask for your place (it is not https). Write the address, or skip.'; show(); return; }
+          if (!window.isSecureContext) { msg = 'This link cannot ask for your place (it is not a secure link). Write the address, or skip.'; show(); return; }
           busy = true; msg = 'Asking the phone…'; show();
-          navigator.geolocation.getCurrentPosition((p) => { S.lat = p.coords.latitude; S.lon = p.coords.longitude; S.from = 'phone'; S.acc = Math.round(p.coords.accuracy); ask('near', {lat: S.lat, lon: S.lon}); },
+          navigator.geolocation.getCurrentPosition((p) => { busy = false; msg = ''; landed(p.coords.latitude, p.coords.longitude, 'phone', Math.round(p.coords.accuracy)); },
             (e) => { busy = false; msg = e.code === 1 ? 'The phone did not allow it. Write the address, or skip.' : 'The phone did not find its place. Write the address, or skip.'; show(); }, {enableHighAccuracy: true, timeout: 15000});
         }
       });
-      go(() => { const t = q.querySelector('.addr').value.trim(); if (t.length < 3) return; S.from = 'address'; ask('place', {text: t}); });
+      go(() => { const t = q.querySelector('.addr').value.trim(); if (t.length < 3) return; ask('find', {text: t}); });
     },
     pick() {
-      if (list.length) {
-        page(chosen < 0 ? 'Seen from above: tap your building' : 'Seen from above: is this your building?', `<canvas class="draw map" aria-label="Your place seen from above, with the buildings around it"></canvas><button class="go" ${chosen < 0 ? 'disabled' : ''}>Yes, this one</button><button class="plain" data-k="none">My building is not here</button><p class="small">The red dot is the place you gave; tap another building if it is not yours. ${aerial ? aerial.credit + '. ' : ''}Outlines © OpenStreetMap contributors</p>`);
-        const cv = q.querySelector('.map'), M = drawMap(cv, S, list, chosen, aerial, () => { if (S.step === 'pick') show(); });
-        cv.onclick = (e) => {
-          const r = cv.getBoundingClientRect(), [x, y] = M(e.clientX - r.left, e.clientY - r.top); let i = list.findIndex((b) => within(x, y, b.outline));
-          if (i < 0) list.forEach((b, j) => { const d = nearEdge(x, y, b.outline).d; if (d < 5 && (i < 0 || d < nearEdge(x, y, list[i].outline).d)) i = j; });
-          if (i >= 0) { chosen = i; show(); }
-        };
-        on(() => { list = []; show(); });
+      if (list.length) {  // D229: the buildings stand in the scene; a tap there chooses one
+        page(chosen < 0 ? 'Tap your building' : 'Is this your building?', `<p class="lead3">${chosen < 0 ? 'Tap it in the picture.' : 'It is the cyan one. If it is not yours, tap yours in the picture.'}</p><button class="go" ${chosen < 0 ? 'disabled' : ''}>Yes, this one</button><button class="plain" data-k="none">My building is not here</button><p class="small">${tr('The pin is the place you gave.')} ${aerial ? aerial.credit + '. ' : ''}Outlines © OpenStreetMap contributors</p>`);
+        on(() => { list = []; seeking = false; notHere = true; show(); });
         go(() => {
-          const b = list[chosen], c = centre(b.outline), move = (o) => o.map((p) => [p[0] - c[0], p[1] - c[1]]);
-          outline({geo: S.lat !== null ? [S.lat + c[1] / 110540, S.lon + c[0] / (111320 * Math.cos(S.lat * Math.PI / 180))] : null, outline: simple(move(b.outline)), around: list.filter((_, j) => j !== chosen).map((o) => move(o.outline)), mapFloors: b.floors || null, floorsFrom: b.floors_from || null, mapYear: b.year_built, formFrom: 'map', floors: Math.max(1, Math.min(MAX_FLOORS, b.floors || 1)), under: Math.max(0, Math.min(MAX_UNDER, b.underground || 0)), floorsSaid: !!b.floors});
+          const b = list[chosen], c = centre(b.outline), move = (o) => o.map((p) => [p[0] - c[0], p[1] - c[1]]), others = list.filter((_, j) => j !== chosen);
+          outline({geo: S.lat !== null ? [S.lat + c[1] / 110540, S.lon + c[0] / (111320 * Math.cos(S.lat * Math.PI / 180))] : null, outline: simple(move(b.outline)), around: others.map((o) => move(o.outline)), aroundH: others.map(stHeight), mapFloors: b.floors || null, floorsFrom: b.floors_from || null, mapYear: b.year_built, formFrom: 'map', floors: Math.max(1, Math.min(MAX_FLOORS, b.floors || 1)), under: Math.max(0, Math.min(MAX_UNDER, b.underground || 0)), floorsSaid: !!b.floors});
           // D179: Google's street picture of the chosen building, to show on the street and around questions
-          streetPic = null; S.fromMap = null; S.street = null; S.touch = []; S.touchSaid = false;  /* D217: the new building's map answers replace these */ if (S.lat !== null) { const la = S.lat + c[1] / 110540, lo = S.lon + c[0] / (111320 * Math.cos(S.lat * Math.PI / 180)); B.ticket = Date.now() + Math.random(); B.send('ask', {kind: 'street', lat: la, lon: lo, outline: S.outline, around: S.around, ticket: B.ticket}); }  // D181: and what is around it, from the map
+          streetPic = null; S.fromMap = null; S.street = null; S.touch = []; S.touchSaid = false;  /* D217: the new building's map answers replace these */ if (S.lat !== null) { const la = S.lat + c[1] / 110540, lo = S.lon + c[0] / (111320 * Math.cos(S.lat * Math.PI / 180)); B.ticket = Date.now() + Math.random(); pending.add(B.ticket); B.send('ask', {kind: 'street', lat: la, lon: lo, outline: S.outline, around: S.around, ticket: B.ticket}); }  // D181: and what is around it, from the map
         });
+      } else if (seeking) {  // landed: the map's blocks come in a moment
+        page('Tap your building', `<p class="lead3">${tr('Finding the buildings around you…')}</p><button class="plain" data-k="none">My building is not here</button>`);
+        on(() => { seeking = false; notHere = true; show(); });
       } else {
         const art = (k) => pic0(rc(0, 0, 160, 120, '#eaf1f6', 'stroke="none"') + `<path fill-rule="evenodd" d="${FORMS[k].map((o) => 'M' + o.map((a) => (80 + a[0] * 5.4).toFixed(1) + ' ' + (60 - a[1] * 5.4).toFixed(1)).join('L') + 'z').join('')}" fill="${K.hi}" stroke-width="4"/>`);
-        page('Which shape, seen by a bird?', `<div class="grid">${Object.keys(FORMS).map((k) => pic(k, art(k), FORM_WORDS[k])).join('')}</div>${unknown()}`);
-        on((k) => { const f = FORMS[k] || FORMS.block; outline({outline: f[0], hole: f[1] || null, formFrom: k === 'unknown' ? 'unknown' : 'you'}); });
+        page('Which shape, seen by a bird?', `<div class="grid n${Object.keys(FORMS).length}">${Object.keys(FORMS).map((k) => pic(k, p3img('form', k) || art(k), FORM_WORDS[k])).join('')}</div>${unknown()}`);
+        on((k) => { const f = FORMS[k] || FORMS.block; outline({outline: f[0], hole: f[1] || null, formFrom: k === 'unknown' ? 'unknown' : 'you', formKey: FORMS[k] ? k : null}); });
       }
     },
     ground() {  // D188: the slope and the ground in one question
-      const L = Object.assign({}, GROUNDS, {wetland: SOILS.wetland, fill: SOILS.fill, rock: SOILS.rock});
+      const L = Object.assign({}, GROUNDS, {fill: SOILS.fill});  // at most six: soft ground (wet or filled) is one answer
       S.land = [S.ground, S.soil].filter((k) => L[k]);
-      page('Is the building on a slope or a hill? What is the ground like? Tap all', `${set(L, S.land)}<button class="go">${S.land.length ? 'Done' : 'None of these'}</button>${unknown()}`);
+      page('Is the building on a slope or a hill? What is the ground like? Tap all', `${set(L, S.land, 'ground')}<button class="go">${S.land.length ? 'Done' : 'None of these'}</button>${unknown()}`);
       on((k) => {
         if (k === 'unknown') { S.ground = null; S.soil = null; dk('ground', true); on_(); return; }
         if (GROUNDS[k]) S.ground = S.ground === k ? null : k; else S.soil = S.soil === k ? null : k;
@@ -641,38 +851,31 @@ function make(root) {
       });
       go(() => { dk('ground', false); on_(); });
     },
-    age() { choose('How old is it?', AGES, 'age'); },
-    floors() {
-      page('Tap + until it looks like your building', `<div class="num"><b>${S.floors}</b>above <b>${S.under}</b>underground</div>${facade(S, 'floors')}<button class="go">It looks right</button><p class="small">${S.mapFloors ? 'The map says ' + S.mapFloors + (S.floorsFrom === 'height' ? ' (from its height)' : '') + '. Change it if it is wrong. ' : ''}G is the ground floor. Tap a floor to take away the ones after it.</p>`);
-      taps((f) => {
-        if (f === '+') S.floors = Math.min(MAX_FLOORS, S.floors + 1); else if (f === '-') S.under = Math.min(MAX_UNDER, S.under + 1);
-        else if (+f >= 0) S.floors = +f + 1; else S.under = S.under === -f ? -f - 1 : -f;  // the deepest one: take it away
-        S.added = S.added.filter((a) => a < S.floors); S.tall = S.tall.filter((a) => a < S.floors && a >= -S.under); Object.keys(S.floorUse).forEach((a) => { if (+a >= S.floors || +a < -S.under) delete S.floorUse[a]; }); if (typeof S.level === 'number' && (S.level >= S.floors || S.level < -S.under)) { S.level = null; S.spot = null; }
-        undone(); show();
+    age() { choose('How old is it?', AGES, 'age'); },  // two answers: built after or before 1980
+    floors() {  // the drawing alone: + adds a floor, the − on a floor takes it away (a floor added by mistake too)
+      page('How many floors does the building have?', `${facade(S, 'floors')}<button class="go">It looks right</button><p class="small">${S.mapFloors ? trf(S.floorsFrom === 'height' ? 'The map says {n} (from its height).' : 'The map says {n}.', {n: S.mapFloors}) + ' ' + tr('Change it if it is wrong.') + ' ' : ''}${tr('G is the ground floor. Tap + to add a floor, − on a floor to take it away.')}</p>`);
+      taps((f) => {  // the drawing only: + over the roof or under the ground adds one, the − on a floor takes one away
+        if (f === '+') setFloors(S.floors + 1, S.under); else if (f === '-') setFloors(S.floors, S.under + 1);
+        else if (f[0] === 'x') { if (+f.slice(1) >= 0) setFloors(S.floors - 1, S.under); else setFloors(S.floors, S.under - 1); }
       });
       go(() => { S.floorsSaid = true; on_(); });
     },
     upper() { choose('How does it go up?', UPPERS, 'upper'); },
-    frame() { choose('What carries it?', FRAMES, 'frame'); },
-    alarm() { several('Do you see any of these? Tap all', ALARMS, 'alarm'); },  // D216: Enrique's red flags D1 to D8
+    frame() { choose('Which material carries the building?', FRAMES, 'frame'); },
+    alarm() { several('Do you see one of these severe dangers? Tap all', ALARMS, 'alarm'); },  // D216: Enrique's red flags D1 to D8, in six pictures (red_flags.py)
     // D158: the engineer's context (Enrique Corres Sojo, 30 Nov 2026), in drawings; none of it moves a level
     built() { choose('Who built it?', BUILDERS, 'built'); },
     people() { choose('How many people sleep or work here?', PEOPLE, 'people'); },
     flats() {  // D172, D174: a number; the people from the country's household size
       counter('How many flats or homes are in the building?', 'flats', 1, 2000, 1, (n) => (n === 1 ? 'home' : 'homes'),
-        (n) => (S.hh ? `About ${Math.ceil(n * S.hh.size)} people live here: ${S.hh.size} per home on average in ${S.hh.country} (UN, ${S.hh.year}).` : 'A guess is fine.'));
+        (n) => (S.hh ? trf('About {n} people live here: {s} per home on average in {c} (UN, {y}).', {n: Math.ceil(n * S.hh.size), s: S.hh.size, c: S.hh.country, y: S.hh.year}) : tr('A guess is fine.')));
     },
     others() { several('Are there more cracks? Where? Tap all', OTHERS, 'others'); },  // D189: asked first, after the building
     past() { several('What happened to the building? Tap all', PAST, 'past', () => { S.added = []; S.addedSaid = S.past.includes('added') ? 'yes' : null; }); },  // D188: with floors built on top and the ground floor opened up
     state() { several('How is it now? Tap all', STATES, 'state'); },
     level() {
-      page('Where is the crack? Tap its floor', `${facade(S, 'level')}<button class="go" ${typeof S.level === 'number' ? '' : 'disabled'}>This floor</button>${unknown()}<p class="small">${S.mapFloors ? 'The map says ' + S.mapFloors + ' floors. ' : ''}A floor missing? Tap + above the roof or under the ground.</p>`);
-      taps((f) => {  // D174: floors can be added here as well
-        if (f === '+') { S.floors = Math.min(MAX_FLOORS, S.floors + 1); S.floorsSaid = true; }
-        else if (f === '-') { S.under = Math.min(MAX_UNDER, S.under + 1); S.floorsSaid = true; }
-        else setLevel(+f);
-        show();
-      });
+      page('Where is the crack? Tap its floor', `${facade(S, 'level')}<button class="go" ${typeof S.level === 'number' ? '' : 'disabled'}>This floor</button>${unknown()}`);
+      taps((f) => { setLevel(+f); show(); });  // only the floors drawn; they are changed in their own question
       go(on_); on(() => { setLevel(null); on_(); });
     },
     side() { choose('Is the crack inside or outside?', SIDES, 'side'); },  // D213
@@ -681,7 +884,7 @@ function make(root) {
       const only = S.side === 'inside' || S.side === 'outside' ? S.side : null;
       if (S.spot && only && (S.spot.kind === 'inside') !== (only === 'inside')) S.spot = null;
       const where_ = only === 'outside' ? 'Tap the outside wall where the crack is' : only === 'inside' ? 'Tap inside the building, where the crack is' : 'Tap where the crack is';
-      page(where_, `${planPage}<button class="go" ${S.spot ? '' : 'disabled'}>Here</button>${unknown()}<p class="small">${only === 'outside' ? 'Only the outside walls can be tapped. ' : only === 'inside' ? 'Only the inside of the building can be tapped. ' : ''}Blue is the street side.${S.stairs ? ' The small box is the stairs.' : ''}${S.touch.length ? ' Brown sides touch another building.' : ''}</p>`);
+      page(where_, `${planPage}<button class="go" ${S.spot ? '' : 'disabled'}>Here</button>${unknown()}<p class="small">${[only === 'outside' ? 'Only the outside walls can be tapped.' : only === 'inside' ? 'Only the inside of the building can be tapped.' : '', 'Blue is the street side.', S.stairs ? 'The small box is the stairs.' : '', S.touch.length ? 'Brown sides touch another building.' : ''].filter(Boolean).map(tr).join(' ')}</p>`);
       planTap((x, y) => {
         const poly = floorPoly(S, S.level, S.outline), R = radius(poly), inBuilding = within(x, y, poly);
         if (only === 'inside' && !inBuilding) { msg = 'Inside, you said: tap inside the building.'; return; }
@@ -696,58 +899,109 @@ function make(root) {
       go(on_); on(() => { S.spot = null; on_(); });
     },
     end() {
-      const who = (a) => `<em>${a === 'map' ? 'from the map' : a === 'both' ? 'the map and you agree' : a === 'phone' ? "from the phone's place" : a === 'address' ? 'from the address' : a ? 'you said' : 'not known'}</em>`;
-      const low = (t) => t.toLowerCase(), list_ = (o, ks) => ks.filter((k) => o[k]).map((k) => low(o[k][0])).join('; '), c = B.crack, row = (t, v) => (v ? `<span><i>${t}</i> ${v}</span>` : ''), w1 = (o, k) => (o[k] ? low(o[k][0]) : '');
-      const near = S.near.map((k) => low(NEARS[k][0]) + (typeof S.nearAt[k] === 'number' ? (S.nearAt[k] === S.street ? ' (street side)' : ' (side ' + (S.nearAt[k] + 1) + ')') : '')).join('; ');
-      const spot = S.spot ? (S.spot.kind === 'inside' ? 'inside the building' : S.spot.kind + (S.spot.street ? ', street side' : '') + (S.spot.touch ? ', side that touches another building' : '')) : '';
+      const who = (a) => `<em>${tr(a === 'map' ? 'from the map' : a === 'both' ? 'the map and you agree' : a === 'phone' ? "from the phone's place" : a === 'address' ? 'from the address' : a ? 'you said' : 'not known')}</em>`;
+      const low = (t) => tr(t).toLowerCase(), list_ = (o, ks) => ks.filter((k) => o[k]).map((k) => low(o[k][0])).join('; '), c = B.crack, row = (t, v) => (v ? `<div class="pp-r"><dt>${tr(t)}</dt><dd>${v}</dd></div>` : ''), w1 = (o, k) => (o[k] ? low(o[k][0]) : '');
+      const near = S.near.map((k) => low(NEARS[k][0]) + (typeof S.nearAt[k] === 'number' ? (S.nearAt[k] === S.street ? ' ' + tr('(street side)') : ' ' + trf('(side {n})', {n: S.nearAt[k] + 1})) : '')).join('; ');
+      const spot = S.spot ? (S.spot.kind === 'inside' ? tr('inside the building') : tr(S.spot.kind) + (S.spot.street ? ', ' + tr('street side') : '') + (S.spot.touch ? ', ' + tr('side that touches another building') : '')) : '';
       const uses = Object.keys(FUSES).map((k) => { const f = Object.keys(S.floorUse).filter((i) => S.floorUse[i] === k).map(Number).sort((a, b) => a - b); return f.length ? low(FUSES[k][0]) + ': ' + f.map(floorName).join(', ') : ''; }).filter(Boolean).join('; ');
       const above = typeof S.level === 'number' && S.floorsSaid ? S.floors - 1 - S.level : null;
       // D176: one model with every answer in it, and one list of the answers under it, instead of five small cards
       const crack = c ? c.words : '';
-      const all = [['Place', row('Place', S.lat !== null ? S.lat.toFixed(4) + ', ' + S.lon.toFixed(4) + ' ' + who(S.from) : '') + row('Near', near || (S.nearSaid ? 'nothing told' : '')) + row('Touches', S.touchSaid ? (S.touch.length ? S.touch.length + (S.touch.length > 1 ? ' sides' : ' side') + (NEXTS[S.nexts] ? ', ' + w1(NEXTS, S.nexts) : '') : 'stands alone') : '') + row('Land', w1(GROUNDS, S.ground)) + row('Ground', w1(SOILS, S.soil))],
-        [USES[S.use] ? USES[S.use][0] : 'Building', row('Floors', S.floorsSaid ? S.floors + (S.under ? ' and ' + S.under + ' underground' : '') + (S.added.length ? ', built later: ' + S.added.map(floorName).join(', ') : '') + (S.tall.length ? ', higher: ' + S.tall.map(floorName).join(', ') : '') + ' ' + who(S.mapFloors === S.floors ? (S.trail.includes('floors') ? 'both' : 'map') : 'you') : '') + row('Age', (w1(AGES, S.age)) + (S.mapYear ? ' (the map says ' + S.mapYear + ')' : '')) + row('Bottom', w1(BASES, S.base)) + row('Form', w1(UPPERS, S.upper)) + row('Roof', w1(ROOFS, S.roof)) + row('Carried by', w1(FRAMES, S.frame)) + row('Red flags', list_(ALARMS, S.alarm)) + row('Built by', w1(BUILDERS, S.built)) + row('Homes', typeof S.flats === 'number' ? String(S.flats) : '') + row('People', peopleWords(S) || w1(PEOPLE, S.people)) + row('Staircases', typeof S.stairsn === 'number' ? String(S.stairsn) : '') + row('Stairs', w1(CORES, S.core)) + row('Happened', list_(PAST, S.past)) + row('Now', list_(STATES, S.state))],
-        ['The crack', row('Floor', typeof S.level === 'number' ? levelWords(S) : '') + row('Inside or outside', w1(SIDES, S.side)) + row('On', w1(PARTS, S.part)) + row('Starts', w1(STARTS, S.start)) + row('Made of', w1(MADE, S.made)) + row('Near it', S.nearbySaid ? (S.nearby.length ? list_(NEARBY, S.nearby) : 'none of these') : '') + row('Since then', S.sinceSaid ? (S.since.length ? list_(SINCE, S.since) : 'nothing') : '') + row('Other cracks', S.othersSaid ? (S.others.length ? list_(OTHERS, S.others) : 'none told') : '') + row('Where', spot) + row('Above it', above !== null ? above + ' floor' + (above === 1 ? '' : 's') : '') + row('Posts shown', S.postsSaid ? String(S.posts.length) : '') + row('From the photos', crack)]];
-      page('This is your building', `<div class="card one3d"><canvas class="c-all" aria-label="Your building in 3D with all your answers, drag to turn"></canvas><span class="tag">turn me</span>${all.map(([t, b]) => `<div><b>${t}</b>${b || '<span>Not known</span>'}</div>`).join('')}</div>
-        <button class="go">${finished ? 'Photo: see below ↓' : 'Now photograph the crack'}</button>${S.full ? '' : '<button class="plain" data-k="more">Tell us more (about 5 minutes): it helps the engineer</button>'}<button class="plain" data-k="again">Start again</button><p class="small">A drawing, not to scale. It shows what you told us; an engineer checks it.</p>`);
-      const big = q.querySelector('.c-all');
-      if (big) {
-        const draw = () => draw3d(big, S, view); draw(); let dr = null;
-        big.addEventListener('pointerdown', (e) => { dr = {x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch}; view.auto = false; big.setPointerCapture(e.pointerId); });
-        big.addEventListener('pointermove', (e) => { if (!dr) return; view.yaw = dr.yaw + (e.clientX - dr.x) * .012; view.pitch = Math.max(.1, Math.min(1.3, dr.pitch + (e.clientY - dr.y) * .008)); draw(); paint(); });
-        big.addEventListener('pointerup', () => { dr = null; }); big.addEventListener('pointercancel', () => { dr = null; });
-      }
-      go(() => { if (!finished) { finished = true; B.keep('building', exportS()); show(); } let tries = 0; const toPhoto = () => { const t = document.getElementById('ph-photo-start'); if (t) t.scrollIntoView({block: 'start', behavior: calm ? 'auto' : 'smooth'}); else if (tries++ < 20) setTimeout(toPhoto, 250); else el.scrollIntoView({block: 'end'}); }; setTimeout(toPhoto, 400); });
+      const all = [['Place', row('Place', S.lat !== null ? S.lat.toFixed(4) + ', ' + S.lon.toFixed(4) + ' ' + who(S.from) : '') + row('Near', near || (S.nearSaid ? tr('nothing told') : '')) + row('Touches', S.touchSaid ? (S.touch.length ? trf(S.touch.length > 1 ? '{n} sides' : '{n} side', {n: S.touch.length}) + (NEXTS[S.nexts] ? ', ' + w1(NEXTS, S.nexts) : '') : tr('stands alone')) : '') + row('Land', w1(GROUNDS, S.ground)) + row('Ground', w1(SOILS, S.soil))],
+        [USES[S.use] ? USES[S.use][0] : 'Building', row('Floors', S.floorsSaid ? S.floors + (S.under ? ' ' + trf('and {n} underground', {n: S.under}) : '') + (S.added.length ? ', ' + tr('built later') + ': ' + S.added.map(floorName).join(', ') : '') + (S.tall.length ? ', ' + tr('higher') + ': ' + S.tall.map(floorName).join(', ') : '') + ' ' + who(S.mapFloors === S.floors ? (S.trail.includes('floors') ? 'both' : 'map') : 'you') : '') + row('Age', (w1(AGES, S.age)) + (S.mapYear ? ' ' + trf('(the map says {n})', {n: S.mapYear}) : '')) + row('Bottom', w1(BASES, S.base)) + row('Form', w1(UPPERS, S.upper)) + row('Roof', w1(ROOFS, S.roof)) + row('Carried by', w1(FRAMES, S.frame)) + row('Red flags', list_(ALARMS, S.alarm)) + row('Built by', w1(BUILDERS, S.built)) + row('Homes', typeof S.flats === 'number' ? String(S.flats) : '') + row('People', peopleWords(S) || w1(PEOPLE, S.people)) + row('Staircases', typeof S.stairsn === 'number' ? String(S.stairsn) : '') + row('Stairs', w1(CORES, S.core)) + row('Happened', list_(PAST, S.past)) + row('Now', list_(STATES, S.state))],
+        ['The crack', row('Floor', typeof S.level === 'number' ? levelWords(S) : '') + row('Inside or outside', w1(SIDES, S.side)) + row('On', w1(PARTS, S.part)) + row('Starts', w1(STARTS, S.start)) + row('Made of', w1(MADE, S.made)) + row('Near it', S.nearbySaid ? (S.nearby.length ? list_(NEARBY, S.nearby) : tr('none of these')) : '') + row('Since then', S.sinceSaid ? (S.since.length ? list_(SINCE, S.since) : tr('nothing')) : '') + row('Other cracks', S.othersSaid ? (S.others.length ? list_(OTHERS, S.others) : tr('none told')) : '') + row('Where', spot) + row('Above it', above !== null ? trf(above === 1 ? '{n} floor' : '{n} floors', {n: above}) : '') + row('Posts shown', S.postsSaid ? String(S.posts.length) : '') + row('From the photos', crack)]];
+      // the building's passport: six facts in tiles, then each part as a list; then the camera, glowing
+      const red = (S.alarm || []).length, fact = (t, v, sub, tone) => `<div class="pp-f${tone ? ' ' + tone : ''}"><span>${tr(t)}</span><b>${v}</b>${sub ? `<i>${sub}</i>` : ''}</div>`;
+      const facts = [
+        fact('Floors', S.floorsSaid ? String(S.floors) : '—', S.under ? trf('and {n} underground', {n: S.under}) : S.floorsSaid ? tr('above the ground') : tr('Not known')),
+        fact('Homes', typeof S.flats === 'number' ? String(S.flats) : '—', S.hh && typeof S.flats === 'number' ? trf('about {n} people', {n: Math.ceil(S.flats * S.hh.size)}) : ''),
+        fact('Built', S.age === 'fresh' ? tr('after 1980') : S.age === 'old' ? tr('before 1980') : '—', S.mapYear ? trf('(the map says {n})', {n: S.mapYear}) : ''),
+        fact('Carried by', FRAMES[S.frame] ? esc(tr(FRAMES[S.frame][0]).split(/[:,]/)[0]) : '—', ''),
+        fact('Red flags', red ? String(red) : tr('None'), red ? tr('an engineer looks first') : S.alarmSaid ? tr('none seen') : '', red ? 'bad' : ''),
+        fact('The crack', typeof S.level === 'number' ? esc(levelWords(S)) : '—', S.side ? esc(w1(SIDES, S.side)) : ''),
+      ].join('');
+      const sent = photoState !== 'none';
+      const cam = sent
+        ? `<div class="shot-st" role="status"><span class="spin${photoState === 'done' ? ' ok' : ''}"></span><b>${tr(photoState === 'done' ? 'Your answer is below' : photoState === 'reading' ? 'Both photos sent. Reading them…' : 'Sending the photos…')}</b>${photoState === 'done' ? '<button class="plain" data-k="toanswer">See the answer ↓</button>' : `<i>${tr('About a minute. The answer appears under this card.')}</i>`}</div>`
+        : `<button class="shoot" type="button" data-k="shoot"><span class="lens"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></span><b>${tr('Photograph the crack')}</b><i>${tr('Two photos: close with a card, then from 5 m')}</i></button>
+          <label class="opt"><input type="checkbox" data-o="share" ${shareOn ? 'checked' : ''}> ${tr("Share with the engineers' wall")}</label>
+          <label class="opt"><input type="checkbox" data-o="where" ${whereOn ? 'checked' : ''} ${shareOn ? '' : 'disabled'}> ${tr('Share where it is (only engineers see it, on their map)')}</label>
+          <p class="small">${tr('By taking the photos you agree: you took them, they show no faces, house numbers or addresses, and they are analysed in memory, not saved.')}</p>`;
+      page('This is your building', `<div class="pp"><div class="pp-facts">${facts}</div>${all.map(([t, b]) => b ? `<details class="pp-sec"><summary>${tr(t)}</summary><dl>${b}</dl></details>` : '').join('')}</div>${cam}
+        <button class="plain" data-k="again">Start again</button><p class="small">${tr('A drawing, not to scale. It shows what you told us; an engineer checks it.')}</p>`);
+      q.querySelectorAll('[data-o]').forEach((x) => { x.onchange = () => { if (x.dataset.o === 'share') { shareOn = x.checked; if (!shareOn) whereOn = false; } else whereOn = x.checked; show(); }; });
       on((k) => {
-        if (k === 'more') {  // D161: the questions the short path left out, in their order
-          S.full = true; const first = STEPS.find(([key, ok]) => !SHORT.has(key) && (!ok || ok(S)));
-          if (first) { next(first[0]); return; }
-        }
-        S = fresh(); list = []; chosen = -1; streetPic = null; typing = false; finished = false; view.auto = true; save(); B.keep('building', null); show(true);
+        if (k === 'shoot') { shoot(); return; }
+        if (k === 'toanswer') { toAnswer(); return; }
+        again(false);
       });
     },
   };
+  // the two photos (builder_cam.js): sent one by one as they are taken (second_look.py reads them), the answer after both
+  let photoState = 'none', shareOn = false, whereOn = false;
+  function toAnswer() { let tries = 0; const go_ = () => { const t = document.getElementById('ph-results'); if (t) t.scrollIntoView({block: 'start', behavior: calm ? 'auto' : 'smooth'}); else if (tries++ < 40) setTimeout(go_, 300); }; go_(); }
+  function shoot() {
+    if (!finished) { finished = true; B.keep('building', exportS()); }
+    const id = 'c' + Date.now().toString(36);
+    camShoot([{title: 'The crack, close', how: 'Put a bank card flat beside the crack, its number covered. Come close until the card fills the brackets: about 70 cm away, the length of an arm. They turn blue when it fits.', metres: .7},
+      {title: 'The whole element', how: 'Step back until the card fills the window in the middle, which shows it enlarged: about 5 m away. The brackets turn blue when it fits. The whole column, beam or wall in the picture.', metres: 5}],
+    (n, data) => { photoState = 'sending'; B.send('photo', {n, data, id, share: shareOn, where: shareOn && whereOn, ticket: Date.now() + Math.random()}); },
+    () => { photoState = 'reading'; show(); el.querySelector('.qc.now') && el.querySelector('.qc.now').scrollIntoView({block: 'center', behavior: calm ? 'auto' : 'smooth'}); },
+    (n) => { if (n > 0) { photoState = 'reading'; show(); } });
+  }
   function exportS() {
     const keys = 'lat lon from outline hole street ground soil use blocks age under base upper roof frame stairs level room side spot nexts kind built front deep people core made part start flats stairsn hh dunno'.split(' '), o = {version: 4};
     keys.forEach((k) => { o[k] = S[k] ?? null; });
     ['has', 'past', 'state', 'alarm', 'near', 'touch', 'tall', 'posts', 'others', 'nearby', 'since'].forEach((k) => { o[k] = S[k + 'Said'] ? S[k] : null; });
     return Object.assign(o, {accuracy_m: S.acc ?? null, outline_from: S.formFrom, floors: S.floorsSaid ? S.floors : null, floors_map: S.mapFloors, floors_from: S.floorsFrom ?? null, year_map: S.mapYear ?? null, around: S.around, floor_use: S.floorUse, near_at: S.nearAt, added: S.added, added_said: S.addedSaid, to_scale: false, said_by: 'resident', from_map: S.fromMap || null}, S.past.includes('openfloor') && !S.base ? {base: 'open'} : {}, S.past.includes('added') ? {added_said: 'yes'} : {});  // D188: from 'what happened'
   }
-  function show(moved) {
-    const ch = chapterOf(S.step);
-    chap.innerHTML = FLOW.map(([name, st], c) => { const part = c < ch || S.step === 'end' ? 1 : c > ch ? 0 : (st.findIndex(([k]) => k === S.step) + .15) / st.length; return `<span class="${c === ch ? 'now' : ''}"><i><b style="width:${Math.round(part * 100)}%"></b></i>${name}</span>`; }).join('');
+  function show(moved) {  // D229: the list of the questions answered, the open one, and the scene beside them
+    el.classList.toggle('lite', !isDark());
+    if (beforeK !== S.step) { before = JSON.parse(JSON.stringify(S)); beforeK = S.step; }
+    let h = '', ch = -1;
+    const phone = PHONE.matches, open = `<section class="qc now${moved ? ' fresh' : ''}" data-s="${S.step}"><div class="q"></div></section>`;
+    if (phone) {  // the phone: the open question first, under the building; the answers under it
+      pathSteps().forEach((k) => {
+        if (k === S.step) return;
+        const c = chapterOf(k); if (c !== ch) { ch = c; h += `<p class="qch"><span>${FLOW[c][0]}</span></p>`; }
+        h += line(k);
+      });
+      h = open + h;
+    } else pathSteps().forEach((k) => {
+      const c = chapterOf(k);
+      if (c !== ch) { ch = c; h += `<p class="qch"><span>${FLOW[c][0]}</span></p>`; }
+      h += k === S.step ? open : line(k);
+    });
+    qs.innerHTML = tint(h);
+    q = qs.querySelector('.qc.now .q') || qs;
+    qs.querySelectorAll('.qc.done').forEach((b) => {
+      b.onclick = () => edit(b.dataset.s);
+      b.onmouseenter = b.onfocus = () => STAGE.hot(b.dataset.s); b.onmouseleave = b.onblur = () => STAGE.hot(hotK);
+    });
     (pages[S.step] || pages.where)(); paint(); save();
-    if (moved && el.getBoundingClientRect().top < 0) el.scrollIntoView({block: 'start'});
+    STAGE.step(S.step === 'end' ? 0 : noOf(S.step), total());
+    STAGE.labels(labelItems(), hotK);
+    STAGE.focus(FOCUS[S.step] || 'whole');
+    const was = el.classList.contains('staged'); el.classList.toggle('staged', !STAGE.held);
+    const now = qs.querySelector('.qc.now'), to = () => now.isConnected && (phone ? el : now).scrollIntoView({block: 'start', inline: 'nearest', behavior: calm ? 'auto' : 'smooth'});
+    if (moved && now && !STAGE.held) { requestAnimationFrame(to); if (!was) setTimeout(to, 950); }  // again once the scene has its size
   }
   if (!pages[S.step] || (S.step === 'pick' && !S.outline)) { S.step = 'where'; S.trail = []; }
-  show();
   // D219: the way in is the wall's globe (builder_globe.js): share the location, the globe flies down to it. The
   // drone film of D207 to D211 (builder_intro.js) is no longer the start.
   // D220: first the Second Look film (once a session, started by a scroll or a double tap), then the globe
-  const globe = () => { if (S.step === 'where' && !S.trail.length && !GS) GS = globeStart(el, {
-    place: (lat, lon, acc) => { S.lat = lat; S.lon = lon; S.from = 'phone'; S.acc = acc; ask('near', {lat, lon}); show();
-      setTimeout(() => { if (GS) { GS.stop(); GS = null; } }, 25000); },  // the map slow: the questions anyway
-    find: (text) => { S.from = 'address'; ask('place', {text}); },  // D219: typed on the globe, it flies there too
-    skip: () => { busy = false; B.ticket = null; list = []; next('pick'); }}); };
-  if (S.step === 'where' && !S.trail.length && !intro(el, globe)) globe();
+  // D229: landed, the globe's map stays and becomes the scene (STAGE.adopt); until then the scene waits
+  const start = S.step === 'where' && !S.trail.length;
+  if (start) STAGE.hold(true);
+  show();
+  const free = () => { GS = null; STAGE.hold(false); };
+  const globe = (hidden) => { if (S.step === 'where' && !S.trail.length && !GS) GS = globeStart(el, {
+    place: (lat, lon, acc) => landed(lat, lon, 'phone', acc),  // down at the phone's place: tap the building at once
+    find: (text) => ask('find', {text}),  // D219: typed on the globe: where it is, then it flies there too
+    skip: () => { free(); busy = false; pending.clear(); list = []; seeking = false; next('pick'); },
+    adopt: (box, map) => STAGE.adopt(box, map)}, {hidden}); };
+  // the globe is made at once, under the crack's film, so it is there when the film's light fades and grows out of it
+  if (start) { globe(true); if (!intro(el, () => GS && GS.reveal())) GS && GS.reveal(); }
+  if (!start) warm();  // back on the page in the middle of the questions
   return B;
 }

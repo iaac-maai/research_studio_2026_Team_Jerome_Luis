@@ -1,7 +1,7 @@
 """D219: the crack assessment matrix v1.1 (Jerome Eid and Luis Wulf, Dec 2026) as the app's category:
 Score = E + M + S + C. E element importance, M mechanism, S severity (each 0 to 3), C the change modifiers (no cap)
 and the context modifiers (at most +2 together). 0 to 3 is Category 1, 4 to 5 Category 2, 6 or more Category 3;
-then the overrides. An answer the resident did not know is scored at its best and its worst: the same category is
+then the overrides; last, a part at 0 (E, M, S or C; C also below 0) keeps it out of Category 3 (Luis Wulf, 10 Dec 2026). An answer the resident did not know is scored at its best and its worst: the same category is
 shown, different categories give U, "Expert needed". Red flags first: any one is Category 3.
 
 Written rules (rule 5), merged from FEMA 306 [93], JBDPA [98], AeDES [100], ATC-20 [103], EMS-98 [119] and
@@ -317,8 +317,14 @@ def context_points(a: dict, seismic: dict | None, e: Range) -> tuple[Range, Rang
 
 # ---- the score ------------------------------------------------------------------------------------------------------
 
-def _case(e: int, m: int, s: int, c: int, now: bool, red_ok: bool, corrosion: bool) -> str:
-    """The category of one case (best or worst) after the overrides; for the risk now also its own caps."""
+def zero_parts(e: int, m: int, s: int, c: int) -> list[str]:
+    """The parts at 0 (C also below 0, an old unchanged crack): any one keeps the matrix out of Category 3."""
+    return [n for n, v in (("E", e), ("M", m), ("S", s), ("C", c)) if v <= 0]
+
+
+def _case(e: int, m: int, s: int, c: int, now: bool, red_ok: bool, corrosion: bool, cap: bool = True) -> str:
+    """The category of one case (best or worst) after the overrides; for the risk now also its own caps. Last: a
+    part at 0 gives at most Category 2, also after the E 3 + M 3 raise (red flags and bare steel are decided before)."""
     cat = category(e + m + s + c)
     if e == 3 and m == 3:
         cat = max(cat, "Category 3", key=_rank)
@@ -330,13 +336,15 @@ def _case(e: int, m: int, s: int, c: int, now: bool, red_ok: bool, corrosion: bo
         cat = min(cat, "Category 2", key=_rank)
     if now and corrosion:  # corrosion along a bar without spalling: risk now at most 2
         cat = min(cat, "Category 2", key=_rank)
+    if cap and zero_parts(e, m, s, c):  # every part must count for Category 3
+        cat = min(cat, "Category 2", key=_rank)
     return cat
 
 
 def level_of(e: int, m: int, s: int, c: int) -> str:
     """D231: the category of one set of points, as the engineer sets them in the matrix: the bands and the same
     overrides as the app's full score (E 3 and M 3 is Category 3, E 3 and S 1 or more at least Category 2, E 0 at most
-    Category 1). No gate and no estimate: the engineer has looked."""
+    Category 1, a part at 0 at most Category 2, D237). No gate and no estimate: the engineer has looked."""
     return _case(e, m, s, c, False, True, False)
 
 
@@ -345,9 +353,9 @@ def overridden(e: int, m: int, s: int, c: int) -> bool:
     return level_of(e, m, s, c) != category(e + m + s + c)
 
 
-def _both(e: Range, m: Range, s: Range, c: Range, now: bool, corrosion: bool) -> tuple[str, str]:
-    best = _case(e.lo, m.lo, s.lo, c.lo, now, e.lo == 3 and (s.lo >= 2 or m.lo == 3), corrosion)
-    worst = _case(e.hi, m.hi, s.hi, c.hi, now, e.hi == 3 and (s.hi >= 2 or m.hi == 3), corrosion)
+def _both(e: Range, m: Range, s: Range, c: Range, now: bool, corrosion: bool, cap: bool = True) -> tuple[str, str]:
+    best = _case(e.lo, m.lo, s.lo, c.lo, now, e.lo == 3 and (s.lo >= 2 or m.lo == 3), corrosion, cap)
+    worst = _case(e.hi, m.hi, s.hi, c.hi, now, e.hi == 3 and (s.hi >= 2 or m.hi == 3), corrosion, cap)
     return best, worst
 
 
@@ -394,14 +402,18 @@ def assess(pattern: str | None, element: str | None, width_mm: float | None, con
 
     best, worst = _both(e, m, s, c_full, False, corrosion)
     now_b, now_w = _both(e, m, s, c_now, True, corrosion)
+    # the doubt is read before the rule of a part at 0: it lowers a sure Category 3 to 2, it never makes a doubt sure
+    # (rule 2: an unclear crack type stays Expert needed)
+    raw_b, raw_w = _both(e, m, s, c_full, False, corrosion, cap=False)
+    raw_nb, raw_nw = _both(e, m, s, c_now, True, corrosion, cap=False)
     total = e + m + s + c_full
     score = {"version": VERSION, "E": [e.lo, e.hi], "M": [m.lo, m.hi], "S": [s.lo, s.hi], "C": [c_full.lo, c_full.hi],
              "C_change": [ch.lo, ch.hi], "C_context": [ctx_full.lo, ctx_full.hi], "total": [total.lo, total.hi],
              "best": best, "worst": worst, "S_estimated": s_estimated, "element": element_words,
              "materials": list(materials), "width_upper_mm": round(upper, 3) if upper is not None else None,
              "spalling": bool(spalling), "offset": a.get("offset"), "raised_by": ch_why + ctx_why}  # D231: the proof
-    level = best if best == worst else U
-    now = now_b if now_b == now_w else None
+    level = best if best == worst and raw_b == raw_w else U
+    now = now_b if now_b == now_w and raw_nb == raw_nw else None
     # D220: a width not measured is scored as the matrix says (S = 1, no card) or from a door (D116), and always marked
     # "estimated"; Category 1 is earned, never from an estimated width (rule 3)
     estimated = s_estimated or bool(width_estimated)
@@ -418,13 +430,17 @@ def assess(pattern: str | None, element: str | None, width_mm: float | None, con
         if upper is not None else "width not measured: no bank card, S estimated as 1"
     what = f"{kind}{on}, {width}"
     why = ch_why + ctx_why
-    if level == U and best != worst:
-        reason = f"{parts}: best case {best}, worst case {worst}, so an engineer decides ({what})."
+    if level == U and (best != worst or raw_b != raw_w):
+        lo_c, hi_c = (best, worst) if best != worst else (raw_b, raw_w)
+        reason = f"{parts}: best case {lo_c}, worst case {hi_c}, so an engineer decides ({what})."
     elif level == U:
         reason = f"{parts} would be Category 1, but the width is estimated, so an engineer decides ({what})."
     else:
-        reason = (f"{parts}: {level}" + (", estimated" if estimated else "") + f" ({what}"
-                  + (f"; raised by: {', '.join(why)})." if why else ")."))
+        zeros = zero_parts(e.lo, m.lo, s.lo, c_full.lo)
+        held = level == "Category 2" and raw_b == "Category 3"
+        reason = (f"{parts}: {level}" + (", estimated" if estimated else "")
+                  + (f", not Category 3 because {' and '.join(zeros)} {'is' if len(zeros) == 1 else 'are'} 0" if held else "")
+                  + f" ({what}" + (f"; raised by: {', '.join(why)})." if why else ")."))
     return _result(level, reason, score=score, now=now, quake=level if level != U else None,
                    why_now=f"Without the earthquake hazard: {now or 'not known'}.",
                    why_quake=f"The full score: {level}.", raised_by=why, estimated=estimated)

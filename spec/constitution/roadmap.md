@@ -7,7 +7,7 @@
 
 ## Engineers
 - A structural engineer: labels photos, checks the matrix, the thresholds and the baseline ratings. Needed for every task marked "at risk" below.
-- No partner organisation: this is a university project (`spec/decisions.md` D229). Engineers Without Borders could be a future user one day: an idea, not a contact.
+- No partner organisation: this is a university project (`spec/decisions.md` D239). Engineers Without Borders could be a future user one day: an idea, not a contact.
 
 ## Status on 10 Nov 2026
 **Done:** quality gate; crack model v4 (U-Net, ResNet-34, 12,477 public photos, D48) in the class app; bank-card width and length in mm with the camera tilt, in the app and on the live wall (D41 to D46); dispatch rule and risk matrix v3 in code; a draft written suggestion of the crack pattern (D43); the class demo on a fixed link (D40).

@@ -17,6 +17,7 @@ OSM_API_URL = os.environ.get("SECOND_LOOK_OSM_API_URL", "https://api.openstreetm
 FALLBACK_RADIUS_MAX = 60  # metres: the OSM API is for editing, so the fallback asks only for a small box
 USER_AGENT = "SecondLook-studio-prototype/0.1 (IAAC research project; building context for crack triage)"
 TIMEOUT_S = 25
+NEAR_TIMEOUT_S = 8  # the resident waits on the globe: a slow Overpass gives way to the OSM API (fast for a small box)
 MIN_SPACING_S = 1.0  # at most one request per second to the public server
 CACHE_TTL_S = 3600
 RADIUS_MIN, RADIUS_MAX, RADIUS_DEFAULT = 1, 200, 30  # metres
@@ -176,7 +177,7 @@ def build_query(lat: float, lon: float, radius_m: int) -> str:
 def build_near_query(lat: float, lon: float, radius_m: int) -> str:
     """D174: the buildings and their mapped parts (building:part, often where the floors are tagged)."""
     a = f"around:{int(radius_m)},{lat:.6f},{lon:.6f}"
-    return f'[out:json][timeout:{TIMEOUT_S}];(way({a})["building"];way({a})["building:part"];);out tags geom;'
+    return f'[out:json][timeout:{NEAR_TIMEOUT_S}];(way({a})["building"];way({a})["building:part"];);out tags geom;'
 
 
 def floors_of(tags: dict) -> tuple[int | None, int | None]:
@@ -330,7 +331,8 @@ def buildings_near(lat: float, lon: float, radius_m: int = 50, fetch=None, fetch
         return hit[1]
     fallback = fetch_fallback if fetch_fallback is not None else (fetch_osm_api if fetch is None else None)
     try:
-        data = (fetch or fetch_overpass)(build_near_query(lat, lon, int(radius_m)))
+        q = build_near_query(lat, lon, int(radius_m))
+        data = fetch(q) if fetch else fetch_overpass(q, timeout=NEAR_TIMEOUT_S)
         elements, via = data["elements"], "overpass"
         if not isinstance(elements, list):
             raise ValueError("elements is not a list")
