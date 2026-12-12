@@ -140,10 +140,11 @@ function gsColours(map) {  // as the wall (D199): the Earth in grey far out, the
 
 // el: the builder's card; h: {place(lat, lon, acc), find(text), skip(), adopt(box, map)}. o.hidden: made under the
 // crack's film and shown by reveal(), the globe growing out of the light
+/*LOGO*/
 function globeStart(el, h, o = {}) {
   const box = document.createElement('div'); box.className = 'gs'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Start: share your location');
   box.innerHTML = `<canvas class="gsstars"></canvas>${GS_RINGS}<div class="gsmap"></div>${GS_LOAD}
-    <div class="gshead"><span>Second Look</span><span class="gsr"><span>Step 1 · your place</span></span></div>
+    <div class="gshead"><span class="gslogo">${typeof SL_LOGO === 'object' ? SL_LOGO.html : 'Second Look'}</span><span class="gsr"><span>Step 1 · your place</span></span></div>
     <h2 class="gstitle">Every crack<br>has a place. <em>Start with yours.</em></h2>
     <div class="gsact"><button class="gsgo" type="button">Share my location<span class="ar">${GS_ARROW}${GS_ARROW}</span></button>
       <form class="gsaddr" hidden><input type="text" enterkeyhint="search" aria-label="Street and city" placeholder="Street and city" maxlength="200" autocomplete="street-address"><button type="submit" aria-label="Find">${GS_ARROW}</button></form>
@@ -199,7 +200,11 @@ function globeStart(el, h, o = {}) {
     if (!map) { then(); return; }
     const pin = document.createElement('div'); pin.className = 'gspin';
     if (pinM) pinM.remove(); pinM = new maplibregl.Marker({element: pin}).setLngLat([lon, lat]).addTo(map);
-    const at = {center: [lon, lat], zoom: 17.4, pitch: 58, bearing: -24}, dur = calm ? 6500 : 0;
+    // it lands where the first question's view is (builder_stage.js frameOf 'pick': about 70 m across, from 52°), so the
+    // scene that takes the map over needs no second move
+    const phone = innerWidth <= 820, W = box.clientWidth || innerWidth, H = box.clientHeight || innerHeight, px = phone ? Math.min(W, H * .62) : Math.min(W * .6, H - 70);
+    const z = Math.max(16, Math.min(19.5, Math.log2(78271.5 * Math.cos(lat * Math.PI / 180) * px / 70)));
+    const at = {center: [lon, lat], zoom: z, pitch: 52, bearing: -24}, dur = calm ? 6500 : 0;
     let over = false, t = 0;
     const end = () => {
       if (over || dead) return; over = true; clearTimeout(t); map.off('moveend', end);
@@ -249,7 +254,7 @@ function globeStart(el, h, o = {}) {
     land: (lat, lon, then) => {  // the map found it: fly there (unless already down), then the questions
       seeking = false;
       if (box.classList.contains('down') || !map) { give(then); return; }
-      fly(lat, lon, () => setTimeout(() => give(then), 500));
+      fly(lat, lon, () => give(then));  // at once: the questions come with the building, no pause
     },
     reveal: () => {  // the crack's light fades: the globe grows out of it, then the words come
       if (shown) return; shown = true; box.classList.remove('waiting');

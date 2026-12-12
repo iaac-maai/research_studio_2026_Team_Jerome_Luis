@@ -26,8 +26,8 @@ function p3kit() {
     const cv = document.createElement('canvas'); cv.width = P3_W; cv.height = P3_H;
     R = new T.WebGLRenderer({canvas: cv, antialias: true, preserveDrawingBuffer: true});
   } catch (e) { return false; }
-  R.setPixelRatio(1); R.setSize(P3_W, P3_H, false);
-  R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.08;
+  R.setPixelRatio(2); R.setSize(P3_W, P3_H, false);  // sharp on a phone's screen
+  R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.02;
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
   const V = (x, y, z) => new T.Vector3(x, y, z);
 
@@ -155,15 +155,30 @@ function p3kit() {
     gr.addColorStop(0, '#b9cbd8'); gr.addColorStop(.62, '#e7ecee'); gr.addColorStop(1, '#f1efe9'); g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; scene.background = t; scene.fog = new T.Fog(0xdde5ea, 60, 190); return t;
   }
+  // the day sky as light from every side (image-based light): softer, truer surfaces than lamps alone; made once
+  let ENV = null;
+  function env() {
+    if (ENV !== null) return ENV;
+    try {
+      const sc = new T.Scene(), c = document.createElement('canvas'); c.width = 8; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
+      gr.addColorStop(0, '#9fb9cf'); gr.addColorStop(.48, '#eef2f3'); gr.addColorStop(.52, '#b9b0a2'); gr.addColorStop(1, '#6f665a'); g.fillStyle = gr; g.fillRect(0, 0, 8, 256);
+      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
+      sc.add(new T.Mesh(new T.SphereGeometry(50, 32, 16), new T.MeshBasicMaterial({map: t, side: T.BackSide})));
+      const sunB = new T.Mesh(new T.SphereGeometry(4, 16, 8), new T.MeshBasicMaterial({color: 0xfff3d8})); sunB.position.set(-24, 36, 20); sc.add(sunB);
+      const pm = new T.PMREMGenerator(R); ENV = pm.fromScene(sc, .02).texture; pm.dispose();
+    } catch (e) { ENV = false; }
+    return ENV;
+  }
   function light(scene, cam) {
     const at = V(...(cam.at || [0, 4, 0]));
+    const e = env(); if (e) { scene.environment = e; if ('environmentIntensity' in scene) scene.environmentIntensity = scene.userData.inside ? .55 : .45; }
     if (scene.userData.inside) {
-      scene.add(new T.HemisphereLight(0xf7f4ee, 0xd6cdbe, 1.75));
+      scene.add(new T.HemisphereLight(0xf7f4ee, 0xd6cdbe, 1.45));
       const d = new T.DirectionalLight(0xfff6ea, 1.15); d.position.copy(at).add(V(...(cam.sun || [3, 4, 5]))); d.target.position.copy(at); scene.add(d, d.target);
       return;
     }
-    scene.add(new T.HemisphereLight(0xe8eff5, 0x80766a, 1.35));
-    const sun = new T.DirectionalLight(0xfff1dc, 2.5), span = cam.shadow || 22; sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0005; sun.shadow.normalBias = .02; sun.shadow.radius = 3;
+    scene.add(new T.HemisphereLight(0xe8eff5, 0x80766a, 1.05));
+    const sun = new T.DirectionalLight(0xfff1dc, 2.5), span = cam.shadow || 22; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0005; sun.shadow.normalBias = .02; sun.shadow.radius = 3;
     scene.add(sun, sun.target); sun.position.copy(at).add(V(...(cam.sun || [-9, 16, 12]))); sun.target.position.copy(at);
     Object.assign(sun.shadow.camera, {left: -span, right: span, top: span, bottom: -span, near: .5, far: 80}); sun.shadow.camera.updateProjectionMatrix();
   }
@@ -190,7 +205,7 @@ function p3kit() {
     const camera = new T.PerspectiveCamera(cam.fov || 30, P3_W / P3_H, .05, 600); camera.position.set(...(cam.pos || [15, 8.5, 19])); camera.lookAt(V(...(cam.at || [0, 4, 0])));
     const rt = mirror(scene, camera);
     R.render(scene, camera);
-    const url = R.domElement.toDataURL('image/jpeg', .86);
+    const url = R.domElement.toDataURL('image/jpeg', .9);
     clean(scene, bg); if (rt) rt.dispose();
     return url;
   }
@@ -390,7 +405,7 @@ function p3kit() {
     R.setScissorTest(true); one(makeA, 0); one(makeB, P3_W / 2);
     R.setViewport(P3_W / 2 - 2, 0, 4, P3_H); R.setScissor(P3_W / 2 - 2, 0, 4, P3_H); R.setClearColor(0xffffff, 1); R.clear();
     R.setScissorTest(false); R.setViewport(0, 0, P3_W, P3_H);
-    return R.domElement.toDataURL('image/jpeg', .86);
+    return R.domElement.toDataURL('image/jpeg', .9);
   }
   return {shoot, shoot2};
 }

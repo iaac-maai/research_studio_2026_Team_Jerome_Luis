@@ -1,7 +1,7 @@
 // The building, drawn tap by tap (spec/features/building_builder.md). No library, no network: one canvas and SVG.
 // The drawings are in builder_art.js (joined to this file by builder.py).
 // The resident only shows what they see. Sizes are never asked; the drawing is not to scale.
-const FLOOR_M = 3;  // drawing only
+const FLOOR_M = 4;  // drawing only (4 m a floor, Luis 12 Dec 2026)
 const MAX_FLOORS = 30, MAX_UNDER = 6;
 
 // the app's own font and colours (theme.py): the --gh- values follow the page, so light and dark both fit
@@ -83,7 +83,41 @@ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Noto Sans
 .bb .count output span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 `;
 // D229: the scene sticks (left on a wide screen, on top on a phone) and the questions run beside it, one under the other
+
+// D253: the look of the engineers' wall (wall_look.py, D252), so the two read as one site: Inter and JetBrains Mono,
+// the word mark in a floating white bar at the top left, a small label in the accent over a large tight title, cards
+// with 12 px corners and a thin line, buttons with small corners, the main one black with a double arrow
+const LOOK_CSS = `
+.bb.bb{--mono:"JetBrains Wall","SF Mono",ui-monospace,Menlo,Consolas,monospace;font-family:"Inter Wall",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+.bb.bb h2{font-family:"Inter Wall",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-weight:600;letter-spacing:-.03em;text-transform:none}
+.bb.bb .qc.now h2{font-size:20px;line-height:1.18;letter-spacing:-.03em}
+.bb.bb .qch{color:var(--gh-accent,#0c9aab);font-family:var(--mono);letter-spacing:.06em}
+.bb.bb .qc.done{border-radius:12px;box-shadow:0 1px 3px rgba(17,18,19,.06);transition:border-color .15s,box-shadow .15s}
+.bb.bb .qc.done:hover{border-color:var(--fg);box-shadow:0 6px 20px rgba(17,18,19,.10)}
+.bb.bb .qc.done .no,.bb.bb .head .no{border-radius:4px}
+.bb.bb .qc.done .tx b{font-weight:500;letter-spacing:-.01em}
+.bb.bb .pic{border-radius:8px;overflow:hidden}
+.bb.bb .go{border-radius:4px;background:var(--fg);color:var(--gh-page,#fff);font-family:"Inter Wall",-apple-system,sans-serif;font-size:16px;font-weight:500;letter-spacing:0;text-transform:none}
+.bb.bb .go::after{content:"\\00a0\\00a0\\00bb";color:#35c9d8}
+.bb.bb .go:hover{opacity:.86}
+.bb.bb .plain,.bb.bb .count button,.bb.bb .flr .flb,.bb.bb input{border-radius:4px}
+.bb.bb .pp-f b{font-family:"Inter Wall",-apple-system,sans-serif;font-weight:500;letter-spacing:-.04em}
+.bb.bb .pp-sec,.bb.bb .pp-f{border-radius:8px}
+/* the globe's top: the wall's floating bar with the word mark; the title large and tight under it */
+.bb .gs .gshead{left:12px;right:12px;top:12px;height:56px;padding:0 12px 0 20px;box-sizing:border-box;background:#fff;border:1px solid #e1e3e6;border-radius:10px;
+  box-shadow:0 1px 2px rgba(17,18,19,.10),0 8px 24px rgba(17,18,19,.12);z-index:5;font:500 13px/1 "Inter Wall",-apple-system,sans-serif;letter-spacing:0;text-transform:none;color:#59616a}
+.bb .gs .gshead .logo{font:700 24px/1 "Inter Wall",-apple-system,sans-serif;letter-spacing:-.02em;color:#111213;white-space:nowrap}
+.bb .gs .gshead .logo-oo .oo-frame{stroke:#0c9aab}
+.bb .gs .gshead .logo-oo .oo-b .oo-frame{stroke:#111213}
+.bb.bb .gs .gstitle{top:100px;left:24px;font:600 clamp(32px,3.6vw,52px)/1.04 "Inter Wall",-apple-system,sans-serif;letter-spacing:-.048em}
+.bb.bb .gs .gstitle em{color:#0c9aab;display:block}
+.bb .gs .gsgo{font-family:"Inter Wall",-apple-system,sans-serif;font-weight:500}
+.bb .gs .gsalt button{font-family:var(--mono);background:rgba(255,255,255,.72);padding:6px 8px;border-radius:4px}
+@media (max-width:560px){.bb .gs .gshead{height:52px;padding:0 8px 0 14px}.bb .gs .gshead .logo{font-size:21px}.bb .gs .gshead .gsr > span:first-child{display:none}.bb.bb .gs .gstitle{top:84px;left:16px;font-size:32px}}
+`;
 const QS_CSS = `
+.bb.staged.arrive .col{animation:qsin .9s cubic-bezier(.2,.7,.2,1) both}@keyframes qsin{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.bb.staged.arrive .col{animation:none}}
 .bb{overflow:clip}
 .bb.staged:not(.globing):not(.playing){display:grid;grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);align-items:start;background:transparent;border:0}
 .bb.staged:not(.globing)::after{display:none}
@@ -495,7 +529,7 @@ function facade(S, mode) {
   const add = (y, key) => `<g data-f="${key}" style="cursor:pointer"><rect x="${X}" y="${y + 4}" width="${BW}" height="${rowH - 8}" fill="none" stroke="${C.pick}" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${X + BW / 2}" y="${y + rowH / 2 + 6}" text-anchor="middle" font-size="17" ${mono} fill="${C.pick}" stroke="none">+ ${key === '+' ? 'floor' : 'underground'}</text></g>`;
   if (plus) o += add(pad, '+');
   const slab = (y) => `<rect x="${X - 5}" y="${y - 2}" width="${BW + 10}" height="4" fill="${C.ink}" stroke="none"/>`;
-  const level = (y, i) => `<path d="M${X - 40} ${y}h10l-5 -6z" fill="none" stroke="${C.mut}" stroke-width="1"/><text x="${X - 44}" y="${y + 1}" text-anchor="end" font-size="9.5" ${mono} fill="${C.mut}" stroke="none">${i === 0 ? '±0.0' : (i > 0 ? '+' : '') + (i * 3).toFixed(1)}</text>`;
+  const level = (y, i) => `<path d="M${X - 40} ${y}h10l-5 -6z" fill="none" stroke="${C.mut}" stroke-width="1"/><text x="${X - 44}" y="${y + 1}" text-anchor="end" font-size="9.5" ${mono} fill="${C.mut}" stroke="none">${i === 0 ? '±0.0' : (i > 0 ? '+' : '') + (i * FLOOR_M).toFixed(1)}</text>`;
   for (let i = n - 1; i >= -u; i--) {
     const y = gy - (i + 1) * rowH, cs = mode === 'case', on = mode === 'level' ? S.level === i : mode === 'added' ? S.added.includes(i) : mode === 'tall' && S.tall.includes(i), dead = mode === 'added' && i < 1, fu = FUSES[S.floorUse[i]];
     const fill = on ? (mode === 'level' ? C.red : C.amb) : (mode === 'uses' || cs) && fu ? fu[1] : 'none', op = on ? '.22' : fu && (mode === 'uses' || cs) ? '.55' : '0';
@@ -546,7 +580,7 @@ export default function (component) {
 function make(root) {
   const el = document.createElement('div'); el.className = 'bb framed';  // D209: the questions sit inside the logo's bracket
   // D229: one 3D scene (builder_stage.js) and, beside it, the questions one under the other: no new page
-  el.innerHTML = `<style>${CSS}</style><style>${INTRO_CSS}</style><style>${QS_CSS}</style><style>${LANG_CSS}</style><div class="col"><div class="qs"></div></div>`;
+  el.innerHTML = `<style>${CSS}</style><style>${INTRO_CSS}</style><style>${QS_CSS}</style><style>${LANG_CSS}</style><style>${LOOK_CSS}</style><style>${typeof SL_LOGO === 'object' ? SL_LOGO.css : ''}</style><div class="col"><div class="qs"></div></div>`;
   root.appendChild(el);
   langWatch(el);  // D232: every text in the chosen language, also what comes later
   const rtl = () => el.classList.toggle('rtl', LANG === 'ar'); rtl();  // D247: Arabic reads from the right
@@ -778,6 +812,7 @@ function make(root) {
     list = []; chosen = -1; seeking = true; aerial = null; notHere = false;
     next('pick');  // first the scene learns the place (it still waits), then it takes the globe's map and shows it
     const g = GS; GS = null; if (g) g.stop(); STAGE.hold(false); show(true);
+    el.classList.add('arrive'); setTimeout(() => el.classList.remove('arrive'), 1000);  // the questions glide in beside the building
     setTimeout(() => { if (PHONE.matches && el.isConnected && S.step === 'pick') el.scrollIntoView({block: 'start', inline: 'nearest', behavior: calm ? 'auto' : 'smooth'}); }, 1800);  // once the globe's box has its place
     ask('near', {lat, lon});
     STAGE.tiles(lat, lon, (L) => {
@@ -971,8 +1006,8 @@ function make(root) {
           <label class="opt"><input type="checkbox" data-o="share" ${shareOn ? 'checked' : ''}> ${tr("Share with the engineers' wall")}</label>
           <label class="opt"><input type="checkbox" data-o="where" ${whereOn ? 'checked' : ''} ${shareOn ? '' : 'disabled'}> ${tr('Share where it is (only engineers see it, on their map)')}</label>
           <p class="small">${tr('By taking the photos you agree: you took them, they show no faces, house numbers or addresses, and they are analysed in memory, not saved.')}</p>`;
-      page('This is your building', `<div class="pp"><div class="pp-facts">${facts}</div>${mapRows ? `<details class="pp-sec" open><summary>${tr('From the map, not asked')}</summary><dl>${mapRows}</dl></details>` : ''}${all.map(([t, b]) => b ? `<details class="pp-sec"><summary>${tr(t)}</summary><dl>${b}</dl></details>` : '').join('')}</div>${cam}
-        <button class="plain" data-k="again">Start again</button><p class="small">${tr('A drawing, not to scale. It shows what you told us; an engineer checks it.')}</p>`);
+      page('This is your building', `<div class="pp"><div class="pp-facts">${facts}</div>${mapRows ? `<details class="pp-sec" open><summary>${tr('From the map, not asked')}</summary><dl>${mapRows}</dl></details>` : ''}${all.map(([t, b]) => b ? `<details class="pp-sec"><summary>${tr(t)}</summary><dl>${b}</dl></details>` : '').join('')}</div>
+        <button class="plain" data-k="again">Start again</button><p class="small">${tr('A drawing, not to scale. It shows what you told us; an engineer checks it.')}</p>${cam}`);  // Start again before the photos (Luis, 12 Dec 2026)
       q.querySelectorAll('[data-o]').forEach((x) => { x.onchange = () => { if (x.dataset.o === 'share') { shareOn = x.checked; if (!shareOn) whereOn = false; } else whereOn = x.checked; show(); }; });
       on((k) => {
         if (k === 'shoot') { shoot(); return; }

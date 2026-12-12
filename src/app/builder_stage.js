@@ -2,15 +2,15 @@
 // drawn into the building, with the number of its question on a label and a thin line to its place, and one line
 // under the scene says what changed. The building is drawn with Three.js (vendor/, D211) on the globe's own map (a
 // MapLibre custom layer over the aerial photo) or, without the map (offline, "Skip", a drawn shape), on its own
-// ground. What was told, not a measure: 3 m a floor (an assumption), the lean and the signs are symbols. Nothing is
+// ground. What was told, not a measure: 4 m a floor (an assumption), the lean and the signs are symbols. Nothing is
 // read from the scene or the photo, and it moves no level (rules 5, 6, 8).
 const ST_SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 const ST_CREDIT = 'Aerial photo: Esri, Maxar, Earthstar Geographics · Buildings © OpenStreetMap contributors · A drawing, not to scale';
 const ST = {cy: '#22d3ee', red: '#ff3b5c', amb: '#f0b45a', blue: '#3b8bff', brown: '#a07850', con: '#e3e8ec', win: '#ffd27a', pale: '#cfd6dd'};
 const ST_SOIL = {rock: '#8d8a84', sand: '#d8c08c', clay: '#b07a4a', wetland: '#4f8f8a', fill: '#7a5f45', paved: '#6d737a'};
 const ST_WALLS = {brick: '#c58a66', stone: '#a9a397', mud: '#a47b52', shear: '#cfd5da'};  // carried by its walls
-const ST_POSTS = {concrete: '#cfd5da', infill: '#cfd5da', steel: '#9a6a48', wood: '#a5835a'};  // carried by posts
-const ST_FLOOR_M = 3;  // assumption: one floor is about 3 m (as builder.js FLOOR_M)
+const ST_POSTS = {concrete: '#cfd5da', infill: '#cfd5da', steel: '#6f7478', wood: '#8a6a45'};  // carried by posts
+const ST_FLOOR_M = 4;  // the drawing: one floor 4 m high (as builder.js FLOOR_M)
 const ST_CSS = `
 .bb .gs.st3{border-radius:0;touch-action:pan-y}
 .gs.st3 > .gshead,.gs.st3 > .gstitle,.gs.st3 > .gsact,.gs.st3 > .gsrings,.gs.st3 > .gsload,.gs.st3 > .gsstars{display:none}
@@ -142,7 +142,7 @@ function stModel(T, S, ctx) {
     Object.keys(A).forEach((k) => { A[k] = A[k].getWorldPosition(new T.Vector3()); });
     // each part of a floor its own material, so a floor can fade alone
     Object.values(FL).forEach((G) => G.traverse((o) => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.userData.o = o.material.opacity; } }));
-    return {g, A, pick, floors, pulse, FL, inner, spotN, cutL: typeof S.level === 'number' ? S.level : null};
+    return {g, A, pick, floors, pulse, FL, inner, spotN, postC: !!(S.outline && (ST_POSTS[S.frame] || (Array.isArray(S.past) && S.past.includes('openfloor')) || S.base === 'open')), cutL: typeof S.level === 'number' ? S.level : null};
   };
 
   if (ctx.mode === 'pick') {  // the buildings around the place given; the one chosen in cyan
@@ -237,8 +237,9 @@ function stModel(T, S, ctx) {
     let hit = slab;
     if (!(open && i === 0)) {
       // the wall: plaster in the age's tone, or brick, stone, mud as said; the crack's floor and a floor added later tinted
-      const bare = self && i === n - 1 && !wallC && S.frame !== 'shear', tone = wallC || (bare ? '#b9785a' : face);
-      const vol = prism(poly, z0 + .3, h - .3, under ? std(col, .16) : plaster(crack ? '#f1c9cd' : later ? '#f3dcb5' : tone, .97, glow), hole);
+      const bare = self && i === n - 1 && !ST_SURF[S.frame], surf = ST_SURF[S.frame] || (bare ? 'brick' : null), tone = surf ? '#ffffff' : face;
+      const tint = crack ? (surf ? '#ffc4cb' : '#f1c9cd') : later ? (surf ? '#ffe2b0' : '#f3dcb5') : tone;
+      const vol = prism(poly, z0 + .3, h - .3, under ? std(col, .16) : surf ? std(tint, .97, Object.assign({map: stTex(T, surf), roughness: surf === 'sheet' ? .55 : .92, metalness: surf === 'sheet' ? .35 : 0}, glow)) : plaster(tint, .97, glow), hole);
       vol.renderOrder = 2; flG(i).add(vol); hit = vol;
       flG(i).add(edges(vol, crack ? '#ff6b80' : later ? '#ffc66b' : under ? '#a9bccb' : ST.cy, crack || later ? 1 : under ? .75 : .32, under));
     } else bld.add(edges(slab, ST.amb, 1));
@@ -263,14 +264,17 @@ function stModel(T, S, ctx) {
   if (u) mark(bld, 'under', fb[0], fb[1], zOf(S, -u) / 2);
 
   // what carries it: posts and beams, or the walls themselves (in the walls' colour above)
-  if (postC) {
-    const pm = std(postC, 1, {roughness: .6});
+  if (postC) {  // Q9: the frame stands a little out of the wall, so it reads from outside: posts at the corners and every 4-5 m, a beam under each floor
+    const conc = S.frame === 'concrete' || S.frame === 'infill' || !ST_POSTS[S.frame];
+    const pm = conc ? std('#ffffff', 1, {map: stTex(T, 'concrete'), roughness: .85}) : std(postC, 1, {roughness: S.frame === 'steel' ? .45 : .7, metalness: S.frame === 'steel' ? .5 : 0});
+    const nv = (poly, j) => { const a = outOf(poly, (j - 1 + poly.length) % poly.length).n, b = outOf(poly, j).n, x = a[0] + b[0], y = a[1] + b[1], L = Math.hypot(x, y) || 1; return [x / L, y / L]; };
     for (let i = -u; i < n; i++) {
       const poly = floorPoly(S, i, out), z0 = zOf(S, i) + .3, z1 = zOf(S, i + 1), pts = [];
-      poly.forEach((p, j) => { const q = poly[(j + 1) % poly.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.max(1, Math.round(L / 5));
-        for (let s = 0; s < k; s++) pts.push([p[0] + (q[0] - p[0]) * s / k, p[1] + (q[1] - p[1]) * s / k]);
-        const bm = bar([p[0], p[1], z1 - .2], [q[0], q[1], z1 - .2], .3, pm); bm.userData.post = true; flG(i).add(bm); });
-      pts.slice(0, 48).forEach((p) => { const c = bar([p[0], p[1], z0], [p[0], p[1], z1], .4, pm); c.userData.post = true; flG(i).add(c); });
+      poly.forEach((p, j) => { const q = poly[(j + 1) % poly.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.max(1, Math.round(L / 4.5)), o = outOf(poly, j).n, v = nv(poly, j);
+        pts.push([p[0] + v[0] * .16, p[1] + v[1] * .16]);
+        for (let s = 1; s < k; s++) pts.push([p[0] + (q[0] - p[0]) * s / k + o[0] * .12, p[1] + (q[1] - p[1]) * s / k + o[1] * .12]);
+        const bm = bar([p[0] + o[0] * .1, p[1] + o[1] * .1, z1 - .22], [q[0] + o[0] * .1, q[1] + o[1] * .1, z1 - .22], .38, pm); bm.userData.post = true; flG(i).add(bm); });
+      pts.slice(0, 60).forEach((p) => { const c = bar([p[0], p[1], z0 - .3], [p[0], p[1], z1], .42, pm); c.userData.post = true; flG(i).add(c); });
       if (i === 0) mark(bld, 'frame', pts[0][0], pts[0][1], z0 + (z1 - z0) / 2);
     }
   } else mark(bld, 'frame', fb[0], fb[1], ST_FLOOR_M / 2);
@@ -402,6 +406,51 @@ function stGrain(T) {
   ST_GRAIN = new T.CanvasTexture(c); ST_GRAIN.wrapS = ST_GRAIN.wrapT = T.RepeatWrapping; ST_GRAIN.repeat.set(.35, .35); ST_GRAIN.colorSpace = T.SRGBColorSpace;
   return ST_GRAIN;
 }
+
+// Q9 (what carries it), drawn: the walls' own surface, in metres (an ExtrudeGeometry's side UVs are in metres):
+// brick, stone, mud, board-marked concrete, corrugated sheets; concrete for the posts and beams. A drawing's
+// texture, nothing read from it; made once each
+const ST_TEX = {};
+function stTex(T, kind) {
+  if (ST_TEX[kind]) return ST_TEX[kind];
+  const W = 512, c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d');
+  let s = 11 + kind.length * 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const noise = (a) => { const im = g.getImageData(0, 0, W, W); for (let i = 0; i < im.data.length; i += 4) { const v = (rnd() - .5) * a; im.data[i] += v; im.data[i + 1] += v; im.data[i + 2] += v; } g.putImageData(im, 0, 0); };
+  let size = 1.2;  // metres the canvas covers
+  if (kind === 'brick') {  // 0.24 x 0.075 m bricks, 1 cm mortar, running bond
+    size = 1.2; const px = W / size, bh = .085 * px, bw = .25 * px;
+    g.fillStyle = '#b9a99a'; g.fillRect(0, 0, W, W);
+    for (let r = 0, y = 0; y < W; r++, y += bh) for (let x = -(r % 2) * bw / 2; x < W; x += bw) {
+      const t = rnd(); g.fillStyle = `rgb(${150 + t * 45 | 0},${74 + t * 30 | 0},${52 + t * 18 | 0})`;
+      g.fillRect(x + 1.5, y + 1.5, bw - 3, bh - 3);
+    }
+    noise(26);
+  } else if (kind === 'stone') {  // rubble stone in mortar
+    size = 2.4; g.fillStyle = '#8f8676'; g.fillRect(0, 0, W, W);
+    for (let i = 0; i < 260; i++) { const x = rnd() * W, y = rnd() * W, rx = 14 + rnd() * 26, ry = 9 + rnd() * 16, t = rnd();
+      g.fillStyle = `rgb(${150 + t * 50 | 0},${142 + t * 46 | 0},${124 + t * 40 | 0})`; g.beginPath(); g.ellipse(x, y, rx, ry, rnd() * .6 - .3, 0, 7); g.fill();
+      g.strokeStyle = 'rgba(60,54,44,.5)'; g.lineWidth = 1.5; g.stroke(); }
+    noise(30);
+  } else if (kind === 'mud') {  // earth render with straw
+    size = 2; g.fillStyle = '#a57b54'; g.fillRect(0, 0, W, W);
+    for (let i = 0; i < 900; i++) { g.strokeStyle = `rgba(${200 + rnd() * 40 | 0},${170 + rnd() * 30 | 0},${100 | 0},.35)`; g.lineWidth = 1; const x = rnd() * W, y = rnd() * W, a = rnd() * 6.3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 9, y + Math.sin(a) * 9); g.stroke(); }
+    noise(34);
+  } else if (kind === 'board') {  // concrete cast in boards: lines every 15 cm, tie holes
+    size = 2.4; g.drawImage(concreteCanvas(W, W, {base: [178, 180, 178], seed: 5}), 0, 0); const px = W / size;
+    g.strokeStyle = 'rgba(90,92,92,.35)'; g.lineWidth = 2; for (let y = 0; y < W; y += .15 * px) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    g.fillStyle = 'rgba(70,72,72,.6)'; for (let y = .3 * px; y < W; y += .6 * px) for (let x = .3 * px; x < W; x += .6 * px) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
+  } else if (kind === 'sheet') {  // corrugated metal sheets, some rust
+    size = 1.6; const px = W / size, p = .076 * px;
+    for (let x = 0; x < W; x++) { const v = Math.cos(x / p * 2 * Math.PI); const l = 150 + v * 42; g.fillStyle = `rgb(${l - 6 | 0},${l | 0},${l + 6 | 0})`; g.fillRect(x, 0, 1, W); }
+    for (let i = 0; i < 26; i++) { const x = rnd() * W, y = rnd() * W, r = 10 + rnd() * 40, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(140,72,34,.55)'); gr.addColorStop(1, 'rgba(140,72,34,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+    g.fillStyle = 'rgba(40,40,40,.5)'; g.fillRect(0, W * .5, W, 2);  // a sheet's overlap
+  } else {  // 'concrete': posts and beams
+    size = 1.5; g.drawImage(concreteCanvas(W, W, {base: [188, 189, 186], seed: 9}), 0, 0);
+  }
+  const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1 / size, 1 / size); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
+  return (ST_TEX[kind] = t);
+}
+const ST_SURF = {infill: 'brick', brick: 'brick', stone: 'stone', mud: 'mud', shear: 'board', wood: 'sheet'};  // FRAMES -> the walls' surface
 
 // D239: the room of the crack's floor, seen when the camera goes in (the floors above lifted off): the far walls in
 // plaster with a window and a door, a tiled floor, and the crack where the resident said, on the wall facing the
@@ -543,7 +592,10 @@ function stage3d(el) {
       m.addSource('st-sat', {type: 'raster', tiles: [ST_SAT], tileSize: 256, maxzoom: 19, attribution: 'Esri, Maxar, Earthstar Geographics'});
       m.addLayer({id: 'st-sat', type: 'raster', source: 'st-sat', paint: {'raster-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0, 15.5, 1], 'raster-saturation': -.2}}, under && under.id);
     }
-    if (m.getLayer('gs-bld')) m.setPaintProperty('gs-bld', 'fill-extrusion-opacity', ['interpolate', ['linear'], ['zoom'], 15, .92, 16.6, 0]);
+    if (m.getLayer('gs-bld')) {  // the map's own 3D blocks stay, light, until ours are drawn (go): no empty moment after the flight
+      m.setPaintProperty('gs-bld', 'fill-extrusion-color', '#d9dee2'); m.setPaintProperty('gs-bld', 'fill-extrusion-opacity-transition', {duration: 900, delay: 0});
+      m.setPaintProperty('gs-bld', 'fill-extrusion-opacity', ours() ? 0 : .88);
+    }
     if (!m.getLayer('sl-3d')) m.addLayer(mapLayer());
     m.setMaxZoom(23); m.setMaxPitch(80);  // D239: close enough to look into one room m.dragPan.disable(); m.scrollZoom.disable(); m.doubleClickZoom.disable(); m.keyboard.disable(); m.touchPitch.disable(); m.dragRotate.disable();
     m.on('movestart', (e) => { if (e.originalEvent) still = performance.now(); });
@@ -689,9 +741,15 @@ function stage3d(el) {
     // is inside (on both sides of the wall, or outside, it stays outside, near the floor, so the tapped spot shows)
     if ((k === 'side' || k === 'spot') && (S.side === 'inside' || (S.spot && S.spot.kind === 'inside'))) cut = 'in';
     if (k === 'spot' && !(S.spot && model.A.spot)) what = 'level';
+    if (cut === 'xray' && !model.postC) cut = null;  // Q9: walls that carry it are shown as they are, not made glass
     if (lv === null && (cut === 'in' || what === 'level' || what === 'spot')) { cut = null; what = 'whole'; }
     let bear = Math.atan2(-d[0], -d[1]) * deg + yaw, c, span;  // seen from the street, turned by the shot's yaw
-    if (cut === 'in') { const r0 = centre(floorPoly(S, lv, S.outline)); const bk = Math.min(R * .3, 3); c = [r0[0] - d[0] * bk, r0[1] - d[1] * bk, zOf(S, lv) + 1.3]; span = Math.max(4.5, Math.min(R * .6, 7)); pitch = 62; }  // in the room, facing the far wall
+    if (cut === 'in') {  // the whole room from above its open top, a little towards the far wall with the crack: high enough not to look into the floor
+      const poly = floorPoly(S, lv, S.outline), r0 = centre(poly), rr = Math.max(3, ...poly.map((p) => Math.hypot(p[0] - r0[0], p[1] - r0[1])));
+      const zf = zOf(S, lv), hh = zOf(S, lv + 1) - zf;
+      c = [r0[0] - d[0] * rr * .18, r0[1] - d[1] * rr * .18, zf + hh * .35]; span = Math.max(9, Math.min(rr * 2.3, 26)); pitch = 44; yaw = 0;
+      bear = Math.atan2(-d[0], -d[1]) * deg;
+    }
     else if (what === 'site') { c = [0, 0, zT / 3]; span = Math.max(R * 4.2, zT * 1.4, 40); }
     else if (what === 'level') { c = [0, 0, (zOf(S, lv) + zOf(S, lv + 1)) / 2]; span = Math.max(1.45 * R, 12); }
     else if (what === 'spot') { const a = model.A.spot; c = [a.x, a.y, a.z]; span = Math.max(R * 1.1, 11); if (model.spotN) bear = Math.atan2(-model.spotN[0], -model.spotN[1]) * deg + yaw; }
@@ -726,8 +784,11 @@ function stage3d(el) {
     cutTo(f.cut, dur === 0);
     if (map && ctx0.origin) {
       const cv = cover(), lat = ctx0.origin[1], px = Math.min(W(), H() - cv), z = Math.max(14, Math.min(22.8, Math.log2(78271.5 * Math.cos(lat * Math.PI / 180) * px / f.span)));
-      const ppm = Math.pow(2, z) / (78271.5 * Math.cos(lat * Math.PI / 180)), oy = Math.min((H() - cv) * .3, f.c[2] * Math.sin(f.pitch * Math.PI / 180) * ppm);
-      map.easeTo(Object.assign({center: stLL(ctx0.origin, f.c), zoom: z, pitch: f.pitch, offset: [0, oy], padding: {top: 0, bottom: cv, left: 0, right: 0}, duration: dur, essential: true,
+      const ppm = Math.pow(2, z) / (78271.5 * Math.cos(lat * Math.PI / 180)), lifts = typeof map.setCenterClampedToGround === 'function';
+      // the camera looks at the point's own height (MapLibre 5: a centre above the ground), else the old shift on the screen
+      if (lifts) map.setCenterClampedToGround(false);
+      const oy = lifts ? 0 : Math.min((H() - cv) * .3, f.c[2] * Math.sin(f.pitch * Math.PI / 180) * ppm);
+      map.easeTo(Object.assign({center: stLL(ctx0.origin, f.c), zoom: z, pitch: f.pitch, offset: [0, oy]}, lifts ? {elevation: f.c[2]} : {}, { padding: {top: 0, bottom: cv, left: 0, right: 0}, duration: dur, essential: true,
         easing: (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)}, typeof f.bear === 'number' ? {bearing: f.bear} : {}));
     } else if (solo) {
       // the span over about .62 of the free part of the picture (room for the labels beside it); the covered part of a
@@ -738,8 +799,10 @@ function stage3d(el) {
       if (typeof f.bear === 'number') { const y = -f.bear * Math.PI / 180, o = solo.o; to.yaw = o.yaw + Math.atan2(Math.sin(y - o.yaw), Math.cos(y - o.yaw)); }
     }
   }
+  const ours = () => !!(S0 && ((ctx0.list || []).length || (S0.outline && S0.outline.length > 2)));
   function go() {  // the model again, once there is a host
     if (!scene || !S0) return;
+    if (map && map.getLayer('gs-bld')) map.setPaintProperty('gs-bld', 'fill-extrusion-opacity', ours() ? 0 : .88);
     if (model) { scene.remove(model.g); model.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
     model = stModel(T, S0, ctx0); scene.add(model.g);
     if (solo) solo.floor();

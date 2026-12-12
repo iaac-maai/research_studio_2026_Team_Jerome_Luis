@@ -183,7 +183,9 @@ def test_the_people_and_stairs_reach_the_wall_as_numbers():  # D174
 
 def test_the_drawing_itself_calls_nobody():
     js = builder.source()[len(builder.three()):]  # our own code; Three.js is only used to draw (D211)
-    maps = [(builder.HERE / f).read_text(encoding="utf-8") for f in ("builder_globe.js", "builder_stage.js")]
+    import json
+    logo = f"const SL_LOGO = {json.dumps(builder.logo_mark())};"  # D253: the word mark, put in as text
+    maps = [(builder.HERE / f).read_text(encoding="utf-8").replace("/*LOGO*/", logo, 1) for f in ("builder_globe.js", "builder_stage.js")]
     assert "fetch(" not in js
     assert "http" not in js.replace(maps[0], "").replace(maps[1], "")  # D219, D229: only the maps load tiles
     assert "Loader(" not in js  # none of Three.js's loaders, which would fetch
@@ -635,3 +637,16 @@ def test_the_camera_takes_photos_from_the_gallery_and_checks_the_card():  # D243
     assert "function cardIn(img, metres, cv)" in cam and "r >= .72 && r <= 1.4" in cam
     assert "if (!checks[i].ok) { why(" in cam  # not sent: a reason and a retake
     assert "Retake with the camera" in cam and "The card is too small in this photo" in cam and "No bank card found" in cam
+
+
+def test_q9_is_drawn_the_room_is_seen_whole_and_the_landing_flows():
+    """Luis, 12 Dec 2026: what carries the building shows from outside (brick, stone, mud, board-marked concrete,
+    sheets; a concrete frame standing out of the wall); the x-ray only when there is a frame; the room seen whole from
+    above; the flight lands at the first question's view, the map's blocks kept until ours come; sharper pictures."""
+    js = builder.source()
+    assert "function stTex(T, kind)" in js and "const ST_SURF = {infill: 'brick', brick: 'brick', stone: 'stone', mud: 'mud', shear: 'board', wood: 'sheet'}" in js
+    assert "if (cut === 'xray' && !model.postC) cut = null;" in js
+    assert "pitch = 44; yaw = 0;" in js and "lifts ? {elevation: f.c[2]} : {}" in js
+    assert "zoom: z, pitch: 52, bearing: -24}" in js and "fly(lat, lon, () => give(then));" in js
+    assert "'fill-extrusion-opacity', ours() ? 0 : .88" in js and "el.classList.add('arrive')" in js
+    assert "R.setPixelRatio(2)" in js and "new T.PMREMGenerator(R)" in js

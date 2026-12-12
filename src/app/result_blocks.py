@@ -285,9 +285,6 @@ def ask(result, key: str, wall=None) -> None:
     with st.container(key=f"ask_{key}"):
         st.markdown(f'<p class="m-head"{d}>{tr("A few questions · {a} of {b}", a=done, b=total)}</p>',
                     unsafe_allow_html=True)
-        if drawn:
-            st.markdown(f'<p class="note"{d}>{tr("{n} already answered in your drawing.", n=len(drawn))}</p>',
-                        unsafe_allow_html=True)
         if q is None:
             st.markdown(f'<p class="note"{d}>{tr("Thank you. Your answers are with the result.")}</p>',
                         unsafe_allow_html=True)

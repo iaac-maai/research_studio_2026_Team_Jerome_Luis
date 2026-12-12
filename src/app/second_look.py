@@ -617,6 +617,26 @@ BUILD_PAGE_CSS = (
     " -webkit-backdrop-filter: none !important; background: var(--gh-page) !important; }"
     ".stApp [class*='st-key-ph-'] { max-width: 640px; margin-left: auto; margin-right: auto }"
     "</style>")
+# D253: the engineers' wall's look (wall_look.py, D252) on the resident's page, so the two read as one site: its fonts,
+# the word mark in a floating white bar at the top left, the page's light teal
+_SANS = '"Inter Wall", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif'
+BUILD_LOOK_CSS = (
+    "<style>"
+    f".stApp, .stApp p, .stApp li, .stApp span:not([data-testid='stIconMaterial']), .stApp label, .stApp button p {{ font-family: {_SANS}; }}"
+    f"{_BAR} {{ background: none !important; padding: 12px 12px 6px !important; }}"
+    f"{_BAR} .gh-header {{ height: 56px; padding: 0 64px 0 20px !important; box-sizing: border-box; background: var(--gh-solid, #fff);"
+    " border: 1px solid var(--gh-border, #e1e3e6); border-radius: 10px; box-shadow: 0 1px 2px rgba(17,18,19,.10), 0 8px 24px rgba(17,18,19,.12); }"
+    f"{_BAR} .gh-header .logo {{ font-family: {_SANS}; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }}"
+    f"{_BAR} .gh-header .gh-right {{ font-family: {_SANS}; font-size: 13px; letter-spacing: 0; text-transform: none; }}"
+    "html:not([data-sl-mode='dark']), html:not([data-sl-mode='dark']) body, html:not([data-sl-mode='dark']) .stApp.stApp {"
+    " background: #eaf1f1 !important; }"
+    "html:not([data-sl-mode='dark']) .stApp.stApp { background-image: radial-gradient(60vw 46vw at 104% 4%, rgba(12,154,171,.10), transparent 70%),"
+    " radial-gradient(46vw 40vw at -8% 62%, rgba(12,154,171,.07), transparent 70%) !important; background-attachment: fixed !important; }"
+    "html .stApp [data-testid='stHeader'] { top: 12px; right: 18px; left: auto; width: auto; height: 56px; min-height: 0; z-index: 70; background: none; }"
+    "@media (max-width: 560px) { "
+    f"{_BAR} {{ padding: 8px 8px 4px !important; }} {_BAR} .gh-header {{ height: 52px; padding: 0 52px 0 14px !important; }}"
+    f" {_BAR} .gh-header .logo {{ font-size: 21px; }} html .stApp [data-testid='stHeader'] {{ top: 8px; right: 10px; height: 52px; }} }}"
+    "</style>")
 
 
 def build_page() -> None:
@@ -624,9 +644,13 @@ def build_page() -> None:
     from app import builder
     st.markdown(phone_css(), unsafe_allow_html=True)
     _mode_watcher()(key="sl_mode")
-    st.markdown(f'<div class="gh-header">{logo_title()}</div>', unsafe_allow_html=True)
+    from app import wall_look
+    st.markdown(f"<style>{wall_look.fonts()}</style>", unsafe_allow_html=True)  # D253: Inter and JetBrains Mono, as the wall
+    st.markdown(f'<div class="gh-header">{logo_title()}<span class="gh-right">Your building</span></div>',
+                unsafe_allow_html=True)
     # D229: the scene and the questions side by side need the width; the photo part keeps the phone's column
     st.markdown(BUILD_PAGE_CSS, unsafe_allow_html=True)
+    st.markdown(BUILD_LOOK_CSS, unsafe_allow_html=True)
     box = st.session_state.setdefault("builder_reply", {})
     told_done = bool((st.session_state.get("cam") or {}).get("done"))  # the answer to the camera's photos is there
     out = _builder(tuple((builder.HERE / f).stat().st_mtime for f in (*builder.FILES, "i18n.json") if (builder.HERE / f).exists()))(

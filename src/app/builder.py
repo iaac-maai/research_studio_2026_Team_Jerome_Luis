@@ -61,7 +61,14 @@ def source() -> str:
     js = "\n".join([three()] + [(HERE / f).read_text(encoding="utf-8") for f in FILES])
     put = "".join(f"usePhotos({name}, PHOTOS.{group} || {{}});" for group, name in PHOTO_SETS.items())
     return js.replace("/*PHOTOS*/", f"const PHOTOS = {json.dumps(photos())};{put}", 1).replace(
-        "/*I18N*/", f"const I18N = {json.dumps(languages(), ensure_ascii=False)};", 1)
+        "/*I18N*/", f"const I18N = {json.dumps(languages(), ensure_ascii=False)};", 1).replace(
+        "/*LOGO*/", f"const SL_LOGO = {json.dumps(logo_mark())};", 1)
+
+
+def logo_mark() -> dict:
+    """The word mark (logo.py) for the bar at the top, as on the engineers' wall (wall_look.py, D252)."""
+    from app.logo import LOGO_CSS, logo_title
+    return {"html": logo_title(), "css": LOGO_CSS}
 
 
 I18N = HERE / "i18n.json"  # D232: the resident's page in five languages, English as the key
