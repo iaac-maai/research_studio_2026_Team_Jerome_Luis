@@ -88,7 +88,7 @@ def storeys(b: dict) -> tuple[int | None, str | None]:
     return None, None
 
 
-def reply(ask: dict, call=None, aerial=None, street=None) -> dict:
+def reply(ask: dict, call=None, aerial=None, street=None, land=None) -> dict:
     """The map's answer to one question of the drawing: {"kind": "near", lat, lon} or {"kind": "place", text}.
     Only numbers come back; a failing map is {"found": False, "reason": ...}. D172: with the outlines come the photo
     from above, the country's average household size and, for each outline, its floors from the map.
@@ -99,12 +99,15 @@ def reply(ask: dict, call=None, aerial=None, street=None) -> dict:
         if call is None:
             from mcp_osm.client import call
         from app import around
-        out = {"ticket": ask.get("ticket"), "kind": "street", "street": street(ask.get("lat"), ask.get("lon")), "map": None}
+        out = {"ticket": ask.get("ticket"), "kind": "street", "street": street(ask.get("lat"), ask.get("lon")), "map": None, "land": None}
         try:
             lat, lon = float(ask.get("lat")), float(ask.get("lon"))
         except (TypeError, ValueError):
             return out
         f = call("around_features", timeout=90, lat=lat, lon=lon)  # D181: the public map server can be slow
+        if land is None:
+            from mcp_osm.terrain import land
+        out["land"] = land(lat, lon, f.get("features") if f.get("found") else []) or None  # D240: question 2 pre-filled
         if f.get("found"):
             outline, others = ask.get("outline"), ask.get("around")
             m = around.read(outline if isinstance(outline, list) else None, others if isinstance(others, list) else [],

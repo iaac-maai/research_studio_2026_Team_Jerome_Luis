@@ -618,8 +618,12 @@ def build_page() -> None:
     box = st.session_state.setdefault("builder_reply", {})
     told_done = bool((st.session_state.get("cam") or {}).get("done"))  # the answer to the camera's photos is there
     out = _builder(tuple((builder.HERE / f).stat().st_mtime for f in (*builder.FILES, "i18n.json") if (builder.HERE / f).exists()))(
-        key="sl_builder", data={"reply": box.get("r"), "crack": box.get("crack"), "cam": {"done": told_done}},
-        on_ask_change=lambda: None, on_building_change=lambda: None, on_photo_change=lambda: None)
+        key="sl_builder", data={"reply": box.get("r"), "crack": box.get("crack"), "cam": {"done": told_done, "demo": demo_cam_ok()}},
+        on_ask_change=lambda: None, on_building_change=lambda: None, on_photo_change=lambda: None,
+        on_lang_change=lambda: None)
+    lang = getattr(out, "lang", None)  # D247: the drawing's language, for the questions after the photos
+    if isinstance(lang, str) and len(lang) == 2:
+        st.session_state["lang"] = lang
     camera_photo(getattr(out, "photo", None))  # builder_cam.js: each photo as soon as it is taken
     ask = getattr(out, "ask", None)
     if isinstance(ask, dict) and ask.get("ticket") != (box.get("r") or {}).get("ticket"):
@@ -651,10 +655,40 @@ class _Photo:
 CAM_MAX_BYTES = 15_000_000
 
 
+def demo_cam_ok() -> bool:
+    """D245: a link for the team's own trial (local only, data/ is never committed): with ?try=<the key in
+    data/demo_token.txt>, "Photograph the crack" sends two prepared photos instead of opening the camera: the synthetic
+    sample with a card (src/measure/sample_photo.py) and a concrete wall from Commons (photos/credits.json, frame). A
+    test of the page, not a case: the photos are no one's home."""
+    from pathlib import Path
+    f = Path(__file__).resolve().parents[2] / "data" / "demo_token.txt"
+    try:
+        key = f.read_text(encoding="utf-8").strip()
+    except OSError:
+        return False
+    import hmac
+    got = str(st.query_params.get("try") or "")
+    return len(key) >= 12 and hmac.compare_digest(got, key)
+
+
+def demo_photo(n: int) -> bytes | None:
+    from pathlib import Path
+    f = Path(__file__).resolve().parents[2] / "data" / "samples" / f"demo_p{n}.jpg"
+    try:
+        return f.read_bytes()
+    except OSError:
+        return None
+
+
 def camera_photo(photo) -> bool:
     """Keep one photo of the drawing's camera (builder_cam.js) in the session: {"n": 1 or 2, "data": a JPEG data URL,
     "id": the pair's id, "share", "where", "ticket"}. Photo 1 starts a new pair. Only a JPEG within the size limit is
     kept; nothing is written to disk (rule 9). Returns whether a photo was kept."""
+    if isinstance(photo, dict) and photo.get("demo") and photo.get("n") in (1, 2) and demo_cam_ok():  # D245: the team's trial
+        data = demo_photo(photo["n"])
+        if data:
+            import base64 as _b
+            photo = dict(photo, data="data:image/jpeg;base64," + _b.b64encode(data).decode(), test=True)
     if not isinstance(photo, dict) or photo.get("n") not in (1, 2) or not isinstance(photo.get("data"), str):
         return False
     cam = st.session_state.get("cam") or {}
@@ -813,8 +847,8 @@ def phone_page(header: bool = True) -> None:
         if not early and not verdict_waits(result):
             verdict_block(result)
         if not verdict_waits(result):
+            blocks.knock(result, upload.file_id, wall)  # D120; D246: the knock first, above the questions
             blocks.ask(result, upload.file_id, wall)  # D120
-            blocks.knock(result, upload.file_id, wall)  # D120
     if result.card is not None:
         measurement_block(result, upload.name)
     blocks.how_sure()  # D120

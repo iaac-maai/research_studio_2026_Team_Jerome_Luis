@@ -88,4 +88,4 @@ def test_the_pictures_and_the_question_are_in_the_drawing():
     shown = set(asked) | {k for a in asked for k in covers.get(a, ())} | in_states
     assert len(asked) <= 6 and shown == set(rf.FLAGS)  # every red flag asked, at most six pictures a question
     assert "const SHORTS = {" not in art and "  damaged: [" in art  # D219: the short-columns question is deleted
-    assert "['Building', [['alarm']" in flow and "['short'," not in flow and "alarm() {" in flow
+    assert "['Structure', [['frame'], ['alarm']]]" in flow and "['short'," not in flow and "alarm() {" in flow

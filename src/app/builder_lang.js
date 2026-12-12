@@ -1,4 +1,4 @@
-// D232: the resident's page in five languages. One table (src/app/i18n.json, joined in by builder.py), English as the
+// D232: the resident's page in five languages (six since D247: Arabic, read from the right). One table (src/app/i18n.json, joined in by builder.py), English as the
 // key. Every text on the page that is a key is shown in the chosen language, also what appears later (a watcher on the
 // page); texts made of parts (a number, a place) are put together from their translated parts (tr, trf). The phone's
 // language first, the choice kept on the phone. Machine translations: to be checked by a native speaker (assumption).
@@ -58,6 +58,7 @@ function setLang(code) {
   LANG_HOOKS.forEach((f) => f(code));
 }
 const LANG_CSS = `
+.bb.rtl .qs,.bb.rtl .gshead,.bb.rtl .gsact,.bb.rtl .gsmsg,.bb.rtl .gsalt{direction:rtl;text-align:right}
 .sllang{position:relative;pointer-events:auto;font:600 11px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.1em;text-transform:uppercase}
 .sllang > button{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 11px;border:1px solid rgba(255,255,255,.35);background:rgba(6,9,13,.72);color:#fff;font:inherit;letter-spacing:inherit;cursor:pointer;border-radius:999px}
 .sllang > button:hover,.sllang > button:focus-visible{border-color:#22d3ee;color:#22d3ee}

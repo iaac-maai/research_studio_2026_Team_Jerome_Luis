@@ -292,7 +292,7 @@ def test_the_cracks_place_feeds_the_written_rules():  # D189
 def test_d189_questions_deleted_and_more_cracks_first():
     js = builder.source()
     flow = js.split("const FLOW = [")[1].split("];")[0]
-    assert "[['where'], ['pick'], ['others']]" in flow
+    assert "[['where'], ['pick']]" in flow  # D239: 'others' moved to the crack's floor (outside to inside)
     for k in ("['near']", "['nearside'", "['stairsn']", "['part']", "['since']", "['posts'"):
         assert k not in flow, k
     for t in ("What is around the building? Tap all", "How many stairs does the building have?", "What is the crack on?",
@@ -418,9 +418,10 @@ def test_the_page_speaks_five_languages_from_one_table():
     """D232: a language button on the globe and in the scene; English is the key; every language has every key."""
     import json
     t = json.loads((builder.HERE / "i18n.json").read_text(encoding="utf-8"))
-    assert t["languages"] == {"en": "English", "es": "Español", "fr": "Français", "pt": "Português", "de": "Deutsch"}
+    assert t["languages"] == {"en": "English", "es": "Español", "fr": "Français", "pt": "Português", "de": "Deutsch",
+                              "ar": "العربية"}  # D247: Arabic, read from the right
     keys = set(t["es"])
-    for code in ("fr", "pt", "de"):
+    for code in ("fr", "pt", "de", "ar"):
         assert set(t[code]) == keys, code
         for k, v in t[code].items():  # the same {placeholders} in every translation
             assert sorted(__import__("re").findall(r"\{\w+\}", k)) == sorted(__import__("re").findall(r"\{\w+\}", v)), (code, k)
@@ -433,6 +434,9 @@ def test_the_page_speaks_five_languages_from_one_table():
     assert "langButton()" in js.split("function globeStart(")[1] and "langButton()" in js.split("function stage3d(")[1]
     assert "langWatch(el);" in js and "u.lang = LANG" in js
     assert "Machine translations" in t["note"]
+    assert "el.classList.toggle('rtl', LANG === 'ar')" in js and ".bb.rtl .qs" in js and "B.keep('lang'" in js
+    for code in ("es", "fr", "pt", "de"):  # the questions after the photos, in every language
+        assert set(t["after"][code]) == set(t["after"]["ar"]), code
 
 
 def test_one_scene_from_the_globe_to_the_photo():
@@ -607,3 +611,27 @@ def test_the_location_flight_always_lands():
     js = builder.source()
     assert "if (!dur) map.once('moveend', end);" in js and "t = setTimeout(end, dur + 2500);" in js and "if (map.getZoom() < 16) map.jumpTo(at);" in js
     assert "locate(false)" in js and "enableHighAccuracy: false" in js
+
+
+def test_questions_go_from_outside_to_inside_and_the_camera_follows():  # D239
+    js = builder.source()
+    flow = js.split("const FLOW = [")[1].split("];")[0]
+    order = [k for k in re.findall(r"\['(\w+)'", flow) if k[0].islower()]
+    assert order == ["where", "pick", "age", "built", "floors", "upper", "flats", "past", "frame", "alarm",
+                     "others", "level", "side", "spot", "end"], order
+    stage = (builder.HERE / "builder_stage.js").read_text(encoding="utf-8")
+    shots = stage.split("const SHOTS = {")[1].split("};")[0]
+    for k in order[2:]:
+        assert f"{k}: [" in shots, k  # every question after the choice has its own view
+    assert "frame: [26, 60, 'whole', 'xray']" in shots
+    assert "function cutTo(c, jump)" in stage and "function stRoom(T, S, bld, k)" in stage  # the floors above lift off, the room shows
+    assert "STAGE.focus(S.step === 'where' ? 'pick' : S.step)" in js
+    assert "@keyframes qcup" in js  # the phone: the next question rises like a scroll
+
+
+def test_the_camera_takes_photos_from_the_gallery_and_checks_the_card():  # D243
+    cam = (builder.HERE / "builder_cam.js").read_text(encoding="utf-8")
+    assert 'class="galin" accept="image/*" multiple' in cam and 'class="gal"' in cam  # the gallery, right of the shutter
+    assert "function cardIn(img, metres, cv)" in cam and "r >= .72 && r <= 1.4" in cam
+    assert "if (!checks[i].ok) { why(" in cam  # not sent: a reason and a retake
+    assert "Retake with the camera" in cam and "The card is too small in this photo" in cam and "No bank card found" in cam

@@ -87,6 +87,7 @@ function stTileBuildings(map, lat, lon) {
 // the building is chosen, from the place given). Returns the group, the anchors of the labels and what can be tapped.
 function stModel(T, S, ctx) {
   const g = new T.Group(), A = {}, pick = [], floors = [], pulse = [];
+  let inner = null, spotN = null;
   const V = (x, y, z) => new T.Vector3(x, y, z);
   const std = (c, o = 1, x = {}) => new T.MeshStandardMaterial(Object.assign({color: c, roughness: .82, metalness: 0, transparent: o < 1, opacity: o, depthWrite: o >= .7, side: T.DoubleSide}, x));
   const flat = (c, o = 1) => new T.MeshBasicMaterial({color: c, transparent: o < 1, opacity: o, depthWrite: o >= .7, side: T.DoubleSide});
@@ -129,12 +130,19 @@ function stModel(T, S, ctx) {
     const nn = [-t[1], t[0]], pts = [0, 1, 2, 3, 4, 5].map((k) => [b[0] + t[0] * len * k / 5 + nn[0] * (k % 2 ? .35 : -.35), b[1] + t[1] * len * k / 5 + nn[1] * (k % 2 ? .35 : -.35), z]);
     for (let k = 1; k < pts.length; k++) parent.add(bar(pts[k - 1], pts[k], .16, m));
   };
+  // D239: walls as plaster (a fine grain, not a measure), so the building reads as built; each floor its own group, so
+  // the camera can lift the floors above off and look into the room (stage3d cutTo)
+  const grain = stGrain(T), plaster = (c, o = .97, x = {}) => std(c, o, Object.assign({map: grain, roughness: .93}, x));
+  const FL = {}, flG = (i) => { if (!FL[i]) { FL[i] = new T.Group(); FL[i].userData.fl = i; bld.add(FL[i]); } return FL[i]; };
+  let bld = null;
   const hullOf = (poly, z0, h) => poly.flatMap((p) => [V(p[0], p[1], z0), V(p[0], p[1], z0 + h)]);  // the corners, for a tap
   const mark = (parent, k, x, y, z, keep) => { if (keep && A[k]) return; const o = new T.Object3D(); o.position.set(x, y, z); parent.add(o); A[k] = o; };
   const done = () => {
     g.updateMatrixWorld(true);
     Object.keys(A).forEach((k) => { A[k] = A[k].getWorldPosition(new T.Vector3()); });
-    return {g, A, pick, floors, pulse};
+    // each part of a floor its own material, so a floor can fade alone
+    Object.values(FL).forEach((G) => G.traverse((o) => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.userData.o = o.material.opacity; } }));
+    return {g, A, pick, floors, pulse, FL, inner, spotN, cutL: typeof S.level === 'number' ? S.level : null};
   };
 
   if (ctx.mode === 'pick') {  // the buildings around the place given; the one chosen in cyan
@@ -214,7 +222,9 @@ function stModel(T, S, ctx) {
 
   // the building; it leans when the resident said so (drawn larger than it is: a sign, not a measure)
   const lean = said('alarm', 'lean') || said('alarm', 'sinks') || said('state', 'leans') || said('state', 'half');  // 'sinks': D1 or D6 (red_flags.py)
-  const piv = new T.Group(), bld = new T.Group(); g.add(piv); piv.add(bld);
+  const piv = new T.Group(); bld = new T.Group(); g.add(piv); piv.add(bld);
+  const old = S.age === 'old', self = S.built === 'family' || S.built === 'mason';  // D239: what was said about who and when, drawn
+  const face = old ? '#bdb5a8' : S.age === 'fresh' ? '#eef0ee' : '#dcdedb';
   if (lean) {
     piv.position.set(d[0] * R, d[1] * R, 0); bld.position.set(-d[0] * R, -d[1] * R, 0);
     piv.quaternion.setFromAxisAngle(V(-d[1], d[0], 0).normalize(), .06);
@@ -222,14 +232,15 @@ function stModel(T, S, ctx) {
   for (let i = -u; i < n; i++) {
     const poly = floorPoly(S, i, out), hole = S.hole ? floorPoly(S, i, S.hole) : null, z0 = zOf(S, i), h = zOf(S, i + 1) - z0;
     const crack = level === i, later = added.includes(i), under = i < 0, col = crack ? ST.red : later ? ST.amb : under ? '#8fa0ad' : ST.con;
-    const glow = crack ? {emissive: ST.red, emissiveIntensity: .45} : later ? {emissive: ST.amb, emissiveIntensity: .25} : {};
-    const slab = prism(poly, z0, .3, std(col, under ? .4 : .96, glow), hole); bld.add(slab);
+    const glow = crack ? {emissive: ST.red, emissiveIntensity: .22} : later ? {emissive: ST.amb, emissiveIntensity: .18} : {};
+    const slab = prism(poly, z0, .3, std(under ? col : '#c9ccc9', under ? .4 : .98, under ? glow : {}), hole); bld.add(slab);
     let hit = slab;
     if (!(open && i === 0)) {
-      const o = crack ? .55 : under ? .16 : wallC ? .8 : S.frame === 'infill' ? .55 : later ? .5 : .3;
-      const vol = prism(poly, z0 + .3, h - .3, std(wallC && !crack && !later ? wallC : col, o, glow), hole);
-      vol.renderOrder = 2; bld.add(vol); hit = vol;
-      bld.add(edges(vol, crack ? '#ff9aac' : later ? '#ffd79a' : under ? '#a9bccb' : ST.cy, crack || later ? 1 : under ? .75 : .8, under));
+      // the wall: plaster in the age's tone, or brick, stone, mud as said; the crack's floor and a floor added later tinted
+      const bare = self && i === n - 1 && !wallC && S.frame !== 'shear', tone = wallC || (bare ? '#b9785a' : face);
+      const vol = prism(poly, z0 + .3, h - .3, under ? std(col, .16) : plaster(crack ? '#f1c9cd' : later ? '#f3dcb5' : tone, .97, glow), hole);
+      vol.renderOrder = 2; flG(i).add(vol); hit = vol;
+      flG(i).add(edges(vol, crack ? '#ff6b80' : later ? '#ffc66b' : under ? '#a9bccb' : ST.cy, crack || later ? 1 : under ? .75 : .32, under));
     } else bld.add(edges(slab, ST.amb, 1));
     hit.userData.floor = i; hit.userData.hull = hullOf(poly, z0, h); floors.push(hit);
     const f = front(poly);
@@ -237,8 +248,15 @@ function stModel(T, S, ctx) {
     if (later) mark(bld, 'past', f[0], f[1], z0 + h / 2, true);
     if (open && i === 0) mark(bld, 'past', f[0], f[1], z0 + h / 2, true);
   }
-  const top = floorPoly(S, n - 1, out), roof = prism(top, zTop, .3, std(ST.con, .96), S.hole ? floorPoly(S, n - 1, S.hole) : null);
-  bld.add(roof); bld.add(edges(roof, ST.cy, .9));
+  const top = floorPoly(S, n - 1, out), roof = prism(top, zTop, .3, std('#c9ccc9', .98), S.hole ? floorPoly(S, n - 1, S.hole) : null);
+  flG(n).add(roof); flG(n).add(edges(roof, ST.cy, .5));
+  if (S.built === 'firm') top.forEach((p, j) => { const q = top[(j + 1) % top.length]; flG(n).add(bar([p[0], p[1], zTop + .55], [q[0], q[1], zTop + .55], .22, std('#e8eae8'))); });  // a parapet, finished
+  if (old) out.forEach((p, j) => {  // old: dark streaks where rain runs down from the roof
+    if ((S.touch || []).includes(j)) return;
+    const q = out[(j + 1) % N], o = outOf(out, j), L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    for (let s = 1.1; s < L - .6; s += 2.3) { const f = s / L, x = p[0] + (q[0] - p[0]) * f + o.n[0] * .03, y = p[1] + (q[1] - p[1]) * f + o.n[1] * .03, len = 1.2 + 1.6 * ((s * 7.3) % 1);
+      const st = new T.Mesh(new T.PlaneGeometry(.35, len), std('#4a4740', .32)); st.position.set(x, y, zTop - len / 2); st.up.set(0, 0, 1); st.lookAt(x + o.n[0], y + o.n[1], zTop - len / 2); flG(n - 1).add(st); }
+  });
   const ft = front(top), c0 = centre(top), fb = front(out);
   mark(bld, 'pick', c0[0], c0[1], zTop + .3); mark(bld, 'upper', c0[0], c0[1], zTop + .3); mark(bld, 'floors', ft[0], ft[1], zTop);
   mark(bld, 'built', top[0][0], top[0][1], zTop); mark(bld, 'age', fb[0], fb[1], 1);
@@ -251,8 +269,8 @@ function stModel(T, S, ctx) {
       const poly = floorPoly(S, i, out), z0 = zOf(S, i) + .3, z1 = zOf(S, i + 1), pts = [];
       poly.forEach((p, j) => { const q = poly[(j + 1) % poly.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.max(1, Math.round(L / 5));
         for (let s = 0; s < k; s++) pts.push([p[0] + (q[0] - p[0]) * s / k, p[1] + (q[1] - p[1]) * s / k]);
-        bld.add(bar([p[0], p[1], z1 - .2], [q[0], q[1], z1 - .2], .3, pm)); });
-      pts.slice(0, 48).forEach((p) => bld.add(bar([p[0], p[1], z0], [p[0], p[1], z1], .4, pm)));
+        const bm = bar([p[0], p[1], z1 - .2], [q[0], q[1], z1 - .2], .3, pm); bm.userData.post = true; flG(i).add(bm); });
+      pts.slice(0, 48).forEach((p) => { const c = bar([p[0], p[1], z0], [p[0], p[1], z1], .4, pm); c.userData.post = true; flG(i).add(c); });
       if (i === 0) mark(bld, 'frame', pts[0][0], pts[0][1], z0 + (z1 - z0) / 2);
     }
   } else mark(bld, 'frame', fb[0], fb[1], ST_FLOOR_M / 2);
@@ -265,13 +283,16 @@ function stModel(T, S, ctx) {
       poly.forEach((p, j) => {
         if ((S.touch || []).includes(j)) return;
         const q = poly[(j + 1) % poly.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), o = outOf(poly, j);
-        for (let s = 1.7; s < L - 1.2; s += 2.9) slots.push([p[0] + (q[0] - p[0]) * s / L + o.n[0] * .12, p[1] + (q[1] - p[1]) * s / L + o.n[1] * .12, z, Math.atan2(q[1] - p[1], q[0] - p[0])]);
+        for (let s = 1.7; s < L - 1.2; s += 2.9) slots.push([p[0] + (q[0] - p[0]) * s / L + o.n[0] * .12, p[1] + (q[1] - p[1]) * s / L + o.n[1] * .12, z, Math.atan2(q[1] - p[1], q[0] - p[0]), i]);
       });
     }
-    const k = Math.min(S.flats, slots.length, 160), wm = flat(ST.win, .95);
+    // D239: a window for each home: a frame, a sill, the glass lit warm from inside (one lit window, one home)
+    const k = Math.min(S.flats, slots.length, 160), fm = std('#f4f4f2', 1, {roughness: .5}), gm = std('#ffcf7a', 1, {emissive: '#ffb347', emissiveIntensity: .7, roughness: .3}), sm = std('#9d9a94');
     for (let a = 0; a < k; a++) {
-      const s = slots[Math.floor(a * slots.length / k)], w = new T.Mesh(new T.BoxGeometry(1.1, .1, 1.25), wm);
-      w.position.set(s[0], s[1], s[2]); w.rotation.z = s[3]; bld.add(w); if (!a) mark(bld, 'flats', s[0], s[1], s[2]);
+      const s = slots[Math.floor(a * slots.length / k)], w = new T.Group();
+      const fr = new T.Mesh(new T.BoxGeometry(1.25, .08, 1.4), fm), gl = new T.Mesh(new T.BoxGeometry(1.05, .1, 1.2), gm), mul = new T.Mesh(new T.BoxGeometry(.05, .12, 1.2), fm), sill = new T.Mesh(new T.BoxGeometry(1.45, .22, .08), sm);
+      sill.position.set(0, .08, -.74); w.add(fr, gl, mul, sill);
+      w.position.set(s[0], s[1], s[2]); w.rotation.z = s[3]; flG(s[4]).add(w); if (!a) mark(bld, 'flats', s[0], s[1], s[2]);
     }
   }
 
@@ -282,7 +303,7 @@ function stModel(T, S, ctx) {
     if (S.spot.kind !== 'inside') {
       const e = nearEdge(S.spot.x, S.spot.y, poly), p = poly[e.i], q = poly[(e.i + 1) % poly.length], o = outOf(poly, e.i);
       const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, t = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], b = [e.x + o.n[0] * .25, e.y + o.n[1] * .25];
-      zig(bld, b, t, o.n, zc, h * .72, rm, .18);
+      zig(bld, b, t, o.n, zc, h * .72, rm, .18); spotN = o.n;
       const ring = new T.Mesh(new T.RingGeometry(1.05, 1.3, 48), flat(ST.red, .9)); ring.position.set(b[0] + o.n[0] * .1, b[1] + o.n[1] * .1, zc);
       ring.lookAt(b[0] + o.n[0] * 5, b[1] + o.n[1] * 5, zc); bld.add(ring); pulse.push(ring);
       mark(bld, 'spot', b[0] + o.n[0] * .5, b[1] + o.n[1] * .5, zc);
@@ -298,7 +319,7 @@ function stModel(T, S, ctx) {
   const om = flat(ST.red, .8), wallAt = (i, j, f) => {
     const poly = floorPoly(S, i, out), p = poly[j % poly.length], q = poly[(j + 1) % poly.length], o = outOf(poly, j % poly.length), L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
     const b = [p[0] + (q[0] - p[0]) * f + o.n[0] * .2, p[1] + (q[1] - p[1]) * f + o.n[1] * .2], z = zOf(S, i) + (zOf(S, i + 1) - zOf(S, i)) * .5;
-    zig(bld, b, [(q[0] - p[0]) / L, (q[1] - p[1]) / L], o.n, z, 1.5, om, .12); mark(bld, 'others', b[0], b[1], z, true);
+    zig(flG(i), b, [(q[0] - p[0]) / L, (q[1] - p[1]) / L], o.n, z, 1.5, om, .12); mark(bld, 'others', b[0], b[1], z, true);
   };
   const others = Array.isArray(S.others) ? S.others : [], lv = level === null ? 0 : level;
   if (others.includes('floor')) [0, 1, 2].forEach((k) => wallAt(lv, k, .3 + .2 * k));
@@ -319,9 +340,18 @@ function stModel(T, S, ctx) {
     bld.add(bar([a[0], a[1], z], [c[0], c[1], z - 1.1], .22, rm)); bld.add(bar([c[0], c[1], z - 1.1], [b[0], b[1], z], .22, rm)); mark(bld, 'alarm', c[0], c[1], z, true);
   }
   if (flags.includes('bars') || flags.includes('xcol')) {
-    const o = outOf(out, 0), q = [p0[0] + o.n[0] * .3, p0[1] + o.n[1] * .3], t = [(p1[0] - p0[0]) / (Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1), (p1[1] - p0[1]) / (Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1)];
-    bld.add(bar([q[0] - t[0] * .7, q[1] - t[1] * .7, .5], [q[0] + t[0] * .7, q[1] + t[1] * .7, 2.6], .18, rm));
-    bld.add(bar([q[0] + t[0] * .7, q[1] + t[1] * .7, .5], [q[0] - t[0] * .7, q[1] - t[1] * .7, 2.6], .18, rm)); mark(bld, 'alarm', q[0], q[1], 1.5, true);
+    // D239: a crushed post on the crack's floor (or the ground floor): the concrete broken out at mid-height and the
+    // steel bars bent outwards, where it happened, not a sign beside the building
+    const i = level !== null ? level : 0, poly = floorPoly(S, i, out), z0 = zOf(S, i) + .3, z1 = zOf(S, i + 1), zm = (z0 + z1) / 2, c = front(poly);
+    const G = flG(i), sm = std('#5b3b2a', 1, {metalness: .35, roughness: .6}), cm = std('#cfd5da'), dark = std('#3a3532');
+    G.add(bar([c[0], c[1], z0], [c[0], c[1], zm - .55], .42, cm)); G.add(bar([c[0], c[1], zm + .55], [c[0], c[1], z1], .42, cm));  // the post above and below the break
+    G.add(bar([c[0], c[1], zm - .55], [c[0], c[1], zm + .55], .2, dark));  // what is left of its core
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => {  // four corner bars, bowed out
+      const p = [c[0] + a * .14, c[1] + b * .14], q = [c[0] + a * .34, c[1] + b * .34];
+      G.add(bar([p[0], p[1], zm - .6], [q[0], q[1], zm], .035, sm)); G.add(bar([q[0], q[1], zm], [p[0], p[1], zm + .6], .035, sm));
+    });
+    [zm - .7, zm - .5].forEach((z, k) => { const ch = new T.Mesh(new T.BoxGeometry(.2, .16, .12), cm); ch.position.set(c[0] + .5 - k * .9, c[1] + .4, zOf(S, i) + .4); ch.rotation.set(k, .6, k * .8); G.add(ch); });  // pieces on the floor
+    mark(bld, 'alarm', c[0], c[1], zm, true);
   }
   if (flags.includes('stairs') || flags.includes('falls')) {
     const c = centre(out), box = new T.Mesh(new T.BoxGeometry(2.4, 3.6, zTop - zOf(S, -u)), rm); box.position.set(c[0] + R * .25, c[1] + R * .2, (zTop + zOf(S, -u)) / 2);
@@ -354,10 +384,66 @@ function stModel(T, S, ctx) {
   if (past.includes('quake')) { const o = outOf(out, 1 % N); flatZig(g, [o.m[0] + o.n[0] * 2.5, o.m[1] + o.n[1] * 2.5], [-o.n[1], o.n[0]], 5, .13, am); mark(g, 'past', o.m[0] + o.n[0] * 2.5, o.m[1] + o.n[1] * 2.5, .2, true); }
   if (past.includes('fire')) { const i = Math.min(1, n - 1), poly = floorPoly(S, i, out), z = zOf(S, i) + .3, me = prism(poly, z, zOf(S, i + 1) - z, std('#1d1b1a', .55)); bld.add(me); mark(bld, 'past', front(poly)[0], front(poly)[1], z + 1.2, true); }
   if (past.includes('heavier')) { const c = centre(top); [-1, 0, 1].forEach((k) => { const p = [c[0] + k * R * .35, c[1]]; bld.add(bar([p[0], p[1], zTop + 3.4], [p[0], p[1], zTop + 1.4], .2, am)); const cone = new T.Mesh(new T.ConeGeometry(.5, 1, 12), am); cone.position.set(p[0], p[1], zTop + 1); cone.rotation.x = -Math.PI / 2; bld.add(cone); }); mark(bld, 'past', c[0], c[1], zTop + 3.4, true); }
+  if (level !== null) inner = stRoom(T, S, bld, {std, bar, zig, flat, prism, d, postC, spot: S.spot, i: level, z0: zOf(S, level), h: zOf(S, level + 1) - zOf(S, level), poly: floorPoly(S, level, out)});
   if (past.length) mark(bld, 'past', fb[0], fb[1], 1.5, true);
   if (flags.length) mark(bld, 'alarm', ft[0], ft[1], zTop, true);
   if (states.length) mark(bld, 'state', fb[0], fb[1], 2, true);
   return done();
+}
+
+// D239: a fine plaster grain for the walls (a drawing's texture, nothing read from it); made once
+let ST_GRAIN = null;
+function stGrain(T) {
+  if (ST_GRAIN) return ST_GRAIN;
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), im = x.createImageData(256, 256);
+  let r = 7; const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 256 * 256; i++) { const v = 226 + rnd() * 26 - (rnd() < .012 ? 40 : 0); im.data.set([v, v, v - 2, 255], i * 4); }
+  x.putImageData(im, 0, 0);
+  ST_GRAIN = new T.CanvasTexture(c); ST_GRAIN.wrapS = ST_GRAIN.wrapT = T.RepeatWrapping; ST_GRAIN.repeat.set(.35, .35); ST_GRAIN.colorSpace = T.SRGBColorSpace;
+  return ST_GRAIN;
+}
+
+// D239: the room of the crack's floor, seen when the camera goes in (the floors above lifted off): the far walls in
+// plaster with a window and a door, a tiled floor, and the crack where the resident said, on the wall facing the
+// camera. No furniture: nothing is known about this home.
+function stRoom(T, S, bld, k) {
+  const G = new T.Group(); G.visible = false; G.userData.inner = true; bld.add(G);
+  const {std, bar, d, poly, z0, h} = k, zf = z0 + .31, c = centre(poly), r = [-d[1], d[0]];
+  const at = (u, v, z) => [c[0] + d[0] * u + r[0] * v, c[1] + d[1] * u + r[1] * v, z];  // u: towards the street, v: across
+  const box = (sx, sy, sz, u, v, z, m, rot = 0) => { const me = new T.Mesh(new T.BoxGeometry(sx, sy, sz), m); const p = at(u, v, z); me.position.set(p[0], p[1], p[2]); me.rotation.z = Math.atan2(r[1], r[0]) + rot; G.add(me); return me; };
+  const reach = (dir) => Math.max(1.5, ...poly.map((p) => (p[0] - c[0]) * dir[0] + (p[1] - c[1]) * dir[1]));
+  const back = Math.min(reach([-d[0], -d[1]]) - .45, 7), side = Math.min(reach(r) - .45, 6), front = Math.min(reach(d) - .6, 5);
+  // the floor: tiles
+  const tc = document.createElement('canvas'); tc.width = tc.height = 128; const tx = tc.getContext('2d');
+  tx.fillStyle = '#d9cfc0'; tx.fillRect(0, 0, 128, 128); tx.strokeStyle = '#b6ab9b'; tx.lineWidth = 2; tx.strokeRect(1, 1, 126, 126);
+  const tt = new T.CanvasTexture(tc); tt.wrapS = tt.wrapT = T.RepeatWrapping; tt.repeat.set(1.6, 1.6); tt.colorSpace = T.SRGBColorSpace;
+  const fl = new T.Mesh(new T.ShapeGeometry(new T.Shape(poly.map((p) => new T.Vector2(p[0], p[1])))), new T.MeshStandardMaterial({map: tt, roughness: .7}));
+  fl.position.z = zf + .005; G.add(fl);
+  // the inner faces of the walls away from the street (the near one stays open, for the camera)
+  const wallM = std('#efeae1', 1, {roughness: .95}), wallH = h - .35;
+  poly.forEach((p, j) => {
+    const q = poly[(j + 1) % poly.length], o = outOf(poly, j), dot = o.n[0] * d[0] + o.n[1] * d[1]; if (dot > .3) return;
+    const L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < .8) return;
+    const me = new T.Mesh(new T.BoxGeometry(L, .12, wallH), wallM);
+    me.position.set((p[0] + q[0]) / 2 - o.n[0] * .3, (p[1] + q[1]) / 2 - o.n[1] * .3, zf + wallH / 2); me.rotation.z = Math.atan2(q[1] - p[1], q[0] - p[0]); G.add(me);
+    if (dot < -.5 && L > 3) {  // a window in the far wall, daylight in it
+      const w = new T.Mesh(new T.BoxGeometry(1.3, .16, 1.2), std('#cfe6f5', 1, {emissive: '#9fd0f0', emissiveIntensity: .55}));
+      w.position.set(me.position.x + (q[0] - p[0]) / L * Math.min(2.2, L / 4), me.position.y + (q[1] - p[1]) / L * Math.min(2.2, L / 4), zf + 1.55); w.rotation.z = me.rotation.z; G.add(w);
+    } else if (Math.abs(dot) <= .5 && L > 2.5) {  // a door in a side wall
+      const dr = new T.Mesh(new T.BoxGeometry(.9, .16, 2.05), std('#7a5236', 1, {roughness: .6}));
+      dr.position.set(me.position.x, me.position.y, zf + 1.03); dr.rotation.z = me.rotation.z; G.add(dr);
+    }
+  });
+  // D239: no furniture (nothing is known about the home): the room's walls, floor and, where the building has them, a post;
+  // a soft light inside so the room reads
+  if (k.postC && back + front > 7) box(.35, .35, wallH, 0, -side * .55, zf + wallH / 2, std(k.postC));
+  const light = new T.PointLight(0xfff0dc, 14, Math.max(10, back * 3), 1.6), lp = at(0, 0, zf + wallH - .4); light.position.set(lp[0], lp[1], lp[2]); G.add(light);
+  // the crack: on the far wall, where the resident said it is inside (a drawing of where, not of the crack itself)
+  if ((S.spot && S.spot.kind === 'inside') || S.side === 'inside' || S.side === 'both') {
+    const p = at(-back - .2, S.spot && S.spot.kind === 'inside' ? Math.max(-side + .6, Math.min(side - .6, (S.spot.x - c[0]) * r[0] + (S.spot.y - c[1]) * r[1])) : -.9, 0);
+    k.zig(G, [p[0], p[1]], r, d, zf + wallH * .55, wallH * .62, k.flat(ST.red), .06);
+  }
+  return G;
 }
 
 function hull2(pts) {  // the convex outline of points on the screen
@@ -387,6 +473,12 @@ function stLayout(tags, W, H, few) {
   });
   return few;
 }
+
+// D239: each question its own view, flown to smoothly as the questions scroll: [turn from the street front (degrees),
+// pitch from straight down (degrees), what is framed, 'xray' or 'in' (the room)]. From the large picture to the small one.
+const SHOTS = {ground: [38, 46, 'site'], age: [-30, 72, 'whole'], built: [44, 64, 'whole'], floors: [-6, 75, 'whole'], upper: [84, 66, 'whole'],
+  flats: [-18, 71, 'face'], past: [150, 54, 'site'], frame: [26, 60, 'whole', 'xray'], alarm: [205, 60, 'whole'], others: [272, 64, 'whole'],
+  level: [-14, 71, 'level'], side: [6, 64, 'level'], spot: [0, 66, 'spot'], end: [30, 56, 'whole']};
 
 // el: the builder's card. The stage is the globe's box once it lands (adopt), else a box of its own; it shows the
 // building from S and ctx = {mode, list, chosen, origin [lon, lat], place [x, y], aerial}
@@ -453,7 +545,7 @@ function stage3d(el) {
     }
     if (m.getLayer('gs-bld')) m.setPaintProperty('gs-bld', 'fill-extrusion-opacity', ['interpolate', ['linear'], ['zoom'], 15, .92, 16.6, 0]);
     if (!m.getLayer('sl-3d')) m.addLayer(mapLayer());
-    m.setMaxZoom(21); m.dragPan.disable(); m.scrollZoom.disable(); m.doubleClickZoom.disable(); m.keyboard.disable(); m.touchPitch.disable(); m.dragRotate.disable();
+    m.setMaxZoom(23); m.setMaxPitch(80);  // D239: close enough to look into one room m.dragPan.disable(); m.scrollZoom.disable(); m.doubleClickZoom.disable(); m.keyboard.disable(); m.touchPitch.disable(); m.dragRotate.disable();
     m.on('movestart', (e) => { if (e.originalEvent) still = performance.now(); });
     spin();
   }
@@ -496,7 +588,7 @@ function stage3d(el) {
       if (dead) return; requestAnimationFrame(loop);
       if (!el.isConnected || document.hidden) return;
       const k = calm ? 1 : .08; ['yaw', 'pitch', 'dist'].forEach((x) => { o[x] += (to[x] - o[x]) * k; }); o.t.lerp(to.t, k);
-      if (!calm && performance.now() - still > 5000) to.yaw += focusK === 'end' ? .0024 : .0011;
+      if (!calm && !inside && performance.now() - still > 5000) to.yaw += focusK === 'end' ? .0024 : .0011;
       cam.position.set(o.t.x + o.dist * Math.cos(o.pitch) * Math.sin(o.yaw), o.t.y - o.dist * Math.cos(o.pitch) * Math.cos(o.yaw), o.t.z + o.dist * Math.sin(o.pitch));
       cam.lookAt(o.t); cam.updateMatrixWorld();
       const cv = cover(), w = box.clientWidth, h = Math.max(1, box.clientHeight);
@@ -506,7 +598,7 @@ function stage3d(el) {
       r.render(scene, cam); frame();
     };
     size(); requestAnimationFrame(loop);
-    return {size, floor, to, stop() { dead = true; r.dispose(); cv.remove(); if (ground) scene.remove(ground); },
+    return {size, floor, to, o, stop() { dead = true; r.dispose(); cv.remove(); if (ground) scene.remove(ground); },
       turn(dx, dy) { to.yaw -= dx * .008; to.pitch = Math.max(.12, Math.min(1.45, to.pitch + dy * .006)); },
       zoom(k) { to.dist = Math.max(8, Math.min(900, to.dist * (k > 0 ? .78 : 1.28))); }};
   }
@@ -577,7 +669,7 @@ function stage3d(el) {
   }
   function spin() {  // it turns slowly by itself until touched, faster at the end, never with "reduce motion"
     if (!map || calm) return;
-    const step = () => { if (!map) return; if (!map.isMoving() && performance.now() - still > 5000 && !document.hidden && el.isConnected) map.setBearing(map.getBearing() + (focusK === 'end' ? .09 : .04)); requestAnimationFrame(step); };
+    const step = () => { if (!map) return; if (!map.isMoving() && !inside && performance.now() - still > 5000 && !document.hidden && el.isConnected) map.setBearing(map.getBearing() + (focusK === 'end' ? .09 : .04)); requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
   // where the camera goes for each question: the whole building, the ground around, the crack's floor, the choice
@@ -591,24 +683,59 @@ function stage3d(el) {
     }
     if (!S || !S.outline) return {c: [0, 0, 0], span: 60, pitch: 55};
     const R = radius(S.outline), n = Math.max(1, S.floors || 1), zT = zOf(S, n), zB = zOf(S, -(S.under || 0));
-    const lv = typeof S.level === 'number' ? S.level : null;
-    if ((k === 'spot' || k === 'side') && lv !== null) return {c: [0, 0, zOf(S, lv) + 1.5], span: Math.max(2.2 * R, 16), pitch: 60};
-    if (k === 'ground') return {c: [0, 0, zT / 3], span: Math.max(R * 4.2, zT * 1.4, 40), pitch: 50};
-    return {c: [0, 0, (zT + Math.min(0, zB)) / 2], span: Math.max(2.5 * R, (zT - Math.min(0, zB)) * 1.35, 22), pitch: k === 'end' ? 52 : 58};
+    const lv = typeof S.level === 'number' ? S.level : null, d = streetDir(S), deg = 180 / Math.PI;
+    let [yaw, pitch, what, cut] = SHOTS[k] || [0, 58, 'whole'];
+    // D239: from the crack's floor on, the camera stays close to that floor; it goes into the room only when the crack
+    // is inside (on both sides of the wall, or outside, it stays outside, near the floor, so the tapped spot shows)
+    if ((k === 'side' || k === 'spot') && (S.side === 'inside' || (S.spot && S.spot.kind === 'inside'))) cut = 'in';
+    if (k === 'spot' && !(S.spot && model.A.spot)) what = 'level';
+    if (lv === null && (cut === 'in' || what === 'level' || what === 'spot')) { cut = null; what = 'whole'; }
+    let bear = Math.atan2(-d[0], -d[1]) * deg + yaw, c, span;  // seen from the street, turned by the shot's yaw
+    if (cut === 'in') { const r0 = centre(floorPoly(S, lv, S.outline)); const bk = Math.min(R * .3, 3); c = [r0[0] - d[0] * bk, r0[1] - d[1] * bk, zOf(S, lv) + 1.3]; span = Math.max(4.5, Math.min(R * .6, 7)); pitch = 62; }  // in the room, facing the far wall
+    else if (what === 'site') { c = [0, 0, zT / 3]; span = Math.max(R * 4.2, zT * 1.4, 40); }
+    else if (what === 'level') { c = [0, 0, (zOf(S, lv) + zOf(S, lv + 1)) / 2]; span = Math.max(1.45 * R, 12); }
+    else if (what === 'spot') { const a = model.A.spot; c = [a.x, a.y, a.z]; span = Math.max(R * 1.1, 11); if (model.spotN) bear = Math.atan2(-model.spotN[0], -model.spotN[1]) * deg + yaw; }
+    else if (what === 'face') { c = [0, 0, zT / 2]; span = Math.max(2 * R, zT * 1.15, 18); }
+    else c = [0, 0, (zT + Math.min(0, zB)) / 2], span = Math.max(2.5 * R, (zT - Math.min(0, zB)) * 1.35, 22);
+    return {c, span, pitch, bear, cut: cut ? {mode: cut, L: lv} : null};
+  }
+  // D239: the floors above the room lifted off ('in'), or the walls made glass so what carries it shows ('xray'); faded
+  let cutId = 0, cutKey = '', cutModel = null, inside = false;
+  function cutTo(c, jump) {
+    if (!model || !model.FL) return;
+    const key = c ? c.mode + ':' + c.L : '', same = key === cutKey && model !== cutModel; cutKey = key; cutModel = model; inside = !!(c && c.mode === 'in');
+    const tgt = [];
+    Object.keys(model.FL).forEach((j_) => { const j = +j_; model.FL[j_].traverse((o) => {
+      if (!o.material || !o.material.userData) return; const b = o.material.userData.o ?? 1;
+      const f = !c ? 1 : c.mode === 'in' ? (j > c.L ? 0 : j === c.L && !o.userData.post ? .06 : 1) : o.userData.post ? 1 : .16;
+      tgt.push([o, o.material.opacity, b * f]);
+    }); });
+    const G = model.inner, D = jump || same || calm ? 0 : 950, t0 = performance.now(), id = ++cutId;
+    const step = () => {
+      if (id !== cutId) return;
+      const t = D ? Math.min(1, (performance.now() - t0) / D) : 1, e = t * t * (3 - 2 * t);
+      tgt.forEach(([o, a, b]) => { const v = a + (b - a) * e; o.material.opacity = v; o.material.depthWrite = v >= .7; o.visible = v > .01; });
+      if (G) G.visible = inside ? t > .4 : G.visible && t < .5;
+      if (map) map.triggerRepaint(); if (t < 1) requestAnimationFrame(step);
+    };
+    step();
   }
   function focus(k, now) {
     focusK = k; const f = frameOf(k); if (!f) return;
-    const dur = calm || now === 'jump' ? 0 : 1700;
+    const dur = calm || now === 'jump' ? 0 : 2100;
+    cutTo(f.cut, dur === 0);
     if (map && ctx0.origin) {
-      const cv = cover(), lat = ctx0.origin[1], px = Math.min(W(), H() - cv), z = Math.max(14, Math.min(20.6, Math.log2(78271.5 * Math.cos(lat * Math.PI / 180) * px / f.span)));
+      const cv = cover(), lat = ctx0.origin[1], px = Math.min(W(), H() - cv), z = Math.max(14, Math.min(22.8, Math.log2(78271.5 * Math.cos(lat * Math.PI / 180) * px / f.span)));
       const ppm = Math.pow(2, z) / (78271.5 * Math.cos(lat * Math.PI / 180)), oy = Math.min((H() - cv) * .3, f.c[2] * Math.sin(f.pitch * Math.PI / 180) * ppm);
-      map.easeTo({center: stLL(ctx0.origin, f.c), zoom: z, pitch: f.pitch, offset: [0, oy], padding: {top: 0, bottom: cv, left: 0, right: 0}, duration: dur, essential: true});
+      map.easeTo(Object.assign({center: stLL(ctx0.origin, f.c), zoom: z, pitch: f.pitch, offset: [0, oy], padding: {top: 0, bottom: cv, left: 0, right: 0}, duration: dur, essential: true,
+        easing: (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)}, typeof f.bear === 'number' ? {bearing: f.bear} : {}));
     } else if (solo) {
       // the span over about .62 of the free part of the picture (room for the labels beside it); the covered part of a
       // phone's screen counts in the camera's full picture (setViewOffset), not in the free part
       const to = solo.to, cv = cover(), vis = Math.max(120, Math.min(W(), H() - cv));
       to.t.set(f.c[0], f.c[1], f.c[2]); to.dist = (H() + cv) / 2 / Math.tan(18 * Math.PI / 180) * f.span / (.62 * vis);
       to.pitch = (90 - f.pitch) * Math.PI / 180;
+      if (typeof f.bear === 'number') { const y = -f.bear * Math.PI / 180, o = solo.o; to.yaw = o.yaw + Math.atan2(Math.sin(y - o.yaw), Math.cos(y - o.yaw)); }
     }
   }
   function go() {  // the model again, once there is a host
@@ -678,6 +805,7 @@ function stage3d(el) {
       look(); setTimeout(() => end(stTileBuildings(m, lat, lon)), 6000);
     },
   };
+  el.__st = () => ({focusK, cutKey, inside, model, map: !!map, solo: !!solo, cam: map ? {zoom: +map.getZoom().toFixed(2), pitch: Math.round(map.getPitch()), max: map.getMaxZoom()} : null});  // for checks in a test browser only
   function replay() { if (last.step) api.step(...last.step); if (last.labels) api.labels(...last.labels); }
   return api;
 }

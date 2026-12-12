@@ -50,7 +50,7 @@ def test_reply_for_the_street_asks_only_what_is_around():  # D181: no outlines, 
 
     def no(*a, **k):
         raise AssertionError("no aerial for the street picture")
-    r = builder.reply({"kind": "street", "lat": 1.0, "lon": 2.0, "ticket": 7}, call=call, aerial=no,
+    r = builder.reply({"kind": "street", "lat": 1.0, "lon": 2.0, "ticket": 7}, call=call, aerial=no, land=lambda *a, **k: {},
                       street=lambda la, lo: {"src": "data:image/jpeg;base64,AA", "credit": "© Google"})
     assert r["kind"] == "street" and r["ticket"] == 7 and r["street"]["credit"] == "© Google" and calls == ["around_features"]
 

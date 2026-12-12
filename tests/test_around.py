@@ -77,10 +77,10 @@ def test_reply_reads_the_map_for_the_chosen_building():
         calls.append(tool)
         return feats
     r = builder.reply({"kind": "street", "lat": 41.0, "lon": 2.0, "outline": BOX, "around": [], "ticket": 3},
-                      call=call, street=lambda la, lo: None)
+                      call=call, street=lambda la, lo: None, land=lambda *a, **k: {})
     assert calls == ["around_features"] and r["map"]["street"] == 0 and r["street"] is None and r["ticket"] == 3
     r = builder.reply({"kind": "street", "lat": 41.0, "lon": 2.0, "outline": BOX, "ticket": 4},
-                      call=lambda t, **k: {"found": False}, street=lambda la, lo: None)
+                      call=lambda t, **k: {"found": False}, street=lambda la, lo: None, land=lambda *a, **k: {})
     assert r["map"] is None
 
 

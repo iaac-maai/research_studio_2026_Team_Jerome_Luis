@@ -48,6 +48,25 @@ function cardFit(src, sw, sh, cx, cy, wV, cv) {
   const sure = best.score / (mean + 3);
   return best.score > 7 && sure > 2.4 ? {size: best.size, sure} : null;
 }
+// D243: a photo chosen from the gallery: is there a card, and as large as at the step's distance? The same check as the
+// brackets (cardFit), searched around the middle of the photo: anywhere in the middle for the close photo, near the very
+// middle for the far one (the card is tiny there). {ok, why: 'none' | 'far' | 'near', metres: the distance it was taken
+// from, read from the card's size (CAM_FOV_DEG, an assumption)}. Only a guide: the server finds and measures the card.
+function cardIn(img, metres, cv) {
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, short = Math.min(w, h);
+  const across = 2 * metres * Math.tan(CAM_FOV_DEG / 2 * Math.PI / 180), want = CARD_MM[0] / 1000 / across * short;
+  let best = null;
+  for (const k of [.35, 1, 2.8]) {  // cardFit looks from half to twice its size: these three cover a sixth to six times
+    const wV = want * k, step = .5 * wV / short, span = Math.min(.22, 6 * step);  // steps of half a card: cardFit reaches a quarter each way
+    for (let fy = -span; fy <= span + 1e-9; fy += step) for (let fx = -span; fx <= span + 1e-9; fx += step) {
+      let f = null; try { f = cardFit(img, w, h, w / 2 + fx * short, h / 2 + fy * short, wV, cv); } catch (e) {}
+      if (f && (!best || f.sure > best.sure)) best = {sure: f.sure, px: f.size * wV};
+    }
+  }
+  if (!best) return {ok: false, why: 'none', metres: null};
+  const r = best.px / want, at = metres / r;  // illustrative until calibrated: within about a third of the distance asked
+  return {ok: r >= .72 && r <= 1.4, why: r < .72 ? 'far' : r > 1.4 ? 'near' : null, metres: at};
+}
 const CAM_CSS = `
 .slcam{position:fixed;inset:0;z-index:2147483200;background:#000;color:#fff;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
 .slcam video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
@@ -63,7 +82,16 @@ const CAM_CSS = `
 .slcam .shut:active::after{transform:scale(.88)}
 .slcam .shut:disabled{opacity:.4}
 .slcam .x{justify-self:start;background:none;border:0;color:#fff;font:600 15px/1 -apple-system,sans-serif;padding:12px 6px;cursor:pointer}
-.slcam .dots{justify-self:end;display:flex;gap:8px;align-items:center;font:600 12px/1 ui-monospace,monospace;color:#cfd6de}
+.slcam .dots{display:flex;gap:8px;align-items:center;font:600 12px/1 ui-monospace,monospace;color:#cfd6de}
+.slcam .rt{justify-self:end;display:flex;flex-direction:column;align-items:center;gap:10px}
+.slcam .gal{width:54px;height:54px;border-radius:12px;border:2px solid #fff;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+.slcam .gal span{display:block;font:600 10px/1 -apple-system,sans-serif;margin-top:2px}
+.slcam .why{display:none;position:absolute;left:14px;right:14px;bottom:150px;padding:16px 16px 14px;border-radius:14px;background:rgba(18,20,24,.94);border:1px solid #f0b45a;text-align:left;z-index:3}
+.slcam .why.on{display:block}
+.slcam .why b{display:block;font-size:16px;color:#ffd18a;margin-bottom:6px}
+.slcam .why p{margin:0 0 12px;font-size:14px;line-height:1.4;color:#eef1f5}
+.slcam .why button{min-height:44px;padding:0 16px;margin:0 8px 0 0;border-radius:999px;border:0;font:700 14px/1 -apple-system,sans-serif;cursor:pointer}
+.slcam .why .re{background:#22d3ee;color:#04222a}.slcam .why .ag{background:rgba(255,255,255,.14);color:#fff}
 .slcam .dots b{width:10px;height:10px;border-radius:50%;border:1.5px solid #fff}
 .slcam .dots b.on{background:#22d3ee;border-color:#22d3ee}
 .slcam .dots b.sent{background:#fff}
@@ -79,8 +107,10 @@ function camShoot(steps, send, done, quit) {
   const box = document.createElement('div'); box.className = 'slcam'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Camera');
   box.innerHTML = `<style>${CAM_CSS}</style><video playsinline muted autoplay></video><canvas class="loupe" aria-hidden="true"></canvas><svg class="guide" aria-hidden="true"></svg><div class="flash"></div>
     <div class="top"><i></i><b></b><span></span></div><p class="msg" role="status"></p>
-    <div class="alt"><div><b class="alt-t"></b><p class="alt-h"></p><button type="button" class="pick">Open the camera</button><input type="file" accept="image/*" capture="environment" hidden></div></div>
-    <div class="bot"><button type="button" class="x">Cancel</button><button type="button" class="shut" aria-label="Take the photo"></button><span class="dots">${steps.map(() => '<b></b>').join('')}</span></div>`;
+    <div class="alt"><div><b class="alt-t"></b><p class="alt-h"></p><button type="button" class="pick">Open the camera</button> <button type="button" class="pick2">Choose from the gallery</button><input type="file" class="cap" accept="image/*" capture="environment" hidden></div></div>
+    <input type="file" class="galin" accept="image/*" multiple hidden>
+    <div class="why" role="alert"><b></b><p></p><button type="button" class="re">Retake with the camera</button><button type="button" class="ag">Choose another photo</button></div>
+    <div class="bot"><button type="button" class="x">Cancel</button><button type="button" class="shut" aria-label="Take the photo"></button><div class="rt"><button type="button" class="gal" aria-label="Choose from the gallery"><div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg><span>Gallery</span></div></button><span class="dots">${steps.map(() => '<b></b>').join('')}</span></div></div>`;
   (document.fullscreenElement || document.body).appendChild(box);
   try { if (typeof langWatch === 'function') langWatch(box); } catch (e) {}
   const video = box.querySelector('video'), svg = box.querySelector('svg.guide'), msg = box.querySelector('.msg'), shut = box.querySelector('.shut');
@@ -147,15 +177,46 @@ function camShoot(steps, send, done, quit) {
     const f = box.querySelector('.flash'); f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on')));
     send(n + 1, data); n += 1;
     if (n >= steps.length) { setTimeout(() => { close(); done(); }, 350); return; }
-    msg.textContent = tr('Sent. Now the second photo.'); setTimeout(() => { msg.textContent = ''; }, 2600); busy = false; shut.disabled = false; words();
+    whyBox.classList.remove('on'); msg.textContent = tr('Sent. Now the second photo.'); setTimeout(() => { msg.textContent = ''; }, 2600); busy = false; shut.disabled = false; words();
   }
   shut.onclick = () => {
     if (busy || !video.videoWidth) return; busy = true; shut.disabled = true;
     try { taken(jpeg(video, video.videoWidth, video.videoHeight)); } catch (e) { busy = false; shut.disabled = false; msg.textContent = tr('The photo did not work. Try again.'); }
   };
   box.querySelector('.x').onclick = () => { close(); if (quit) quit(n); };
+  // D243: from the gallery, one photo or both at once: each is checked for the card at its step's distance before it is
+  // sent; when it does not fit, a short reason and a retake. Two photos chosen in the other order are swapped.
+  const gal = box.querySelector('input.galin'), whyBox = box.querySelector('.why');
+  const why = (t, h) => { whyBox.querySelector('b').textContent = t; whyBox.querySelector('p').textContent = h; whyBox.classList.add('on'); msg.textContent = ''; busy = false; shut.disabled = false; };
+  const away = (m) => (m < 1 ? trf('about {n} cm', {n: Math.round(m * 10) * 10}) : trf('about {n} m', {n: (Math.round(m * 2) / 2).toLocaleString(LANG)}));
+  const reason = (c, st) => {
+    const at = st.metres < 1 ? tr("about 70 cm, an arm's length") : tr('about 5 m');
+    if (c.why === 'none') return tr(st.metres < 1 ? 'No bank card found near the middle of this photo. Put the card flat on the wall right beside the crack, and take the photo again from {at}.' : 'No bank card found in the middle of this photo. Keep the card on the wall beside the crack, in the middle of the photo, and take it again from {at}.').replace('{at}', at);
+    return trf(c.why === 'far' ? 'The card is too small in this photo: it was taken from {d}. Take it again from {at}.' : 'The card is too large in this photo: it was taken from {d}. Take it again from {at}.', {d: away(c.metres), at});
+  };
+  const load = (f) => new Promise((ok, no) => { const img = new Image(), url = URL.createObjectURL(f); img.onload = () => { URL.revokeObjectURL(url); ok(img); }; img.onerror = () => { URL.revokeObjectURL(url); no(new Error('image')); }; img.src = url; });
+  const openGal = () => { whyBox.classList.remove('on'); gal.click(); };
+  box.querySelector('.gal').onclick = openGal; box.querySelector('.pick2').onclick = openGal;
+  whyBox.querySelector('.re').onclick = () => whyBox.classList.remove('on');
+  whyBox.querySelector('.ag').onclick = openGal;
+  gal.onchange = async () => {
+    const fs = Array.from(gal.files || []).slice(0, steps.length - n); gal.value = ''; if (!fs.length || busy) return;
+    busy = true; shut.disabled = true; msg.textContent = tr('Checking the photo…');
+    let imgs; try { imgs = await Promise.all(fs.map(load)); } catch (e) { why(tr('Please take this photo again'), tr('The photo did not work. Try again.')); return; }
+    await new Promise((r) => setTimeout(r, 40));  // the words show before the check
+    let checks = imgs.map((im, i) => cardIn(im, steps[n + i].metres, fitCv));
+    if (imgs.length === 2 && !checks[0].ok) {  // chosen the other way round?
+      const sw = [cardIn(imgs[1], steps[n].metres, fitCv), cardIn(imgs[0], steps[n + 1].metres, fitCv)];
+      if (sw[0].ok) { imgs.reverse(); checks = sw; }
+    }
+    msg.textContent = '';
+    for (let i = 0; i < imgs.length; i++) {
+      if (!checks[i].ok) { why(trf('Please take photo {a} again', {a: n + 1}), reason(checks[i], steps[n])); return; }
+      taken(jpeg(imgs[i], imgs[i].naturalWidth, imgs[i].naturalHeight));
+    }
+  };
   // without the camera in the page: the phone's own camera, one photo after the other
-  const input = box.querySelector('input'); box.querySelector('.pick').onclick = () => input.click();
+  const input = box.querySelector('input.cap'); box.querySelector('.pick').onclick = () => input.click();
   input.onchange = () => {
     const f = input.files && input.files[0]; if (!f) return; const img = new Image(), url = URL.createObjectURL(f);
     img.onload = () => { const d = jpeg(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(url); input.value = ''; taken(d); };

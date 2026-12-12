@@ -247,28 +247,57 @@ def before_after_html(before: bytes, now: bytes) -> str:
     return BA_PAGE.replace("__BEFORE__", b64(before)).replace("__NOW__", b64(now))
 
 
+_TABLE: dict | None = None
+
+
+def tr(s: str, **v) -> str:
+    """D247: the resident's language, chosen in the drawing (builder_lang.js, kept as "lang"); English is the key."""
+    global _TABLE
+    if _TABLE is None:
+        import json
+        from app import builder
+        try:
+            _TABLE = json.loads(builder.I18N.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            _TABLE = {}
+    code = st.session_state.get("lang") or "en"
+    own = ((_TABLE.get("after") or {}).get(code) or {}) if code != "en" else {}
+    out = own.get(s) or ((_TABLE.get(code) or {}).get(s, s) if code != "en" else s)
+    return out.format(**v) if v else out
+
+
+def _dir() -> str:
+    return ' dir="rtl"' if st.session_state.get("lang") == "ar" else ""
+
+
 def ask(result, key: str, wall=None) -> None:
-    """D120: a few short questions, one at a time; every answer is kept as training data."""
+    """D120: a few short questions, one at a time; every answer is kept as training data. D247: only those still
+    asked after the photos (questions.ASKED), in the resident's language, each optional."""
     a = result.answers
     q = questions.next_question(a)
     drawn = set(getattr(result, "drawn_keys", None) or ())  # D169: answered by the drawing before the photo
     if q is None and drawn and drawn >= {k for k in a if k in questions.BY_KEY}:
         return  # everything was answered in the drawing: nothing is asked twice
-    left = [x for x in questions.QUESTIONS if x["key"] not in drawn]
-    done = len([k for k in a if k in questions.BY_KEY and k not in drawn])
+    left = [x for x in questions.ASKED if x["key"] not in drawn]
+    done = len([k for k in a if k in {x["key"] for x in left}])
     total = len(left)
+    d = _dir()
     with st.container(key=f"ask_{key}"):
-        st.markdown(f'<p class="m-head">A few questions · {done} of {total}</p>', unsafe_allow_html=True)
+        st.markdown(f'<p class="m-head"{d}>{tr("A few questions · {a} of {b}", a=done, b=total)}</p>',
+                    unsafe_allow_html=True)
         if drawn:
-            st.markdown(f'<p class="note">{len(drawn)} already answered in your drawing.</p>', unsafe_allow_html=True)
+            st.markdown(f'<p class="note"{d}>{tr("{n} already answered in your drawing.", n=len(drawn))}</p>',
+                        unsafe_allow_html=True)
         if q is None:
-            st.markdown('<p class="note">Thank you. Your answers are with the result.</p>', unsafe_allow_html=True)
+            st.markdown(f'<p class="note"{d}>{tr("Thank you. Your answers are with the result.")}</p>',
+                        unsafe_allow_html=True)
         else:
-            st.markdown(f'<p class="lead-s">{q["text"]}</p>', unsafe_allow_html=True)
+            st.markdown(f'<p class="lead-s"{d}>{tr(q["text"])} <span class="note">{tr("(optional)")}</span></p>',
+                        unsafe_allow_html=True)  # D246
             opts = q["options"] + [(questions.DONT_KNOW, "I don't know")]
             cols = st.columns(len(opts))
             for c, (val, words) in zip(cols, opts):
-                if c.button(words, key=f"q_{key}_{q['key']}_{val}", width="stretch"):
+                if c.button(tr(words), key=f"q_{key}_{q['key']}_{val}", width="stretch"):
                     a[q["key"]] = val
                     if result.triage and not result.triage.get("steel_first"):
                         auto_triage(result, wall)  # a "yes" to a sign can only raise the level
@@ -276,34 +305,36 @@ def ask(result, key: str, wall=None) -> None:
                         wall.update(result.wall_number, result.to_dict())
                     st.rerun()
         if a:
-            with st.expander("Your answers"):
+            with st.expander(tr("Your answers")):
                 for text, ans in questions.words(a):
-                    st.markdown(f'<p class="note">{text} <b>{ans}</b></p>', unsafe_allow_html=True)
-                if st.button("Start the questions again", key=f"q_reset_{key}"):
+                    st.markdown(f'<p class="note"{d}>{tr(text)} <b>{tr(ans)}</b></p>', unsafe_allow_html=True)
+                if st.button(tr("Start the questions again"), key=f"q_reset_{key}"):
                     a.clear()
                     st.rerun()
 
 
 def knock(result, key: str, wall=None) -> None:
     """D120: knock on the wall next to the crack and record it; the numbers are kept, not the sound."""
-    with st.expander("Knock on the wall (optional)"):
-        st.markdown('<p class="note">Knock firmly with a knuckle or a spoon right next to the crack, 2 or 3 times, '
-                    'and record it. Engineers listen for a hollow sound. The app keeps the numbers of the sound, not '
-                    'the recording.</p>', unsafe_allow_html=True)
-        rec = st.audio_input("Record the knock", key=f"knock_{key}")
+    d = _dir()
+    with st.expander(tr("Knock on the wall (optional)")):
+        st.markdown(f'<p class="note"{d}>' + tr("Knock firmly with a knuckle or a spoon right next to the crack, 2 or 3 "
+                    "times, and record it. Engineers listen for a hollow sound. The app keeps the numbers of the "
+                    "sound, not the recording.") + '</p>', unsafe_allow_html=True)
+        rec = st.audio_input(tr("Record the knock"), key=f"knock_{key}")
         if rec is None:
             return
         f = questions.knock(rec.getvalue())
         if f is None:
-            st.markdown('<p class="note">No clear knock heard: knock louder, closer to the phone.</p>',
+            st.markdown(f'<p class="note"{d}>{tr("No clear knock heard: knock louder, closer to the phone.")}</p>',
                         unsafe_allow_html=True)
             return
         if result.tap != f:
             result.tap = f
             if wall is not None and result.wall_number is not None:
                 wall.update(result.wall_number, result.to_dict())
-        st.markdown(f'<p class="m-line">{f["knocks"]} knock(s) · pitch {f["pitch_hz"]} Hz · rings {f["ring_ms"]:.0f} ms'
-                    f'</p><p class="note">{f["note"]}</p>', unsafe_allow_html=True)
+        st.markdown(f'<p class="m-line"{d}>{tr("{n} knock(s)", n=f["knocks"])} · {tr("pitch")} {f["pitch_hz"]} Hz · '
+                    f'{tr("rings")} {f["ring_ms"]:.0f} ms</p><p class="note"{d}>{tr(f["note"])}</p>',
+                    unsafe_allow_html=True)
 
 
 def how_sure() -> None:

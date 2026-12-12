@@ -65,7 +65,7 @@ const GS_CSS = `
 .bb .gs .gstitle{color:#fff;font-weight:700;padding:0;position:absolute;left:18px;right:18px;top:44px;z-index:3;font:700 30px/1.05 -apple-system,"Helvetica Neue",Arial,sans-serif;
   letter-spacing:-.02em;margin:0;pointer-events:none;transition:opacity .6s}
 .gs .gstitle em{font-style:normal;color:#22d3ee}
-.gs .gsact{position:absolute;left:0;right:0;bottom:46px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;transition:opacity .5s}
+.gs .gsact{position:absolute;left:0;right:0;bottom:46px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;transition:opacity .5s,transform .25s;transform:translateY(calc(-1 * var(--kb,0px)))}
 .gs .gsgo{display:inline-flex;align-items:center;gap:14px;background:#fff;color:#0b0d10;border:0;border-radius:999px;
   padding:16px 18px 16px 24px;font:700 15px/1 -apple-system,"Helvetica Neue",Arial,sans-serif;cursor:pointer;
   box-shadow:0 0 0 1px rgba(255,255,255,.4),0 10px 40px rgba(34,211,238,.18);transition:transform .25s,box-shadow .25s}
@@ -83,7 +83,7 @@ const GS_CSS = `
 .gs .gsalt button:hover{color:#22d3ee;border-color:#22d3ee}
 .gs .gsaddr{display:flex;width:min(330px,86%);background:#fff;border-radius:999px;padding:5px 5px 5px 20px;box-shadow:0 0 0 1px rgba(255,255,255,.4),0 10px 40px rgba(34,211,238,.18)}
 .gs .gsaddr[hidden]{display:none}
-.gs .gsaddr input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#0b0d10;font:600 15px/1 -apple-system,"Helvetica Neue",Arial,sans-serif}
+.gs .gsaddr input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#0b0d10;font:600 16px/1 -apple-system,"Helvetica Neue",Arial,sans-serif}
 .gs .gsaddr button{width:40px;height:40px;border-radius:50%;border:0;background:#0b0d10;color:#fff;display:grid;place-items:center;cursor:pointer}
 .gs.seeking .gsaddr{opacity:.55;pointer-events:none}
 .gs.typing .gsgo{display:none}
@@ -146,7 +146,7 @@ function globeStart(el, h, o = {}) {
     <div class="gshead"><span>Second Look</span><span class="gsr"><span>Step 1 · your place</span></span></div>
     <h2 class="gstitle">Every crack<br>has a place. <em>Start with yours.</em></h2>
     <div class="gsact"><button class="gsgo" type="button">Share my location<span class="ar">${GS_ARROW}${GS_ARROW}</span></button>
-      <form class="gsaddr" hidden><input type="text" aria-label="Street and city" placeholder="Street and city" maxlength="200" autocomplete="street-address"><button type="submit" aria-label="Find">${GS_ARROW}</button></form>
+      <form class="gsaddr" hidden><input type="text" enterkeyhint="search" aria-label="Street and city" placeholder="Street and city" maxlength="200" autocomplete="street-address"><button type="submit" aria-label="Find">${GS_ARROW}</button></form>
       <div class="gsalt"><button type="button" data-k="type">Write the address</button><button type="button" data-k="skip">Skip</button></div>
       <p class="gsmsg" role="status"></p></div>`;
   const st = document.createElement('style'); st.textContent = GS_CSS; box.prepend(st);
@@ -233,8 +233,12 @@ function globeStart(el, h, o = {}) {
     const on = !box.classList.contains('typing'); box.classList.toggle('typing', on); form.hidden = !on;
     typeBtn.textContent = on ? 'Use my location' : 'Write the address'; msg.textContent = ''; if (on) input.focus();
   };
+  // D244: on a phone the keyboard covers the bottom of the screen: the field and its words move up above it
+  const vv = window.visualViewport, lift = () => { const k = vv ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0; box.style.setProperty('--kb', (k > 80 ? k - 24 : 0) + 'px'); };
+  if (vv) { vv.addEventListener('resize', lift); vv.addEventListener('scroll', lift); }
+  input.addEventListener('focus', () => setTimeout(lift, 350)); input.addEventListener('blur', () => setTimeout(lift, 100));
   form.onsubmit = (e) => {
-    e.preventDefault(); const t = input.value.trim(); if (t.length < 3 || seeking) return;
+    e.preventDefault(); const t = input.value.trim(); if (t.length < 3 || seeking) return; input.blur();
     seeking = true; box.classList.add('seeking'); msg.textContent = 'Looking for the address…'; h.find(t);
     const asked = t; setTimeout(() => { if (seeking && input.value.trim() === asked) { seeking = false; box.classList.remove('seeking'); msg.textContent = 'The map does not answer now. Try again, or skip.'; } }, 25000);
   };

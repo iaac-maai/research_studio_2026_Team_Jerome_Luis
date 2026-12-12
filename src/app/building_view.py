@@ -110,8 +110,17 @@ def for_engineers(b: dict | None, share_location: bool) -> dict | None:
     out["from_map"] = ({"street": _int(fm.get("street"), 0, sides - 1),
                         "touch": [n for n in (_int(x, 0, sides - 1) for x in (fm.get("touch") or [])[:40]) if n is not None]
                         if isinstance(fm.get("touch"), list) else [],
-                        "near": [x for x in map(_key, fm["near"][:20]) if x] if isinstance(fm.get("near"), list) else []}
+                        "near": [x for x in map(_key, fm["near"][:20]) if x] if isinstance(fm.get("near"), list) else [],
+                        "street_m": _num(fm.get("street_m"), 0, 500), "close_m": _num(fm.get("close_m"), 0, 50)}
                        if fm else None)
+    # D240, D241: the land read from the elevation model and the map, and whether the resident kept it; the height above
+    # the sea only with the place shared (it narrows down where the building is)
+    lm = b.get("land_map") if isinstance(b.get("land_map"), dict) else None
+    out["land_map"] = ({"ground": _key(lm.get("ground")), "soil": _key(lm.get("soil")), "grade": _num(lm.get("grade"), 0, 5),
+                        "elevation_m": _num(lm.get("elevation_m"), -500, 9000) if share_location else None,
+                        "from": [x for x in ("elevation", "osm") if x in (lm.get("from") or [])],
+                        "said": lm.get("said") if lm.get("said") in ("kept", "changed", "map") else None}
+                       if lm else None)
     use = b.get("floor_use") if isinstance(b.get("floor_use"), dict) else {}
     out["floor_use"] = {str(k): v for k, v in list(use.items())[:40]
                         if re.fullmatch(r"-?\d{1,2}", str(k)) and low <= int(k) <= top and _key(v)}

@@ -7,8 +7,9 @@ def test_every_question_after_the_photo_has_a_place_in_the_drawing():
     full = {"level": 1, "floors": 3, "added_said": "no", "room": "living", "part": "post", "start": "joint",
             "nearby": ["damp"], "since": ["quake"]}
     a = builder.answers(full)
-    # all but D219's two (the offset and cracking sounds, C5 and C10) answered before the photo
-    assert next_question(a)["key"] == "offset"
+    # all but D219's two (the offset and cracking sounds, C5 and C10) answered before the photo; D247: the offset is
+    # no longer asked after it, so the cracking sounds come next
+    assert next_question(a)["key"] == "sounds"
     assert {k for k in a if k in BY_KEY} == set(BY_KEY) - {"offset", "sounds"}
 
 
@@ -51,3 +52,22 @@ def test_the_block_after_the_photo_hides_when_the_drawing_answered_all():
     src = inspect.getsource(result_blocks.ask)
     assert "drawn_keys" in src and "already answered in your drawing" in src
     assert len(questions.QUESTIONS) == 14  # D219: + offset (C5), cracking sounds (C10)
+
+
+def test_after_the_photos_only_six_questions_are_asked_each_in_the_residents_language():
+    """D247 (Luis, 11 Dec 2026): after the photos only these six; the others stay for what the drawing says."""
+    import json
+    import inspect
+    from app import result_blocks
+    assert [q["key"] for q in questions.ASKED if q["key"] not in ("side", "floor", "floors_above")] == [
+        "near_opening", "near_joint", "sticking", "sounds", "water", "changed"]
+    a = {q["key"]: DONT_KNOW for q in questions.ASKED}
+    assert next_question(a) is None  # the five left out are never asked
+    assert signs({"added_floors": "yes", "sagging": "yes"}) == ("added_floors", "sagging")  # from the drawing, still counted
+    t = json.loads((builder.HERE / "i18n.json").read_text(encoding="utf-8"))
+    texts = {q["text"] for q in questions.QUESTIONS} | {w for q in questions.ASKED for _, w in q["options"]}
+    for code in ("es", "fr", "pt", "de", "ar"):
+        have = set(t["after"][code]) | set(t[code])
+        assert not [x for x in texts if x not in have and not x.isdigit()], code
+    src = inspect.getsource(result_blocks.ask) + inspect.getsource(result_blocks.knock)
+    assert "(optional)" in src and src.index("tr(q[\"text\"])") and 'dir="rtl"' in inspect.getsource(result_blocks._dir)

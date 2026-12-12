@@ -471,15 +471,21 @@ def kinds_of(tags: dict) -> list[str]:
         out.append("field")
     if tags.get("natural") in ("tree", "tree_row", "wood") or landuse == "forest":
         out.append("trees")
+    if tags.get("natural") == "wetland":  # D240: soft ground for question 2 (terrain.py)
+        out.append("wet")
+    if landuse == "landfill" or tags.get("man_made") == "spoil_heap":
+        out.append("fill")
+    if tags.get("natural") in ("cliff", "earth_bank") or tags.get("man_made") == "embankment":
+        out.append("cliff")
     return out
 
 
 def build_around_query(lat: float, lon: float, radius_m: int) -> str:
     a = f"around:{int(radius_m)},{lat:.6f},{lon:.6f}"
     return (f'[out:json][timeout:{AROUND_TIMEOUT_S}];('
-            f'way({a})["highway"];way({a})["waterway"];way({a})["natural"~"^(water|coastline|bay|tree_row|wood|grassland)$"];'
+            f'way({a})["highway"];way({a})["waterway"];way({a})["natural"~"^(water|coastline|bay|tree_row|wood|grassland|wetland|cliff|earth_bank)$"];way({a})["man_made"~"^(embankment|spoil_heap)$"];'
             f'relation({a})["natural"="water"];way({a})["railway"];way({a})["landuse"~"^(construction|industrial|farmland|'
-            f'meadow|grass|orchard|forest)$"];way({a})["man_made"="works"];node({a})["natural"="tree"];);out tags geom;')
+            f'meadow|grass|orchard|forest|landfill)$"];way({a})["man_made"="works"];node({a})["natural"="tree"];);out tags geom;')
 
 
 def _lines(el: dict, lat: float, lon: float) -> list:

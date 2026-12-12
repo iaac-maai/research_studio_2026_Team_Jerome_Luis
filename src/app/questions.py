@@ -27,31 +27,33 @@ QUESTIONS = [
                  ("below", "Below the ground")], "sign": None},
     {"key": "floors_above", "text": "How many floors are above it?",
      "options": [("0", "None"), ("1", "1"), ("2", "2"), ("3+", "3 or more")], "sign": None},
-    {"key": "on", "text": "What is the crack on?",
+    {"key": "on", "ask": False, "text": "What is the crack on?",
      "options": [("wall", "A wall"), ("column", "A column"), ("beam", "A beam"), ("ceiling", "The ceiling")],
      "sign": None},
     {"key": "near_opening", "text": "Does it start at the corner of a window or door?",
      "options": [("yes", "Yes"), ("no", "No")], "sign": None},
     {"key": "near_joint", "text": "Is it where a wall meets the floor, the ceiling or a column?",
      "options": [("yes", "Yes"), ("no", "No")], "sign": None},
-    {"key": "offset", "text": "Has one side of the crack moved against the other, so the two edges no longer line up?",
+    {"key": "offset", "ask": False, "text": "Has one side of the crack moved against the other, so the two edges no longer line up?",
      "options": [("no", "No"), ("little", "A little"), ("clear", "Clearly")], "sign": None},  # D219: C5, S +1 or +2
     {"key": "sticking", "text": "Do doors or windows near it stick, or no longer close?",
      "options": [("yes", "Yes"), ("no", "No")], "sign": "sticking_openings"},
     {"key": "sounds", "text": "Have you heard cracking sounds from the walls or the ceiling?",
      "options": [("yes", "Yes"), ("no", "No")], "sign": None},  # D219: C10, +1
-    {"key": "earthquake", "text": "Was there an earthquake since you first saw the crack?",
+    {"key": "earthquake", "ask": False, "text": "Was there an earthquake since you first saw the crack?",
      "options": [("yes", "Yes"), ("no", "No")], "sign": "recent_earthquake"},
-    {"key": "added_floors", "text": "Were floors added on top of the building?",
+    {"key": "added_floors", "ask": False, "text": "Were floors added on top of the building?",
      "options": [("yes", "Yes"), ("no", "No")], "sign": "added_floors"},
     {"key": "water", "text": "Is the wall damp there, or does water drip near it?",
      "options": [("yes", "Yes"), ("no", "No")], "sign": "damp"},
-    {"key": "sagging", "text": "Does a beam, the floor or the ceiling above sag?",
+    {"key": "sagging", "ask": False, "text": "Does a beam, the floor or the ceiling above sag?",
      "options": [("yes", "Yes"), ("no", "No")], "sign": "sagging"},
     {"key": "changed", "text": "Has it become longer or wider since you first saw it?",
      "options": [("yes", "Yes"), ("no", "No")], "sign": None},  # the matrix's growth sign needs two measured photos
 ]
 BY_KEY = {q["key"]: q for q in QUESTIONS}
+# D247: asked after the photos; the others stay for what the drawing already says (their signs still count, rule 2)
+ASKED = [q for q in QUESTIONS if q.get("ask", True)]
 
 
 def signs(answers: dict) -> tuple[str, ...]:
@@ -62,7 +64,7 @@ def signs(answers: dict) -> tuple[str, ...]:
 
 def next_question(answers: dict) -> dict | None:
     """The first question not answered yet (skipped counts as answered: "I don't know"), or None when done."""
-    return next((q for q in QUESTIONS if q["key"] not in answers), None)
+    return next((q for q in ASKED if q["key"] not in answers), None)
 
 
 def words(answers: dict) -> list[tuple[str, str]]:
