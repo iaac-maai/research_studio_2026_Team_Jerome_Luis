@@ -105,7 +105,7 @@ PIPE_BOXES = {
     (0, 1): ("rule", "Completeness check", "every answer known or 'unknown'\nunknown counts as a risk flag\nand stays visible as unknown", "spec"),
     (0, 2): ("learned", "Building reading", "now: the questionnaire answers\nlater: model on the facade photo\n(storeys, typology; PHI-Net task 5)", "spec"),
     (0, 3): ("rule", "Building risk score", "worst crack level → P1 · P2 · P3\n+1 tier if ≥ 2 risk flags\n+1 tier if Category 2+ in ≥ 2 elements", "spec"),
-    (0, 4): ("human", "Engineer", "ranked list of buildings + dossier\nconfirms or corrects every Category 3\nand every referral; rates on site", "spec"),
+    (0, 4): ("human", "Expert", "ranked list of buildings + dossier\nconfirms or corrects every Category 3\nand every referral; rates on site", "spec"),
     (1, 0): ("human", "Element photo", "the whole element\nwith the scale card\nno question to the resident", "spec"),
     (1, 1): ("rule", "Scale and angle", "scale card visible?\nphone parallel to the wall?\nno → retake", "spec"),
     (1, 2): ("learned", "Material + element", "material model: concrete or not\nelement model: column, beam, slab, wall\n(PHI-Net task 6) · each + confidence", "spec"),
@@ -132,7 +132,7 @@ def pipeline():
                  fontsize=17, weight="bold")
     fig.text(0.02, 0.905, "Scales as in PHI-Net task 1: S structural (the building), O object (the element), P pixel "
              "(the crack) [53][55]. Learned models report a confidence; written rules decide; any doubt goes to an "
-             "engineer.\nResidents are never asked the material, the element or the crack pattern: models identify "
+             "expert.\nResidents are never asked the material, the element or the crack pattern: models identify "
              "them. Status on 27 Oct 2026. Source: spec/features/pipeline.md", fontsize=11, color=INK_2,
              linespacing=1.5)
 
@@ -188,12 +188,12 @@ def pipeline():
     arrow((x0[3] + w, y0[0] + 1.45), (x0[4], y0[0] + 1.45))
     arrow((x0[3] + w, y0[2] + 1.45), (x0[4], y0[2] + 1.45))
 
-    # learning loop: engineer corrections retrain the learned models of phase 3
+    # learning loop: expert corrections retrain the learned models of phase 3
     ly, lx = 10.6, x0[4] + 0.45
     ax.plot([lx, lx], [y0[0] + h + 0.15, ly], color=VIOLET, lw=1.8, ls="--")
     ax.plot([lx, x0[2] + w / 2], [ly, ly], color=VIOLET, lw=1.8, ls="--")
     arrow((x0[2] + w / 2, ly), (x0[2] + w / 2, 10.2), colour=VIOLET, ls="--", lw=1.8)
-    ax.text((x0[2] + w / 2 + lx) / 2, ly + 0.42, "LEARNING LOOP: engineer corrections and on-site ratings become "
+    ax.text((x0[2] + w / 2 + lx) / 2, ly + 0.42, "LEARNING LOOP: expert corrections and on-site ratings become "
             "labels and retrain the learned models (phase 3)", ha="center", fontsize=9.8, color=VIOLET, weight="bold")
     ax.text((x0[2] + w / 2 + lx) / 2, ly + 0.14, "each new version is checked on held-out photos before use; "
             "written rules change only by a reviewed decision", ha="center", fontsize=9.3, color=VIOLET)
@@ -226,14 +226,14 @@ def pipeline():
 
 
 # Decisions and players: five players as lifelines, time going down, numbered hand-offs between them.
-# Decisions are diamonds on the lifeline of the player who decides (written rules, engineer); models only measure.
+# Decisions are diamonds on the lifeline of the player who decides (written rules, expert); models only measure.
 # Sources: src/triage/dispatch.py, src/triage/matrix.py, spec/features/building_score.md, spec/features/pipeline.md.
 PLAYERS = {"R": 15.0, "M": 43.0, "W": 71.0, "F": 99.0, "E": 127.0}  # lifeline x
 PLAYER_ICON = {"RESIDENT": "person", "APP · MODELS": "network", "APP · WRITTEN RULES": "rulebook",
-               "FIELD WORKER": "worker", "ENGINEER": "hardhat"}
+               "FIELD WORKER": "worker", "EXPERT": "hardhat"}
 PLAYER_HEADS = [("R", "photo", "RESIDENT", "any phone"), ("M", "model", "APP · MODELS", "measure + confidence"),
                 ("W", "rule", "APP · WRITTEN RULES", "decide, auditable"),
-                ("F", "photo", "FIELD WORKER", "reliable phone + scale card"), ("E", "term", "ENGINEER", "final word")]
+                ("F", "photo", "FIELD WORKER", "reliable phone + scale card"), ("E", "term", "EXPERT", "final word")]
 # (y, sender, receiver, symbol, word, meaning, dashed); time goes down. The figure shows the symbol and the word;
 # the meaning is the key (spec/features/figures.md).
 HANDOFFS = [
@@ -241,7 +241,7 @@ HANDOFFS = [
     (69.9, "M", "W", "ruler", "Measure", "crack found? rough width · confidence", False),
     (60.2, "W", "R", "clock", "Wait", "Retake, or V3: not assessed yet, recheck in 1 month", False),
     (56.8, "W", "F", "house", "Visit", "V1: visit within 1 week · V2: within 1 month", False),
-    (53.4, "W", "E", "bell", "Alert", "V1 only: the engineer is told the same day", False),
+    (53.4, "W", "E", "bell", "Alert", "V1 only: the expert is told the same day", False),
     (48.8, "F", "R", "clipboard", "Survey", "asks the building questions, places stickers + crack ID", False),
     (45.4, "F", "M", "camera", "Photos", "reliable photos: the building, every cracked element, every crack", False),
     (40.8, "M", "W", "bars", "Readings", "material, element, width, pattern + confidence", False),
@@ -350,7 +350,7 @@ def _handoff_icon(ax, key, cx, cy, s=2.8, ink="#111111", paper="white"):
         rect(6.6, 0.6, 3.0, 4.2)
         ln([(7.2, 3.6), (9.0, 3.6)], lw=1.0)
         ln([(7.2, 2.2), (9.0, 2.2)], lw=1.0)
-    elif key == "hardhat":  # the engineer
+    elif key == "hardhat":  # the expert
         import math
         poly([(5 + 4.0 * math.cos(i / 20 * math.pi), 3.6 + 4.0 * math.sin(i / 20 * math.pi)) for i in range(21)], fc=K)
         rect(0.4, 2.6, 9.2, 1.2, fc=K)
@@ -378,7 +378,7 @@ WHO_DECIDES = [
      "Auditable and versioned; changed\nonly by a reviewed decision."),
     ("photo", "FIELD WORKER", "Decides nothing on risk. Takes the\nreliable photos, places stickers,\npicks the pattern when unsure.",
      "Visits only when the dispatch\nrule sends them (V1, V2, audit)."),
-    ("term", "ENGINEER", "Has the final word: confirms or\ncorrects every Category 3 and every\ndoubt; visits P1 and P2 buildings.",
+    ("term", "EXPERT", "Has the final word: confirms or\ncorrects every Category 3 and every\ndoubt; visits P1 and P2 buildings.",
      "Every correction becomes a label\nthat retrains the models."),
 ]
 
@@ -462,7 +462,7 @@ def decisions_and_players():
         label(left + 1.2, ym, str(n), size=12, colour="white", weight="bold", zorder=7)
         _handoff_icon(ax, icon, left + 2.4 + 0.8 + 1.65, ym, s=3.3)
         label(left + 2.4 + 0.8 + 3.3 + 0.8, ym, word, size=16, weight="bold", ha="left")
-    # decisions: only on the written rules and the engineer
+    # decisions: only on the written rules and the expert
     diamond(X["W"], 64.4, 10.0, 3.2, "DISPATCH RULE\nV1 · V2 · V3 · RETAKE")
     diamond(X["W"], 32.8, 15.0, 3.8, "TRIAGE RULES + BUILDING SCORE\nRetake · Expert needed · Category 1 · Category 2 · Category 3\n"
             "building priority P1 · P2 · P3")
@@ -578,7 +578,7 @@ def risk_matrix():
     ax.text(3 - pad, 99.0, "RISK MATRIX", fontsize=38 * W / 24, weight="bold", color=K, va="center")
     ax.text(3, 92.6, f"Reinforced concrete, v{VERSION}. Base category from the crack pattern × width; the element, the "
             "location on the element and warning signs can only raise it. Values illustrative until calibrated with "
-            "the engineering partners.", fontsize=11, color=GREY_TXT, va="center")
+            "the expert partners.", fontsize=11, color=GREY_TXT, va="center")
 
     def cat_cell(x, y, w, h, level, size=13):
         fc, ec, ink = CAT_FILL[level]
@@ -636,7 +636,7 @@ def risk_matrix():
     ly, x = 3.2, 4.0
     for level, meaning in (("Category 1", "routine monitoring, recheck in 6 months"),
                            ("Category 2", "low-cost advice, recheck in 1 month"),
-                           ("Category 3", "an engineer must confirm now")):
+                           ("Category 3", "an expert must confirm now")):
         cat_cell(x, ly - 2.0, 15.0, 4.0, level, size=11)
         ax.text(x + 16.5, ly, meaning, fontsize=11, color=K, va="center")
         x += 59.0
@@ -661,14 +661,14 @@ TREE = [
         ("B5", "Which element? Can't tell", "crack", "O", "assumption"),
         ("B6", "One crack hides the pattern", "building", "S", "expert input"),
     ]),
-    ("C", "Too few engineers", "building", [
+    ("C", "Too few experts", "building", [
         ("C1", "No ranked list of buildings", "building", "S", "assumption"),
         ("C2", "Reports not acted on", "context", "", "[3] [7] [10]"),
         ("C3", "Backlog: 114 buildings", "context", "", "[3] [5]"),
     ]),
     ("D", "Data is scarce", "context", [
         ("D1", "Public data: bridges, roads", "context", "", "measured: data map"),
-        ("D2", "No crack labels by engineers", "context", "", "measured: data map"),
+        ("D2", "No crack labels by experts", "context", "", "measured: data map"),
     ]),
 ]
 TREE_YELLOW, TREE_NAVY, TREE_GREY = "#c4c4c4", "#262626", "#8c8c8c"
@@ -782,7 +782,7 @@ def segmentation_tree():
                                 mutation_scale=18), zorder=2)
     ax.add_patch(FancyBboxPatch((-0.6, y_build - 0.55), width + 1.2, 1.1, boxstyle="round,pad=0,rounding_size=0.55",
                                 facecolor=TREE_NAVY, edgecolor="none", zorder=3))
-    ax.text(centre, y_build + 0.2, "BUILDING RISK SCORE: WHICH BUILDING DOES AN ENGINEER VISIT FIRST?   "
+    ax.text(centre, y_build + 0.2, "BUILDING RISK SCORE: WHICH BUILDING DOES AN EXPERT VISIT FIRST?   "
             "P1 · P2 · P3", ha="center", va="center", fontsize=11, weight="bold", color="white", zorder=4)
     ax.text(centre, y_build - 0.22, "crack levels and growth from the atomic problem + building data (age, added floors, "
             "structure or use changed) + damage spread across elements", ha="center", va="center", fontsize=9.5,
@@ -799,10 +799,10 @@ def segmentation_tree():
 
 STAGES = ["Quality gate", "Material model (O)", "Element model (O)", "Crack segmentation (P)", "Measurement in mm (P)",
           "Pattern model (P)", "Building risk score (S)", "Agent: building data", "Triage rules sign-off",
-          "Engineer review + retraining", "Evaluation (ground truth)"]
+          "Expert review + retraining", "Evaluation (ground truth)"]
 SOURCES = ["SDNET2018", "CrackSeg9k", "crack-seg\n(Ultralytics)", "METU", "Özgenel\nmasks", "PHI-Net", "CODEBRIM", "Haiti + Nepal\nsurveys",
            "Brick masonry\n(Darbhanga)", "Brick facades\n(Strathclyde)", "Masonry masks\n(Dais et al.)", "Pilot photos",
-           "Engineer-\nlabelled photos", "Engineering\npartner"]
+           "Expert-\nlabelled photos", "Expert\npartner"]
 # From docs/data_map.md, section 1. Rows follow STAGES, columns follow SOURCES.
 COVERAGE = [
     ["none", "none", "none", "none", "none", "none", "none", "none", "none", "none", "none", "planned", "planned", "none"],
@@ -840,7 +840,7 @@ def data_coverage():
                   ["COVERS", "PARTLY", "PLANNED", "NOTHING"])
     _house_title(fig, "DATA MAP", "Which source feeds which pipeline stage")
     fig.text(0.02, 1 - 1.4 / fig.get_figheight(), "Public data covers only crack segmentation (P); every other stage needs our own photos or an "
-             "engineer. From docs/data_map.md, section 1 (27 Oct 2026; Özgenel added 9 Nov).", fontsize=10, color=INK_2)
+             "expert. From docs/data_map.md, section 1 (27 Oct 2026; Özgenel added 9 Nov).", fontsize=10, color=INK_2)
     fig.subplots_adjust(left=0.13, right=0.99, top=1 - 2.3 / fig.get_figheight(), bottom=0.1)
     return fig
 
@@ -857,11 +857,11 @@ DATASETS = [
      "crack pixels (U-Net v4)"),
     ("crack-seg (Ultralytics)", 4_029, "4,029  ·  Public Domain", True, True, False, "crack pixels (U-Net)"),
     ("Haiti 2010 survey", 6_526, "6,526 photos  ·  licence not stated", False, True, False,
-     "engineer ratings: check of levels"),
+     "expert ratings: check of levels"),
     ("Brick masonry (Darbhanga)", 4_259, "4,259  ·  CC BY 4.0", True, True, False, "crack boxes; material: not concrete"),
     ("Brick facades (Strathclyde)", 700, "700  ·  CC BY 4.0", True, True, False, "crack / no crack; not concrete"),
     ("Pilot phone photos", 0, "0, about 30 cracks this week", False, True, True, "width in mm; tune the gate"),
-    ("Engineer-labelled phone photos", 0, "0, to collect in Phase 2", True, True, True,
+    ("Expert-labelled phone photos", 0, "0, to collect in Phase 2", True, True, True,
      "ground truth, baseline, calibration"),
 ]
 
@@ -920,10 +920,10 @@ def dataset_sizes():
 def confusion_template():
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(14, 14 * 9 / 16), gridspec_kw={"width_ratios": [1, 1.6]})
     cells = [  # (row, col, title, meaning, colour)
-        (0, 0, "TP", "danger caught,\nengineer visits", LEVEL["Category 1"]),
+        (0, 0, "TP", "danger caught,\nexpert visits", LEVEL["Category 1"]),
         (0, 1, "FN", "missed danger:\nwrong all-clear. Stop condition", LEVEL["Category 3"]),
-        (1, 0, "FP", "unneeded visit,\ncosts engineer time", LEVEL["Category 2"]),
-        (1, 1, "TN", "correctly kept off\nthe engineer's list", LEVEL["Category 1"]),
+        (1, 0, "FP", "unneeded visit,\ncosts expert time", LEVEL["Category 2"]),
+        (1, 1, "TN", "correctly kept off\nthe expert's list", LEVEL["Category 1"]),
     ]
     for r, c, title, meaning, colour in cells:
         a1.add_patch(FancyBboxPatch((c + 0.04, r + 0.04), 0.92, 0.92, boxstyle="round,pad=0,rounding_size=0.05",
@@ -934,7 +934,7 @@ def confusion_template():
     a1.set_xlim(0, 2)
     a1.set_ylim(2, 0)
     a1.set_xticks([0.5, 1.5], ["Tool flags\n(Category 3 or Expert needed)", "Tool does not flag\n(Category 1 or Category 2)"])
-    a1.set_yticks([0.5, 1.5], ["Engineer:\nCategory 3", "Engineer:\nCategory 1 or 2"])
+    a1.set_yticks([0.5, 1.5], ["Expert:\nCategory 3", "Expert:\nCategory 1 or 2"])
     a1.xaxis.tick_top()
     a1.set_title("Table 1: the safety question", loc="left", weight="bold", pad=44)
 
@@ -959,15 +959,15 @@ def confusion_template():
     a2.xaxis.tick_top()
     a2.set_xlabel("Tool output")
     a2.xaxis.set_label_position("top")
-    a2.set_ylabel("Engineer on site")
+    a2.set_ylabel("Expert on site")
     a2.set_title("Table 2: full confusion matrix", loc="left", weight="bold", pad=44)
     for ax in (a1, a2):
         ax.tick_params(length=0)
         for s in ax.spines.values():
             s.set_visible(False)
     _house_title(fig, "CONFUSION MATRIX", "How the tool will be scored")
-    fig.text(0.02, 0.02, "Template: counts come from a held-out set of engineer-labelled photos, which does not "
-             "exist yet. The non-AI baseline (engineer looks at the photo only) is scored the same way. "
+    fig.text(0.02, 0.02, "Template: counts come from a held-out set of expert-labelled photos, which does not "
+             "exist yet. The non-AI baseline (expert looks at the photo only) is scored the same way. "
              "spec/features/evaluation.md", fontsize=9, color=INK_2)
     fig.subplots_adjust(left=0.1, right=0.98, top=1 - 2.2 / fig.get_figheight(), bottom=0.09, wspace=0.25)
     return fig
@@ -983,10 +983,10 @@ PLAN = [  # (group, task, first week, last week, at risk); [n] = box n of the pi
     ("Models", "[6] Pattern model (stretch)", 4, 5, False),
     ("Written rules", "[4] [7] Dispatch + risk matrix (done)", 1, 1, False),
     ("Written rules", "[8] Building score", 2, 3, False),
-    ("Written rules", "[7] Calibrate with the engineer", 3, 5, True),
-    ("Engineer", "[9] Partner scoping", 1, 2, False),
-    ("Engineer", "[9] Engineer labels", 4, 6, True),
-    ("Engineer", "[9] Baseline comparison", 6, 6, True),
+    ("Written rules", "[7] Calibrate with the expert", 3, 5, True),
+    ("Expert", "[9] Partner scoping", 1, 2, False),
+    ("Expert", "[9] Expert labels", 4, 6, True),
+    ("Expert", "[9] Baseline comparison", 6, 6, True),
     ("Prototype", "First MCP: building data", 3, 3, False),
     ("Prototype", "Beta, end to end", 4, 4 - 2 / 7, False),  # hackathon, Monday 16 to Friday 20 Nov
     ("Prototype", "Harness + MCP to all sources", 5, 5, False),
@@ -1007,8 +1007,8 @@ WEEK_MILESTONES = [("data map", False), ("midterm", False), ("1st feature", Fals
 # One look per group, following the pipeline's colour logic (white = photos, black = models, grey = written rules)
 # plus red, green and blue (the user's pick for the roadmap). (fill, hatch); every edge is black.
 WORKSTREAM_STYLE = {"Photos": ("white", None), "Models": ("#111111", None), "Written rules": ("#9a9a9a", None),
-                    "Engineer": ("#d03b3b", None), "Prototype": ("#2e9e44", None), "Syllabus": ("#1f5fbf", None)}
-# At risk (needs the engineering partners): dark-red hatch, unlike any workstream; the row still shows the stream.
+                    "Expert": ("#d03b3b", None), "Prototype": ("#2e9e44", None), "Syllabus": ("#1f5fbf", None)}
+# At risk (needs the expert partners): dark-red hatch, unlike any workstream; the row still shows the stream.
 RISK_STYLE = dict(facecolor="white", edgecolor="#9e1b1b", hatch="\\\\\\\\", lw=1.6)
 
 
@@ -1052,7 +1052,7 @@ def timeline():
              weight="bold", color=INK_2, va="center")
     fig.text(0.02, 1 - 1.25 / H, "We build the crack line of the pipeline: [n] = box n of the pipeline story (01d). Designed, "
              "not built: the field worker's app, the facade and element models (the field worker picks the element, D30).\n"
-             "At risk = needs a structural engineer. Fallback if no engineer ratings by 26 Nov: "
+             "At risk = needs a structural expert. Fallback if no expert ratings by 26 Nov: "
              "compare on pilot photos only. Source: spec/constitution/roadmap.md", fontsize=11, color=INK_2, va="top")
     fig.subplots_adjust(left=0.15, right=0.98, top=0.8, bottom=0.04)
     return fig
@@ -1062,7 +1062,7 @@ def timeline():
 # (name, fit, images on disk or None, quality-gate pass % or None, labels it gives, what it trains, licence).
 # Gate %: data/processed/real_data_quality.csv (27 Oct 2026); Özgenel checked 9 Nov (458 of 458). PHI-Net counts: train + test from the npy files [53][55].
 HELD = [
-    ("Haiti 2010 survey", "high", 4_450, 95, "engineer rating per building:\nlight / moderate / severe (183)",
+    ("Haiti 2010 survey", "high", 4_450, 95, "expert rating per building:\nlight / moderate / severe (183)",
      "building risk score evidence,\nsanity check of levels", "not stated"),
     ("PHI-Net t1 scene level", "medium", 27_306, None, "pixel / object / structural", "scene check (S, O, P)",
      "CC BY-NC-SA 4.0"),
@@ -1299,7 +1299,7 @@ def pipeline_flow():
 
     # title, section heading, colour key, columns
     label(1.5 - pad, 85.5, "SYSTEM ARCHITECTURE", size=38 * W / 24, weight="bold", ha="left")
-    label(1.5 - pad, 79.2, "The triage mechanism: from a resident's photo to an engineer's decision", size=18 * W / 24,
+    label(1.5 - pad, 79.2, "The triage mechanism: from a resident's photo to an expert's decision", size=18 * W / 24,
           colour=FLOW_TEXT, weight="bold", ha="left")
     _flow_key(fig)
     for x in FLOW_SEPARATORS:
@@ -1335,7 +1335,7 @@ def pipeline_flow():
     with_icon(rule_box, 88.5, ry, 13, 5, "DISPATCH RULE", "rulebook", paper=FLOW_RULE)
     status(88.5, ry + 2.5, "code")
     outcomes = [(74.3, "V3 · NO VISIT YET\nrecheck in 1 month"), (71.0, "V2 · VISIT\nWITHIN 1 MONTH"),
-                (67.7, "V1 · VISIT WITHIN 1 WEEK\nengineer told today")]
+                (67.7, "V1 · VISIT WITHIN 1 WEEK\nexpert told today")]
     for oy, text_ in outcomes:
         para(106.2, oy, 10.6, 2.9, text_, size=9)
         line([(95.0, ry), (100.6, oy)], dot=False)
@@ -1410,10 +1410,10 @@ def pipeline_flow():
     label(80.5, yO - 8.6, "material,\nelement", size=10, weight="bold", ha="right")
     line([(95.0, yP + 1.4), (96.8, yP + 1.4), (96.8, yS - 1.4), (95.0, yS - 1.4)])
     label(97.3, yO + 0.2, "crack levels,\ngrowth, damage\nspread across\nelements", size=10, weight="bold", ha="left")
-    # learning loop: engineer -> the learned models of phase 3
+    # learning loop: expert -> the learned models of phase 3
     ly = 51.6
     line([(115.6, yS + 2.8), (115.6, ly), (62.5, ly), (62.5, yS + 4.3)], ls="--", dot=False)
-    label(89.0, ly + 1.5, "LEARNING LOOP: engineer corrections and on-site ratings become labels and retrain the "
+    label(89.0, ly + 1.5, "LEARNING LOOP: expert corrections and on-site ratings become labels and retrain the "
           "models (phase 3)\neach new version is checked on held-out photos before use; written rules change only by "
           "a reviewed decision", size=10.5, weight="bold")
     # monitoring loop: the resident's recheck date brings the same crack back
@@ -1461,7 +1461,7 @@ SIMPLE_HEADS = [("cap", "1", "CAPTURE"), ("chk", "2", "CHECK"), ("per", "3", "PE
                 ("act", "5", "ACT")]
 SIMPLE_ROWS = [  # (y, pill icon, pill word, capture, check (word, stop), model (word, stop), decide, act)
     (67, "house", "BUILDING", ("clipboard", "QUESTIONS"), ("ANSWERED?", None), ("FACADE\nMODEL (later)", None),
-     ("bars", "BUILDING\nSCORE"), ("hardhat", "ENGINEER")),
+     ("bars", "BUILDING\nSCORE"), ("hardhat", "EXPERT")),
     (46, "column", "ELEMENT", ("camera", "ELEMENT\nPHOTO"), ("CARD +\nANGLE?", "RETAKE"),
      ("MATERIAL +\nELEMENT", "EXPERT NEEDED"), ("rulebook", "ELEMENT\nRULES"), None),
     (25, "crack", "CRACK", ("ruler", "CLOSE-UP"), ("SHARP?", "RETAKE"), ("U-NET +\nPATTERN", "EXPERT NEEDED"),
@@ -1513,7 +1513,7 @@ def pipeline_simple():
         t.label(22.5, cy, word, size=17, weight="bold")
 
     t.label(2.4, 130.0, "SYSTEM ARCHITECTURE", size=38, weight="bold", ha="left")
-    t.label(2.4, 119.5, "The triage mechanism in summary: from a resident's photo to an engineer's decision", size=18,
+    t.label(2.4, 119.5, "The triage mechanism in summary: from a resident's photo to an expert's decision", size=18,
             colour=FLOW_TEXT, weight="bold", ha="left")
     _flow_key(fig)
     for key, num, word in SIMPLE_HEADS:
@@ -1575,7 +1575,7 @@ def pipeline_simple():
     arrow([(C["dec"] + w / 2, yC + 3), (180, yC + 3), (180, yB - 3), (C["dec"] + w / 2 + 0.6, yB - 3)], lw=2.0)
     t.label(181.5, yE, "crack\ncategories", size=10.5, weight="bold", ha="left")
 
-    # loops: learning (engineer -> models) and monitoring (resident -> the same crack again)
+    # loops: learning (expert -> models) and monitoring (resident -> the same crack again)
     arrow([(C["act"], yB + h / 2), (C["act"], 75.5), (C["per"], 75.5), (C["per"], yB + h / 2 + 0.6)],
           ls=(0, (4, 3)), lw=2.0)
     t.label(165, 77.4, "LEARN: corrections retrain the models", size=12, weight="bold")
@@ -1651,7 +1651,7 @@ def pipeline_story():
     arrow([(45.6, y1), (49.4, y1)])
     arrow([(84.6, y1), (91.4, y1)])
     arrow([(118.6, y1), (125.4, y1)])
-    visits = [(106.5, "V1", "a field worker within a week,\nthe engineer is told today"),
+    visits = [(106.5, "V1", "a field worker within a week,\nthe expert is told today"),
               (97, "V2", "a visit within a month"),
               (87.5, "V3", "no visit yet; the resident\nrechecks in a month")]
     for vy, code_, text_ in visits:
@@ -1686,7 +1686,7 @@ def pipeline_story():
                                       ("rule", "DECIDE"), ("photo", "ACT"))):
         chip(171.5 + k * 13.75, y2 - 2.5, 12.0, 8.0, kind, word, size=10.5)
 
-    # row 3: perceive, decide, act, and the engineer at the end
+    # row 3: perceive, decide, act, and the expert at the end
     y3, h3 = 24, 22
     arrow([(199, y2 - h2 / 2), (199, 40), (31, 40), (31, y3 + h3 / 2 + 0.6)], lw=2.6)
     card(31, y3, 46, h3, "model", "network", "MODELS PERCEIVE", "They find the crack, measure\nits width in mm and "
@@ -1697,20 +1697,20 @@ def pipeline_story():
          "7")
     arrow([(54.6, y3), (59.4, y3)])
     cats = [(31.0, "CATEGORY 1 · monitor", "photo"), (24.0, "CATEGORY 2 · low-cost advice + recheck", "rule"),
-            (17.0, "CATEGORY 3 · an engineer must confirm", "model")]
+            (17.0, "CATEGORY 3 · an expert must confirm", "model")]
     for cy, text_, kind in cats:
         chip(129, cy, 44, 6.0, kind, text_, size=10.5)
         arrow([(100.6, y3), (104, y3), (104, cy), (106.4, cy)], lw=1.8)
     card(176, y3, 38, h3, "rule", "bars", "BUILDING SCORE", "Crack categories add\nup to a building score:\n"
-         "the engineer's\npriority list.", "8")
+         "the expert's\npriority list.", "8")
     arrow([(151.6, y3), (156.4, y3)])
-    card(218, y3, 36, h3, "photo", "hardhat", "ENGINEER", "Confirms every\nCategory 3 and\nevery Expert\nneeded, on site.",
+    card(218, y3, 36, h3, "photo", "hardhat", "EXPERT", "Confirms every\nCategory 3 and\nevery Expert\nneeded, on site.",
          "9")
     arrow([(195.6, y3), (199.4, y3)])
 
-    # learn: the engineer's corrections go back to the models (dashed)
+    # learn: the expert's corrections go back to the models (dashed)
     arrow([(218, y3 - h3 / 2), (218, 4.2), (47, 4.2), (47, y3 - h3 / 2 - 0.6)], ls=(0, (4, 3)), lw=2.2)
-    t.label(132, 6.6, "LEARN: every correction the engineer makes retrains the models, for better accuracy and "
+    t.label(132, 6.6, "LEARN: every correction the expert makes retrains the models, for better accuracy and "
             "precision", size=12.5, weight="bold")
     # recheck: categories 1 and 2 bring the same crack back to the resident (dashed)
     arrow([(129, 34.0), (129, 37.9), (2.6, 37.9), (2.6, y1), (4.4, y1)], ls=(0, (4, 3)), lw=2.2)
