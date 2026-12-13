@@ -41,8 +41,10 @@ def logo_title(name: str = "Second Look") -> str:
 
 
 def favicon(size: int = 64):
-    """D161: the browser tab's icon: one scan frame of the mark, cyan on the dark page, as a PIL image."""
+    """D161: the browser tab's icon: one scan frame of the mark, cyan on the dark page, with the crack
+    through it, light so it shows on the dark (D252), as a PIL image. Drawn large, then made small, for smooth lines."""
     from PIL import Image, ImageDraw
+    out, size = size, size * 4
     k = size / 50
     im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -51,4 +53,6 @@ def favicon(size: int = 64):
     for path in FRAME.split("M")[1:]:  # each corner: three points
         pts = [tuple(float(v) * k for v in p.split()) for p in path.replace("L", ",").split(",")]
         d.line(pts, fill=(34, 211, 238, 255), width=w, joint="curve")
-    return im
+    crack = [tuple(float(v) * k for v in p.split()) for p in CRACK[1:].split("L")]
+    d.line(crack, fill=(238, 241, 245, 255), width=int(4.5 * k), joint="curve")
+    return im.resize((out, out), Image.LANCZOS)

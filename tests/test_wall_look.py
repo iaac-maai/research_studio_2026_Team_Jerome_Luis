@@ -24,3 +24,11 @@ def test_pixel_readings_do_not_use_millimetre_rules():  # D249
     assert inspect.signature(measure).parameters["scaled"].default is True
     assert "scaled=False" in inspect.getsource(core.pixel_line)
     assert "scaled=False" in inspect.getsource(photo2.measure_px)
+
+
+def test_the_crack_is_always_in_the_name_and_grows_again_under_the_mouse():
+    from app import wall_look
+    css = wall_look.css()
+    rest = css.split(".logo .oo-crack {")[1].split("}")[0]
+    assert "opacity" not in rest and "dashoffset" not in rest  # there when the mouse is elsewhere
+    assert ".logo:hover .oo-crack { animation: sl-crack" in css

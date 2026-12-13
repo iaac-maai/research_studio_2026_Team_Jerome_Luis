@@ -30,3 +30,11 @@ def test_the_frames_are_larger_than_a_small_o_and_the_name_stays_on_top():
     w = float(re.search(r"\.logo-oo \{[^}]*width: ([\d.]+)em", LOGO_CSS).group(1))
     assert w > 1.1  # D208: larger than D193's small o
     assert "position: sticky" in phone_css() and ":has(.gh-header)" in phone_css()  # D208: top left, always
+
+
+def test_the_tab_icon_is_a_bracket_with_the_crack():
+    from app.logo import favicon
+    im = favicon(64)
+    assert im.size == (64, 64)
+    r, g, b, _ = im.getpixel((30, 32))  # the crack's middle: light, on the dark tile
+    assert min(r, g, b) > 180

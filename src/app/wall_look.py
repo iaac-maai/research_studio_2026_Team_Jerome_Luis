@@ -61,7 +61,18 @@ W [data-testid="stLayoutWrapper"]:has(> .st-key-sl-headrow) { height: 54px; }
 W .st-key-sl-headrow { align-items: center; height: 54px; }
 W .st-key-sl-headrow > * { align-self: center; }
 W .st-key-sl-headrow .gh-header { padding: 0; align-items: center; }
-W .st-key-sl-headrow .gh-header .logo { font-size: 24px; letter-spacing: -.02em; }
+W .st-key-sl-headrow .gh-header .logo { font-size: clamp(30px, 3vw, 40px); line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
+/* the mouse on the name: the two frames join into one, in the letters' colour, then part again and turn blue while the
+   crack grows in the second. The colour goes through --oo, as theme.py sets the stroke with !important */
+@property --oo { syntax: '<color>'; inherits: false; initial-value: #22d3ee; }
+W .st-key-sl-headrow .logo .oo-frame { --oo: var(--gh-accent); stroke: var(--oo) !important; }
+W .st-key-sl-headrow .logo .oo-a { --join: 27.63px; }  /* half the way between the two frames, in the frame's own units */
+W .st-key-sl-headrow .logo .oo-b { --join: -27.63px; }
+W .st-key-sl-headrow .logo:hover .oo-frame { animation: sl-frame 2.8s ease-in-out; }
+@keyframes sl-frame { 0% { transform: none; } 22%, 36% { transform: translateX(var(--join)); --oo: var(--gh-fg); } 70% { transform: none; } 85% { --oo: var(--gh-accent); } }
+W .st-key-sl-headrow .logo .oo-crack { stroke: var(--gh-fg) !important; stroke-width: 5; stroke-dasharray: 60; }  /* always there; under the mouse it grows again */
+W .st-key-sl-headrow .logo:hover .oo-crack { animation: sl-crack 2.8s ease-in-out; }
+@keyframes sl-crack { 0% { stroke-dashoffset: 0; opacity: 1; } 10%, 58% { stroke-dashoffset: 60; opacity: 0; } 59% { stroke-dashoffset: 58; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
 W [data-testid="stLayoutWrapper"]:has(> .st-key-sl-views) { position: static !important; transform: none; padding: 0; }
 W .st-key-sl-headrow [data-testid="stVerticalBlock"]:has(.st-key-sl-views) { gap: 0; }
 W .st-key-sl-views { gap: 28px; align-items: center; }
@@ -218,7 +229,7 @@ W .gh-footer { margin-top: 96px; font-family: __SANS__; }
 
 @media (max-width: 1100px) { W .st-key-gh-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } W .kpi { grid-template-columns: repeat(3, 1fr); } W .st-key-gh-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) { W .st-key-gh-tabs, W .st-key-gh-cards { grid-template-columns: 1fr; } W .kpi { grid-template-columns: repeat(2, 1fr); } W .wo-row { grid-template-columns: 1fr; } W .b-go { display: none; } W .gh-right { display: none; } }
-@media (prefers-reduced-motion: reduce) { W * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { W * { transition: none !important; } W .st-key-sl-headrow .logo * { animation: none !important; } }
 """
 
 
