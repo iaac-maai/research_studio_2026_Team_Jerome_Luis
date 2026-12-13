@@ -584,9 +584,9 @@ def _set_entries() -> list:
     cases, no simulated residents (D152)."""
     es = shared()[3].entries()
     if st.query_params.get("set") == "real":
-        es = [e for e in es if getattr(e, "demo", None) or not e.stats.get("test")]
+        es = [e for e in es if not e.stats.get("test")]  # a simulated resident at a demo place is still a test (D254)
     elif st.query_params.get("set") == "demo":  # population C alone: the six labelled cases
-        es = [e for e in es if getattr(e, "demo", None)]
+        es = [e for e in es if getattr(e, "demo", None) and not e.stats.get("test")]
     return es
 
 
@@ -1784,18 +1784,14 @@ def result_overlay(number: int) -> None:
 
 
 def entry_viewer(entry, height: int) -> None:
-    """Photo 1 to explore (D83): zoom, drag, the loupe on the narrowest and widest point. Older results without the
-    viewer's photo keep the picture."""
-    if entry.zoom is None:
-        st.markdown(f'<div class="sl-crack">{_img(entry.large, f"Result {entry.number}, photo 1")}'
-                    f'<div class="meta"><span class="num">#{entry.number}</span>{_photo_badge(entry.stats)}</div>'
-                    '</div>', unsafe_allow_html=True)
-        return
+    """Photo 1 to explore (D83): zoom, drag, the loupe on the narrowest and widest point. D253: drawing works on every
+    case, also without a crack; a result without the clean photo is drawn on its picture, and that never trains."""
+    photo = entry.zoom or entry.large
     # the engineer's viewer: corrections (add, remove) come back and are kept with the result (D119)
     mine = [c for c in entry.stats.get("corrections") or [] if c.get("by") == "engineer"]
-    corr = blocks.viewer(crack_view.viewer_html(entry.zoom, entry.marks, entry.large, engineer=True,
+    corr = blocks.viewer(crack_view.viewer_html(photo, entry.marks, entry.large, engineer=True,
                                                 corrected=mine[-1] if mine else recall(
-                                                    entry.zoom, (entry.marks or {}).get("cracks") or [])),
+                                                    photo, (entry.marks or {}).get("cracks") or [])),
                          f"wall_viewer_{entry.number}", height)
     seen = st.session_state.setdefault("wall_corr_seen", {})
     if corr and seen.get(entry.number) != json.dumps(corr, sort_keys=True):
@@ -1812,6 +1808,7 @@ def entry_viewer(entry, height: int) -> None:
         st.toast(f"Saved: {len(e['removed'])} crack(s) removed, {len(e['added'])} drawn. "
                  + ("The app is learning from it now." if started else
                     "Kept; learning is switched off." if e.get("learn") else
+                    "Kept with the case, not used for learning: it has no clean photo." if entry.zoom is None else
                     "Kept without the photo: the sender did not agree to training."))
 
 
@@ -1996,7 +1993,14 @@ def wall_map() -> None:
         mark = f' class="here" style="--c:{CATEGORY_HEX[level[here]]}"' if here in n and here in level else ""
         return f'<span{mark}>{country} <small>#{", #".join(map(str, sorted(n)))}</small></span>'
 
-    if countries:  # D152: under the map, the countries of the places shown, by continent
+    if len(countries) > 12:  # D254: too many for a list: the number by continent, and the country the map is at
+        by, at = {}, ""
+        for (continent, country), n in countries.items():
+            by[continent or "Elsewhere"] = by.get(continent or "Elsewhere", 0) + len(n)
+            at = at or (chip(continent, country, [here]) if here in n else "")
+        words.markdown(f'<div class="map-countries"><b>{len(pts)} cases in {len(countries)} countries</b>{at}' + "".join(
+            f"<span>{k} <small>{v}</small></span>" for k, v in sorted(by.items())) + "</div>", unsafe_allow_html=True)
+    elif countries:  # D152: under the map, the countries of the places shown, by continent
         words.markdown('<div class="map-countries"><b>Cases on the globe</b>' + "".join(
             chip(continent, country, n) for (continent, country), n in sorted(countries.items())) + "</div>",
             unsafe_allow_html=True)
@@ -2035,7 +2039,7 @@ def page_title() -> str:
 @st.cache_resource
 def _favicon():
     from app.logo import favicon
-    return favicon()
+    return favicon(64)  # a bracket with the crack (D252)
 
 
 st.set_page_config(page_title=page_title(), page_icon=_favicon(),

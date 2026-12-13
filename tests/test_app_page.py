@@ -131,17 +131,20 @@ def test_a_card_opens_its_result_over_the_wall_on_the_same_page(page, monkeypatc
     monkeypatch.setattr(Wall, "entries", lambda self: fake)
     monkeypatch.setattr(Wall, "get", lambda self, n: next((e for e in fake if e.number == n), None))
     monkeypatch.setattr("app.confirm.FILE", tmp_path / "confirmed.jsonl")
+    shown = []  # D253: every case opens in the viewer that can be drawn on, also without a clean photo
+    monkeypatch.setattr("app.result_blocks.viewer", lambda html, key, height: shown.append(key))
     page.query_params["wall"] = "right-key"
     at = page.run()
     at.button(key="open_Expert needed").click().run()
-    assert not any('class="sl-crack"' in m.value for m in at.markdown)
+    assert not shown
     at.button(key="open-item-2").click().run()
     assert not at.exception and at.session_state["item"] == 2
-    assert any('class="sl-crack"' in m.value and "#2" in m.value for m in at.markdown)  # the clicked crack
+    assert shown and set(shown) == {"wall_viewer_2"}  # the clicked crack
+    shown.clear()
     assert any("reason 2" in m.value for m in at.markdown)  # its window
     assert _rows(at) == 2 and dict(page.query_params).get("item") is None  # the wall stays; same page
     at.button(key="sl-close").click().run()
-    assert not any('class="sl-crack"' in m.value for m in at.markdown) and _rows(at) == 2
+    assert not shown and _rows(at) == 2
 
 
 def test_the_wall_keeps_the_photo_without_the_statement_band():

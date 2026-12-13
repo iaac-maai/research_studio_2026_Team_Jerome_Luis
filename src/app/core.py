@@ -884,8 +884,10 @@ def analyse(data: bytes, consent: bool, share: bool, wall: Wall, model, device: 
         result.growth = compare(None if before is None else before.stats, result.to_dict(), previous)
     if share:
         from app.crack_view import view_data
+        # D253: the clean photo also when no crack was found, so a missed crack or spalling can be drawn on the wall
+        clean = result.photo if result.photo is not None else ImageOps.exif_transpose(photo).convert("RGB")
         result.wall_number = wall.add(result.statement, result.overlay, result.to_dict(), result.views,
-                                      result.photo, view_data(result))
+                                      clean, view_data(result))
     steel_first(result, wall)  # D115: exposed steel is Category 3 at once, before photo 2
     return result
 
