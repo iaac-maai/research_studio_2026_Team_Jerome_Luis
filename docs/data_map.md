@@ -3,29 +3,29 @@
 Version for 29 Oct 2026. Public dataset facts checked on the source pages on 24 and 25 Oct 2026; numbers in brackets refer to `docs/sources.md`.
 Raw data is never committed; it lives in `data/` (git-ignored).
 
-**Bottom line.** The concept is cracks in **buildings in slum-like, informal neighbourhoods** (`spec/decisions.md` D14). No public dataset shows those buildings with a crack, a scale reference and an engineer's rating. Public data can only pre-train the detector and the segmenter; the photos we collect with our partners are the real data and the critical path.
+**Bottom line.** The concept is cracks in **buildings in slum-like, informal neighbourhoods** (`spec/decisions.md` D14). No public dataset shows those buildings with a crack, a scale reference and an expert's rating. Public data can only pre-train the detector and the segmenter; the photos we collect with our partners are the real data and the critical path.
 
 ## 0. How close each dataset is to the concept
 
 | Fit | Data | Why |
 |---|---|---|
-| **Target** | Engineer-labelled phone photos from informal neighbourhoods (to collect with the partners) | The exact case: homes, phone photos, scale card, engineer rating |
-| **High (closest public)** | Haiti 2010 Earthquake Database [41] | Engineers' photos of 183 real buildings in Port-au-Prince and Léogâne, reinforced concrete and concrete-block masonry, each rated light / moderate / severe with crack-based definitions; ratings are per building, after an earthquake, no scale |
+| **Target** | Expert-labelled phone photos from informal neighbourhoods (to collect with the partners) | The exact case: homes, phone photos, scale card, expert rating |
+| **High (closest public)** | Haiti 2010 Earthquake Database [41] | Experts' photos of 183 real buildings in Port-au-Prince and Léogâne, reinforced concrete and concrete-block masonry, each rated light / moderate / severe with crack-based definitions; ratings are per building, after an earthquake, no scale |
 | **High (closest public)** | 2015 Nepal Earthquake Building Performance Database [42] | 146 low-rise RC buildings with masonry infill in Kathmandu, photos, rated light / moderate / severe / collapse; per building, no scale |
-| Medium | Building Surveys after Earthquakes (Nepal, Ecuador, Taiwan, Korea) [43] | Same kind of per-building engineer surveys with photos; non-commercial |
+| Medium | Building Surveys after Earthquakes (Nepal, Ecuador, Taiwan, Korea) [43] | Same kind of per-building expert surveys with photos; non-commercial |
 | Medium | Strathclyde brickwork cracks [44] | 700 brick facade images, crack / no crack; small |
 | Medium | PHI-Net [26] | Real damaged buildings after earthquakes, with component and damage labels; not pre-failure cracks; non-commercial |
-| Medium | IDEA, Eucentre [64] | Real buildings in Italy after earthquakes (L'Aquila 2009, Emilia 2012, Central Italy 2016-17), annotated by structural engineers with the **element** (RC column, beam, joint, wall, deck/slab, infill...) and the **damage type** (flexural, shear, crushing cracks; spalling; exposed or corroded rebar); RC and masonry; formal buildings, post-earthquake; non-commercial, no derivatives |
+| Medium | IDEA, Eucentre [64] | Real buildings in Italy after earthquakes (L'Aquila 2009, Emilia 2012, Central Italy 2016-17), annotated by structural experts with the **element** (RC column, beam, joint, wall, deck/slab, infill...) and the **damage type** (flexural, shear, crushing cracks; spalling; exposed or corroded rebar); RC and masonry; formal buildings, post-earthquake; non-commercial, no derivatives |
 | Medium | Darbhanga brick masonry [30] | Brick walls, the material of many informal homes; one heritage fort, not homes |
 | Medium | Dais et al. masonry masks [31] | Masonry walls with pixel masks; small |
-| Medium | Pilot photos, Barcelona old facades | Real buildings and phone photos with the scale card; not informal settlements, no engineer |
+| Medium | Pilot photos, Barcelona old facades | Real buildings and phone photos with the scale card; not informal settlements, no expert |
 | Low | Wang RC segmentation sets 2119 and 1841 [66][67] | Pixel masks of RC damage (cracks, spalling, exposed and corroded rebar, crushing; the 1841 set also structural vs non-structural crack); images selected from public datasets, buildings or bridges not stated |
 | Low | METU concrete cracks [36] | Concrete walls of campus buildings; formal buildings, tiles only |
 | Low | SDNET2018 walls subset [22] | Concrete walls, but of bridge-related structures; tiles only |
 | Low | crack-seg [33], CrackSeg9k [25] | Mostly roads and pavement; generic pre-training for crack pixels only |
 | **Off-concept** | CODEBRIM [28], dacl10k [68], SDNET2018 decks and pavement [22] | Bridges and roads, not buildings |
 
-**Closest public data:** the post-earthquake building surveys from Haiti and Nepal [41][42]. Haiti on our disk: 183 buildings rated by engineers (reinforced concrete: 74 light, 27 moderate, 70 severe; masonry walls: 47 light, 25 moderate, 90 severe) and 4,450 photos, 95% of which pass our quality gate (1,041 of them linked to their building's rating; light, moderate and severe pass at the same rate). These surveys show real buildings in dense, poor neighbourhoods, photographed and rated by engineers. Their damage classes map onto our levels: light (no damage or hairline cracks), moderate (wider cracks or spalling), severe (see-through cracks, failure). Limits: one rating per building, not per crack; damage after an earthquake, not slow deterioration; no scale reference.
+**Closest public data:** the post-earthquake building surveys from Haiti and Nepal [41][42]. Haiti on our disk: 183 buildings rated by experts (reinforced concrete: 74 light, 27 moderate, 70 severe; masonry walls: 47 light, 25 moderate, 90 severe) and 4,450 photos, 95% of which pass our quality gate (1,041 of them linked to their building's rating; light, moderate and severe pass at the same rate). These surveys show real buildings in dense, poor neighbourhoods, photographed and rated by experts. Their damage classes map onto our levels: light (no damage or hairline cracks), moderate (wider cracks or spalling), severe (see-through cracks, failure). Limits: one rating per building, not per crack; damage after an earthquake, not slow deterioration; no scale reference.
 
 **Still missing:** per-crack photos with a scale from informal or self-built housing before any disaster. Only our own collection with the partners can give that.
 
@@ -35,7 +35,7 @@ Raw data is never committed; it lives in `data/` (git-ignored).
 
 | # | Dataset | Fit to our concept | Accepted by the quality gate |
 |---|---|---|---|
-| 1 | Haiti 2010 (engineer survey) | high | 95% |
+| 1 | Haiti 2010 (expert survey) | high | 95% |
 | 2 | Darbhanga (brick masonry) | medium | 75% |
 | 3 | Strathclyde (brick facades) | medium | 100% |
 | 4 | PHI-Net task 8, damage type | medium | 78% (damaged 85%, undamaged 71%) |
@@ -65,10 +65,10 @@ One row per dataset (one per PHI-Net task), in order of fit: images on our disk,
 | Crack or no crack | **Yes** | METU, Strathclyde, SDNET2018: over 90,000 images | Smooth plaster walls of homes | Our pilot photos |
 | Crack pattern (7 classes) | **No** | No dataset uses our seven patterns | Labels | Label a few hundred images by hand (number: assumption, to set when we start) |
 | Width in mm | **No** | Nothing public has a scale reference | Photos with the scale card and a known width | Pilot photos with the scale card |
-| Category 1 / Category 2 / Category 3 | **No** | Haiti and Nepal rate whole buildings, after an earthquake | A rating per crack, by an engineer | Our photos rated by a structural engineer |
-| Proof that the tool works (3 Dec baseline) | **No** | Nothing | Held-out photos rated per crack, plus an engineer's photo-only rating | Same as above; at least 30 Category 3 cases (`spec/features/evaluation.md`) |
+| Category 1 / Category 2 / Category 3 | **No** | Haiti and Nepal rate whole buildings, after an earthquake | A rating per crack, by an expert | Our photos rated by a structural expert |
+| Proof that the tool works (3 Dec baseline) | **No** | Nothing | Held-out photos rated per crack, plus an expert's photo-only rating | Same as above; at least 30 Category 3 cases (`spec/features/evaluation.md`) |
 
-**In one line:** we can train the "find the crack" step now (hackathon target); the "how dangerous is it" step, and the proof that it works, still depend on our own photos and the engineers (`spec/decisions.md` D15).
+**In one line:** we can train the "find the crack" step now (hackathon target); the "how dangerous is it" step, and the proof that it works, still depend on our own photos and the experts (`spec/decisions.md` D15).
 
 ## 1. What each pipeline stage needs, and where it comes from
 
@@ -84,8 +84,8 @@ One row per dataset (one per PHI-Net task), in order of fit: images on our disk,
 | Pattern (P scale) | Labels for the 7 reinforced-concrete patterns (`spec/features/risk_matrix.md`) | **Now: written rules** from the crack's direction and form and the element (`spec/features/pattern_rules.md`, D43). To test the rules and train models: PHI-Net task 8, damage type (flexural, shear, combined) and task 3, spalling [55]; IDEA refined crack types (flexural, shear, crushing, sliding shear) with the element [64]; Wang masks for spalling and exposed or corroded rebar [66][67]; CODEBRIM [28] only if nothing else | No public set labels surface map, along-bar, column-horizontal or joint cracks [71]; our own labels needed |
 | Building risk score (S scale) | Age, floors added, structure or use changed, open ground floor (`spec/features/building_score.md`) | Resident and field-worker questionnaire; candidates for map data in section 2 | No public record of added floors or changes in informal areas |
 | Agent (building data) | Construction type, age, footprint | Candidates in section 2 | Source not chosen; access not agreed |
-| Triage rules | Signed-off matrix and thresholds | Illustrative matrix (`spec/features/triage.md`) | Engineer sign-off (Phase 1) |
-| Evaluation | On-site engineer rating per crack (ground truth) and an engineer's photo-only rating (baseline) | Nothing yet | Engineering partner (`spec/features/evaluation.md`) |
+| Triage rules | Signed-off matrix and thresholds | Illustrative matrix (`spec/features/triage.md`) | Expert sign-off (Phase 1) |
+| Evaluation | On-site expert rating per crack (ground truth) and an expert's photo-only rating (baseline) | Nothing yet | Expert partner (`spec/features/evaluation.md`) |
 
 ## 2. Datasets
 
@@ -121,8 +121,8 @@ One row per dataset (one per PHI-Net task), in order of fit: images on our disk,
 
 | Data | Source | Availability | Access | Format | Size | Licence | Covers | Gaps |
 |---|---|---|---|---|---|---|---|---|
-| Pilot phone photos (no engineer) | Us, Barcelona, public facades (`spec/features/photo_protocol.md`) | To collect this week | Our own; no people, no addresses | S, O and P photos with the scale card; labels in a CSV | Target about 30 cracks, 3 shots each (assumption) | Ours | Photo protocol, quality gate, width measurement | No risk labels; Barcelona is not the target context |
-| Engineer-labelled phone photos | To collect (Phase 2) | Does not exist | Needs engineering partner and resident consent | Same protocol, plus element, material, pattern, width (mm), Category 1 / Category 2 / Category 3, on-site rating | Target size: assumption, to set with the partner | Ours; consent rules to write | The real target data | Everything: partner, consent, sites |
+| Pilot phone photos (no expert) | Us, Barcelona, public facades (`spec/features/photo_protocol.md`) | To collect this week | Our own; no people, no addresses | S, O and P photos with the scale card; labels in a CSV | Target about 30 cracks, 3 shots each (assumption) | Ours | Photo protocol, quality gate, width measurement | No risk labels; Barcelona is not the target context |
+| Expert-labelled phone photos | To collect (Phase 2) | Does not exist | Needs expert partner and resident consent | Same protocol, plus element, material, pattern, width (mm), Category 1 / Category 2 / Category 3, on-site rating | Target size: assumption, to set with the partner | Ours; consent rules to write | The real target data | Everything: partner, consent, sites |
 
 ### Building data and ground-truth candidates
 
@@ -130,7 +130,7 @@ No validation site is chosen: the architecture is general. Places named in the p
 
 | Data | Source | Availability | Access | Format | Size | Licence | Covers | Gaps |
 |---|---|---|---|---|---|---|---|---|
-| BUET factory survey, Dhaka | Reported by AFP, The Daily Star [16][17] | Reported; raw survey not found | Ask BUET (assumption) | Unknown | Unknown | Unknown | Engineer assessments of factory buildings | Frames, Phase 3; old (2013) |
+| BUET factory survey, Dhaka | Reported by AFP, The Daily Star [16][17] | Reported; raw survey not found | Ask BUET (assumption) | Unknown | Unknown | Unknown | Expert assessments of factory buildings | Frames, Phase 3; old (2013) |
 | Building database for the agent (construction type, footprint) | Not chosen | - | Over MCP (planned) | To define | - | - | Context for the agent | Source, schema and access all open |
 
 ## 3. Not usable as data
@@ -146,10 +146,10 @@ No validation site is chosen: the architecture is general. Places named in the p
 ## 4. Plan, in order
 1. **First test on real data (29 Oct): done** on crack-seg, Darbhanga and SDNET2018 (`docs/experiments/2026-10-25_quality_gate_first_test.md`). It found and fixed a resolution bug in the blur check, and showed that the blur check confuses smooth walls with blur (D12). Tests the code, not the thresholds.
 2. **U-Net pre-training:** CrackSeg9k for generic crack pixels, then fine-tune on masonry (Dais et al., if their image terms allow it) and on our own building photos.
-3. **Building-like data first:** Haiti and Nepal engineer surveys (real buildings, engineer ratings), then Darbhanga and Strathclyde (brick), PHI-Net (damaged buildings), METU (building concrete). CODEBRIM is off-concept (bridges): use it only if no building photos of spalling with rust turn up.
+3. **Building-like data first:** Haiti and Nepal expert surveys (real buildings, expert ratings), then Darbhanga and Strathclyde (brick), PHI-Net (damaged buildings), METU (building concrete). CODEBRIM is off-concept (bridges): use it only if no building photos of spalling with rust turn up.
 4. **Find informal-housing crack photos:** post-disaster housing surveys, reconnaissance photo sets, shelter assessments (section 0).
 5. **Pilot photos this week:** about 30 cracks on public facades in Barcelona, following `spec/features/photo_protocol.md`. Tests the protocol and gives the quality gate real phone photos.
-6. **A structural engineer, now:** for labelled photos, baseline ratings and sign-off. Everything in Phase 2 waits on this. No partner organisation (D239).
+6. **A structural expert, now:** for labelled photos, baseline ratings and sign-off. Everything in Phase 2 waits on this. No partner organisation (D239).
 
 ## 5. Open items
 - Consent and data rules for Phase 2: the deck says "photos stay with the household"; labelling needs copies. Write who keeps what, for how long, and how faces and addresses are removed.
@@ -234,4 +234,4 @@ What we saw in the sample sheets: PHI-Net mixes real buildings, close-ups and la
 - Google Photorealistic 3D Tiles: checked, not used: needs a key and billing, and stricter terms (D197).
 - EOX Sentinel-2 cloudless 2020: checked, not used: sharper, but CC BY-NC-SA, and the map leaves the picture for the street map before its extra detail would show.
 
-- 8 Dec 2026: 31 photos from Wikimedia Commons [147] for the engineer to label (Nepal 2015 and Türkiye 2023 damage, damaged and spalled reinforced concrete), local only in `data/enrique_30/wikimedia/`. Fit to the concept: medium; most are formal apartment blocks or public buildings, few are close-ups of cracks in informal homes. About 160 more were looked at and left out: rubble, aerial views, bridges, stone ornament, people in view.
+- 8 Dec 2026: 31 photos from Wikimedia Commons [147] for the expert to label (Nepal 2015 and Türkiye 2023 damage, damaged and spalled reinforced concrete), local only in `data/enrique_30/wikimedia/`. Fit to the concept: medium; most are formal apartment blocks or public buildings, few are close-ups of cracks in informal homes. About 160 more were looked at and left out: rubble, aerial views, bridges, stone ornament, people in view.

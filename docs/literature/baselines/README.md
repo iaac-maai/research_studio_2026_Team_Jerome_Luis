@@ -5,7 +5,7 @@ Midterm feedback, Reviewer 3: "trained crack models already exist ... normally y
 Our model, for reference: U-Net with a ResNet-34 encoder pre-trained on ImageNet and fine-tuned on 12,477 public crack photos (model v4, D48): pixel F1 0.85 on building concrete, 0.64 on public close-ups. **Pre-trained and fine-tuned**, as the reviewers asked us to say.
 
 ## 1. The non-AI baseline (what the project must beat)
-- **An engineer's visual check of the same photo**, scored with the same tables (`spec/features/evaluation.md`). This is the mission's success test; it needs engineer-labelled photos, which we do not have yet.
+- **An expert's visual check of the same photo**, scored with the same tables (`spec/features/evaluation.md`). This is the mission's success test; it needs expert-labelled photos, which we do not have yet.
 - **A crack-width gauge or card held to the crack** (`docs/width_gauge/`, `src/measure/width_check.py`): the manual way to measure width, for the width feature due 12 Nov.
 
 ## 2. Trained crack models with public weights (ready to compare)

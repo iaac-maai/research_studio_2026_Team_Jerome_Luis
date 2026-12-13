@@ -43,12 +43,12 @@ How reinforcing bars and concrete hold together (bond), how that governs crackin
 15. **Confinement decides brittle or ductile.** With thin cover and no transverse reinforcement (stirrups), splitting cracks run through the cover and cause a brittle failure; with larger cover or some stirrups the brittle failure is prevented; well confined (heavy stirrups or cover of at least 5 bar diameters) gives a ductile pull-out (ch. 3.2, citing fib 2000 and Model Code 2010). In the pull-out tests, specimens with a cover of 1 bar diameter "present a relatively brittle failure with a sudden drop in the force" (ch. 2.3.3).
    → A possible new dimension: **thin cover or missing stirrups**, visible only where concrete has spalled and the bar is exposed (the scale card gives the cover depth in mm).
 16. **Anchorage zones.** Splitting cracks appeared first at the loaded end of the bar and spread from there (ch. 2.3); the thesis names "anchorages affected by longitudinal cracks due to corrosion" as a case for assessing existing structures (ch. 2.1, 2.4).
-   → A possible new dimension: **where on the element** the crack is. Cracks along bars at the ends of beams and columns, where bars are anchored or lapped, are more critical than mid-span (to confirm with the engineer; the thesis studies anchorages, not building elements).
+   → A possible new dimension: **where on the element** the crack is. Cracks along bars at the ends of beams and columns, where bars are anchored or lapped, are more critical than mid-span (to confirm with the expert; the thesis studies anchorages, not building elements).
 17. **Crack spacing can be measured in existing structures** and is the main uncertainty when linking crack width to the stress in the bar (ch. 4.1, Figure 4.2). Secondary and splitting cracks "can be measured or visually verified".
-   → Record the **number and spacing of parallel cracks** on an element as a measured feature for the engineer; the thesis gives no rule linking spacing to risk, so it does not enter the matrix.
+   → Record the **number and spacing of parallel cracks** on an element as a measured feature for the expert; the thesis gives no rule linking spacing to risk, so it does not enter the matrix.
 18. **Crack limits in codes depend on exposure.** Eurocode 2 and Model Code 2010 limit crack widths "based on the environmental exposure", for durability and water tightness (ch. 4.1); the thesis gives no numbers. Chapter 6.2 lists corrosion traces, water, sediment marks and moss as signs not yet evaluated.
    → A possible **damp or wet exposure** warning sign, only after reading the exposure classes in Eurocode 2 itself.
-19. **What the thesis does not give:** no crack-width thresholds for safety (0.3 mm, 1 mm or similar do not appear), and bar-stress estimates need bar diameter, cover, crack spacing and bond conditions that a phone photo cannot give (ch. 4). Our band edges must come from the guides it cites [50][51][52] and from the engineers.
+19. **What the thesis does not give:** no crack-width thresholds for safety (0.3 mm, 1 mm or similar do not appear), and bar-stress estimates need bar diameter, cover, crack spacing and bond conditions that a phone photo cannot give (ch. 4). Our band edges must come from the guides it cites [50][51][52] and from the experts.
 
 ## What we can take from it (proposed, not yet implemented)
 | # | Feature | Where | Based on |
@@ -58,12 +58,12 @@ How reinforcing bars and concrete hold together (bond), how that governs crackin
 | 3 | Measure opening and sliding, not only width; sliding counts as a measured "offset" | Measurement, matrix escalator `offset` | Findings 3, 5 |
 | 4 | Start the segmenter from the open-source EPFL tools and the Özgenel segmentation dataset (concrete of buildings) | Models, data map | Finding 5 |
 | 5 | "Growing" only when growth exceeds the measurement uncertainty; repeat photos in similar light and time of day; burst of photos averaged | Matrix escalator `growing`, follow-up flow | Findings 12, 13 |
-| 6 | Check the matrix against inspection guides (OFROU 2021, DGC 2012) and Zaborac et al. 2019 before the engineer session | Calibration plan | Finding 2 |
+| 6 | Check the matrix against inspection guides (OFROU 2021, DGC 2012) and Zaborac et al. 2019 before the expert session | Calibration plan | Finding 2 |
 | 7 | Report honestly that a phone photo cannot estimate bar stress | Limits, pitch | Finding 4 |
 | 8 | Matrix dimension "location on the element": end zone (anchorage, lap, joint) vs middle; along-bar and diagonal cracks in end zones +1 (illustrative) | Risk matrix v3 (proposal) | Findings 14, 16 |
 | 9 | Warning sign "thin cover or no stirrups", seen where the bar is exposed: cover under about 1 bar diameter, measured on the scale card, +1 (illustrative) | Risk matrix v3 (proposal) | Finding 15 |
 | 10 | Warning sign "crack along a bar or stirrup meets another crack" (transverse + longitudinal), +1 (illustrative) | Risk matrix v3 (proposal) | Findings 14, 17 |
-| 11 | Record crack count and spacing per element in the engineer's dossier (not a rule) | Building case, dossier | Finding 17 |
+| 11 | Record crack count and spacing per element in the expert's dossier (not a rule) | Building case, dossier | Finding 17 |
 | 12 | Damp or wet exposure as a warning sign, after reading Eurocode 2 exposure classes | Risk matrix (later) | Finding 18 |
 
 ## Open questions for the expert (Enrique Corres Sojo)

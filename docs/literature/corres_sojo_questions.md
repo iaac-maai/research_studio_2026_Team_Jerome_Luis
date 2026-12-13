@@ -6,7 +6,7 @@ Page numbers are the thesis's own printed numbers (checked against the PDF: prin
 
 ## What to tell him about us, in two lines
 
-Second Look triages cracks in ageing reinforced-concrete homes from two phone photos: the crack close up with a bank card as the scale, and the whole element. A crack model (U-Net, trained partly on the Özgenel dataset he also used [49]) marks the crack; the width is measured across it at every point with ±1 pixel as the stated uncertainty, following his 3-pixel and 6-to-8-pixel rule (ch. 5.2.4); written rules give one of five levels, and an engineer confirms every serious case. It never says a building is safe.
+Second Look triages cracks in ageing reinforced-concrete homes from two phone photos: the crack close up with a bank card as the scale, and the whole element. A crack model (U-Net, trained partly on the Özgenel dataset he also used [49]) marks the crack; the width is measured across it at every point with ±1 pixel as the stated uncertainty, following his 3-pixel and 6-to-8-pixel rule (ch. 5.2.4); written rules give one of five levels, and an expert confirms every serious case. It never says a building is safe.
 
 ## The five to send (most useful to us, most specific to his work)
 
@@ -14,7 +14,7 @@ Second Look triages cracks in ageing reinforced-concrete homes from two phone ph
 
 2. **A crack in plaster or render, over concrete.** He shows the crack is narrower at the bar than at the surface, more so with a larger cover (ch. 4.4, p. 106: "the crack width at the bar location is likely smaller than the crack width observed on the concrete surface, particularly for large covers"). Most of our photos show cracks in a render layer over the concrete. *Question:* is there a rule of thumb linking a crack width seen in render to the crack in the concrete below, or should a width read through render never lower a level on its own?
 
-3. **Which visible signs point to a brittle mechanism, from one photo?** He writes that small openings may not mean enough resistance where fragile failure modes govern (ch. 1.1, p. 4; ch. 5.1, p. 129) and that kinematics show which shear-transfer mechanisms act (p. 129). We have no DIC, only the crack's shape, direction, place on the element, and possibly a step between the lips. *Question:* which of these would you trust to flag a possibly brittle (shear) case for an engineer, and is "a diagonal crack at 35° to 55° in a wall or near a support" a defensible first filter? A real case from our tests: a fine crack starting at the top corner of a door opening, near vertical then turning diagonal.
+3. **Which visible signs point to a brittle mechanism, from one photo?** He writes that small openings may not mean enough resistance where fragile failure modes govern (ch. 1.1, p. 4; ch. 5.1, p. 129) and that kinematics show which shear-transfer mechanisms act (p. 129). We have no DIC, only the crack's shape, direction, place on the element, and possibly a step between the lips. *Question:* which of these would you trust to flag a possibly brittle (shear) case for an expert, and is "a diagonal crack at 35° to 55° in a wall or near a support" a defensible first filter? A real case from our tests: a fine crack starting at the top corner of a door opening, near vertical then turning diagonal.
 
 4. **A low-cost version of the marker technique for residents.** His markers on both lips track long-term movement without DIC (ch. 5.3, pp. 135 to 143); with a single uncalibrated camera, earlier marker studies reach about ±1 pixel (p. 131); temperature must be corrected and long-term trends need more than a year (pp. 136, 147); averaging 10 images reduces noise and bias (p. 147). We would like residents to stick printed markers on both sides of the crack and photograph them with the bank card every few months. *Questions:* with a phone and printed markers, what is the smallest change worth reporting; how many markers, and how placed (he advises a large d1 and a small d2, p. 143); and would a burst of 10 phone frames give the averaging benefit?
 
@@ -46,7 +46,7 @@ Second Look triages cracks in ageing reinforced-concrete homes from two phone ph
 
 - Initial crack characterisation in adverse conditions (corrosion traces, water, sediment marks, moss) is untested: our field photos could be a test set for him.
 - Long-term marker monitoring was validated over one day only.
-- He wishes the techniques were in "a single open-access program" for practising engineers: Second Look is open and does the direct detection and measurement in one app, a possible point of exchange.
+- He wishes the techniques were in "a single open-access program" for practising experts: Second Look is open and does the direct detection and measurement in one app, a possible point of exchange.
 
 ## Do not claim in the email
 
