@@ -1,6 +1,6 @@
 """Population C (D152): the team's own photos measured with a bank card, each shown at a real building on another
 continent, chosen by the team, with the building's answers filled by the team. A preparation for real cases: the
-engineer's wall shows how a case looks with its place, its building and its country. Sent alone.
+expert's wall shows how a case looks with its place, its building and its country. Sent alone.
 
 Usage, from the repository root, with the app running (py src/app/launch.py):
     py src/app/simulate_c.py           # the cases, one every 3 seconds
@@ -11,7 +11,7 @@ The list is data/inbox_cases/population_c.json (local, never committed: it point
 buildings, rule 9): each case names a field pair (data/field/team/) and carries "place" (a real building's centre,
 its country and continent, from OpenStreetMap through src/mcp_osm/) and "building" (what the resident's drawing
 would hold: the outline, floors and neighbours from the map; the rest filled by the team, an assumption) and "knock"
-("hollow" or "solid": a made-up knock sound is sent with it, to show the engineer's page) and "answers" (what a
+("hollow" or "solid": a made-up knock sound is sent with it, to show the expert's page) and "answers" (what a
 resident would say: earthquake, changed, sticking, sounds, offset; filled by the team). D232: the building and the
 answers reach the rules as a phone's would; the place stays context only.
 """
@@ -42,7 +42,7 @@ def load(path: Path = POPULATION_C) -> list[dict]:
 
 def knock_wav(kind: str, seed: int = 0, rate: int = 22050) -> bytes:
     """A made-up knock for the demo (two taps): "hollow" rings low and long, "solid" is short and high. Made by the
-    team to show the engineer's page, never a recording."""
+    team to show the expert's page, never a recording."""
     rng = np.random.default_rng(seed)
     n = int(rate * 1.2)
     x = rng.normal(0, .004, n)

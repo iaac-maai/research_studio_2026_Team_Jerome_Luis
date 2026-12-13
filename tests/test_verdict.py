@@ -1,4 +1,4 @@
-"""D155: the resident's verdict in plain words, the engineer's numbers in full. Spec: spec/features/two_readers.md."""
+"""D155: the resident's verdict in plain words, the expert's numbers in full. Spec: spec/features/two_readers.md."""
 import ast
 import re
 from pathlib import Path
@@ -35,9 +35,9 @@ def test_width_in_words_has_one_decimal_at_most():
 def test_an_engineer_must_confirm_category_3_and_every_referral():  # rule 4
     assert CONFIRM == {"Category 3", "Expert needed"}
     for statement, level in (("Crack found", "Category 3"), ("Expert needed", None), ("Crack found", "Expert needed")):
-        assert "An engineer must confirm" in card_html(statement, level, "a reason")
+        assert "An expert must confirm" in card_html(statement, level, "a reason")
     for statement, level in (("Crack found", "Category 1"), ("Crack found", "Category 2"), ("Retake", None)):
-        assert "An engineer must confirm" not in card_html(statement, level, "a reason")
+        assert "An expert must confirm" not in card_html(statement, level, "a reason")
 
 
 def test_doubt_never_reads_as_category_1():  # rule 2

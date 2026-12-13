@@ -35,7 +35,7 @@ def test_rooms_are_known_options_and_the_building_never_answers_for_the_rules():
     assert builder.answers({"room": "garage"}) == {"side": "inside"}
     assert builder.answers({"room": "outside"}) == {"side": "outside"}
     assert builder.answers({"room": "balc"}) == {}
-    # what is around and how it is now are for the engineer: no answer. Since D165 and D168 the use and what happened
+    # what is around and how it is now are for the expert: no answer. Since D165 and D168 the use and what happened
     # reach the written rules as building facts (a consequence raise, the earthquake risk), never as an answer
     a = builder.answers({"near": ["river"], "past": ["quake"], "state": ["leans"], "soil": "clay", "use": "mall"})
     # D219: the score reads the soil and the state; "it leans" (A19) is the red flag D1
@@ -161,7 +161,7 @@ def test_every_frame_answer_has_a_credited_photo():  # D174
 
 
 def test_every_builder_answer_has_a_credited_photo():
-    """10 Dec 2026: who built it is answered by photos (an engineer on a site, a builder alone, people building
+    """10 Dec 2026: who built it is answered by photos (an expert on a site, a builder alone, people building
     together, a town hall), not drawn figures; faces blurred where a photo shows them."""
     import json
     credits = json.loads((builder.PHOTOS / "credits.json").read_text(encoding="utf-8"))["built"]
@@ -190,7 +190,7 @@ def test_the_drawing_itself_calls_nobody():
     assert js.count("I don't know") >= 1
 
 
-# ---------- the engineer's wall (building_view.py, D151) ----------
+# ---------- the expert's wall (building_view.py, D151) ----------
 
 def _drawn(**k):
     return {"outline": [[0, 0], [10, 0], [10, 8], [0, 8]], "floors": 6, "under": 2, "level": -1, "use": "mall", "street": 0,

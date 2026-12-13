@@ -1,4 +1,4 @@
-"""The building the resident drew, on the engineer's wall (spec/features/building_builder.md, D151).
+"""The building the resident drew, on the expert's wall (spec/features/building_builder.md, D151).
 
 The drawing comes from the sender's phone, so it is untrusted input (AGENTS.md rule 8): only known fields, numbers and
 short keys get through, and it never moves a level. Without the sender's "share the place" tick, the place and the
@@ -148,12 +148,12 @@ def for_engineers(b: dict | None, share_location: bool) -> dict | None:
     return out
 
 
-# D158: what an answer left open is read as, for the engineer only (Enrique Corres Sojo: "if the resident cannot answer,
+# D158: what an answer left open is read as, for the expert only (Enrique Corres Sojo: "if the resident cannot answer,
 # assume the safe side"). Words, not a score: none of it moves a level (rule 5). Assumption, to be checked with him.
 WORSE = (
     ("kind", "kind of building: read as posts and beams, so the cracked part may carry the floors above"),
     ("made", "material: read as concrete, so the crack may be in a part that carries"),
-    ("built", "builder: read as built without an engineer, so not to an earthquake code"),
+    ("built", "builder: read as built without an expert, so not to an earthquake code"),
     ("people", "people: read as more than 20"),
     ("size", "size: read as large"),
     ("floors", "floors: read as many floors above the crack"),
@@ -163,7 +163,7 @@ WORSE = (
 
 
 def worse_side(b: dict | None) -> list[str]:
-    """The answers not given, each with the worse reading the engineer should start from."""
+    """The answers not given, each with the worse reading the expert should start from."""
     if not b:
         return []
     made = b.get("made") if b.get("made") != "plaster" else None  # plaster hides the material
@@ -175,16 +175,16 @@ def worse_side(b: dict | None) -> list[str]:
 
 
 def code_note(b: dict | None) -> str:
-    """Where the engineer looks up the earthquake code of the country: we hold no table of codes (rule 7). The hazard
+    """Where the expert looks up the earthquake code of the country: we hold no table of codes (rule 7). The hazard
     at the place is read by the app since D215 (quake_lines); the map stays a link to check it."""
     if not b or b.get("lat") is None:
         return ""
     return ("Earthquake code of this country: IAEE World List (iisee.kenken.go.jp/worldlist) [123], looked up by the "
-            "engineer. The hazard map to check: GEM Global Seismic Hazard Map (maps.openquake.org) [124].")
+            "expert. The hazard map to check: GEM Global Seismic Hazard Map (maps.openquake.org) [124].")
 
 
 def quake_lines(stats: dict | None) -> list[str]:
-    """D215: the earthquake at the shared place and the photo's date, in lines for the engineer; [] without a place."""
+    """D215: the earthquake at the shared place and the photo's date, in lines for the expert; [] without a place."""
     from mcp_osm.seismic import words
     return words((stats or {}).get("seismic"))
 

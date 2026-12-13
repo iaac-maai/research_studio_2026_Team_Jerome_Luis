@@ -2,7 +2,7 @@
 
 The drawing itself is src/app/builder.js. This module answers its questions about the map through our own MCP server
 and turns the finished drawing into the short answers the app already has (questions.py). What the resident drew adds
-context for the engineer; it never lowers a level."""
+context for the expert; it never lowers a level."""
 
 from __future__ import annotations
 

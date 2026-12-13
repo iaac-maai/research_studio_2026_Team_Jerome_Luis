@@ -328,7 +328,7 @@ def report(results: list[dict], when: str) -> str:
               "lines are far apart (for example 0.3, 0.5 and 1 mm), so differences of that size are expected. "
               "Repeatability is the cleaner number: it shows how much the answer moves between photos of one crack.",
               "- This is not a calibration against a crack microscope or a feeler gauge. What error is acceptable for the "
-              "risk matrix is to be agreed with the structural engineer; no pass mark is set here.", "",
+              "risk matrix is to be agreed with the structural expert; no pass mark is set here.", "",
               "## Per photo", "", "| photo | kind | expected (mm) | median (mm) | widest (mm) | ± (mm) | px across | tilt | outcome |",
               "|---|---|---|---|---|---|---|---|---|"]
     f = lambda v, d=2: "" if v is None else f"{v:.{d}f}"  # noqa: E731

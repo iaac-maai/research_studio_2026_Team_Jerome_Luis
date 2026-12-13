@@ -1,4 +1,4 @@
-// The drawn building for the engineer, on the wall (spec/features/building_builder.md). Same drawings and same model as
+// The drawn building for the expert, on the wall (spec/features/building_builder.md). Same drawings and same model as
 // the resident's page (builder_art.js, builder.js); nothing to fill in, only to read. Joined by building_view.py.
 const CASE_CSS = `
 .bb.case{background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible;-webkit-user-select:text;user-select:text}
@@ -80,7 +80,7 @@ function showCase(component) {
       + step('Building', [w(USES, S.use), floors].filter(Boolean).join(', '))
       + step('Floor', typeof S.level === 'number' ? levelWords(S) + (above !== null ? ', ' + above + ' above' : '') : '', true)
       + step('Element and crack', [c.element, c.type, c.width].filter(Boolean).map(esc).join(', '), true);
-    // what the resident told that an engineer may want to look at (no ranking, nothing here moves a level)
+    // what the resident told that an expert may want to look at (no ranking, nothing here moves a level)
     const tile = (art, small, words) => `<div class="tile">${art}<div>${small ? `<small>${small}</small>` : ''}${words}</div></div>`;
     const pics = (o, ks, small) => ks.filter((k) => own(o, k)).map((k) => tile(pic0(o[k][1]), typeof small === 'function' ? small(k) : small, o[k][0])).join('');
     const names = (a) => a.map(floorName).join(', ');
@@ -118,7 +118,7 @@ function showCase(component) {
       ${(data.worse || []).length ? `<h4>Not known, so read on the worse side (D158)</h4><p class="none">${data.worse.map(esc).join(' · ')}</p>` : ''}
       ${(data.quake || []).length ? `<h4>The earthquake at this place (from the place and the date, D215)</h4><p class="none">${data.quake.map(esc).join('<br>')}</p>` : ''}
       ${data.code ? `<p class="none" style="margin-top:8px">${esc(data.code)}</p>` : ''}
-      <p class="none" style="margin-top:12px">${data.demo ? 'Demo: filled by the team, or from the map where said; the crack photo was not taken there.' : 'Told by the resident, or from the map where said.'} It is context for the engineer: it never lowers the level.</p>`);
+      <p class="none" style="margin-top:12px">${data.demo ? 'Demo: filled by the team, or from the map where said; the crack photo was not taken there.' : 'Told by the resident, or from the map where said.'} It is context for the expert: it never lowers the level.</p>`);
     el.querySelectorAll('[data-f]').forEach((n) => { n.style.cursor = 'default'; });
     const q = (s) => el.querySelector(s);
     el.__paint3 = () => { const cv = q('.v3'); if (cv) draw3d(cv, S, el.__view); };

@@ -1,6 +1,6 @@
 """Crack pattern suggested by written rules from the crack's shape and the element. Spec: spec/features/pattern_rules.md.
 
-Draft v0 (D43). Every angle and limit is illustrative until a structural engineer sets it. The result is a
+Draft v0 (D43). Every angle and limit is illustrative until a structural expert sets it. The result is a
 suggestion for the field worker to confirm; it never goes into the risk matrix by itself and never carries a level.
 """
 
@@ -100,7 +100,7 @@ def suggest(shape: dict | None, element: str | None, *, at_joint: bool | None = 
             return PatternSuggestion("flexural", True, 16, f"Straight {way} crack in a wall ({a:.0f} degrees from "
                                                            "vertical): a thin vertical crack, or a gap along the frame.")
         return PatternSuggestion(None, False, 9, f"Crack in a wall at {a:.0f} degrees from vertical: between straight "
-                                                 "and diagonal, an engineer reads it.", a)
+                                                 "and diagonal, an expert reads it.", a)
     phi = abs(a - AXIS_TO_VERTICAL_DEG[element])  # angle between crack and element axis, 0 to 90
     band = _band(phi)
     if band is None:

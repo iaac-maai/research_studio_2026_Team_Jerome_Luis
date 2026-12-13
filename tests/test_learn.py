@@ -1,4 +1,4 @@
-"""D133: the engineer's corrections are saved, become labels, and a retrained model is used only behind the gate."""
+"""D133: the expert's corrections are saved, become labels, and a retrained model is used only behind the gate."""
 
 import io
 import threading
@@ -83,7 +83,7 @@ def test_blend_is_between_the_old_and_the_new():
 
 
 def test_only_test_photos_are_kept_for_training(tmp_path, monkeypatch):
-    """Rule 9: a resident's consent covers the engineers' wall, not training."""
+    """Rule 9: a resident's consent covers the experts' wall, not training."""
     monkeypatch.setattr(blocks, "CORRECTIONS_DIR", tmp_path)
     _, jpeg = _photo()
     wall = Wall()

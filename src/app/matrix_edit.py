@@ -1,4 +1,4 @@
-"""D231: the engineer's own points in the risk matrix, E, M, S and C, for one case. His level is computed from them by
+"""D231: the expert's own points in the risk matrix, E, M, S and C, for one case. His level is computed from them by
 the written rule (triage.score.level_of, rule 5) and shown as the case's main level; the app's level is kept beside
 it, smaller, and is never changed. Kept in data/engineer_readings/ (never committed), one line per change; the last
 line of a case counts, and an empty one takes his points back. Spec: spec/features/engineer_confirm.md."""

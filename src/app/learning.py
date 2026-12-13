@@ -1,4 +1,4 @@
-"""Starts the retraining after the engineer's "Done" and hands the app the model that passed the gate (D133)."""
+"""Starts the retraining after the expert's "Done" and hands the app the model that passed the gate (D133)."""
 
 from __future__ import annotations
 

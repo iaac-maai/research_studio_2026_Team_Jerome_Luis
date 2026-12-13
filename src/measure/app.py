@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[2]
 st.set_page_config(page_title="Second Look · crack measurement", layout="wide")
 st.title("Second Look · crack measurement")
 st.caption("Prototype. A measurement, never a safety assessment: the level needs the crack pattern and the "
-           "element, and an engineer confirms every Category 3. Thresholds are illustrative until calibrated.")
+           "element, and an expert confirms every Category 3. Thresholds are illustrative until calibrated.")
 
 with st.expander("How to take the photo", expanded=False):
     st.markdown(
@@ -137,7 +137,7 @@ outcome = a.outcome
 if outcome == "Retake":
     st.error("**Retake the photo.** " + " ".join(a.retake))
 elif outcome == "Width not measured":
-    st.warning("**Width not measured.** The case goes to an engineer (Expert needed), or retake with the crack "
+    st.warning("**Width not measured.** The case goes to an expert (Expert needed), or retake with the crack "
                "clearly in the search box.")
 else:
     st.success("**Measured.** Check the overlay: the orange pixels must be the crack, and the red line its widest "

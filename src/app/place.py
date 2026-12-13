@@ -1,9 +1,9 @@
-"""When and where a photo was taken (review 26 Nov 2026), for the engineer's map on the wall.
+"""When and where a photo was taken (review 26 Nov 2026), for the expert's map on the wall.
 
 The time is read from the photo's own record (EXIF DateTimeOriginal). The location only when the resident ticks
 "Share where the photo was taken": from the photo's GPS record, or, when the phone removed it (most phone browsers
 do), from the phone's own location with the resident's permission. A household's location is personal (rule 9):
-it is kept in memory with the shared result, shown only on the engineer's wall, never on the phone page or in git.
+it is kept in memory with the shared result, shown only on the expert's wall, never on the phone page or in git.
 Spec: spec/features/engineer_map.md."""
 
 from __future__ import annotations

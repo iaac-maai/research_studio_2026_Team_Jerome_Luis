@@ -36,7 +36,7 @@ def bucket(people: float) -> str:
 
 
 def people(flats, code) -> dict | None:
-    """The estimate for the engineer: {"people", "bucket", "size", "country", "year", "survey"}; None when the homes
+    """The estimate for the expert: {"people", "bucket", "size", "country", "year", "survey"}; None when the homes
     or the country's survey are not known (then nothing is guessed)."""
     hh = household(code)
     if isinstance(flats, bool) or not isinstance(flats, int) or not 1 <= flats <= FLATS_MAX or hh is None:

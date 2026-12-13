@@ -1,4 +1,4 @@
-"""Priority inside a level: which case an engineer opens first (D153). Spec: spec/features/priority.md.
+"""Priority inside a level: which case an expert opens first (D153). Spec: spec/features/priority.md.
 
 Written rules, first match wins, like the levels; every value illustrative until calibrated. A priority never changes
 the level: it only orders the cases of one tab, from the most to the least urgent. It reads the result's own numbers
@@ -12,7 +12,7 @@ import math
 
 from triage.matrix import ESCALATORS
 
-CAT3_SIGNS = {"offset", "sagging", "growing", "recent_earthquake", "sticking_openings"}  # an engineer goes now
+CAT3_SIGNS = {"offset", "sagging", "growing", "recent_earthquake", "sticking_openings"}  # an expert goes now
 NEAR_CAT3_SIGNS = set(ESCALATORS)  # in Category 2, any warning sign may tip it into Category 3
 STRUCTURAL = {"column", "beam"}
 WIDE_MM = 1.0  # illustrative until calibrated: from here the risk matrix can reach Category 3 (dispatch.py)
@@ -27,7 +27,7 @@ TIERS = {
                    ("high", "High priority", "spalling, a column or beam, over 1 mm, or waiting 3 days or more"),
                    ("standard", "Standard priority", "confirm in the normal order")),
     "Expert needed": (("first", "Review first", "it may be Category 3"),
-                      ("standard", "Standard review", "the app was unsure: an engineer decides")),
+                      ("standard", "Standard review", "the app was unsure: an expert decides")),
     "Category 2": (("watch", "Escalation watch", "may move to Category 3"),
                    ("routine", "Routine follow-up", "advice given, recheck in a month")),
     "Category 1": (("due", "Recheck due", "time for a new photo"),

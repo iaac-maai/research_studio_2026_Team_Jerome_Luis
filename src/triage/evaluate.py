@@ -8,7 +8,7 @@ FLAGGED = {"Category 3", "Expert needed"}
 
 
 def confusion(truth: list[str], predicted: list[str]) -> dict[str, dict[str, int]]:
-    """Table 2: rows are the engineer's rating, columns the tool output."""
+    """Table 2: rows are the expert's rating, columns the tool output."""
     if len(truth) != len(predicted):
         raise ValueError("truth and predicted must have the same length")
     counts = Counter(zip(truth, predicted))
@@ -19,7 +19,7 @@ def confusion(truth: list[str], predicted: list[str]) -> dict[str, dict[str, int
 
 
 def safety_table(truth: list[str], predicted: list[str]) -> dict[str, int]:
-    """Table 1: positive is engineer Category 3, flagged is Category 3 or Expert needed. Retakes are counted apart."""
+    """Table 1: positive is expert Category 3, flagged is Category 3 or Expert needed. Retakes are counted apart."""
     table = confusion(truth, predicted)
     high = table["Category 3"]
     others = [table["Category 1"], table["Category 2"]]

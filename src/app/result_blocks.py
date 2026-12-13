@@ -68,7 +68,7 @@ def viewer(html: str, key: str, height: int) -> dict | None:
 
 def save_corrections(result, corr: dict, wall=None) -> dict:
     """D119: kept with the result (and its wall entry) and as a file in data/corrections/ for retraining; the level
-    is not changed by them, an engineer checks them."""
+    is not changed by them, an expert checks them."""
     entry = {"at": round(time.time(), 1), "removed": [int(i) for i in corr.get("removed") or []],
              "added": [{"kind": a.get("kind"), "pts": a.get("pts")} for a in corr.get("added") or []
                        if a.get("kind") in ("crack", "spalling")]}
@@ -98,7 +98,7 @@ def explore(result, key: str, height: int = 560, wall=None) -> None:
     if corr and seen.get(key) != json.dumps(corr, sort_keys=True):
         seen[key] = json.dumps(corr, sort_keys=True)
         e = save_corrections(result, corr, wall)
-        st.success(f"Thank you: {len(e['removed'])} crack(s) marked as wrong, {len(e['added'])} drawn. An engineer "
+        st.success(f"Thank you: {len(e['removed'])} crack(s) marked as wrong, {len(e['added'])} drawn. An expert "
                    "checks them, and they help the models learn. The level does not change by itself.")
 
 
@@ -109,7 +109,7 @@ def may_train(entry) -> bool:
 
 
 def save_entry_corrections(entry, corr: dict, wall) -> dict:
-    """D119 on the engineer's wall: the engineer's corrections, kept with the result and in data/corrections/."""
+    """D119 on the expert's wall: the expert's corrections, kept with the result and in data/corrections/."""
     e = {"at": round(time.time(), 1), "by": "engineer", "removed": [int(i) for i in corr.get("removed") or []],
          "removed_spalling": [int(i) for i in corr.get("removed_spalling") or []],  # D229
          "added": [{"kind": a.get("kind"), "pts": a.get("pts")} for a in corr.get("added") or []
@@ -158,15 +158,15 @@ _geo = None
 
 
 def where(result, key: str, wall=None) -> None:
-    """The place for the engineer's map: from the photo's record, else the phone's location if the resident taps."""
+    """The place for the expert's map: from the photo's record, else the phone's location if the resident taps."""
     global _geo
     from app.place import valid
     if result.place:
         src = "the photo" if result.place.get("source") == "photo" else "your phone"
-        st.markdown(f'<p class="note">📍 Location shared with the engineers (from {src}).</p>', unsafe_allow_html=True)
+        st.markdown(f'<p class="note">📍 Location shared with the experts (from {src}).</p>', unsafe_allow_html=True)
         return
     st.markdown('<p class="note">📍 The photo carries no location (phones often remove it). Add your phone\'s '
-                'location for the engineers\' map:</p>', unsafe_allow_html=True)
+                'location for the experts\' map:</p>', unsafe_allow_html=True)
     if _geo is None:
         _geo = components_v2.component("sl_geo", js=_GEO_JS)
     r = _geo(key=f"geo_{key}", on_pos_change=lambda: None)
@@ -183,12 +183,12 @@ def steel_alert(result) -> None:
     """D115: exposed steel first, before anything else on the page."""
     if steel_seen(result):
         st.markdown('<div class="sl-alert"><b>⚠ Exposed steel seen: critical.</b> A steel bar is visible, so the '
-                    'concrete cover is gone. An engineer must look, whatever the crack looks like.</div>',
+                    'concrete cover is gone. An expert must look, whatever the crack looks like.</div>',
                     unsafe_allow_html=True)
     cs = [CAUSE_WORDS[c] for c in causes_seen(result) if c in CAUSE_WORDS]
     if cs:
         st.markdown(f'<div class="sl-alert cause"><b>Possible {", ".join(cs)} near the crack.</b> It may come '
-                    'before the crack: tell the engineer.</div>', unsafe_allow_html=True)
+                    'before the crack: tell the expert.</div>', unsafe_allow_html=True)
 
 
 def todo(result) -> None:
@@ -318,7 +318,7 @@ def knock(result, key: str, wall=None) -> None:
     d = _dir()
     with st.expander(tr("Knock on the wall (optional)")):
         st.markdown(f'<p class="note"{d}>' + tr("Knock firmly with a knuckle or a spoon right next to the crack, 2 or 3 "
-                    "times, and record it. Engineers listen for a hollow sound. The app keeps the numbers of the "
+                    "times, and record it. Experts listen for a hollow sound. The app keeps the numbers of the "
                     "sound, not the recording.") + '</p>', unsafe_allow_html=True)
         rec = st.audio_input(tr("Record the knock"), key=f"knock_{key}")
         if rec is None:
@@ -341,5 +341,5 @@ def how_sure() -> None:
     """D120: the app's confidence, said openly: measured numbers only."""
     with st.expander("How sure is the app today?"):
         st.markdown("".join(f'<p class="note"><b>{k}:</b> {v}.</p>' for k, v in questions.TODAY)
-                    + '<p class="note">It gets more accurate as engineers confirm or correct results.</p>',
+                    + '<p class="note">It gets more accurate as experts confirm or correct results.</p>',
                     unsafe_allow_html=True)

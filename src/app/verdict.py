@@ -12,8 +12,8 @@ from app.theme import ICONS, tone
 
 # (headline, the line under it) for each answer the resident can get
 PLAIN = {
-    "Category 3": ("An engineer must see this", "Your case goes to an engineer now."),
-    "Expert needed": ("An engineer will look", "The app is not sure, so a person decides."),
+    "Category 3": ("An expert must see this", "Your case goes to an expert now."),
+    "Expert needed": ("An expert will look", "The app is not sure, so a person decides."),
     "Category 2": ("Check it again in a month", "Simple steps now, then a new photo in a month."),
     "Category 1": ("Keep an eye on it", "Photograph it again in about 6 months."),
     "Retake": ("Take the photo again", "The app could not read this photo."),
@@ -21,7 +21,7 @@ PLAIN = {
     "No crack found": ("No crack seen in this photo",
                        "This is not a safety check. If you see a crack, photograph it closer."),
 }
-CONFIRM = {"Category 3", "Expert needed"}  # rule 4: an engineer confirms every Category 3 and every referral
+CONFIRM = {"Category 3", "Expert needed"}  # rule 4: an expert confirms every Category 3 and every referral
 
 
 def answer(statement: str, level: str | None) -> str:
@@ -101,7 +101,7 @@ def card_html(statement: str, level: str | None, reason: str = "", todo: list[st
     if w:
         parts.append(f'<p class="verdict-chip">{esc(w)}</p>')
     if key in CONFIRM:
-        parts.append('<p class="verdict-confirm">An engineer must confirm this result.</p>')
+        parts.append('<p class="verdict-confirm">An expert must confirm this result.</p>')
     if key in ("Category 1", "Category 2", "Category 3", "Expert needed"):
         parts.append(risks_html(risks))
         parts.append(type_html(pattern))

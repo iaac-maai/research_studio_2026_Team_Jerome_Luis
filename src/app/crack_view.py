@@ -562,12 +562,12 @@ photo.onload = function () { W = photo.naturalWidth; H = photo.naturalHeight; la
 const AREA = C.area || null;  // the detected area alone, see-through; the old annotated picture only as a fallback
 photo.src = PHOTO; if (AREA) mask.src = AREA; else if (MASK) mask.src = MASK;
 if (C.heat) $("heat").src = C.heat;
-const ENG = C.engineer !== false;  // the engineer's wall: corrections and the unusual-surface layer
-if (!ENG) $("tedit").style.display = "none";  // D133: also without a crack line, the engineer draws the missed one
+const ENG = C.engineer !== false;  // the expert's wall: corrections and the unusual-surface layer
+if (!ENG) $("tedit").style.display = "none";  // D133: also without a crack line, the expert draws the missed one
 ((C.corrected || {}).removed || []).forEach(function (i) { removed.add(i); });  // what was corrected before
 ((C.corrected || {}).added || []).forEach(function (a) { added.push(a); });
-((C.corrected || {}).removed_spalling || []).forEach(function (i) { removedDf.add(i); });  // D229: spalls the engineer took away
-const order = [];  // D229: what the engineer did, newest last, for Undo
+((C.corrected || {}).removed_spalling || []).forEach(function (i) { removedDf.add(i); });  // D229: spalls the expert took away
+const order = [];  // D229: what the expert did, newest last, for Undo
 if (!HAS) $("spark").style.visibility = "hidden";
 
 // ---- which cracks count, and their widths, for the colours and the numbers ----
@@ -626,7 +626,7 @@ function drawLines() { let out = "";
         if (focus && !gone) sw *= grow(w);
         out += ln(a[0] * W, a[1] * H, b[0] * W, b[1] * H, c, sw, o, gone ? "4 5" : null); } }); });
   if (L.def) DF.forEach(function (d, i) { const pts = d.o.map(function (p) { return (p[0] * W).toFixed(1) + "," + (p[1] * H).toFixed(1); }).join(" ");
-    const gone = removedDf.has(i), c = gone ? "#9ca3af" : DCOL[d.kind];  // D229: taken away by the engineer
+    const gone = removedDf.has(i), c = gone ? "#9ca3af" : DCOL[d.kind];  // D229: taken away by the expert
     out += '<polygon points="' + pts + '" fill="' + c + '" fill-opacity="' + (gone ? ".04" : ".12") + '" stroke="' + c +
       '" stroke-width="2" stroke-dasharray="' + (gone ? "2 6" : "6 4") + '" opacity="' + (gone ? .6 : 1) + '" vector-effect="non-scaling-stroke"/>'; });
   added.concat(drawing ? [drawing] : []).forEach(function (a) { const pts = a.pts.map(function (p) { return (p[0] * W).toFixed(1) + "," + (p[1] * H).toFixed(1); }).join(" ");
@@ -671,9 +671,9 @@ function freeTags(m) { const els = Array.from(m.children), sb = stage.getBoundin
 function placeTags() { const box = $("dtags"); box.classList.toggle("off", !L.def);
   const mine = added.filter(function (a) { return a.kind === "spalling" && a.pts && a.pts.length >= 3; });
   if (box.childElementCount !== DF.length + mine.length) { box.innerHTML = ""; DF.forEach(function (d) { const el = document.createElement("div"); el.className = "df";
-    el.style.color = DCOL[d.kind] || "#fff"; el.textContent = DSHORT[d.kind] || d.kind; el.title = d.label + " (an engineer decides)"; box.appendChild(el); });
+    el.style.color = DCOL[d.kind] || "#fff"; el.textContent = DSHORT[d.kind] || d.kind; el.title = d.label + " (an expert decides)"; box.appendChild(el); });
     mine.forEach(function () { const el = document.createElement("div"); el.className = "df add"; el.style.color = DCOL.spalling;
-      el.textContent = "Spalling (added)"; el.title = "Drawn by the engineer"; box.appendChild(el); }); }
+      el.textContent = "Spalling (added)"; el.title = "Drawn by the expert"; box.appendChild(el); }); }
   Array.prototype.forEach.call(box.children, function (el, i) {
     if (i < DF.length) { const p = scr(DF[i].c[0], DF[i].c[1]); el.style.left = p[0] + "px"; el.style.top = p[1] + "px"; el.style.display = removedDf.has(i) ? "none" : ""; return; }
     // D229: beside the drawn area's right edge, so a small spall stays readable and is not covered by its own label
@@ -732,9 +732,9 @@ function drawLens() { const r = R(), p = scr(lensAt.x, lensAt.y), touch = matchM
 // ---- D112, D115: exposed steel first, then what may come before the crack ----
 function alertBar() { const a = $("alert"), CN = {water: "water or damp", roots: "roots", pipe: "a pipe"};
   const causes = (C.causes || []).map(function (k) { return CN[k] || k; });
-  if (C.steel) { a.className = ""; a.innerHTML = '⚠ Exposed steel seen: critical <span class="sub">An engineer must look, whatever the crack looks like.' +
+  if (C.steel) { a.className = ""; a.innerHTML = '⚠ Exposed steel seen: critical <span class="sub">An expert must look, whatever the crack looks like.' +
     (causes.length ? " Also possible: " + causes.join(", ") + "." : "") + "</span>"; }
-  else if (causes.length) { a.className = "cause"; a.innerHTML = "Possible " + causes.join(", ") + ' near the crack <span class="sub">It may come before the crack: tell the engineer.</span>'; }
+  else if (causes.length) { a.className = "cause"; a.innerHTML = "Possible " + causes.join(", ") + ' near the crack <span class="sub">It may come before the crack: tell the expert.</span>'; }
   else { a.style.display = "none"; $("tl").style.top = "12px"; return; }
   a.style.display = "flex"; $("tl").style.top = (a.offsetHeight + 20) + "px"; }
 
@@ -756,7 +756,7 @@ function hud() { const tl = $("tl"); if (!HAS) { tl.innerHTML = chip("Crack", "n
       '</span><span class="val">' + (b.angle != null ? Math.round(b.angle) + "°" : "–") + (U === "mm" && b.length != null ? " · " + lenFmt(b.length) : "") + (U === "mm" && b.max != null ? " · " + fmt(b.max) : "") + "</span></span>"; }).join("");
   } else {
     // D111 (Jerome): spalling on the close-up: the crack is not traced or measured inside it
-    if (C.spall) h += '<span class="chip" style="border-color:#ff5c7a" title="SAM 3.1 sees spalling: a piece of plaster or concrete has broken away. The crack is not traced or measured inside it. An engineer should look."><span class="k" style="color:#ff5c7a">Spalling</span><span class="val">crack measured outside it</span></span>';
+    if (C.spall) h += '<span class="chip" style="border-color:#ff5c7a" title="SAM 3.1 sees spalling: a piece of plaster or concrete has broken away. The crack is not traced or measured inside it. An expert should look."><span class="k" style="color:#ff5c7a">Spalling</span><span class="val">crack measured outside it</span></span>';
     h += (U === "mm" ? chip("Widest", fmt(C.widest.w), "max", "", "cmax") + chip("Length", lenFmt(C.length)) : "") + scaleChip() +
       (MULTI ? chip("Cracks", String(CR.length - removed.size), "", "Click a crack to see only it: its colours, its widths and its branches.") : "") + defectChips();
     if (!MULTI && C.shape) h += shapeRow(C.shape);
@@ -779,12 +779,12 @@ function kinRow() {  // how the crack moved (D99): the opening, sliding and the 
   const k = KIN.filter(function (x, ci) { return x && (sel < 0 || ci === sel); })[0]; if (!k) return "";
   const f = function (x) { if (x == null || k.unit !== "mm") return null; return (k.approx ? "≈ " : "") + num(x) + " mm"; };
   const tip = "Read from the crack's two faces: they were one surface, so the bumps of one face match the hollows of the other. " +
-    "Moving one face back onto the other gives how the crack moved: across it (opening, cyan) and along it (sliding, amber). One photo: the movement since the crack formed. Shown only; an engineer reads it.";
+    "Moving one face back onto the other gives how the crack moved: across it (opening, cyan) and along it (sliding, amber). One photo: the movement since the crack formed. Shown only; an expert reads it.";
   const sm = function (k2, val, c) { return val == null ? "" : '<span class="chip sm" title="' + tip + '"><span class="k"' + (c ? ' style="color:' + c + '"' : "") + ">" + k2 + '</span><span class="val">' + val + "</span></span>"; };
   return '<span class="row"></span>' + sm("Opening", f(k.opening_median), "#22d3ee") + sm("Sliding", k.sliding_median == null ? (k.unit === "mm" ? "not readable" : null) : f(k.sliding_median), "#fbbf24") + sm("Movement", k.reading, null); }
 function defectChips() { const n = {}; DF.forEach(function (d) { n[d.kind] = (n[d.kind] || 0) + 1; });
   let h = ""; Object.keys(n).forEach(function (k) { if (k === "steel") return;
-    h += '<span class="chip opt" style="border-style:dashed;border-color:' + (DCOL[k] || "#fff") + '" title="Shown only, separate from the cracks; an engineer decides."><span class="k" style="color:' + (DCOL[k] || "#fff") + '">' + (DSHORT[k] || k) + '</span><span class="val">' + n[k] + "</span></span>"; });
+    h += '<span class="chip opt" style="border-style:dashed;border-color:' + (DCOL[k] || "#fff") + '" title="Shown only, separate from the cracks; an expert decides."><span class="k" style="color:' + (DCOL[k] || "#fff") + '">' + (DSHORT[k] || k) + '</span><span class="val">' + n[k] + "</span></span>"; });
   return h; }
 
 // ---- D118: the legend, always relative to the crack shown ----
@@ -828,7 +828,7 @@ function panel() { const p = $("panel"); if (p.style.display !== "block") return
   CR.forEach(function (_, i) { on("l-c" + i, function (x) { if (x) hidden.delete(i); else { hidden.add(i); if (sel === i) sel = -1; } }); }); }
 
 // ---- D119: corrections by the sender ----
-// D227: on the engineer's wall every edit goes out as a draft, so "Confirm" can save it and learn without "Done"
+// D227: on the expert's wall every edit goes out as a draft, so "Confirm" can save it and learn without "Done"
 function draft() { if (!ENG) return; try { window.parent.postMessage({type: "sl-corrections", draft: true, removed: Array.from(removed), removed_spalling: Array.from(removedDf), added: added}, "*"); } catch (err) {} }
 function editbar() { const e = $("editbar"); if (!edit) { e.style.display = "none"; stage.classList.remove("draw"); return; } e.style.display = "flex";
   const b = function (id, t, on, dis) { return '<button class="chip sm' + (on ? " on" : "") + '" id="' + id + '"' + (dis ? " disabled" : "") + '><span class="val">' + t + "</span></button>"; };
@@ -979,7 +979,7 @@ def viewer_html(photo: bytes, data: dict | None, mask: bytes | None = None, engi
                 corrected: dict | None = None) -> str:
     """The viewer for one crack: the photo (JPEG), the crack's numbers (view_data) and, optionally, the model's red mask.
     engineer=False is the resident's phone (review 26 Nov 2026): no corrections and no unusual-surface layer; those
-    are the engineer's, on the wall. Only numbers go into the script; '</' is escaped so no text in the data can end
+    are the expert's, on the wall. Only numbers go into the script; '</' is escaped so no text in the data can end
     it early."""
     b64 = lambda b: "data:image/jpeg;base64," + base64.b64encode(b).decode()  # noqa: E731
     if data is not None or corrected or not engineer:

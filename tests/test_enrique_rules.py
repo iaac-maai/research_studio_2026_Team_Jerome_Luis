@@ -118,7 +118,7 @@ def test_masonry_only_on_walls_and_only_when_sure():
 def test_the_app_never_passes_masonry_itself():
     import inspect
     from app import core
-    assert "material=" not in inspect.getsource(core.level_for)  # concrete, the strict side, until an engineer says
+    assert "material=" not in inspect.getsource(core.level_for)  # concrete, the strict side, until an expert says
 
 
 # ---- D167: crack types ----

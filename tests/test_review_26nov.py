@@ -227,7 +227,7 @@ def test_photo_2_colours_the_element_the_crack_lies_on():
 
 
 def test_resident_viewer_has_no_corrections_and_no_unusual_surface_the_engineer_has_both():
-    """Review 26 Nov 2026: adding and removing cracks and the unusual-surface layer are the engineer's, on the wall."""
+    """Review 26 Nov 2026: adding and removing cracks and the unusual-surface layer are the expert's, on the wall."""
     import json as _json
     from app.crack_view import viewer_html
     data = {"unit": "mm", "line": [], "heat": "data:image/png;base64,AA"}
@@ -324,7 +324,7 @@ def test_category_3_is_sorted_by_waiting_time():
 
 
 def test_the_wall_holds_the_same_advice_as_the_phone():
-    """D142: one list for the resident's phone and the engineer's wall; none when there is nothing to advise."""
+    """D142: one list for the resident's phone and the expert's wall; none when there is nothing to advise."""
     from types import SimpleNamespace
 
     from app.core import told

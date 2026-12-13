@@ -1,4 +1,4 @@
-"""D252: the engineer wall's look since 12 Dec 2026, asked by Jerome: the layout, type sizes, spacing and the way to
+"""D252: the expert wall's look since 12 Dec 2026, asked by Jerome: the layout, type sizes, spacing and the way to
 click of two product pages he chose (a floating white bar, large tight titles with a small label above, white cards with
 a thin line and a round arrow, rows that unfold), with Second Look's own name, colours and pictures. Only the look and
 the clicks: no level, number or rule is touched here. The colours come from the `--gh-*` variables, so light and dark

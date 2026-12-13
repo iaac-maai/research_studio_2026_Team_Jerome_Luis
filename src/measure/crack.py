@@ -307,7 +307,7 @@ class CrackMeasurement:
     step_share: float | None = None  # D233: share of profiles that are steps (an edge of paint or plaster loss)
     edge_line: bool = False  # D233: the line is mostly steps: the edge of a patch, not a crack
     chip_share: float | None = None  # D233: share of the crack read as pockets of fallen paint or plaster
-    width_pocket_mm: float | None = None  # D233: the widest pocket left out, for the engineer
+    width_pocket_mm: float | None = None  # D233: the widest pocket left out, for the expert
     branch_ratio: float | None = None  # length of all branches / main length
     flags: list[str] = field(default_factory=list)
     # for drawing, full-image pixel coordinates; not written to JSON
@@ -496,7 +496,7 @@ def measure(grey: np.ndarray, mask: np.ndarray, to_mm, rel_scale_uncertainty: fl
     local = np.minimum([np.median(every_mm[k]) for k in around], np.median(every_mm))  # nor the whole crack's
     whole = wmm_s <= CHIP_RATIO * local
     result.chip_share = float(1.0 - whole.mean())
-    if not whole.all():  # kept for the engineer: what the pockets would have read
+    if not whole.all():  # kept for the expert: what the pockets would have read
         result.width_pocket_mm = float(wmm_s[~whole].max())
         flags.append(f"pockets where paint or plaster fell off the crack's edge (up to {result.width_pocket_mm:.1f} mm) "
                      "are left out of the width: the width is read where the two faces are whole")

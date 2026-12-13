@@ -155,7 +155,7 @@ def test_version_and_risk_words():
 
 def test_a_diagonal_crack_on_any_wall_stays_m3():
     """D224: the infill row (diagonal M 2) was tried on the checking set and gave Category 2 to three broken infill
-    walls the team rated Category 3, so a diagonal crack on a wall stays M 3 until an engineer's levels say otherwise."""
+    walls the team rated Category 3, so a diagonal crack on a wall stays M 3 until an expert's levels say otherwise."""
     for frame in (None, "infill", "brick"):
         r = assess("diagonal_shear", "load_bearing_wall", None, 0.95, True,
                    answers={"building": {"frame": frame}} if frame else None)

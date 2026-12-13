@@ -1,6 +1,6 @@
 {
   "version": "2.0-illustrative",
-  "status": "Illustrative until calibrated with the engineering partners (spec/features/risk_matrix.md).",
+  "status": "Illustrative until calibrated with the expert partners (spec/features/risk_matrix.md).",
   "levels": ["Low", "Medium", "High"],
   "width_bands": [
     {"key": "under_0.3", "name": "under 0.3 mm", "upper_mm": 0.3},
@@ -35,9 +35,9 @@
   },
   "next_steps": {
     "Low": "Routine monitoring: photograph the same crack again in 6 months.",
-    "Medium": "Low-cost advice; photograph the same crack again in 1 month. If it has grown, it goes to an engineer.",
-    "High": "An engineer must confirm; the case is sent now.",
-    "Expert needed": "An engineer decides; the case is sent now.",
+    "Medium": "Low-cost advice; photograph the same crack again in 1 month. If it has grown, it goes to an expert.",
+    "High": "An expert must confirm; the case is sent now.",
+    "Expert needed": "An expert decides; the case is sent now.",
     "Retake": "Retake the photo following the protocol."
   }
 }

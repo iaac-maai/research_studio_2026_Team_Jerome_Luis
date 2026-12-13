@@ -195,7 +195,7 @@ html, body {{ background: var(--gh-page); }}
     f"background: rgba({_hex_rgb(TOKENS[k])}, .14); box-shadow: 0 0 24px rgba({_hex_rgb(TOKENS[k])}, .18); }} "
     for k in LEVEL_KINDS) + "".join(f".stApp .verdict--{k} {{ --v: var(--gh-{k}); }} " for k in LEVEL_KINDS) + f"""
 .Label--muted {{ color: var(--gh-muted); border-color: var(--gh-border-strong); background: var(--gh-subtle); }}
-/* D161: DEMO and TEST are not levels: a dashed neutral outline, never a level colour; RATED: the engineer's mark */
+/* D161: DEMO and TEST are not levels: a dashed neutral outline, never a level colour; RATED: the expert's mark */
 .Label--demo {{ color: var(--gh-muted); border: 1px dashed var(--gh-border-strong); background: transparent; }}
 .Label--rated {{ color: var(--gh-accent); border-color: var(--gh-accent); background: transparent; }}
 .wall-empty {{ margin: 14px 0; padding: 28px 24px; border: 1px dashed var(--gh-border-strong); border-radius: 16px; text-align: center; }}
@@ -253,7 +253,7 @@ html, body {{ background: var(--gh-page); }}
 
 # ---- The phone page's own look (review 26 Nov 2026): a light, warm concrete wall, friendly and easy ----------------
 # Plain light concrete, drawn here (no photo): no joints or tie holes, they read as marks on the wall. White frosted
-# cards, dark ink, one indigo accent. Never green (rule 1). The wall and the engineer pages keep the dark look.
+# cards, dark ink, one indigo accent. Never green (rule 1). The wall and the expert pages keep the dark look.
 # The phone page's own look (review 26 Nov 2026): a light, warm concrete wall, white frosted cards, dark ink. The
 # details (buttons, ticks, labels, focus) in georoad.ai's light blue. Never green (rule 1).
 ACCENT_LIGHT = "#0c9aab"  # light blue for details on light (georoad.ai's teal-blue)
@@ -499,7 +499,7 @@ export default function () {
 LIGHT_CONCRETE = _light_concrete()
 
 
-# ---- The engineer wall in the phone page's design (review 26 Nov 2026), in VS Code's own colours --------------------
+# ---- The expert wall in the phone page's design (review 26 Nov 2026), in VS Code's own colours --------------------
 # Dark Modern and Light Modern, VS Code's default themes: their backgrounds, text, borders and blue accent. The levels
 # keep their own colours (Category 3 red, Expert needed violet, Category 2 amber, Category 1 blue), never green.
 VSCODE_DARK = {"fg": "#cccccc", "muted": "#9d9d9d", "canvas": "rgba(31, 31, 31, 0.92)", "solid": "#1f1f1f",
@@ -596,7 +596,7 @@ html, body {{ background: {t['page']}; }}
 
 
 def wall_css() -> str:
-    """The engineer wall in light and dark mode (menu, top right); its look is wall_look.py since D252."""
+    """The expert wall in light and dark mode (menu, top right); its look is wall_look.py since D252."""
     from app import wall_look
     light = _wall_css(VSCODE_LIGHT, LIGHT_CONCRETE, "rgba(248, 248, 248, .35)", ACCENT_LIGHT,  # D162: the phone's blue
                         "0 8px 24px rgba(0, 0, 0, .10)")
@@ -605,7 +605,7 @@ def wall_css() -> str:
             + ".stApp .st-key-sl_mode { display: none; }" + wall_look.css() + "</style>")
 
 
-# D160: pictures on the engineer's wall come in as they scroll into view, like the reference portfolio's "scroll
+# D160: pictures on the expert's wall come in as they scroll into view, like the reference portfolio's "scroll
 # transition fade" (nachomonereo.com, Cargo): below the screen a picture waits 40 px lower and clear; in view it rises
 # and fades in (transform 1 s, opacity 0.8 s, ease-in-out). What is on screen at load never waits; "reduce motion" turns
 # it off; a picture once shown stays shown when the wall refreshes (it is remembered by its own key).

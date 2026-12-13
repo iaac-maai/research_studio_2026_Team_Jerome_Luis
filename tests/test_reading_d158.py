@@ -1,4 +1,4 @@
-"""D158: Enrique's questions, for the resident (drawings) and for the engineer (his reading, two risks)."""
+"""D158: Enrique's questions, for the resident (drawings) and for the expert (his reading, two risks)."""
 import csv
 import io
 
@@ -61,7 +61,7 @@ def test_open_answers_are_read_on_the_worse_side():
     worse = building_view.worse_side(building_view.for_engineers({**BASE, "made": "plaster", "floors": 3,
                                                                   "past": ["quake"]}, False))
     text = " ".join(worse)
-    for part in ("posts and beams", "concrete", "without an engineer", "more than 20", "large", "concrete box",
+    for part in ("posts and beams", "concrete", "without an expert", "more than 20", "large", "concrete box",
                  "may be more"):  # D219: the shaking is no longer asked
         assert part in text, part
     assert "many floors" not in text  # the floors were told

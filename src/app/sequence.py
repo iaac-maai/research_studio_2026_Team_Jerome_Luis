@@ -62,7 +62,7 @@ def _from_uri(uri: str | None) -> Image.Image | None:
 
 
 def steps_from_entry(zoom: bytes | None, marks: dict | None) -> list[tuple[str, bytes]]:
-    """The same steps for a result on the engineer's wall, from what the wall keeps: the viewer's photo and its
+    """The same steps for a result on the expert's wall, from what the wall keeps: the viewer's photo and its
     detected-area and heatmap layers (crack_view.view_data)."""
     if not zoom:
         return []

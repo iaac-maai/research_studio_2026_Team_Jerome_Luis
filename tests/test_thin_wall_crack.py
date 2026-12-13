@@ -1,4 +1,4 @@
-"""D136: a thin, measured, single wall crack that is not diagonal is Category 2, never 1; any doubt stays with an engineer."""
+"""D136: a thin, measured, single wall crack that is not diagonal is Category 2, never 1; any doubt stays with an expert."""
 
 import math
 

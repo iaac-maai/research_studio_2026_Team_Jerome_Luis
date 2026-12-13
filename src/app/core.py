@@ -40,7 +40,7 @@ WALL_SIZE = 200  # results kept in memory; raised from 40 so new test cases neve
 WALL_THUMB = 480
 WALL_LARGE = 1400  # px, long side of the copy shown on a result's own page (added in the copy)
 STATEMENTS = ("Crack found", "No crack found", "Expert needed", "Retake")
-NOT_A_SAFETY_CHECK = "This is not a safety check. An engineer confirms every crack that matters."
+NOT_A_SAFETY_CHECK = "This is not a safety check. An expert confirms every crack that matters."
 Image.MAX_IMAGE_PIXELS = 60_000_000
 
 CARD_PAD = 0.015  # share of the photo's long side around the card that is not crack (its edges look like one)
@@ -54,7 +54,7 @@ POSITIONS = {"unknown": "unknown", "joint": "end_zone", "end_zone": "end_zone", 
 POSITION_NAMES = {"unknown": "not known (counts as an end zone)", "joint": "at a beam-column joint",
                   "end_zone": "near a support or joint (end zone)", "middle": "in the middle of the element"}
 WAITING = "Category: send the photo of the whole element to get one."
-# The wall sorts by risk, highest first (D78). Expert needed sits by Category 3: both go to an engineer (rule 4).
+# The wall sorts by risk, highest first (D78). Expert needed sits by Category 3: both go to an expert (rule 4).
 RISK_TABS = ("Category 3", "Expert needed", "Category 2", "Category 1")
 WAITING_SHORT = "Waiting for photo 2"
 
@@ -134,7 +134,7 @@ class MeasuredResult:
     corrections: list = field(default_factory=list)  # what the sender removed or added in the viewer (D119)
     previous: int | None = None  # the wall number of an earlier photo of the same crack (D99, D122)
     received_at: float | None = None  # when the photo arrived (seconds), for the growth per day (D122)
-    taken_at: str | None = None  # when the photo was taken, from its own record (engineer's map)
+    taken_at: str | None = None  # when the photo was taken, from its own record (expert's map)
     place: dict | None = None  # where, only when the resident shares it: {lat, lon, source, accuracy_m}
     seismic: dict | None = None  # D215: the earthquake at the place and date, from GEM and USGS; context only
 
@@ -322,15 +322,15 @@ def _draw_card_and_widest(overlay: Image.Image, scale: float, card, crack, full:
 
 
 STEEL_NO_CRACK = ("No crack line found, but exposed steel on the photo (SAM 3.1): the concrete cover is gone. "
-                  "Exposed steel is Category 3 with the element photo (D112); an engineer confirms it.")
+                  "Exposed steel is Category 3 with the element photo (D112); an expert confirms it.")
 STEEL_NOTE = ("Exposed steel on the photo (SAM 3.1): Category 3 with the element photo (D112), whatever the crack looks "
               "like; the traced lines may follow the steel, so their widths are not used.")
 
 
 EDGE_ONLY = ("The lines found are the edges of a patch where paint or plaster came off, not a crack: no width is read. "
-             "An engineer looks whether it is only paint or a piece of the wall (D233).")
+             "An expert looks whether it is only paint or a piece of the wall (D233).")
 SPALL_NOTE = ("Spalling on the photo (SAM 3.1): a piece of plaster or concrete has broken away. The crack is not "
-              "traced or measured inside it; an engineer should look.")
+              "traced or measured inside it; an expert should look.")
 SPALL_ONLY = ("Spalling on the photo (SAM 3.1): a piece of plaster or concrete has broken away, and the line the crack "
               "model marked lies inside it, so no crack width is given. An expert should look.")
 EXTEND_LINE_SHARE = 0.008  # D114: what SAM adds wider than 1.6 % of the long side is an area, not a crack line
@@ -431,7 +431,7 @@ def _steel_defects(r: MeasuredResult) -> None:
 
 
 def told(r: MeasuredResult) -> list[str]:
-    """What the resident reads under "What to do now" (D121), the same list for the engineer's wall (D142)."""
+    """What the resident reads under "What to do now" (D121), the same list for the expert's wall (D142)."""
     from element.predict import matrix_element
     from triage.advice import advice
     if r.statement not in ("Crack found", "Expert needed") and not flags_of(r.answers):  # D216: red flags always
@@ -755,7 +755,7 @@ class WallEntry:
     large: bytes  # JPEG, long side WALL_LARGE, for the result's own page
     stats: dict  # MeasuredResult.to_dict()
     photo2: bytes | None = None  # JPEG of photo 2 (the whole element) with the crack in red (D62)
-    photo2_clean: bytes | None = None  # photo 2 without marks: the engineer's element label (D228); memory only
+    photo2_clean: bytes | None = None  # photo 2 without marks: the expert's element label (D228); memory only
     views: dict = field(default_factory=dict)  # name -> JPEG: heatmaps and enhanced view of photo 1 (D81)
     parts_img: bytes | None = None  # JPEG of photo 2 with SAM 3.1's parts in colour (D74); in memory only
     zoom: bytes | None = None  # JPEG of photo 1, long side 2000, without marks, for the crack viewer (D83); memory only
@@ -959,7 +959,7 @@ def analyse_element(data: bytes, result: MeasuredResult, wall: Wall, model, devi
         wall.set_photo2(result.wall_number, photo2_picture(result))
     if result.wall_number is not None and result.parts_preview is not None:
         wall.set_photo2(result.wall_number, result.parts_preview, "parts_img")
-    if result.wall_number is not None:  # D228: the clean photo 2, for the engineer's element label
+    if result.wall_number is not None:  # D228: the clean photo 2, for the expert's element label
         wall.set_photo2(result.wall_number, ImageOps.exif_transpose(photo), "photo2_clean")
     auto_triage(result, wall)
     if result.wall_number is not None:  # the wall's viewer reads the angles and the scale from photo 2 too
@@ -1348,7 +1348,7 @@ def level_for(result: MeasuredResult, element: str | None, position: str, patter
               wall_angle_deg: float | None = None) -> LevelResult:
     """The level for these inputs from the written score of the matrix v1.1 (rule 5, D219, src/triage/score.py). No
     width (no bank card, or too few pixels) gives Expert needed; never a "safe" answer. confidence: the crack model's
-    when not given. position and wall_angle_deg are kept for the engineer's page; the score does not read them."""
+    when not given. position and wall_angle_deg are kept for the expert's page; the score does not read them."""
     c = result.crack.matrix_input() if result.measured else None
     estimated = False
     if c is None and result.test and result.estimate:  # D62: test cases only, labelled as an estimate

@@ -532,7 +532,7 @@ const boot = new WeakMap();
 const PHONE = matchMedia('(max-width:820px)');  // as the CSS: the phone's layout
 
 export default function (component) {
-  if (component.data && component.data.view) return showCase(component);  // the engineer's page (builder_case.js)
+  if (component.data && component.data.view) return showCase(component);  // the expert's page (builder_case.js)
   const {parentElement: root, data, setTriggerValue, setStateValue} = component;
   let B = boot.get(root);
   if (!B) { B = make(root); boot.set(root, B); }
@@ -713,7 +713,7 @@ function make(root) {
     B.ticket = Date.now() + Math.random(); pending.add(B.ticket); B.send('ask', Object.assign({kind, ticket: B.ticket}, extra)); show();
   }
   // D181: the map's reading of what is around the chosen building, ticked for the resident to confirm; never over
-  // what the resident already said. S.fromMap keeps what the map said, so the engineer sees who said what.
+  // what the resident already said. S.fromMap keeps what the map said, so the expert sees who said what.
   // D240: question 2 pre-filled from the elevation model and OpenStreetMap (mcp_osm/terrain.py); the resident confirms
   // or changes it; an answer already given is never replaced
   function landFrom(L) {
@@ -826,7 +826,7 @@ function make(root) {
       page('Where is the building?', (typing
         ? `<form class="addrf"><input class="addr" type="text" enterkeyhint="search" autocomplete="street-address" aria-label="Street and city" placeholder="Street and city" maxlength="200" value="${esc(S.typed || '')}"><button type="submit" class="go" ${busy ? 'disabled' : ''}>Find</button></form>`
         : `<div class="grid">${pic('gps', I.here, 'I am there now')}${pic('type', I.type, 'Write the address')}</div>`)
-        + `<button class="plain" data-k="skip">Skip</button><p class="small">Your place is sent to OpenStreetMap, a public map, and to an aerial and a street photo service, to find your building. Engineers see it only if you share it.</p>`);
+        + `<button class="plain" data-k="skip">Skip</button><p class="small">Your place is sent to OpenStreetMap, a public map, and to an aerial and a street photo service, to find your building. Experts see it only if you share it.</p>`);
       on((k) => {
         if (busy && k !== 'skip') return;
         if (k === 'skip') { busy = false; pending.clear(); list = []; seeking = false; next('pick'); }
@@ -894,7 +894,7 @@ function make(root) {
     upper() { choose('How does it go up?', UPPERS, 'upper'); },
     frame() { choose('Which material carries the building?', FRAMES, 'frame'); },
     alarm() { several('Do you see one of these severe dangers? Tap all', ALARMS, 'alarm'); },  // D216: Enrique's red flags D1 to D8, in six pictures (red_flags.py)
-    // D158: the engineer's context (Enrique Corres Sojo, 30 Nov 2026), in drawings; none of it moves a level
+    // D158: the expert's context (Enrique Corres Sojo, 30 Nov 2026), in drawings; none of it moves a level
     built() { choose('Who built it?', BUILDERS, 'built'); },
     people() { choose('How many people sleep or work here?', PEOPLE, 'people'); },
     flats() {  // D172, D174: a number; the people from the country's household size
@@ -961,18 +961,18 @@ function make(root) {
         fact('Homes', typeof S.flats === 'number' ? String(S.flats) : '—', S.hh && typeof S.flats === 'number' ? trf('about {n} people', {n: Math.ceil(S.flats * S.hh.size)}) : ''),
         fact('Built', S.age === 'fresh' ? tr('after 1980') : S.age === 'old' ? tr('before 1980') : '—', S.mapYear ? trf('(the map says {n})', {n: S.mapYear}) : ''),
         fact('Carried by', FRAMES[S.frame] ? esc(tr(FRAMES[S.frame][0]).split(/[:,]/)[0]) : '—', ''),
-        fact('Red flags', red ? String(red) : tr('None'), red ? tr('an engineer looks first') : S.alarmSaid ? tr('none seen') : '', red ? 'bad' : ''),
+        fact('Red flags', red ? String(red) : tr('None'), red ? tr('an expert looks first') : S.alarmSaid ? tr('none seen') : '', red ? 'bad' : ''),
         fact('The crack', typeof S.level === 'number' ? esc(levelWords(S)) : '—', S.side ? esc(w1(SIDES, S.side)) : ''),
       ].join('');
       const sent = photoState !== 'none';
       const cam = sent
         ? `<div class="shot-st" role="status"><span class="spin${photoState === 'done' ? ' ok' : ''}"></span><b>${tr(photoState === 'done' ? 'Your answer is below' : photoState === 'reading' ? 'Both photos sent. Reading them…' : 'Sending the photos…')}</b>${photoState === 'done' ? '<button class="plain" data-k="toanswer">See the answer ↓</button>' : `<i>${tr('About a minute. The answer appears under this card.')}</i>`}</div>`
         : `<button class="shoot" type="button" data-k="shoot"><span class="lens"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></span><b>${tr('Photograph the crack')}</b><i>${tr('Two photos: close with a card, then from 5 m')}</i></button>
-          <label class="opt"><input type="checkbox" data-o="share" ${shareOn ? 'checked' : ''}> ${tr("Share with the engineers' wall")}</label>
-          <label class="opt"><input type="checkbox" data-o="where" ${whereOn ? 'checked' : ''} ${shareOn ? '' : 'disabled'}> ${tr('Share where it is (only engineers see it, on their map)')}</label>
+          <label class="opt"><input type="checkbox" data-o="share" ${shareOn ? 'checked' : ''}> ${tr("Share with the experts' wall")}</label>
+          <label class="opt"><input type="checkbox" data-o="where" ${whereOn ? 'checked' : ''} ${shareOn ? '' : 'disabled'}> ${tr('Share where it is (only experts see it, on their map)')}</label>
           <p class="small">${tr('By taking the photos you agree: you took them, they show no faces, house numbers or addresses, and they are analysed in memory, not saved.')}</p>`;
       page('This is your building', `<div class="pp"><div class="pp-facts">${facts}</div>${mapRows ? `<details class="pp-sec" open><summary>${tr('From the map, not asked')}</summary><dl>${mapRows}</dl></details>` : ''}${all.map(([t, b]) => b ? `<details class="pp-sec"><summary>${tr(t)}</summary><dl>${b}</dl></details>` : '').join('')}</div>${cam}
-        <button class="plain" data-k="again">Start again</button><p class="small">${tr('A drawing, not to scale. It shows what you told us; an engineer checks it.')}</p>`);
+        <button class="plain" data-k="again">Start again</button><p class="small">${tr('A drawing, not to scale. It shows what you told us; an expert checks it.')}</p>`);
       q.querySelectorAll('[data-o]').forEach((x) => { x.onchange = () => { if (x.dataset.o === 'share') { shareOn = x.checked; if (!shareOn) whereOn = false; } else whereOn = x.checked; show(); }; });
       on((k) => {
         if (k === 'shoot') { shoot(); return; }

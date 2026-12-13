@@ -423,7 +423,7 @@ def building_case(entry) -> None:
 @st.fragment
 def case_tabs(entry, number: int) -> None:
     """D161, D252: one case in rows that unfold: how the app scored it first (open), then the crack, the building (when
-    drawn), the heatmaps and the engineer's own reading. A row is drawn only while it is open."""
+    drawn), the heatmaps and the expert's own reading. A row is drawn only while it is open."""
     heat = _views_html(entry) + _steps_html(entry)  # D195: shown large, in their own row
 
     def crack() -> None:
@@ -456,7 +456,7 @@ def case_tabs(entry, number: int) -> None:
 
 
 def matrix_tab(entry) -> None:
-    """D231: the matrix the app used, as a picture, and the engineer's own points. Changing one point makes his
+    """D231: the matrix the app used, as a picture, and the expert's own points. Changing one point makes his
     level, by the written rule (triage.score.level_of), the case's main level; the app's stays beside it."""
     from app import matrix_edit, matrix_view
     t = entry.stats.get("triage") or {}
@@ -506,7 +506,7 @@ def matrix_tab(entry) -> None:
 
 
 def reading_form(entry) -> None:
-    """The engineer's own reading in Enrique's order, beside the app's level (D158)."""
+    """The expert's own reading in Enrique's order, beside the app's level (D158)."""
     from app import engineer_reading
     engineer_reading.form(entry, (entry.stats.get("triage") or {}).get("level") or entry.statement)
 
@@ -531,7 +531,7 @@ def _building_line(entry) -> str:
 
 
 def wall_entries() -> list:
-    """The cases of the wall's view (D227): To review the ones the engineer has not confirmed, Confirmed the others."""
+    """The cases of the wall's view (D227): To review the ones the expert has not confirmed, Confirmed the others."""
     from app import confirm
     return confirm.split(_set_entries(), _case_of, _confirmed(), wall_view())
 
@@ -543,7 +543,7 @@ def wall_view() -> str:
 
 
 def _confirmed() -> dict:
-    """D227: the engineer's confirmations, read again only when the file changed."""
+    """D227: the expert's confirmations, read again only when the file changed."""
     from app import confirm
     c = st.session_state.get("_confirmed_now")
     if c is None or c[0] != confirm.stamp():
@@ -553,7 +553,7 @@ def _confirmed() -> dict:
 
 
 def _matrix_edits() -> dict:
-    """D231: the engineer's own matrix points, read again only when the file changed."""
+    """D231: the expert's own matrix points, read again only when the file changed."""
     from app import matrix_edit
     c = st.session_state.get("_matrix_now")
     if c is None or c[0] != matrix_edit.stamp():
@@ -563,7 +563,7 @@ def _matrix_edits() -> dict:
 
 
 def engineer_level(e) -> str | None:
-    """D231: the level from the engineer's matrix points, or None when he has not changed them."""
+    """D231: the level from the expert's matrix points, or None when he has not changed them."""
     return (_matrix_edits().get(_case_of(e)) or {}).get("level")
 
 
@@ -573,7 +573,7 @@ def _case_of(e) -> str:
 
 
 def group_of(e) -> str | None:
-    """The tab a case is on: the app's level (D78), or in Confirmed the engineer's level (D227)."""
+    """The tab a case is on: the app's level (D78), or in Confirmed the expert's level (D227)."""
     if wall_view() == "confirmed":
         return (_confirmed().get(_case_of(e)) or {}).get("level")
     return engineer_level(e) or risk_group(e.stats)  # D231: his matrix points move it to his level
@@ -744,9 +744,9 @@ def phone_page(header: bool = True) -> None:
     else:
         with st.container(key="ph-intro"):
             st.markdown('<p class="lead">Photograph a crack.<br>See it measured.</p>'
-                        '<p class="lead-sub">Free, about a minute. An engineer looks at anything serious.</p>'
+                        '<p class="lead-sub">Free, about a minute. An expert looks at anything serious.</p>'
                         + ('<div class="ph-doors"><a class="door door-main" href="?build" target="_self"><b>Show your building '
-                           'first</b><span>About 3 minutes of tapping drawings. The engineer understands much more.</span></a>'
+                           'first</b><span>About 3 minutes of tapping drawings. The expert understands much more.</span></a>'
                            '<a class="door" href="#ph-photo-start"><b>Just the photo</b><span>Straight to the crack.</span>'
                            '</a></div>' if header else '')
                         + '<div class="tips" id="ph-photo-start">'
@@ -757,14 +757,14 @@ def phone_page(header: bool = True) -> None:
                         f'<span>{TIP_SKETCHES["wall"]}<span><b><span class="step-n">3</span>Wall only</b>no windows, sky '
                         'or people</span></span>'
                         '</div>'
-                        # D99: the photo advice of a crack engineer's method ([46] ch. 5.2)
+                        # D99: the photo advice of a crack expert's method ([46] ch. 5.2)
                         '<p class="note">Tip: hold the phone flat to the wall, wipe the dust off the crack, and on a shiny '
                         'wall try without flash.</p>', unsafe_allow_html=True)
         with st.container(key="ph-options"):
             st.markdown('<p class="m-head">Before the photo</p>', unsafe_allow_html=True)
             card_placed = st.checkbox("I put a bank or credit card next to the crack")  # no tick: no card search (D56)
-            share = st.checkbox("Share with the engineers' wall")
-            share_location = st.checkbox("Share where the photo was taken (only engineers see it, on their map)",
+            share = st.checkbox("Share with the experts' wall")
+            share_location = st.checkbox("Share where the photo was taken (only experts see it, on their map)",
                                          disabled=not share) and share
             # D99: a second visit of the same crack, compared only beyond the measurement's error ([46])
             before = st.text_input("Photographed this crack before? Its result number", placeholder="optional, e.g. 12",
@@ -772,7 +772,7 @@ def phone_page(header: bool = True) -> None:
             # one confirmation (D34): it is the consent, so its terms stand right above the button
             st.markdown('<p class="note">By confirming you agree: you took the photo, it shows no faces, house numbers '
                         'or addresses, and it is analysed. It is analysed in memory, not saved. Its location is read only '
-                        'if you tick "Share where the photo was taken", and then only the engineers see it.</p>',
+                        'if you tick "Share where the photo was taken", and then only the experts see it.</p>',
                         unsafe_allow_html=True)
             if not st.session_state.get("ph_ready"):
                 if st.button("Confirm", key="ph-confirm", type="primary", width="stretch"):
@@ -835,7 +835,7 @@ def phone_page(header: bool = True) -> None:
     if cam and cam.get("p1") and result.statement not in (CRACK, UNSURE):
         cam["done"] = True  # no crack to place on an element: the answer is complete without photo 2
     if share_location:
-        blocks.where(result, upload_key, wall)  # the photo's place, or the phone's, for the engineer's map
+        blocks.where(result, upload_key, wall)  # the photo's place, or the phone's, for the expert's map
     blocks.steel_alert(result)  # D115: exposed steel first
     if result.statement in (CRACK, UNSURE):  # D157: the measuring moment, over the resident's own photo
         from app import measure_reveal
@@ -890,7 +890,7 @@ def verdict_block(result) -> None:
             st.markdown(f'<p class="reason"><b>Since the last visit:</b> {result.growth["reason"]}</p>',
                         unsafe_allow_html=True)
         if result.triage or result.statement in (CRACK, UNSURE):
-            with st.expander("Details for the engineer"):  # the rule's full wording and the next step
+            with st.expander("Details for the expert"):  # the rule's full wording and the next step
                 if result.triage:
                     level_block(result)
                 st.markdown(f'<p class="note">{result.reason}</p>', unsafe_allow_html=True)
@@ -1093,7 +1093,7 @@ def _type_sub(result, s) -> str:
     if (result.crack is None or not result.crack.found) and result.pixel_shape is None:
         return "no crack line to read its direction and shape"
     if s is None or s.pattern is None:
-        return "not clear from the photo: an engineer decides"
+        return "not clear from the photo: an expert decides"
     no_card = result.crack is None or not result.crack.found
     return ("suggested by the written rules" + (", read in the photo (no card)" if no_card else "")
             + ("" if s.clear else ", unclear"))
@@ -1107,7 +1107,7 @@ def level_block(result) -> None:
     st.markdown(f'<p class="statement">{state(t["level"])}</p><p class="reason">{t["reason"]}</p>'
                 + (f'<p class="m-line">{t["why"]}</p>' if t.get("why") else "")
                 + f'<p class="m-line">{t["next_step"]}</p>'
-                + ('<p class="m-line m-red"><b>An engineer must confirm this result.</b></p>'
+                + ('<p class="m-line m-red"><b>An expert must confirm this result.</b></p>'
                    if t["engineer_review"] else ""), unsafe_allow_html=True)
 
 
@@ -1167,7 +1167,7 @@ def _wall_href(**extra) -> str:
 
 @st.fragment
 def view_switch() -> None:
-    """D227: under the title, above the globe: the cases to review and the ones the engineer confirmed."""
+    """D227: under the title, above the globe: the cases to review and the ones the expert confirmed."""
     from app.confirm import CONFIRMED, REVIEW
     view = wall_view()
     st.markdown(f"<style>html:root .stApp.stApp .st-key-view_{view} button {{ box-shadow: 0 2px 0 var(--gh-fg) !important; }} "
@@ -1189,7 +1189,7 @@ def wall_grid() -> None:
     """One tab per risk level with its count, highest risk first (D78); no photo is shown until a tab opens that collection. Each card opens
     its result over the wall, without leaving the page (D77)."""
     shown = wall_entries()  # D152: &set=real keeps the real cases only
-    groups = {e.number: group_of(e) for e in shown}  # by risk (D78); in Confirmed by the engineer's level (D227)
+    groups = {e.number: group_of(e) for e in shown}  # by risk (D78); in Confirmed by the expert's level (D227)
     entries = [e for e in shown if groups[e.number] is not None]
     counts = {s: sum(groups[e.number] == s for e in entries) for s in RISK_TABS}
     st.markdown(status_strip(entries, groups), unsafe_allow_html=True)  # D155
@@ -1221,7 +1221,7 @@ def wall_grid() -> None:
     if not mine:
         st.markdown(f'<div class="gh-blank">No result in "{opened}" yet.</div>', unsafe_allow_html=True)
         return
-    with st.container(key="gh-view", horizontal=True, gap="small"):  # D141: the engineer picks how the cases are laid out
+    with st.container(key="gh-view", horizontal=True, gap="small"):  # D141: the expert picks how the cases are laid out
         view = st.session_state.setdefault("wall_view", "Rows")
         for v, name, icon in (("Rows", "List", ":material/view_list:"), ("Cards", "Cards", ":material/grid_view:")):
             st.button(name, key=f"view_{v}", icon=icon, width="content", type="primary" if view == v else "secondary",
@@ -1235,7 +1235,7 @@ def wall_grid() -> None:
 
 
 def _rated(e) -> bool:
-    """D161: the engineer has saved a reading of this photo (engineer_reading, D158)."""
+    """D161: the expert has saved a reading of this photo (engineer_reading, D158)."""
     from app import engineer_reading
     rated = st.session_state.get("_rated_now")
     if rated is None or rated[0] != engineer_reading.stamp():
@@ -1245,7 +1245,7 @@ def _rated(e) -> bool:
 
 
 def status_strip(entries: list, groups: dict) -> str:
-    """D155, D230: the wall's numbers at a glance, one quiet line under the map: open cases, waiting for an engineer,
+    """D155, D230: the wall's numbers at a glance, one quiet line under the map: open cases, waiting for an expert,
     over the time limit, exposed steel, measured in mm. Hovering one lists its cases. Counts only: no level is
     changed."""
     import time
@@ -1275,7 +1275,7 @@ def status_strip(entries: list, groups: dict) -> str:
 
 
 def tech_line(d: dict) -> str:
-    """D155: the case's numbers for the engineer, in one monospace line; '—' where a value is not known."""
+    """D155: the case's numbers for the expert, in one monospace line; '—' where a value is not known."""
     c, t = d.get("crack") or {}, d.get("triage") or {}
     card, conf = d.get("card") or {}, d.get("confidence")
     sh = (c.get("shape") if c.get("found") else None) or d.get("shape_in_pixels") or {}
@@ -1360,13 +1360,13 @@ def cards(mine: list) -> None:
 AGE_BANDS = (("overdue", "Urgent case", "waiting more than 7 days", 7.0, None),
              ("soon", "Look at urgently", "waiting 3 to 7 days", 3.0, 7.0),
              ("new", "New", "came in within the last 3 days", 0.0, 3.0))
-# D141: Category 2 and 1 wait for a new photo, not for an engineer: in 1 month and 6 months (the risk matrix's next
+# D141: Category 2 and 1 wait for a new photo, not for an expert: in 1 month and 6 months (the risk matrix's next
 # steps); the last 7 days before are "soon". Illustrative until calibrated.
 RECHECK = {"Category 2": (30.0, "1 month"), "Category 1": (183.0, "6 months")}
 
 
 def bands_for(level: str) -> tuple:
-    """(key, name, line under it, from day, to day) for a tab: the engineer's wait, or the recheck date."""
+    """(key, name, line under it, from day, to day) for a tab: the expert's wait, or the recheck date."""
     if level not in RECHECK:
         return AGE_BANDS
     days, words = RECHECK[level]
@@ -1398,7 +1398,7 @@ def _age_words(days: float) -> str:
 
 
 def _app_said(e, level: str) -> str:
-    """D231: when the engineer's matrix gives another level, the app's, smaller."""
+    """D231: when the expert's matrix gives another level, the app's, smaller."""
     app = (e.stats.get("triage") or {}).get("level")
     return f'<small class="app-said">the app decided {app}</small>' if app and engineer_level(e) and app != level else ""
 
@@ -1416,7 +1416,7 @@ def matrix_pop(e) -> None:
 
 
 def _wo_row(e, days: float, level: str = "Category 3", why: str = "") -> str:
-    """One case as a wide card (D252): photo; number, what it is and why; then the facts an engineer looks for first."""
+    """One case as a wide card (D252): photo; number, what it is and why; then the facts an expert looks for first."""
     import time as _t
     d = e.stats
     t, band, limit = d.get("triage") or {}, age_band(days, level), bands_for(level)[0][3]
@@ -1519,7 +1519,7 @@ def where_what_html(d: dict) -> str:
                  *_parts_big(d),
                  _big("Level", state(t["level"]), "", "risk matrix, written rules")]
         tail = (f'<p class="d-line">{t["reason"]} {t.get("why") or ""} {t["next_step"]}</p>'
-                + ('<p class="d-line d-red"><b>An engineer must confirm this result.</b></p>'
+                + ('<p class="d-line d-red"><b>An expert must confirm this result.</b></p>'
                    if t["engineer_review"] else ""))
     else:
         cells = [_big("Element", (e["name"] or ELEMENT_WORDS.get(e["answer"], e["answer"])).capitalize(), "",
@@ -1579,7 +1579,7 @@ def _views_html(entry) -> str:
 
 
 def _steps_html(entry) -> str:
-    """The photo in steps, for the engineer (review 26 Nov 2026): photo, crack over it, crack alone, unusual surface."""
+    """The photo in steps, for the expert (review 26 Nov 2026): photo, crack over it, crack alone, unusual surface."""
     from app.sequence import steps_from_entry
     s = steps_from_entry(entry.zoom, entry.marks)
     if len(s) < 2:
@@ -1678,7 +1678,7 @@ def result_page(number: int) -> None:
 
 
 def _teach(entry, case: str, element: str | None) -> str:
-    """D228: what a confirmation teaches: the engineer's crack edits retrain the crack model (behind its gate, D133),
+    """D228: what a confirmation teaches: the expert's crack edits retrain the crack model (behind its gate, D133),
     and his element is saved as a label for the element model's next batch retraining. Words for the toast."""
     from app import learning
     from element import labels
@@ -1697,7 +1697,7 @@ def _teach(entry, case: str, element: str | None) -> str:
 
 
 def confirm_panel(entry, overlay: bool) -> None:
-    """D227: the engineer confirms the app's level, or corrects it with one sentence why; a confirmed case shows both
+    """D227: the expert confirms the app's level, or corrects it with one sentence why; a confirmed case shows both
     levels and can be undone. The app's level is never changed (rule 5)."""
     from html import escape
     from app import confirm
@@ -1787,7 +1787,7 @@ def entry_viewer(entry, height: int) -> None:
     """Photo 1 to explore (D83): zoom, drag, the loupe on the narrowest and widest point. D253: drawing works on every
     case, also without a crack; a result without the clean photo is drawn on its picture, and that never trains."""
     photo = entry.zoom or entry.large
-    # the engineer's viewer: corrections (add, remove) come back and are kept with the result (D119)
+    # the expert's viewer: corrections (add, remove) come back and are kept with the result (D119)
     mine = [c for c in entry.stats.get("corrections") or [] if c.get("by") == "engineer"]
     corr = blocks.viewer(crack_view.viewer_html(photo, entry.marks, entry.large, engineer=True,
                                                 corrected=mine[-1] if mine else recall(
@@ -1814,7 +1814,7 @@ def entry_viewer(entry, height: int) -> None:
 
 @st.fragment(run_every=5)
 def learning_line() -> None:
-    """D133: what the last retraining did, for the engineer."""
+    """D133: what the last retraining did, for the expert."""
     from segmentation import learn
     s = learn.read_status()
     if s.get("state") and s["state"] != "idle":
@@ -1826,21 +1826,21 @@ def _window_html(entry) -> str:
     d = entry.stats
     out = ""
     if (d.get("exposed_steel") or {}).get("seen"):  # D115: first
-        out += ('<div class="sl-alert"><b>⚠ Exposed steel seen: critical.</b> An engineer must look, whatever the '
+        out += ('<div class="sl-alert"><b>⚠ Exposed steel seen: critical.</b> An expert must look, whatever the '
                 'crack looks like.</div>')
     causes = [c["kind"] for c in (d.get("exposed_steel") or {}).get("causes") or []]
     if causes:
         out += f'<div class="sl-alert cause"><b>Possible {", ".join(blocks.CAUSE_WORDS.get(c, c) for c in causes)}' \
                '</b> near the crack (SAM 3.1).</div>'
     out += _box("Element, position, type and level", where_what_html(d)) if where_what_html(d) else ""
-    if d.get("advice"):  # D142: the engineer reads what the app told the resident
+    if d.get("advice"):  # D142: the expert reads what the app told the resident
         out += _box("What the app told the resident", '<ul class="todo told">' + "".join(
             f"<li>{s}</li>" for s in d["advice"]) + f'</ul><p class="d-note">{blocks.ADVICE_NOTE}</p>')
     out += _when_where_html(d)
     out += _resident_html(d)
-    if d.get("statement") in ("Crack found", "Expert needed"):  # D99: the crack read as a crack engineer reads it
+    if d.get("statement") in ("Crack found", "Expert needed"):  # D99: the crack read as a crack expert reads it
         from app import engineer
-        out += _box("Read like an engineer", engineer.html(d))
+        out += _box("Read like an expert", engineer.html(d))
     more = _facts_html(d) + _photo2_html(entry)  # D195: the heatmaps and the steps have their own tab
     return out + f'<details class="more"><summary>Measurement and photo 2</summary>{more}</details>'
 
@@ -1863,13 +1863,13 @@ def _when_where_html(d: dict) -> str:
 
 
 def _resident_html(d: dict) -> str:
-    """D119, D120: what the resident answered, the knock's numbers and their corrections, for the engineer."""
-    who = lambda c: "Engineer's" if c.get("by") == "engineer" else "Resident's"  # noqa: E731
+    """D119, D120: what the resident answered, the knock's numbers and their corrections, for the expert."""
+    who = lambda c: "Expert's" if c.get("by") == "engineer" else "Resident's"  # noqa: E731
     from app.questions import knock_guess, words
     rows = [f'<p class="d-line">{q} <b>{a}</b></p>' for q, a in words(d.get("answers") or {})]
     if d.get("tap"):
         t = d["tap"]
-        g = knock_guess(t)  # D152: a written guess for the engineer, illustrative until calibrated
+        g = knock_guess(t)  # D152: a written guess for the expert, illustrative until calibrated
         rows.append(f'<p class="d-line">Knock: {t["knocks"]} knock(s), pitch {t["pitch_hz"]} Hz, rings '
                     f'{t["ring_ms"]:.0f} ms.</p>' + (f'<p class="d-line">Guess: <b>{g["words"]}</b> ({g["why"]}). '
                     'Written rule, illustrative until calibrated; not used by the level.</p>' if g else ""))
@@ -1910,7 +1910,7 @@ def wall_page() -> None:
     wall_map()  # D192: the map first, open, right under the name; then the queue
     wall_grid()
     learning_line()  # D252: at the foot of the wall, not above a case
-    learned = ", retrained on the engineer's corrections" if current_model() != MODEL else ""
+    learned = ", retrained on the expert's corrections" if current_model() != MODEL else ""
     st.markdown(f'<div class="gh-footer">{MODEL_LINE}{learned}.</div>', unsafe_allow_html=True)
 
 

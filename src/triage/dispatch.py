@@ -19,7 +19,7 @@ BUILDING_FLAGS_FOR_VISIT = 2  # as in the building risk score (D22)
 AUDIT_ONE_IN = 10
 
 NEXT_STEPS = {
-    "V1": "A field worker will visit within a week. An engineer has been told today.",
+    "V1": "A field worker will visit within a week. An expert has been told today.",
     "V2": "A field worker will visit within a month. If the crack changes before then, photograph it again.",
     "V3": "Not assessed yet: no field worker has seen this crack. Photograph it again in 1 month, and at once if it "
           "grows, if doors or windows stick, or after an earthquake.",
@@ -50,7 +50,7 @@ def screen(image_ok: bool, crack_confidence: float, width_upper_mm: float | None
     if unknown:
         raise ValueError(f"unknown warning sign(s): {sorted(unknown)}")
     if signs & URGENT_SIGNS:
-        return _dispatch("V1", f"{ESCALATORS[sorted(signs & URGENT_SIGNS)[0]].capitalize()}: an engineer must see it soon.")
+        return _dispatch("V1", f"{ESCALATORS[sorted(signs & URGENT_SIGNS)[0]].capitalize()}: an expert must see it soon.")
     if image_ok is not True:
         if retakes >= MAX_RETAKES:
             return _dispatch("V2", "The photo could not be used after two retakes: a field worker will take it.")

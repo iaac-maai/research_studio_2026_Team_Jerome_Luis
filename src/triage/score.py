@@ -28,7 +28,7 @@ CONTEXT_CAP = 2
 # D235 (Jerome): missing paint or plaster with no crack is not critical: advice and a new photo, never Category 3.
 # After the red flags and exposed steel, which still give Category 3. Category 2, not 1: the photo cannot tell paint
 # or plaster from the concrete under it, so a new photo follows (rule 3: Category 1 is earned).
-FINISH_LOSS_REASON = ("No crack: only missing paint or plaster. Advice and a new photo in a month; an engineer raises "
+FINISH_LOSS_REASON = ("No crack: only missing paint or plaster. Advice and a new photo in a month; an expert raises "
                       "it if the wall under it is damaged.")
 
 # ---- E: element importance (question C1, here the element model on photo 2) ----------------------------------------
@@ -239,7 +239,7 @@ def _tri(yes: bool, maybe: bool = False) -> str:
 
 def vulnerable_signs(a: dict) -> list[tuple[str, str]]:
     """(words, yes|maybe|no) for each vulnerability: built before 1980 or unknown, floors added, soft storey, no
-    engineer (A9), overhang or tower (A11), heavier use (A17), wall removed (A18). Short columns are not asked."""
+    expert (A9), overhang or tower (A11), heavier use (A17), wall removed (A18). Short columns are not asked."""
     b = a.get("building") or {}
     dunno, past = set(b.get("dunno") or ()), b.get("past")
     past_known = isinstance(past, list)
@@ -256,7 +256,7 @@ def vulnerable_signs(a: dict) -> list[tuple[str, str]]:
         ("built before 1980 or not known", age),
         ("floors added", _tri(added, added_maybe)),
         ("ground floor opened up (soft storey)", _tri(soft, past_maybe)),
-        ("built without an engineer", _tri(built in NO_ENGINEER, built is None and "built" in dunno)),
+        ("built without an expert", _tri(built in NO_ENGINEER, built is None and "built" in dunno)),
         ("overhang or tower on a base", _tri(b.get("upper") in IRREGULAR_UP, b.get("upper") is None and "upper" in dunno)),
         ("heavier use than built for", _tri(past_known and "heavier" in past, past_maybe)),
         ("a wall removed or cut", _tri(past_known and "opened" in past, past_maybe)),
@@ -345,9 +345,9 @@ def _case(e: int, m: int, s: int, c: int, now: bool, red_ok: bool, corrosion: bo
 
 
 def level_of(e: int, m: int, s: int, c: int) -> str:
-    """D231: the category of one set of points, as the engineer sets them in the matrix: the bands and the same
+    """D231: the category of one set of points, as the expert sets them in the matrix: the bands and the same
     overrides as the app's full score (E 3 and M 3 is Category 3, E 3 and S 1 or more at least Category 2, E 0 at most
-    Category 1, E, M or S at 0 at most Category 2, D237, D248). No gate and no estimate: the engineer has looked."""
+    Category 1, E, M or S at 0 at most Category 2, D237, D248). No gate and no estimate: the expert has looked."""
     return _case(e, m, s, c, False, True, False)
 
 
@@ -384,12 +384,12 @@ def assess(pattern: str | None, element: str | None, width_mm: float | None, con
         return _result("Category 2", FINISH_LOSS_REASON, now="Category 2", quake="Category 2",
                        why_now="Missing paint or plaster, no crack.", why_quake="Missing paint or plaster, no crack.")
     if not _valid(material_confidence) or not MATERIAL_THRESHOLD <= material_confidence <= 1:
-        return _result(U, "Material unclear from the photo: an engineer decides.")
+        return _result(U, "Material unclear from the photo: an expert decides.")
     if element not in E_POINTS:
-        return _result(U, "Structural element not recognised: an engineer decides.")
+        return _result(U, "Structural element not recognised: an expert decides.")
     if not _valid(confidence) or not CONFIDENCE_THRESHOLD <= confidence <= 1:
-        return _result(U, f"Model not confident enough ({confidence:.2f}): an engineer decides."
-                       if _valid(confidence) else "Model confidence missing: an engineer decides.")
+        return _result(U, f"Model not confident enough ({confidence:.2f}): an expert decides."
+                       if _valid(confidence) else "Model confidence missing: an expert decides.")
 
     b = a.get("building") or {}
     frame = b.get("frame")
@@ -435,9 +435,9 @@ def assess(pattern: str | None, element: str | None, width_mm: float | None, con
     why = ch_why + ctx_why
     if level == U and (best != worst or raw_b != raw_w):
         lo_c, hi_c = (best, worst) if best != worst else (raw_b, raw_w)
-        reason = f"{parts}: best case {lo_c}, worst case {hi_c}, so an engineer decides ({what})."
+        reason = f"{parts}: best case {lo_c}, worst case {hi_c}, so an expert decides ({what})."
     elif level == U:
-        reason = f"{parts} would be Category 1, but the width is estimated, so an engineer decides ({what})."
+        reason = f"{parts} would be Category 1, but the width is estimated, so an expert decides ({what})."
     else:
         zeros = zero_parts(e.lo, m.lo, s.lo, c_full.lo)
         held = level == "Category 2" and raw_b == "Category 3"

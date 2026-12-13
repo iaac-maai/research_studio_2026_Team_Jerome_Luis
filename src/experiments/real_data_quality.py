@@ -5,7 +5,7 @@ Spec: spec/features/quality_gate.md. Usage, from the repository root:
 Recognised layouts (a root with no images is skipped):
 - SDNET2018: <surface>/<C|U><surface letter>/*.jpg (e.g. D/CD, W/UW)
 - METU: Positive/*.jpg (crack) and Negative/*.jpg (no crack)
-- Haiti 2010 database: Photos/<building>/...; each photo takes its building's engineer rating from the
+- Haiti 2010 database: Photos/<building>/...; each photo takes its building's expert rating from the
   database CSV (worse of RC and masonry-wall damage); photos outside a building folder are "not linked"
 - PHI-Net as written by phinet_prepare.py: <task>/X_<split>.npy (uint8 RGB) with y_<split>.npy and README.txt;
   tasks 3 (spalling), 6 (components, no damage label) and 8 (damaged / undamaged) are checked
@@ -31,10 +31,10 @@ from quality.gate import MAX_BRIGHTNESS, MIN_BRIGHTNESS, MIN_SHARPNESS, check, t
 SDNET_SURFACES = {"D": "bridge deck", "W": "wall", "P": "pavement"}
 DATASET_NAMES = {"crack-seg": "crack-seg (roads, walls)", "darbhanga": "Darbhanga (brick masonry)",
                  "metu": "METU (building concrete)",
-                 "strathclyde-brickwork": "Strathclyde (brick facades)", "haiti2010": "Haiti 2010 (engineer survey)",
-                 "nepal2015": "Nepal 2015 (engineer survey)"}
+                 "strathclyde-brickwork": "Strathclyde (brick facades)", "haiti2010": "Haiti 2010 (expert survey)",
+                 "nepal2015": "Nepal 2015 (expert survey)"}
 # Panel order: fit to the concept, best first (docs/data_map.md, section 0).
-FIT_ORDER = [("Haiti 2010 (engineer survey)", "high"), ("Nepal 2015 (engineer survey)", "high"),
+FIT_ORDER = [("Haiti 2010 (expert survey)", "high"), ("Nepal 2015 (expert survey)", "high"),
              ("Darbhanga (brick masonry)", "medium"), ("Strathclyde (brick facades)", "medium"),
              ("PHI-Net t8 damage type", "medium"), ("PHI-Net t3 spalling", "medium"),
              ("PHI-Net t6 components", "medium"), ("METU (building concrete)", "low"), ("SDNET2018 wall", "low"), ("crack-seg (roads, walls)", "low"),
@@ -117,7 +117,7 @@ def find_images(root: Path) -> dict[tuple[str, str], list[Path]]:
         if ratings is not None:
             parts = path.relative_to(root).parts
             rating = ratings.get(_building_key(parts[1])) if len(parts) > 2 and parts[0] == "Photos" else None
-            label = f"engineer: {rating}" if rating else "not linked to a building"
+            label = f"expert: {rating}" if rating else "not linked to a building"
             groups[(DATASET_NAMES.get(root.name, root.name), label)].append(path)
             continue
         name = path.parent.name.upper()
@@ -188,8 +188,8 @@ def histogram(rows: list[dict], path: Path) -> None:
     for ax, group in zip(axes.flat, groups):
         # this figure keeps its colours (user's choice, 28 Oct 2026); all other figures are black, white and grey
         for label, colour in (("crack", "#2a78d6"), ("no crack", "#eb6834"), ("unlabelled", "#1baf7a"),
-                              ("engineer: light", "#86b6ef"), ("engineer: moderate", "#3987e5"),
-                              ("engineer: severe", "#184f95"), ("not linked to a building", "#898781"),
+                              ("expert: light", "#86b6ef"), ("expert: moderate", "#3987e5"),
+                              ("expert: severe", "#184f95"), ("not linked to a building", "#898781"),
                               ("damaged", "#2a78d6"), ("undamaged", "#eb6834"), ("spalling", "#2a78d6"),
                               ("no spalling", "#eb6834")):
             vals = [max(r["sharpness"], 1) for r in rows if r["group"] == group and r["label"] == label]

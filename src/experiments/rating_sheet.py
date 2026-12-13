@@ -1,5 +1,5 @@
-"""Rating sheet for the engineer (D220): the questions and how they feed the risk matrix, then each case with its two
-photos, our draft level, the app's output and empty fields for the engineer's own level and reason.
+"""Rating sheet for the expert (D220): the questions and how they feed the risk matrix, then each case with its two
+photos, our draft level, the app's output and empty fields for the expert's own level and reason.
 
 Input (local, never committed: it points to photos, rule 9): a JSON file
     {"title": "...", "cases": [{"id": "C1", "title": "Column", "element": "path/to/whole_element.jpg",
@@ -162,7 +162,7 @@ QUESTIONS = [
         ("A4", "Floors added on top later", "R", "“What happened?”, a picture.", "C +1 vulnerable"),
         ("A5", "Open ground floor (posts, cars, a shop)", "R", "“What happened?”, a picture.", "C +1 vulnerable (soft storey)"),
         ("A6", "Earlier damage", "R", "“What happened?”: earthquake, damaged before, repaired.", "No points; read with the crack"),
-        ("A7", "Builder", "R", "Company with an engineer, local builder, family, aid group.", "C +1 vulnerable if no engineer"),
+        ("A7", "Builder", "R", "Company with an expert, local builder, family, aid group.", "C +1 vulnerable if no expert"),
         ("A8", "Homes and people", "R", "Number of homes; the people estimated with the UN household size of the country.", "C +1 if more than 20 homes"),
         ("A9", "Shape upward", "R", "Same size, smaller at the top, overhang, tower on a base, steps.", "C +1 vulnerable if overhang or tower"),
         ("A10", "Touching neighbours", "P", "Read from the map (OpenStreetMap): which sides of the building touch a neighbour.", "No points"),
@@ -221,7 +221,7 @@ def intro_html() -> str:
 MATRIX = """
 <h2 class="page">2 · How the answers become a level (Assessment Matrix v1.1, our proposal)</h2>
 <div class="box"><b>Score = E + M + S + C</b> &nbsp;→&nbsp; 0–3: <b class="c1">Category 1</b> monitor (new photo in 6 months) ·
-4–5: <b class="c2">Category 2</b> engineer soon · 6 or more: <b class="c3">Category 3</b> engineer now ·
+4–5: <b class="c2">Category 2</b> expert soon · 6 or more: <b class="c3">Category 3</b> expert now ·
 best and worst case differ: <b class="cu">U, Expert needed</b>.</div>
 <h3>Decision order</h3>
 <p>1. <span class="r">Red flags</span> (any yes) → Category 3, leave the building. 2. E element, M mechanism, S severity, each 0–3.
@@ -260,7 +260,7 @@ Last: if E, M or S is 0 → at most Category 2, also after E = 3 and M = 3.</p>
 Two gates come first: a red flag or exposed steel is Category 3 at once, and an unusable photo is a Retake. Most cases below have no bank card,
 so the width is <b>estimated</b> from the photo, not measured. For these cases the sheet shows the category the score gives with the estimated
 width, marked \u201cestimated\u201d; it is less exact than a measured one (see part 4). All points are illustrative until calibrated with your levels.
-The app never issues a clearance; an engineer confirms every Category 3.</div>
+The app never issues a clearance; an expert confirms every Category 3.</div>
 """
 
 
@@ -311,7 +311,7 @@ def case_html(c: dict, app: dict | None, base: Path) -> str:
         if best:
             tags.append(f"{best} if {_why_range(a.get('reason') or '')}")
         shown = f'{html.escape(worst)} <span class="small">({html.escape("; ".join(tags))})</span>' if tags else html.escape(worst)
-        reason = (a.get("reason") or "").replace(", so an engineer decides", "").replace(
+        reason = (a.get("reason") or "").replace(", so an expert decides", "").replace(
             ": the width needs a bank card next to the crack", "")
         app_line = (f'<span class="lvl {_lvl_class(worst)}">{shown}</span> — {html.escape(reason)}'
                     f'<br><span class="small">{extra} · (the app itself says Expert needed until '
@@ -336,7 +336,7 @@ ESTIMATE = """<h2 class="page">4 · Estimated categories: why the app is less ex
 <p>The app measures the crack width in millimetres only when a bank card lies next to the crack: the card is 85.6 mm wide and gives the
 scale. Without a card the width can only be <b>estimated</b> from the photo (S in the score), and a guess can be wrong by a whole step on the
 width scale, e.g. 0.3 mm read as 1 mm. The app itself then does not give a category: it says <b>Expert needed</b>, because any doubt goes to an
-engineer. Most photos in this sheet have no card, so to let you compare we show the category the score gives with the estimated width,
+expert. Most photos in this sheet have no card, so to let you compare we show the category the score gives with the estimated width,
 marked \u201cestimated\u201d. Where an answer is open (most often whether a wall carries load), the score has a best and a worst case; we show
 the worst case, the cautious one, and name the best case beside it.</p>
 <p><b>These estimated categories are less exact than the app with a card.</b> They show how our written rules read a crack, not a measurement.
@@ -353,7 +353,7 @@ from these photos alone, and one sentence why. “Cannot tell” is a good answe
 app gives, so you can see where we and the app differ. Your levels will correct our written rules; they are not a decision about any building.</p>
 <table><tr><td class="k" style="width:26mm">Category 1</td><td>Routine: photograph it again in 6 months.</td></tr>
 <tr><td class="k">Category 2</td><td>Simple advice now, photograph it again in 1 month.</td></tr>
-<tr><td class="k">Category 3</td><td>An engineer must look.</td></tr>
+<tr><td class="k">Category 3</td><td>An expert must look.</td></tr>
 <tr><td class="k">Cannot tell</td><td>The photos are not enough: say what is missing.</td></tr></table>
 <p>Name (optional): ____________________________ &nbsp; Date: ______________ &nbsp; May we use these answers in our student work, without your name? ☐ yes ☐ no</p>"""
     body = "".join(case_html(c, app.get(c["id"]), base) for c in cases)

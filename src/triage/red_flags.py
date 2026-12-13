@@ -1,6 +1,6 @@
 """D216: Enrique Corres Sojo's red flags (D1 to D8), asked as one question with pictures before the photo. Any one the
 resident taps is Category 3 at once, whatever the photo shows, with "leave" in its one-sentence reason: a written rule
-(rule 5), confirmed by an engineer (rule 4). Not tapping any says nothing: it never lowers a level.
+(rule 5), confirmed by an expert (rule 4). Not tapping any says nothing: it never lowers a level.
 Spec: spec/features/red_flags.md."""
 
 from __future__ import annotations
@@ -40,4 +40,4 @@ def reason(flags: tuple[str, ...]) -> str:
     dos = list(dict.fromkeys(d for _, _, d in seen))
     if any(d.startswith("leave") for d in dos):  # leaving covers keeping away; the most specific "leave" first
         dos = sorted((d for d in dos if d.startswith("leave")), key=len, reverse=True)[:1]
-    return f"Red flag: {what}; {' and '.join(dos)} until an engineer has seen it (D216)."
+    return f"Red flag: {what}; {' and '.join(dos)} until an expert has seen it (D216)."

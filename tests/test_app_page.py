@@ -20,8 +20,8 @@ def test_phone_page_has_one_tick_and_states_the_consent_terms(page):
     at = page.run()
     assert not at.exception
     labels = [c.label for c in at.checkbox]  # the card tick (D56) and the share tick; consent is the upload (D34)
-    assert labels == ["I put a bank or credit card next to the crack", "Share with the engineers' wall",
-                      "Share where the photo was taken (only engineers see it, on their map)"]
+    assert labels == ["I put a bank or credit card next to the crack", "Share with the experts' wall",
+                      "Share where the photo was taken (only experts see it, on their map)"]
     assert not any(c.value for c in at.checkbox)  # all off: no card search, nothing shared, no place, unless ticked
     text = " ".join(m.value for m in at.markdown)
     assert "temporary disguise" not in text  # the quote was removed (D78)
@@ -179,7 +179,7 @@ def _rows(at) -> int:
 
 @NEEDS_MODEL
 def test_the_engineer_confirms_a_case_and_it_moves_to_confirmed(page, monkeypatch, tmp_path):
-    """D227: a case corrected and confirmed leaves To review and appears in Confirmed under the engineer's level;
+    """D227: a case corrected and confirmed leaves To review and appears in Confirmed under the expert's level;
     Undo sends it back. The app's level is kept beside his."""
     import io
 
@@ -226,7 +226,7 @@ def test_the_engineer_confirms_a_case_and_it_moves_to_confirmed(page, monkeypatc
 
 @NEEDS_MODEL
 def test_the_engineer_changes_the_risk_matrix_and_his_level_leads(page, monkeypatch, tmp_path):
-    """D231: the case window's "Risk matrix" tab shows the app's points; changing one gives the engineer's level by the
+    """D231: the case window's "Risk matrix" tab shows the app's points; changing one gives the expert's level by the
     written rule, as the case's main level and its tab, with the app's level kept beside it, smaller."""
     import io
 

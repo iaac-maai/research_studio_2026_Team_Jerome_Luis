@@ -65,7 +65,7 @@ def test_a_clear_type_and_a_confident_element_give_a_category(shared_result):
 
 
 def test_unclear_type_is_never_a_category(shared_result):
-    """A vertical crack in a column without rust can be crushing (rule 14, unclear): an engineer decides."""
+    """A vertical crack in a column without rust can be crushing (rule 14, unclear): an expert decides."""
     r, _ = shared_result
     r.element = ElementAnswer("column", False, 0.95, "")
     s = r.suggested_pattern()
