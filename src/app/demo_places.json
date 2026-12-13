@@ -1,0 +1,1126 @@
+{
+"source": "GeoNames, cities15000 and countryInfo, CC BY 4.0 ([158]), downloaded 13 Dec 2026",
+"note": "Demo places only: a city's centre, never where a photo was taken. The order spreads them over the world.",
+"places": [
+{
+"city": "Tokyo",
+"country": "Japan",
+"continent": "Asia",
+"lat": 35.6895,
+"lon": 139.6917,
+"geonames": 1850147
+},
+{
+"city": "Jakarta",
+"country": "Indonesia",
+"continent": "Asia",
+"lat": -6.2146,
+"lon": 106.8451,
+"geonames": 1642911
+},
+{
+"city": "Lagos",
+"country": "Nigeria",
+"continent": "Africa",
+"lat": 6.4541,
+"lon": 3.3947,
+"geonames": 2332459
+},
+{
+"city": "Chengdu",
+"country": "China",
+"continent": "Asia",
+"lat": 30.6667,
+"lon": 104.0667,
+"geonames": 1815286
+},
+{
+"city": "Los Angeles",
+"country": "United States",
+"continent": "North America",
+"lat": 34.0522,
+"lon": -118.2437,
+"geonames": 5368361
+},
+{
+"city": "Cape Town",
+"country": "South Africa",
+"continent": "Africa",
+"lat": -33.9258,
+"lon": 18.4232,
+"geonames": 3369157
+},
+{
+"city": "Melbourne",
+"country": "Australia",
+"continent": "Oceania",
+"lat": -37.814,
+"lon": 144.9633,
+"geonames": 2158177
+},
+{
+"city": "Lima",
+"country": "Peru",
+"continent": "South America",
+"lat": -12.0432,
+"lon": -77.0282,
+"geonames": 3936456
+},
+{
+"city": "Mexico City",
+"country": "Mexico",
+"continent": "North America",
+"lat": 19.4285,
+"lon": -99.1277,
+"geonames": 3530597
+},
+{
+"city": "Tehran",
+"country": "Iran",
+"continent": "Asia",
+"lat": 35.6944,
+"lon": 51.4215,
+"geonames": 112931
+},
+{
+"city": "Moscow",
+"country": "Russia",
+"continent": "Europe",
+"lat": 55.752,
+"lon": 37.6178,
+"geonames": 524901
+},
+{
+"city": "New York City",
+"country": "United States",
+"continent": "North America",
+"lat": 40.7143,
+"lon": -74.006,
+"geonames": 5128581
+},
+{
+"city": "Shanghai",
+"country": "China",
+"continent": "Asia",
+"lat": 31.2222,
+"lon": 121.4581,
+"geonames": 1796236
+},
+{
+"city": "Ho Chi Minh City",
+"country": "Vietnam",
+"continent": "Asia",
+"lat": 10.823,
+"lon": 106.6296,
+"geonames": 1566083
+},
+{
+"city": "Santiago",
+"country": "Chile",
+"continent": "South America",
+"lat": -33.4569,
+"lon": -70.6483,
+"geonames": 3871336
+},
+{
+"city": "Kinshasa",
+"country": "Democratic Republic of the Congo",
+"continent": "Africa",
+"lat": -4.3276,
+"lon": 15.3136,
+"geonames": 2314302
+},
+{
+"city": "Cairo",
+"country": "Egypt",
+"continent": "Africa",
+"lat": 30.0626,
+"lon": 31.2497,
+"geonames": 360630
+},
+{
+"city": "Perth",
+"country": "Australia",
+"continent": "Oceania",
+"lat": -31.9522,
+"lon": 115.8614,
+"geonames": 2063523
+},
+{
+"city": "Honolulu",
+"country": "United States",
+"continent": "North America",
+"lat": 21.3069,
+"lon": -157.8583,
+"geonames": 5856195
+},
+{
+"city": "Novosibirsk",
+"country": "Russia",
+"continent": "Europe",
+"lat": 55.0226,
+"lon": 82.9317,
+"geonames": 1496747
+},
+{
+"city": "Dakar",
+"country": "Senegal",
+"continent": "Africa",
+"lat": 14.6937,
+"lon": -17.4441,
+"geonames": 2253354
+},
+{
+"city": "Jayapura",
+"country": "Indonesia",
+"continent": "Asia",
+"lat": -2.5337,
+"lon": 140.7181,
+"geonames": 2082600
+},
+{
+"city": "Casablanca",
+"country": "Morocco",
+"continent": "Africa",
+"lat": 33.5883,
+"lon": -7.6114,
+"geonames": 2553604
+},
+{
+"city": "London",
+"country": "United Kingdom",
+"continent": "Europe",
+"lat": 51.5085,
+"lon": -0.1257,
+"geonames": 2643743
+},
+{
+"city": "Dhaka",
+"country": "Bangladesh",
+"continent": "Asia",
+"lat": 23.7104,
+"lon": 90.4074,
+"geonames": 1185241
+},
+{
+"city": "Harbin",
+"country": "China",
+"continent": "Asia",
+"lat": 45.75,
+"lon": 126.65,
+"geonames": 2037013
+},
+{
+"city": "Anchorage",
+"country": "United States",
+"continent": "North America",
+"lat": 61.2181,
+"lon": -149.9003,
+"geonames": 5879400
+},
+{
+"city": "Fortaleza",
+"country": "Brazil",
+"continent": "South America",
+"lat": -3.7172,
+"lon": -38.5431,
+"geonames": 3399415
+},
+{
+"city": "Lahore",
+"country": "Pakistan",
+"continent": "Asia",
+"lat": 31.558,
+"lon": 74.3507,
+"geonames": 1172451
+},
+{
+"city": "Bogota",
+"country": "Colombia",
+"continent": "South America",
+"lat": 4.6097,
+"lon": -74.0817,
+"geonames": 3688689
+},
+{
+"city": "Guangzhou",
+"country": "China",
+"continent": "Asia",
+"lat": 23.1167,
+"lon": 113.25,
+"geonames": 1809858
+},
+{
+"city": "Antananarivo",
+"country": "Madagascar",
+"continent": "Africa",
+"lat": -18.9137,
+"lon": 47.5361,
+"geonames": 1070940
+},
+{
+"city": "Istanbul",
+"country": "Turkey",
+"continent": "Asia",
+"lat": 41.0138,
+"lon": 28.9497,
+"geonames": 745044
+},
+{
+"city": "Sanaa",
+"country": "Yemen",
+"continent": "Asia",
+"lat": 15.3545,
+"lon": 44.2065,
+"geonames": 71137
+},
+{
+"city": "Auckland",
+"country": "New Zealand",
+"continent": "Oceania",
+"lat": -36.8485,
+"lon": 174.7635,
+"geonames": 2193733
+},
+{
+"city": "Davao",
+"country": "Philippines",
+"continent": "Asia",
+"lat": 7.0731,
+"lon": 125.6128,
+"geonames": 1715348
+},
+{
+"city": "Lusaka",
+"country": "Zambia",
+"continent": "Africa",
+"lat": -15.4067,
+"lon": 28.2871,
+"geonames": 909137
+},
+{
+"city": "Beijing",
+"country": "China",
+"continent": "Asia",
+"lat": 39.9075,
+"lon": 116.3972,
+"geonames": 1816670
+},
+{
+"city": "Edmonton",
+"country": "Canada",
+"continent": "North America",
+"lat": 53.5501,
+"lon": -113.4687,
+"geonames": 5946768
+},
+{
+"city": "Manaus",
+"country": "Brazil",
+"continent": "South America",
+"lat": -3.1019,
+"lon": -60.025,
+"geonames": 3663517
+},
+{
+"city": "Johannesburg",
+"country": "South Africa",
+"continent": "Africa",
+"lat": -26.2023,
+"lon": 28.0436,
+"geonames": 993800
+},
+{
+"city": "Santa Cruz de la Sierra",
+"country": "Bolivia",
+"continent": "South America",
+"lat": -17.7863,
+"lon": -63.1812,
+"geonames": 3904906
+},
+{
+"city": "Urumqi",
+"country": "China",
+"continent": "Asia",
+"lat": 43.801,
+"lon": 87.6005,
+"geonames": 1529102
+},
+{
+"city": "Brisbane",
+"country": "Australia",
+"continent": "Oceania",
+"lat": -27.4679,
+"lon": 153.0281,
+"geonames": 2174003
+},
+{
+"city": "Dubai",
+"country": "United Arab Emirates",
+"continent": "Asia",
+"lat": 25.0772,
+"lon": 55.3093,
+"geonames": 292223
+},
+{
+"city": "Nyala",
+"country": "Sudan",
+"continent": "Africa",
+"lat": 12.0489,
+"lon": 24.8807,
+"geonames": 369004
+},
+{
+"city": "Karachi",
+"country": "Pakistan",
+"continent": "Asia",
+"lat": 24.8608,
+"lon": 67.0104,
+"geonames": 1174872
+},
+{
+"city": "Oklahoma City",
+"country": "United States",
+"continent": "North America",
+"lat": 35.4676,
+"lon": -97.5164,
+"geonames": 4544349
+},
+{
+"city": "Petropavlovsk-Kamchatsky",
+"country": "Russia",
+"continent": "Europe",
+"lat": 53.0639,
+"lon": 158.6275,
+"geonames": 2122104
+},
+{
+"city": "Kupang",
+"country": "Indonesia",
+"continent": "Asia",
+"lat": -10.1708,
+"lon": 123.6069,
+"geonames": 2057087
+},
+{
+"city": "Managua",
+"country": "Nicaragua",
+"continent": "North America",
+"lat": 12.1328,
+"lon": -86.2504,
+"geonames": 3617763
+},
+{
+"city": "Seoul",
+"country": "South Korea",
+"continent": "Asia",
+"lat": 37.566,
+"lon": 126.9784,
+"geonames": 1835848
+},
+{
+"city": "Yekaterinburg",
+"country": "Russia",
+"continent": "Europe",
+"lat": 56.8573,
+"lon": 60.6153,
+"geonames": 1486209
+},
+{
+"city": "Chennai",
+"country": "India",
+"continent": "Asia",
+"lat": 13.0878,
+"lon": 80.2785,
+"geonames": 1264527
+},
+{
+"city": "Bamako",
+"country": "Mali",
+"continent": "Africa",
+"lat": 12.6091,
+"lon": -7.9752,
+"geonames": 2460596
+},
+{
+"city": "Medan",
+"country": "Indonesia",
+"continent": "Asia",
+"lat": 3.5833,
+"lon": 98.6667,
+"geonames": 1214520
+},
+{
+"city": "Buenos Aires",
+"country": "Argentina",
+"continent": "South America",
+"lat": -34.6131,
+"lon": -58.3772,
+"geonames": 3435910
+},
+{
+"city": "Chicago",
+"country": "United States",
+"continent": "North America",
+"lat": 41.85,
+"lon": -87.65,
+"geonames": 4887398
+},
+{
+"city": "Yangon",
+"country": "Myanmar",
+"continent": "Asia",
+"lat": 16.8053,
+"lon": 96.1561,
+"geonames": 1298824
+},
+{
+"city": "Havana",
+"country": "Cuba",
+"continent": "North America",
+"lat": 23.133,
+"lon": -82.383,
+"geonames": 3553478
+},
+{
+"city": "Tashkent",
+"country": "Uzbekistan",
+"continent": "Asia",
+"lat": 41.2647,
+"lon": 69.2163,
+"geonames": 1512569
+},
+{
+"city": "Kisangani",
+"country": "Democratic Republic of the Congo",
+"continent": "Africa",
+"lat": 0.5153,
+"lon": 25.191,
+"geonames": 212730
+},
+{
+"city": "Wuzhong",
+"country": "China",
+"continent": "Asia",
+"lat": 37.9867,
+"lon": 106.201,
+"geonames": 1790842
+},
+{
+"city": "Stockholm",
+"country": "Sweden",
+"continent": "Europe",
+"lat": 59.3294,
+"lon": 18.0687,
+"geonames": 2673730
+},
+{
+"city": "Caracas",
+"country": "Venezuela",
+"continent": "South America",
+"lat": 10.488,
+"lon": -66.8792,
+"geonames": 3646738
+},
+{
+"city": "Hanoi",
+"country": "Vietnam",
+"continent": "Asia",
+"lat": 21.0245,
+"lon": 105.8412,
+"geonames": 1581130
+},
+{
+"city": "Wuhan",
+"country": "China",
+"continent": "Asia",
+"lat": 30.5833,
+"lon": 114.2667,
+"geonames": 1791247
+},
+{
+"city": "Salvador",
+"country": "Brazil",
+"continent": "South America",
+"lat": -12.9756,
+"lon": -38.491,
+"geonames": 3450554
+},
+{
+"city": "Abidjan",
+"country": "Ivory Coast",
+"continent": "Africa",
+"lat": 5.3544,
+"lon": -4.0017,
+"geonames": 2293538
+},
+{
+"city": "Quezon City",
+"country": "Philippines",
+"continent": "Asia",
+"lat": 14.6488,
+"lon": 121.0509,
+"geonames": 1692192
+},
+{
+"city": "Mogadishu",
+"country": "Somalia",
+"continent": "Africa",
+"lat": 2.0371,
+"lon": 45.3438,
+"geonames": 53654
+},
+{
+"city": "Addis Ababa",
+"country": "Ethiopia",
+"continent": "Africa",
+"lat": 9.025,
+"lon": 38.7469,
+"geonames": 344979
+},
+{
+"city": "Algiers",
+"country": "Algeria",
+"continent": "Africa",
+"lat": 36.7323,
+"lon": 3.0875,
+"geonames": 2507480
+},
+{
+"city": "Guayaquil",
+"country": "Ecuador",
+"continent": "South America",
+"lat": -2.1962,
+"lon": -79.8862,
+"geonames": 3657509
+},
+{
+"city": "Irkutsk",
+"country": "Russia",
+"continent": "Europe",
+"lat": 52.2957,
+"lon": 104.2908,
+"geonames": 2023469
+},
+{
+"city": "Jeddah",
+"country": "Saudi Arabia",
+"continent": "Asia",
+"lat": 21.4901,
+"lon": 39.1862,
+"geonames": 105343
+},
+{
+"city": "Yakutsk",
+"country": "Russia",
+"continent": "Europe",
+"lat": 62.0311,
+"lon": 129.7229,
+"geonames": 2013159
+},
+{
+"city": "Maiduguri",
+"country": "Nigeria",
+"continent": "Africa",
+"lat": 11.8469,
+"lon": 13.1571,
+"geonames": 2331447
+},
+{
+"city": "Belem",
+"country": "Brazil",
+"continent": "South America",
+"lat": -1.4558,
+"lon": -48.5044,
+"geonames": 3405870
+},
+{
+"city": "Samarinda",
+"country": "Indonesia",
+"continent": "Asia",
+"lat": -0.4917,
+"lon": 117.1458,
+"geonames": 1629001
+},
+{
+"city": "Riyadh",
+"country": "Saudi Arabia",
+"continent": "Asia",
+"lat": 24.6877,
+"lon": 46.7219,
+"geonames": 108410
+},
+{
+"city": "Diyarbakir",
+"country": "Turkey",
+"continent": "Asia",
+"lat": 37.9136,
+"lon": 40.2172,
+"geonames": 316541
+},
+{
+"city": "Taipei",
+"country": "Taiwan",
+"continent": "Asia",
+"lat": 25.0531,
+"lon": 121.5264,
+"geonames": 1668341
+},
+{
+"city": "Brasilia",
+"country": "Brazil",
+"continent": "South America",
+"lat": -15.7797,
+"lon": -47.9297,
+"geonames": 3469058
+},
+{
+"city": "Asuncion",
+"country": "Paraguay",
+"continent": "South America",
+"lat": -25.2865,
+"lon": -57.647,
+"geonames": 3439389
+},
+{
+"city": "Berlin",
+"country": "Germany",
+"continent": "Europe",
+"lat": 52.5244,
+"lon": 13.4105,
+"geonames": 2950159
+},
+{
+"city": "Sydney",
+"country": "Australia",
+"continent": "Oceania",
+"lat": -33.8678,
+"lon": 151.2073,
+"geonames": 2147714
+},
+{
+"city": "Chihuahua",
+"country": "Mexico",
+"continent": "North America",
+"lat": 28.6353,
+"lon": -106.0889,
+"geonames": 4014338
+},
+{
+"city": "Khartoum",
+"country": "Sudan",
+"continent": "Africa",
+"lat": 15.5518,
+"lon": 32.5324,
+"geonames": 379252
+},
+{
+"city": "Winnipeg",
+"country": "Canada",
+"continent": "North America",
+"lat": 49.8844,
+"lon": -97.147,
+"geonames": 6183235
+},
+{
+"city": "Kanpur",
+"country": "India",
+"continent": "Asia",
+"lat": 26.4652,
+"lon": 80.3498,
+"geonames": 1267995
+},
+{
+"city": "Lubango",
+"country": "Angola",
+"continent": "Africa",
+"lat": -14.9172,
+"lon": 13.4925,
+"geonames": 3347762
+},
+{
+"city": "Baghdad",
+"country": "Iraq",
+"continent": "Asia",
+"lat": 33.3406,
+"lon": 44.4009,
+"geonames": 98182
+},
+{
+"city": "Dar es Salaam",
+"country": "Tanzania",
+"continent": "Africa",
+"lat": -6.8235,
+"lon": 39.2695,
+"geonames": 160263
+},
+{
+"city": "Benghazi",
+"country": "Libya",
+"continent": "Africa",
+"lat": 32.1149,
+"lon": 20.0686,
+"geonames": 88319
+},
+{
+"city": "Portland",
+"country": "United States",
+"continent": "North America",
+"lat": 45.5234,
+"lon": -122.6762,
+"geonames": 5746545
+},
+{
+"city": "Kyiv",
+"country": "Ukraine",
+"continent": "Europe",
+"lat": 50.4547,
+"lon": 30.5238,
+"geonames": 703448
+},
+{
+"city": "Sapporo",
+"country": "Japan",
+"continent": "Asia",
+"lat": 43.0667,
+"lon": 141.35,
+"geonames": 2128295
+},
+{
+"city": "Astana",
+"country": "Kazakhstan",
+"continent": "Asia",
+"lat": 51.1801,
+"lon": 71.446,
+"geonames": 1526273
+},
+{
+"city": "Astrakhan",
+"country": "Russia",
+"continent": "Europe",
+"lat": 46.3497,
+"lon": 48.0408,
+"geonames": 580497
+},
+{
+"city": "Singapore",
+"country": "Singapore",
+"continent": "Asia",
+"lat": 1.2897,
+"lon": 103.8501,
+"geonames": 1880252
+},
+{
+"city": "Yaounde",
+"country": "Cameroon",
+"continent": "Africa",
+"lat": 3.8667,
+"lon": 11.5167,
+"geonames": 2220957
+},
+{
+"city": "Saint Petersburg",
+"country": "Russia",
+"continent": "Europe",
+"lat": 59.9386,
+"lon": 30.3141,
+"geonames": 498817
+},
+{
+"city": "Madrid",
+"country": "Spain",
+"continent": "Europe",
+"lat": 40.4165,
+"lon": -3.7026,
+"geonames": 3117735
+},
+{
+"city": "Mbuji-Mayi",
+"country": "Democratic Republic of the Congo",
+"continent": "Africa",
+"lat": -6.136,
+"lon": 23.5898,
+"geonames": 209228
+},
+{
+"city": "Mashhad",
+"country": "Iran",
+"continent": "Asia",
+"lat": 36.2981,
+"lon": 59.6057,
+"geonames": 124665
+},
+{
+"city": "Porto Alegre",
+"country": "Brazil",
+"continent": "South America",
+"lat": -30.0328,
+"lon": -51.2302,
+"geonames": 3452925
+},
+{
+"city": "Surabaya",
+"country": "Indonesia",
+"continent": "Asia",
+"lat": -7.2492,
+"lon": 112.7508,
+"geonames": 1625822
+},
+{
+"city": "Ouagadougou",
+"country": "Burkina Faso",
+"continent": "Africa",
+"lat": 12.3657,
+"lon": -1.5339,
+"geonames": 2357048
+},
+{
+"city": "Cairns",
+"country": "Australia",
+"continent": "Oceania",
+"lat": -16.9237,
+"lon": 145.7661,
+"geonames": 2172797
+},
+{
+"city": "Bangkok",
+"country": "Thailand",
+"continent": "Asia",
+"lat": 13.754,
+"lon": 100.5014,
+"geonames": 1609350
+},
+{
+"city": "Nampula",
+"country": "Mozambique",
+"continent": "Africa",
+"lat": -15.1165,
+"lon": 39.2666,
+"geonames": 1033356
+},
+{
+"city": "Kabul",
+"country": "Afghanistan",
+"continent": "Asia",
+"lat": 34.5281,
+"lon": 69.1723,
+"geonames": 1138958
+},
+{
+"city": "Monrovia",
+"country": "Liberia",
+"continent": "Africa",
+"lat": 6.3005,
+"lon": -10.7969,
+"geonames": 2274895
+},
+{
+"city": "Hyderabad",
+"country": "India",
+"continent": "Asia",
+"lat": 17.384,
+"lon": 78.4564,
+"geonames": 1269843
+},
+{
+"city": "Charlotte",
+"country": "United States",
+"continent": "North America",
+"lat": 35.2271,
+"lon": -80.8431,
+"geonames": 4460243
+},
+{
+"city": "Merida",
+"country": "Mexico",
+"continent": "North America",
+"lat": 20.967,
+"lon": -89.6232,
+"geonames": 3523349
+},
+{
+"city": "Rio Branco",
+"country": "Brazil",
+"continent": "South America",
+"lat": -9.9747,
+"lon": -67.81,
+"geonames": 3662574
+},
+{
+"city": "Arequipa",
+"country": "Peru",
+"continent": "South America",
+"lat": -16.399,
+"lon": -71.5375,
+"geonames": 3947322
+},
+{
+"city": "Almaty",
+"country": "Kazakhstan",
+"continent": "Asia",
+"lat": 43.2525,
+"lon": 76.9115,
+"geonames": 1526384
+},
+{
+"city": "Halifax",
+"country": "Canada",
+"continent": "North America",
+"lat": 44.6427,
+"lon": -63.5769,
+"geonames": 6324729
+},
+{
+"city": "Budapest",
+"country": "Hungary",
+"continent": "Europe",
+"lat": 47.4984,
+"lon": 19.0404,
+"geonames": 3054643
+},
+{
+"city": "Cordoba",
+"country": "Argentina",
+"continent": "South America",
+"lat": -31.4065,
+"lon": -64.1885,
+"geonames": 3860259
+},
+{
+"city": "Las Palmas de Gran Canaria",
+"country": "Spain",
+"continent": "Europe",
+"lat": 28.1018,
+"lon": -15.4157,
+"geonames": 2515270
+},
+{
+"city": "Paramaribo",
+"country": "Suriname",
+"continent": "South America",
+"lat": 5.8664,
+"lon": -55.1668,
+"geonames": 3383330
+},
+{
+"city": "Kano",
+"country": "Nigeria",
+"continent": "Africa",
+"lat": 12.0001,
+"lon": 8.5167,
+"geonames": 2335204
+},
+{
+"city": "Barranquilla",
+"country": "Colombia",
+"continent": "South America",
+"lat": 10.9685,
+"lon": -74.7813,
+"geonames": 3689147
+},
+{
+"city": "Bangui",
+"country": "Central African Republic",
+"continent": "Africa",
+"lat": 4.3612,
+"lon": 18.555,
+"geonames": 2389853
+},
+{
+"city": "Windhoek",
+"country": "Namibia",
+"continent": "Africa",
+"lat": -22.5594,
+"lon": 17.0832,
+"geonames": 3352136
+},
+{
+"city": "Marseille",
+"country": "France",
+"continent": "Europe",
+"lat": 43.297,
+"lon": 5.3811,
+"geonames": 2995469
+},
+{
+"city": "Sorong",
+"country": "Indonesia",
+"continent": "Asia",
+"lat": -0.8796,
+"lon": 131.261,
+"geonames": 1626542
+},
+{
+"city": "Adelaide",
+"country": "Australia",
+"continent": "Oceania",
+"lat": -34.9287,
+"lon": 138.5986,
+"geonames": 2078025
+},
+{
+"city": "Delhi",
+"country": "India",
+"continent": "Asia",
+"lat": 28.6519,
+"lon": 77.2315,
+"geonames": 1273294
+},
+{
+"city": "Recife",
+"country": "Brazil",
+"continent": "South America",
+"lat": -8.0539,
+"lon": -34.8811,
+"geonames": 3390760
+},
+{
+"city": "Luanda",
+"country": "Angola",
+"continent": "Africa",
+"lat": -8.8368,
+"lon": 13.2343,
+"geonames": 2240449
+},
+{
+"city": "Toronto",
+"country": "Canada",
+"continent": "North America",
+"lat": 43.6533,
+"lon": -79.3839,
+"geonames": 6167865
+},
+{
+"city": "Ahmedabad",
+"country": "India",
+"continent": "Asia",
+"lat": 23.0258,
+"lon": 72.5873,
+"geonames": 1279233
+},
+{
+"city": "Juba",
+"country": "South Sudan",
+"continent": "Africa",
+"lat": 4.8517,
+"lon": 31.5825,
+"geonames": 373303
+},
+{
+"city": "Tripoli",
+"country": "Libya",
+"continent": "Africa",
+"lat": 32.8874,
+"lon": 13.1873,
+"geonames": 2210247
+},
+{
+"city": "Beirut",
+"country": "Lebanon",
+"continent": "Asia",
+"lat": 33.8933,
+"lon": 35.5016,
+"geonames": 276781
+}
+]
+}

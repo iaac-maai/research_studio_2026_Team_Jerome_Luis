@@ -31,7 +31,7 @@ def process_case(case: Path, wall, model, device, gpu, element_model, scene_mode
         meta = json.loads((case / "case.json").read_text(encoding="utf-8")) if (case / "case.json").exists() else {}
         demo = meta.get("demo") if isinstance(meta.get("demo"), dict) else None
         r = analyse((case / "crack.jpg").read_bytes(), True, True, wall, model, device, gpu, scene_model,
-                    bool(meta.get("card_placed")), test=demo is None)
+                    bool(meta.get("card_placed")), test=demo is None or bool(meta.get("simulated")))  # D254
         r.real_photos = str(meta.get("kind", "")).lower().startswith(("real", "field"))  # D113
         if demo is not None:
             demo_answers(r, demo)  # D232: before photo 2, which gives the level

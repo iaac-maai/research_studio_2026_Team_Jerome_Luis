@@ -88,3 +88,13 @@ def test_sam_reaches_the_simulated_residents_too(tmp_path):
     info = inbox.process_case(inbox.ready_cases(box)[0], wall, DEMO_MODEL, "cpu", threading.Lock(),
                               FakeElementModel("beam"), None, parts_model=lambda rgb: calls.append(1) or [])
     assert calls and wall.get(info["number"]).stats["parts"] is not None
+
+
+def test_demo_places_are_spread_and_never_bring_a_building():  # D254
+    import json
+    places = json.loads(simulate.PLACES.read_text(encoding="utf-8"))["places"]
+    assert len(places) >= 110 and len({(p["lat"], p["lon"]) for p in places}) == len(places)
+    assert len({p["continent"] for p in places}) == 6
+    meta = simulate.placed({"card_placed": True, "kind": "k"}, 1, places)
+    assert meta["card_placed"] and meta["simulated"] and set(meta["demo"]) == {"place"}
+    assert simulate.placed({}, len(places) + 1, places)["demo"] == meta["demo"]

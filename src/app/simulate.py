@@ -9,6 +9,7 @@ Usage, from the repository root, with the app running (py src/app/launch.py):
     py src/app/simulate.py --by-level   # about 10 real cases per risk tab (after pick_by_level.py, D79)
     py src/app/simulate.py --no-field   # without the team's own field photos
     py src/app/simulate.py --showcase   # also the six drawn showcase cases (photo 1 only, D90, D91)
+    py src/app/simulate.py --places     # every case at a demo place, a city's centre, for the globe (D254)
     py src/app/simulate.py --test-set   # the 74 real survey cases reviewed by eye (D94), after the field photos
 
 Every run first sends the team's own field photo pairs with a bank card (data/field/<folder>/pair_N_crack.jpg and
@@ -47,6 +48,7 @@ TOPO_TEST = ROOT / "data" / "raw" / "epfl_topo" / "data" / "test_set" / "images"
 # close-up cut around a roof edge, the sky or a shutter (DSC_0123, IMG_4237, IMG_6845, KB0739).
 TOPO_KEEP = {"AD0021.png", "IMG_1400.png"}  # D113, 26 Nov: AD0043 (a brick wall read far), DSC_0086 (a gate) and
 # SFR_1955 (a whole building) came back as Retake: left out of the default population
+PLACES = Path(__file__).with_name("demo_places.json")  # D254: city centres from GeoNames [158]
 DROPPED = ROOT / "data" / "inbox_cases" / "dropped.json"  # D113: weak or illogical cases left out after review, local
 
 PHINET6 = ROOT / "data" / "raw" / "phinet" / "task6_component_type"
@@ -97,6 +99,13 @@ def _write(case_dir: Path, crack: Image.Image, element: Image.Image | None, meta
         element.convert("RGB").save(tmp / "element.jpg", quality=92)
     (tmp / "case.json").write_text(json.dumps(meta), encoding="utf-8")  # written last: the case is complete
     tmp.rename(case_dir)
+
+
+def placed(meta: dict, i: int, places: list[dict]) -> dict:
+    """D254: the case (the i-th sent, from 1) at a demo place, for the globe. Only a dot and a name: no building and
+    no answers, so the level stays the photo's own; "simulated" keeps its TEST mark."""
+    p = places[(i - 1) % len(places)]
+    return {**meta, "simulated": True, "demo": {"place": {k: p[k] for k in ("city", "country", "continent", "lat", "lon")}}}
 
 
 def card_cases(n: int):
@@ -233,7 +242,9 @@ def main(argv=None) -> None:
     ap.add_argument("--everything", action="store_true",
                     help="every real case once: field photos, test set, risk tabs, picks, EPFL buildings, and the "
                          "photos without a card, without a crack and of a whole building (D101)")
+    ap.add_argument("--places", action="store_true", help="every case at a demo place, for the globe (D254)")
     args = ap.parse_args(argv)
+    places = json.loads(PLACES.read_text(encoding="utf-8"))["places"] if args.places else []
     INBOX.mkdir(parents=True, exist_ok=True)
     field = ([] if args.no_field else list(field_cases())) + (list(showcase_cases()) if args.showcase else [])
     # D102: every real case is the default population; the older, smaller sets only when asked for by name
@@ -245,7 +256,7 @@ def main(argv=None) -> None:
               "without a card, without a crack and of a whole building.")
         stamp = time.strftime("%H%M%S")
         for i, (crack, element, meta) in enumerate(cases, 1):
-            _write(INBOX / f"{stamp}_{i:03d}", crack, element, meta)
+            _write(INBOX / f"{stamp}_{i:03d}", crack, element, placed(meta, i, places) if places else meta)
             print(f"  resident {i}: {meta['kind']}", flush=True)
             time.sleep(args.delay)
         print("Done. Wall: http://localhost:8501/?wall")
@@ -257,7 +268,7 @@ def main(argv=None) -> None:
         print(f"{len(cases)} real cases (the field photos and the test set) into {INBOX}.")
         stamp = time.strftime("%H%M%S")
         for i, (crack, element, meta) in enumerate(cases, 1):
-            _write(INBOX / f"{stamp}_{i:02d}", crack, element, meta)
+            _write(INBOX / f"{stamp}_{i:02d}", crack, element, placed(meta, i, places) if places else meta)
             time.sleep(args.delay)
         print("Done. Wall: http://localhost:8501/?wall")
         return
@@ -268,7 +279,7 @@ def main(argv=None) -> None:
         print(f"{len(cases)} real cases, about 10 per risk tab, into {INBOX}.")
         stamp = time.strftime("%H%M%S")
         for i, (crack, element, meta) in enumerate(cases, 1):
-            _write(INBOX / f"{stamp}_{i:02d}", crack, element, meta)
+            _write(INBOX / f"{stamp}_{i:02d}", crack, element, placed(meta, i, places) if places else meta)
             time.sleep(args.delay)
         print("Done. Wall: http://localhost:8501/?wall")
         return
@@ -281,7 +292,7 @@ def main(argv=None) -> None:
     print(f"{len(cases)} simulated residents into {INBOX}; the running app picks them up within a second.")
     stamp = time.strftime("%H%M%S")
     for i, (crack, element, meta) in enumerate(cases, 1):
-        _write(INBOX / f"{stamp}_{i:02d}", crack, element, meta)
+        _write(INBOX / f"{stamp}_{i:02d}", crack, element, placed(meta, i, places) if places else meta)
         print(f"  resident {i}: {meta['kind']}", flush=True)
         time.sleep(args.delay)
     print("Done. Wall: http://localhost:8501/?wall  (click a point or a photo to open its case)")

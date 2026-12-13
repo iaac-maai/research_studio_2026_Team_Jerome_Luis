@@ -229,6 +229,7 @@ What we saw in the sample sheets: PHI-Net mixes real buildings, close-ups and la
 - OpenFreeMap planet tiles [144]: used, the 3D buildings around a case; context only.
 - GEM Global Seismic Hazard Map v2023.1 [148]: used, the earthquake hazard at a shared place (D215); context only, raises the risk in the next earthquake when high.
 - USGS Earthquake Catalog [149]: used, the earthquake before a photo, aftershocks and history near a shared place (D215); numbers only.
+- GeoNames cities [158]: used, names and centres of 140 cities as demo places on the globe (D254); never where a photo was taken. CC BY 4.0.
 - NASA Blue Marble Next Generation via GIBS [145]: used, the real Earth on the globe from far, in grey. Public domain.
 - Google Photorealistic 3D Tiles: checked, not used: needs a key and billing, and stricter terms (D197).
 - EOX Sentinel-2 cloudless 2020: checked, not used: sharper, but CC BY-NC-SA, and the map leaves the picture for the street map before its extra detail would show.
