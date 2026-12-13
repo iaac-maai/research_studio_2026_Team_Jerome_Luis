@@ -5,7 +5,7 @@ Status: page and scoring built 7 Dec 2026; fair levels to be given by the team.
 ## Why
 On 7 Dec the six demo cases showed the same mistakes again and again: widths read on broken edges, spalling named "exposed bar" with no bar seen, damp and peeling paint read as spalling, a wall assumed to carry the building, building answers left out. Fixing photo by photo would only fit those photos. Every fix must be a general rule, and must be measured on photos it was not tuned on.
 
-There is no engineer-rated set yet (`evaluation.md`). Until there is, the team gives a **fair level** for each photo. It is the team's reading, never an engineer's, and it is said so wherever a score is shown.
+There is no expert-rated set yet (`evaluation.md`). Until there is, the team gives a **fair level** for each photo. It is the team's reading, never an expert's, and it is said so wherever a score is shown.
 
 ## The set
 - The team's field pairs with a bank card (`data/field/team/pair_N_crack.jpg` and `_element.jpg`): the only photos where the width is measured.
@@ -46,7 +46,7 @@ The rest are mostly Expert needed: cases without a card, and walls whose kind (i
 
 ## Limits
 - Ten measured cases is few: more field pairs with a card make the width checks stronger.
-- The fair levels are the team's, not an engineer's: an engineer checking even a part of them makes the score credible.
+- The fair levels are the team's, not an expert's: an expert checking even a part of them makes the score credible.
 - Haiti 2010 is earthquake damage: it fits the concept's buildings but not slow ageing.
 
 ## Tests

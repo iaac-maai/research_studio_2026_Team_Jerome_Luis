@@ -1,13 +1,13 @@
-# Learning from the engineer's corrections (D133)
+# Learning from the expert's corrections (D133)
 
-**What.** On the engineer's wall, "Done" saves what was drawn or removed and starts a retraining in the background.
+**What.** On the expert's wall, "Done" saves what was drawn or removed and starts a retraining in the background.
 A model is used only if it passes the gate below; else the app keeps the one it has. No model "never misses": the
 gate shows what changed, in numbers.
 
 ## Saved on Done
 - One folder per photo, `data/corrections/<photo id>/` (local, never committed): `photo.jpg` and `label.json` (drawn
   cracks and spalling, removed cracks). Saving again replaces it; a correction emptied with Undo is deleted.
-- Only for TEST photos: a resident's consent covers showing the result to the engineers, not training (rule 9). For a
+- Only for TEST photos: a resident's consent covers showing the result to the experts, not training (rule 9). For a
   resident's photo the numbers are kept as before and the photo is not.
 - The level does not change by itself (D119). What was corrected is shown again when the result is
   reopened, or when the same photo is sent again, whether or not a model passed the gate (shown only).

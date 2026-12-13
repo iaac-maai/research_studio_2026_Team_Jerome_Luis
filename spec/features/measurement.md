@@ -28,7 +28,7 @@ If no card is found: Retake ("bank card not found"). The app and the command lin
 ## One photo in, one result out (`analyse.py`)
 Quality gate (sharpness, brightness; `src/quality/gate.py`) -> card and tilt -> crack mask in the search box (default: the whole photo; card excluded; only the longest piece by default) -> width and length -> outcome:
 - **Retake:** the gate fails, no card, tilt over 20 degrees, or fewer than 3 px across the crack.
-- **Width not measured:** no crack found; the case goes to an engineer (D3).
+- **Width not measured:** no crack found; the case goes to an expert (D3).
 - **Measured:** width, uncertainty and length, plus `matrix_input` for `triage.matrix.assess()` and the width band of the upper end. It is never a level: the level needs the pattern and the element.
 
 ## App (`app.py`, Streamlit, local only)
@@ -88,7 +88,7 @@ Homography against a known mapping; card scale in any click order; refusal of ba
 **What it shows, and what not.**
 - The printed lines test the card scale, the tilt handling and the width method against a width known to within the printer's ink spread. They do not test the U-Net: a line on white paper is not a crack on a wall.
 - Real cracks have no independent truth here. The gauge reading is made by eye and neighbouring gauge lines are far apart (0.3, 0.5, 1 mm), so differences of that size are expected. The spread between photos of one crack is the cleaner number.
-- This is not a calibration against a crack microscope or a feeler gauge. No pass mark is set: the error the risk matrix can accept is to be agreed with the structural engineer.
+- This is not a calibration against a crack microscope or a feeler gauge. No pass mark is set: the error the risk matrix can accept is to be agreed with the structural expert.
 - Reading the results (hypotheses to test with this data, not findings): a bias on the printed lines points at the scale or the width method; cracks that are consistently wider than the gauge reading point at the U-Net mask, which is trained on masks drawn wider than the crack (`spec/features/segmentation.md`).
 
 **Tests** (`tests/test_width_check.py`): the printed width of every line and the 100 mm bar on the rendered sheet; reading the table, with bad rows stopping the run and naming the line; the statistics on hand-made results; the report never uses a pass or safety word; a synthetic photo of the real sheet seen at an angle, with a dark card in its frame: the markers recover the sheet to within 3 pixels, every resolvable line is measured within 0.35 mm, the unresolvable ones are refused, and the card's scale agrees with the sheet's within 3 %; a photo with a missing marker, an empty frame or no card says so; real-crack photos go through the app's pipeline and give a spread.

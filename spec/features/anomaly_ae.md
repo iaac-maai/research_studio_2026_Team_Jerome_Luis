@@ -31,7 +31,7 @@ It never finds or measures a crack (the crack model and the bank card do that) a
   - **Possible rust stain:** clearly more orange-brown than the surface around it (hue 5° to 45°, saturation well above the surface's).
   - **Dark patch (damp or dirt?):** clearly darker than the surface around it.
   - **Other unusual area:** anything else the model did not expect.
-- Every label says "possible": an engineer decides. The colour thresholds are illustrative until calibrated.
+- Every label says "possible": an expert decides. The colour thresholds are illustrative until calibrated.
 
 ## In the crack viewer (D83, D88)
 Separate layers, each switched on and off: the cracks (crack 1, 2, 3 in their colours, D88), the other defects (outlined, each with its label), and the heatmap. A chip counts each kind ("Rust? 1", "Dark 1", "Unusual 2"). The photo's score is not shown until it is calibrated.

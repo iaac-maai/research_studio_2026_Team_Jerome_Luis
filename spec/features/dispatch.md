@@ -1,6 +1,6 @@
 # Feature: report and dispatch (`src/triage/dispatch.py`)
 
-Status: rule in code on 27 Oct 2026; app screens not built. Every value is illustrative until calibrated with the engineering partners (decision D27).
+Status: rule in code on 27 Oct 2026; app screens not built. Every value is illustrative until calibrated with the expert partners (decision D27).
 
 ## Why
 A field worker cannot visit every crack a resident photographs. The professor's point (27 Oct) is that cheap phones are not reliable enough to measure a crack, so a resident's photo cannot give a triage level. It can still say **how soon someone must look**. This step decides, from the resident's report, whether a field worker visits and how soon. It is a written rule (AGENTS.md rule 5), applied before the three scales of the pipeline (`spec/features/pipeline.md`).
@@ -19,10 +19,10 @@ A field worker cannot visit every crack a resident photographs. The professor's 
 
 | # | If | Then | Why |
 |---|---|---|---|
-| 1 | Offset or sagging reported | **V1: visit within 1 week**, engineer told today | These go straight to Category 3 in the risk matrix |
+| 1 | Offset or sagging reported | **V1: visit within 1 week**, expert told today | These go straight to Category 3 in the risk matrix |
 | 2 | Photo not usable | **Retake**; after 2 failed retakes, **V2** | A resident who cannot take the photo is not left alone |
 | 3 | Width upper end ≥ 1 mm | **V1** | From 1 mm the matrix can reach Category 3 |
-| 4 | "Growing" plus any other warning sign | **V1** | Growth is what engineers look at first |
+| 4 | "Growing" plus any other warning sign | **V1** | Growth is what experts look at first |
 | 5 | Any other warning sign (growing, rust staining, sticking doors or windows, recent earthquake, damp, or any sign of the risk matrix) | **V2: visit within 1 month** | Each raises the level in the risk matrix; no reported sign is ever ignored |
 | 6 | Crack not found with confidence | **V2** | Any doubt goes to a person (rule 2) |
 | 7 | No scale in the photo, so no width | **V2** | Without a width, Category 1 cannot be earned |
@@ -33,7 +33,7 @@ A field worker cannot visit every crack a resident photographs. The professor's 
 Times (1 week, 1 month), widths (0.3 and 1 mm, the risk matrix band edges) and the confidence threshold (0.8, as in `matrix.py`) are illustrative.
 
 ## What the resident sees
-- **V1:** "A field worker will visit within a week. An engineer has been told today."
+- **V1:** "A field worker will visit within a week. An expert has been told today."
 - **V2:** "A field worker will visit within a month. If the crack changes before then, photograph it again."
 - **V3:** "Not assessed yet: no field worker has seen this crack. Photograph it again in 1 month, and at once if it grows, if doors or windows stick, or after an earthquake."
 - **Retake:** "Retake the photo with the scale card, following the guide."

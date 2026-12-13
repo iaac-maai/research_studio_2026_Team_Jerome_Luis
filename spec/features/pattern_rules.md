@@ -1,12 +1,12 @@
 # Feature: crack pattern from written rules (`src/triage/pattern_rules.py`)
 
-Status: draft v0 (4 Nov 2026), in code, tested on synthetic shapes only. Decision D43. Every angle and limit below is illustrative until a structural engineer sets it. The basis is standard reading of crack patterns in reinforced concrete (assumption, to be checked with the engineer). FEMA 306 [93] was read on 11 Nov 2026 (`docs/literature/fema_306.md`): it backs flexure across the member and shear as diagonal, but gives shear cracks in walls as "typically 35° to 70° from the horizontal", that is 20 to 55 degrees from the vertical, wider than our 35 to 55; it gives no 25 or 65 degree limit and treats walls, not columns. ACI 224R [94] is not read (sold by ACI).
+Status: draft v0 (4 Nov 2026), in code, tested on synthetic shapes only. Decision D43. Every angle and limit below is illustrative until a structural expert sets it. The basis is standard reading of crack patterns in reinforced concrete (assumption, to be checked with the expert). FEMA 306 [93] was read on 11 Nov 2026 (`docs/literature/fema_306.md`): it backs flexure across the member and shear as diagonal, but gives shear cracks in walls as "typically 35° to 70° from the horizontal", that is 20 to 55 degrees from the vertical, wider than our 35 to 55; it gives no 25 or 65 degree limit and treats walls, not columns. ACI 224R [94] is not read (sold by ACI).
 
 ## Why rules and not a model
-No public dataset labels our seven patterns, and the closest ones (PHI-Net task 8 [53][55], IDEA [64]) label only flexural, shear and a few others (`docs/data_map.md`). Engineers tell most of the patterns apart by **the crack's direction relative to the element, its position on the element, and its form**. Those can be measured, so a written rule can suggest the pattern. That keeps the decision auditable (AGENTS.md rule 5), and a model is needed only for what has data: the crack mask, the element, and spalling.
+No public dataset labels our seven patterns, and the closest ones (PHI-Net task 8 [53][55], IDEA [64]) label only flexural, shear and a few others (`docs/data_map.md`). Experts tell most of the patterns apart by **the crack's direction relative to the element, its position on the element, and its form**. Those can be measured, so a written rule can suggest the pattern. That keeps the decision auditable (AGENTS.md rule 5), and a model is needed only for what has data: the crack mask, the element, and spalling.
 
 ## What it returns
-A **suggestion**: a pattern key of the risk matrix (or none), `clear` true or false, the rule that fired, and a one-sentence reason. **It never feeds the matrix by itself.** Until the rules are checked against engineer-labelled photos, a field worker confirms or corrects every suggestion, and only a confirmed pattern goes into `triage.matrix.assess()`. An unclear suggestion, or none, means the field worker chooses from the drawings; without a field worker the case goes to an engineer (Expert needed, rule 2).
+A **suggestion**: a pattern key of the risk matrix (or none), `clear` true or false, the rule that fired, and a one-sentence reason. **It never feeds the matrix by itself.** Until the rules are checked against expert-labelled photos, a field worker confirms or corrects every suggestion, and only a confirmed pattern goes into `triage.matrix.assess()`. An unclear suggestion, or none, means the field worker chooses from the drawings; without a field worker the case goes to an expert (Expert needed, rule 2).
 
 ## Inputs
 | Input | From | Values |
@@ -37,7 +37,7 @@ Column: vertical. Beam: horizontal. Walls and slabs: no axis. The angle φ betwe
 | 11 | Column or beam: φ 35 to 55 | `diagonal_shear` | yes |
 | 12 | Beam: φ at least 65 (across the beam) | `flexural` | yes |
 | 13 | Column or beam: φ at most 25 (along the element) with a rust stain | `along_bar` | yes |
-| 14 | Column or beam: φ at most 25 without a rust stain | `along_bar` | **no**: on a column, a vertical crack can also be crushing under load; an engineer decides |
+| 14 | Column or beam: φ at most 25 without a rust stain | `along_bar` | **no**: on a column, a vertical crack can also be crushing under load; an expert decides |
 | 15 | φ between bands (25 to 35, 55 to 65) | the nearer band's pattern | no |
 
 ## Shape without a bank card (11 Nov, D65)
@@ -51,10 +51,10 @@ The shape the rules read (angle to vertical, straightness, coherence, closed loo
 - One crack, one pattern. A crack that changes direction (flexural turning into shear) is read by its main direction only, and its straightness drops.
 - The phone must be upright; a sideways photo swaps vertical and horizontal. The app does not yet read the phone's orientation (prepare.py strips the metadata that holds it).
 - Spalling and the element come from models that are not trained yet; until then, from the field worker.
-- No location along the element (end zone, mid-span) is used yet, though it separates flexural cracks at mid-span from shear cracks near supports. Next version, with the engineer.
+- No location along the element (end zone, mid-span) is used yet, though it separates flexural cracks at mid-span from shear cracks near supports. Next version, with the expert.
 
 ## Tests (`tests/test_pattern_rules.py`)
 Synthetic shapes: horizontal and diagonal cracks on beams and columns, vertical cracks in columns with and without rust, a crack network, spalling, a joint, a slab, an unknown element, angles in the margins, and a measured synthetic crack end to end. The suggestion never carries a level.
 
-## What we need from the engineer
+## What we need from the expert
 The bands (25, 35, 55, 65 degrees), whether a vertical crack in a column may ever be suggested without rust, the network limits, how to use the location on the element, and a set of photos rated by pattern to measure how often the rules are right.

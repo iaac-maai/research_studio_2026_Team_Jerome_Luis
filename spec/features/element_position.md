@@ -1,6 +1,6 @@
 # Feature: where on the element the crack is, from the two photos (`src/element/locate.py`)
 
-Status: first version, 11 Nov 2026, decisions D66 and D67 (the bank card as the bridge). Luis, local branch `element-position`. Tested on synthetic photo pairs only. Every limit below is illustrative until checked on real photo pairs and with the engineer.
+Status: first version, 11 Nov 2026, decisions D66 and D67 (the bank card as the bridge). Luis, local branch `element-position`. Tested on synthetic photo pairs only. Every limit below is illustrative until checked on real photo pairs and with the expert.
 
 ## Purpose
 The app has two photos: the crack close-up and the whole element (D53). Until now they were not connected, so the app did not know where on the element the crack is (position always "unknown", counted as an end zone) and read the crack's direction against the phone, not against the element. This step finds the close-up inside the element photo. From that it reads:
@@ -47,7 +47,7 @@ Only "middle" can give a lower level than before; it needs a link, two edges, bo
 - Plain plaster with no pattern gives too few key points; then only the card can link the photos.
 - The card bridge needs the card in both photos, not plain, and at least about 2 % of the element photo's side (about 3 to 6 m with a phone's main camera, illustrative).
 - Close-up at about 1 m and element photo at several metres work best. At about 10 m the close-up covers only a few dozen pixels of the element photo and the link usually fails.
-- An edge that runs on into a wall or a beam beyond the element's end makes the element look longer. The end then seems farther away than it is, and "middle" can be read too often. This needs real photos and the engineer before "middle" is trusted.
+- An edge that runs on into a wall or a beam beyond the element's end makes the element look longer. The end then seems farther away than it is, and "middle" can be read too often. This needs real photos and the expert before "middle" is trusted.
 - One straight crack line; a branching crack is read along its main path.
 
 ## Tests (`tests/test_element_position.py`)

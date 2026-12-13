@@ -20,7 +20,7 @@ As on the reference portfolio (nachomonereo.com, a Cargo site: "scroll transitio
 - A hint under the steps questions; after "Now photograph the crack" the page moves to the photo part.
 - The D158 drawings checked in dark mode: people stand on the ground, plaster stays light.
 
-## The engineer's wall (D161)
+## The expert's wall (D161)
 - The case window in tabs: Building (when drawn), Crack, Your reading (✓ once saved), 3D.
 - The reading as compact buttons; nothing chosen is "Cannot tell".
 - "✓ RATED" on rows and cards, and "Rated by you" in the status strip.
@@ -31,4 +31,4 @@ As on the reference portfolio (nachomonereo.com, a Cargo site: "scroll transitio
 Other languages (to decide); the app's name (Second Look or Mira, to decide); a check on a real phone and the projector.
 
 ## Tests (`tests/test_clean_finish.py`)
-The stairs as one shaft; the reveal's timing and reduce motion; the wait's steps, escaped, claiming nothing; magenta; the step strip; the short path keeps what the engineer needs; no level colour on DEMO or TEST; the icon.
+The stairs as one shaft; the reveal's timing and reduce motion; the wait's steps, escaped, claiming nothing; magenta; the step strip; the short path keeps what the expert needs; no level colour on DEMO or TEST; the icon.

@@ -26,7 +26,7 @@ Until now the app said only whether there is a crack and, with a bank card, how 
 - Position: from the two photos when they can be linked (D66); otherwise unknown, so an end zone.
 - Width: the widest width with its uncertainty from the bank card; none without a card.
 - Without a card the type is still read, from the U-Net's crack line in pixels (D65); the level stays Expert needed, since the matrix needs the width, and the reason says the width is missing rather than the type.
-- Any missing piece gives Expert needed through the matrix, with a sentence saying why. Category 3 and Expert needed are flagged for the engineer (rule 4).
+- Any missing piece gives Expert needed through the matrix, with a sentence saying why. Category 3 and Expert needed are flagged for the expert (rule 4).
 
 ## Live wall
 Keeps the four statement buttons. Each photo carries its widest width and, once known, its element and level; the result's own page shows element (with source: model or field worker), position, type (suggested or confirmed) and the level with its reason. The element photo and the level update the wall entry.

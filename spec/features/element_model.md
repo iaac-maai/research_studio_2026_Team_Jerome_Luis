@@ -24,7 +24,7 @@ Per method: the confusion table (true class x predicted class, with "unsure" as 
 ## Rules for using it later (not now)
 - Below the threshold: the field worker chooses, or Expert needed without one (rule 2).
 - The element model never sees a resident's answer about the element (D25).
-- Before it is used on real cases: test on our own element photos, rated by the engineer.
+- Before it is used on real cases: test on our own element photos, rated by the expert.
 
 ## Second run: better training, and "doubt means column" (10 Nov, D52)
 The first run is not good enough alone: one column in five confidently called something else. Two steps, same data, same test images, same tables.
@@ -40,7 +40,7 @@ The costly error is a column called a wall: the column's +1 raise is lost. So th
 1. The column has the highest probability and reaches the threshold (0.8, `CONFIDENCE_THRESHOLD`): **column**.
 2. Another class is highest, but the column's probability is at least `COLUMN_DOUBT`: **unsure, could be a column**. A person decides; without one it is "Expert needed" (rule 2).
 3. Otherwise the highest class if it reaches the threshold, else **unsure**.
-- `COLUMN_DOUBT` is chosen on the validation images: the largest value (fewest photos sent to a person) at which at most 5 % of the columns are confidently called something else (target illustrative, to agree with the engineer). It is then applied once to the test images.
+- `COLUMN_DOUBT` is chosen on the validation images: the largest value (fewest photos sent to a person) at which at most 5 % of the columns are confidently called something else (target illustrative, to agree with the expert). It is then applied once to the test images.
 - What it costs is reported with it: the coverage (share of photos answered without a person) falls.
 
 **Reported for each network**, with and without the rule: coverage, accuracy on confident answers, column confidently wrong, others called an element, the confusion table (`docs/experiments/2026-11-10_element_resnet_phinet6.md`).
