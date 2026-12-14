@@ -1,6 +1,6 @@
 {
  "version": "3.1-illustrative",
- "status": "Illustrative until calibrated with the engineering partners (spec/features/risk_matrix.md). Every value carries its basis: a source number from docs/sources.md, a decision, or 'assumption'.",
+ "status": "Illustrative until calibrated with the expert partners (spec/features/risk_matrix.md). Every value carries its basis: a source number from docs/sources.md, a decision, or 'assumption'.",
  "levels": [
   "Category 1",
   "Category 2",
@@ -149,7 +149,7 @@
   "max_angle_deg": 35,
   "max_upper_mm": 1.0,
   "level": "Category 2",
-  "basis": "team, 29 Nov 2026 (D136), to confirm with an engineer; FEMA 306 calls shear cracks in reinforced-concrete walls insignificant up to 1.6 or 3.2 mm, by failure mode [93], but reads shear from 20 degrees from vertical; 35 degrees is where our diagonal band starts; 1 mm: assumption"
+  "basis": "team, 29 Nov 2026 (D136), to confirm with an expert; FEMA 306 calls shear cracks in reinforced-concrete walls insignificant up to 1.6 or 3.2 mm, by failure mode [93], but reads shear from 20 degrees from vertical; 35 degrees is where our diagonal band starts; 1 mm: assumption"
  },
  "locations": {
   "end_zone": {
@@ -239,9 +239,9 @@
  },
  "next_steps": {
   "Category 1": "Routine monitoring: photograph the same crack again in 6 months.",
-  "Category 2": "Low-cost advice; photograph the same crack again in 1 month. If it has grown, it goes to an engineer.",
-  "Category 3": "An engineer must confirm; the case is sent now.",
-  "Expert needed": "An engineer decides; the case is sent now.",
+  "Category 2": "Low-cost advice; photograph the same crack again in 1 month. If it has grown, it goes to an expert.",
+  "Category 3": "An expert must confirm; the case is sent now.",
+  "Expert needed": "An expert decides; the case is sent now.",
   "Retake": "Retake the photo following the protocol."
  },
  "element_roles": {

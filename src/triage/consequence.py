@@ -1,7 +1,7 @@
 """D168: who is hurt if the element fails, from the resident's own drawing of the building (`/?build`). Written rules
 (rule 5): each answer that says "many people, or people who cannot leave alone" gives one key of the risk matrix's
 "consequence"; `matrix.assess` raises the level once for any of them. An unanswered question gives nothing here (the
-engineer's page lists it on the worse side, D158). Only the resident's drawing counts, never web or map data (rule 8).
+expert's page lists it on the worse side, D158). Only the resident's drawing counts, never web or map data (rule 8).
 Every threshold is illustrative until calibrated. Spec: spec/features/enrique_rules.md."""
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """D231: the risk matrix of one case as a picture, not words: the four parts E, M, S and C on their scales with the
 points the app used lit, the total on the band from Category 1 to Category 3, the gate when a gate decided before the
-score, and the level. With the engineer's own points, his are lit in blue and the app's are left as outlines.
+score, and the level. With the expert's own points, his are lit in blue and the app's are left as outlines.
 Shown when the pointer rests on a case on the wall, and in the case window's "Risk matrix" tab, where he can change
 the points (app/matrix_edit.py). Drawing only: the level comes from triage/score.py (rule 5)."""
 
@@ -11,7 +11,7 @@ from html import escape
 from app.theme import CATEGORY_HEX
 
 PARTS = (("E", "Element"), ("M", "Mechanism"), ("S", "Severity"), ("C", "Change, context"))
-SCALE = {"E": (3, 2, 1, 0), "M": (3, 2, 1, 0), "S": (3, 2, 1, 0), "C": (4, 3, 2, 1, 0, -1)}
+SCALE = {"E": (3, 2, 1, 0), "M": (3, 2, 1, 0), "S": (3, 2, 1, 0), "C": (3, 2, 1, 0, -1)}
 TOP = 12  # the total's axis, 0 to 12 and over
 BANDS = ((0, 3, "Category 1"), (4, 5, "Category 2"), (6, TOP, "Category 3"))
 ENGINEER = "#2f81f7"
@@ -40,7 +40,7 @@ CSS = """
 .mx-op { font-size: 16px; font-weight: 700; color: var(--gh-muted, #59636e); padding-bottom: 46px; }
 .mx-sum { font-size: 30px; font-weight: 700; padding-bottom: 30px; font-variant-numeric: tabular-nums; }
 .mx-sum.eng { color: var(--eng); }
-.mx-bar { display: grid; grid-template-columns: repeat(13, 1fr); gap: 2px; position: relative; padding-top: 14px; }
+.mx-bar { display: grid; grid-template-columns: repeat(13, 1fr); gap: 2px; position: relative; padding-top: 20px; }
 .mx-bar i { height: 10px; border-radius: 2px; background: var(--c); opacity: .35; }
 .mx-bar i.hit { opacity: 1; outline: 2px solid var(--gh-fg, #1f2328); outline-offset: 1px; }
 .mx-bar i.eng { opacity: 1; outline: 2px solid var(--eng); outline-offset: 1px; }
@@ -101,7 +101,7 @@ def gate_of(t: dict) -> str:
         return "flag"
     if "steel" in r:
         return "steel"
-    if "paint or plaster" in r:  # D235: no crack, only missing paint or plaster
+    if "paint or plaster" in r or "broken off" in r:  # D260, D235: no crack, only missing paint or plaster
         return "material"
     if "material" in r:
         return "material"
@@ -113,9 +113,9 @@ def gate_of(t: dict) -> str:
 
 
 def _cells(key: str, app: list | None, mine: int | None) -> str:
-    """One part's scale, the highest on top: the app's points lit (a range hatched), the engineer's in blue."""
+    """One part's scale, the highest on top: the app's points lit (a range hatched), the expert's in blue."""
     top, low = SCALE[key][0], SCALE[key][-1]
-    clamp = lambda v: None if v is None else min(max(v, low), top)  # noqa: E731  C over +4 shows on +4
+    clamp = lambda v: None if v is None else min(max(v, low), top)  # noqa: E731  D278: C ends at +3
     lo, hi = (clamp(x) for x in (app or [None, None])[:2])
     mine = clamp(mine)
     out = []
@@ -157,7 +157,7 @@ def _gates(stop: str, colour: str) -> str:
 def html(d: dict, mine: dict | None = None, with_css: bool = True) -> str:
     """The picture for one case from its record d (stats): the gates, E + M + S + C on their scales with the total
     on the bands, the level, and the proof of each part (the element, the crack type it read, the width on its scale,
-    what raised C). mine: the engineer's points {E, M, S, C}, lit in blue, or None."""
+    what raised C). mine: the expert's points {E, M, S, C}, lit in blue, or None."""
     from triage import score as rules
     t = d.get("triage") or {}
     sc, level = t.get("score") or None, t.get("level") or "Expert needed"

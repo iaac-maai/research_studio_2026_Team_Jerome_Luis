@@ -25,12 +25,12 @@ Every part says where it came from, when it was asked, and `trust: "context_only
 In the two risks (`src/triage/two_risks.py`, D165), only the risk in the next earthquake, and only upwards:
 - **+1** when the hazard is high or very high;
 - a strong earthquake near the place before the photo counts as the building sign "an earthquake already hit it" (the same sign as the resident's answer, counted once with the other building signs).
-- Aftershocks and history are shown to the engineer; they raise nothing.
+- Aftershocks and history are shown to the expert; they raise nothing.
 
 The level (Retake, Expert needed, Category 1 to 3) never changes: it stays with the risk matrix (rule 5). Low hazard, no event and "not known" change nothing.
 
 ## Who sees it
-- The engineer: the case's Building tab, one block "The earthquake at this place" (hazard, the event, aftershocks, history, with sources). The earthquake code of the country stays a link (IAEE World List [123]): the app holds no table of codes.
+- The expert: the case's Building tab, one block "The earthquake at this place" (hazard, the event, aftershocks, history, with sources). The earthquake code of the country stays a link (IAEE World List [123]): the app holds no table of codes.
 - The resident: nothing new on the phone.
 - The MCP server offers it as two tools, `seismic_hazard_at(lat, lon)` and `earthquakes_near(lat, lon, date)`.
 

@@ -1,4 +1,4 @@
-"""Retrain the crack model on the engineer's corrections, behind a gate (D133). Spec: spec/features/learn_from_corrections.md.
+"""Retrain the crack model on the expert's corrections, behind a gate (D133). Spec: spec/features/learn_from_corrections.md.
 
 Usage, from the repository root (the app starts it by itself on "Done"):
     py src/segmentation/learn.py            # all saved corrections
@@ -182,7 +182,7 @@ def gate(base: dict, new: dict, before: dict, after: dict) -> str | None:
         gain += after["found"] - before["found"]
     if after["wrong"] is not None:
         if after["wrong"] > before["wrong"] + 0.01:
-            return "more marks where the engineer said there is no crack"
+            return "more marks where the expert said there is no crack"
         gain += before["wrong"] - after["wrong"]
     return None if gain > 0.001 else "it does not follow the corrections better than the model in use"
 

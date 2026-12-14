@@ -1,13 +1,13 @@
 """What to do now, beside the level (D121). Spec: spec/features/advice.md.
 
 Written, plain steps a resident can take at once, for the level and for what the photos and the answers showed.
-General precautions, not an engineer's assessment: illustrative until reviewed by engineers. Never "safe", never a
+General precautions, not an expert's assessment: illustrative until reviewed by experts. Never "safe", never a
 clearance; nothing here changes a level (rule 5)."""
 
 from __future__ import annotations
 
 ALWAYS = [
-    "Do not fill or paint over the crack before it has been checked: the engineer needs to see it as it is.",
+    "Do not fill or paint over the crack before it has been checked: the expert needs to see it as it is.",
     "Draw a short pencil line across each end of the crack and write the date next to it, so you can see if it grows.",
 ]
 BY_LEVEL = {
@@ -22,11 +22,11 @@ BY_LEVEL = {
     ],
     "Category 3": [
         "Move heavy things away from the area now: a full fridge, water tanks, stacked goods, full bookshelves.",
-        "Do not sleep or sit right under or next to the cracked element until an engineer has seen it.",
+        "Do not sleep or sit right under or next to the cracked element until an expert has seen it.",
         "Do not remove walls, add floors or start building work on this part of the house.",
     ],
     "Expert needed": [
-        "Until the engineer has looked, keep heavy things away from the cracked area and from the floor above it.",
+        "Until the expert has looked, keep heavy things away from the cracked area and from the floor above it.",
         "Do not drill into or hang heavy things on the cracked element.",
     ],
     "Retake": [],
@@ -36,14 +36,14 @@ BY_SIGN = {
               "Keep water away from the steel: it rusts faster when wet."],
     "water": ["Find and stop the water: a leaking pipe, the roof, a gutter or water standing against the wall."],
     "pipe": ["Check whether the pipe near the crack leaks."],
-    "roots": ["Roots near the wall can move the ground: tell the engineer about the tree or plant."],
+    "roots": ["Roots near the wall can move the ground: tell the expert about the tree or plant."],
     "column": ["A column carries the floors above: do not lean or stack loads against it."],
-    "sagging": ["Keep people out from under the sagging part until an engineer has seen it."],
-    "sticking": ["Doors or windows that start to stick can mean the building is moving: tell the engineer."],
+    "sagging": ["Keep people out from under the sagging part until an expert has seen it."],
+    "sticking": ["Doors or windows that start to stick can mean the building is moving: tell the expert."],
 }
 LEAVE = ("Leave the room and call for help at once if the crack grows quickly, you hear cracking sounds, pieces fall, "
          "or the floor or ceiling starts to sag.")
-NOTE = "General precautions, not an engineer's assessment (illustrative until reviewed by engineers)."
+NOTE = "General precautions, not an expert's assessment (illustrative until reviewed by experts)."
 
 
 def advice(level: str | None, *, steel: bool = False, causes: tuple[str, ...] = (), element: str | None = None,

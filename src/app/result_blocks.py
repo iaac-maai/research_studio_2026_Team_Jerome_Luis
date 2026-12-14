@@ -43,8 +43,10 @@ export default function(component) {
   // D195: under the wall's name, which stays on screen, so the viewer's bottom strip (the width legend) shows whole
   frame.style.height = data.height ? data.height + 'px' : 'calc(100vh - var(--sl-view-off, var(--sl-head, 0px)))';
   frame.style.borderRadius = data.height ? '18px' : '0';
-  frame.onload = function () {  // D171: on the whole screen the viewer is flat black, edge to edge
-    try { if (!data.height) frame.contentDocument.head.insertAdjacentHTML('beforeend', '<style>html,body,#v{background:#fff !important}#v{border-radius:0 !important;border:0 !important}</style>'); } catch (e) {}
+  // D274: behind the photo the page's own colour: white in light mode, the panel's dark in dark mode (case_panel.CSS)
+  if (!data.height) { frame.style.background = 'var(--sl-view-bg, #fff)'; frame.style.setProperty('color-scheme', 'normal', 'important'); }
+  frame.onload = function () {
+    try { if (!data.height) frame.contentDocument.head.insertAdjacentHTML('beforeend', '<style>html,body,#v{background:transparent !important}#v{border-radius:0 !important;border:0 !important}</style>'); } catch (e) {}
   };
   if (frame.dataset.key !== data.key) { frame.dataset.key = data.key; frame.srcdoc = data.html; }
 }
@@ -68,7 +70,7 @@ def viewer(html: str, key: str, height: int) -> dict | None:
 
 def save_corrections(result, corr: dict, wall=None) -> dict:
     """D119: kept with the result (and its wall entry) and as a file in data/corrections/ for retraining; the level
-    is not changed by them, an engineer checks them."""
+    is not changed by them, an expert checks them."""
     entry = {"at": round(time.time(), 1), "removed": [int(i) for i in corr.get("removed") or []],
              "added": [{"kind": a.get("kind"), "pts": a.get("pts")} for a in corr.get("added") or []
                        if a.get("kind") in ("crack", "spalling")]}
@@ -109,7 +111,7 @@ def may_train(entry) -> bool:
 
 
 def save_entry_corrections(entry, corr: dict, wall) -> dict:
-    """D119 on the engineer's wall: the engineer's corrections, kept with the result and in data/corrections/."""
+    """D119 on the expert's wall: the expert's corrections, kept with the result and in data/corrections/."""
     e = {"at": round(time.time(), 1), "by": "engineer", "removed": [int(i) for i in corr.get("removed") or []],
          "removed_spalling": [int(i) for i in corr.get("removed_spalling") or []],  # D229
          "added": [{"kind": a.get("kind"), "pts": a.get("pts")} for a in corr.get("added") or []
@@ -158,7 +160,7 @@ _geo = None
 
 
 def where(result, key: str, wall=None) -> None:
-    """The place for the engineer's map: from the photo's record, else the phone's location if the resident taps."""
+    """The place for the expert's map: from the photo's record, else the phone's location if the resident taps."""
     global _geo
     from app.place import valid
     if result.place:
@@ -358,5 +360,5 @@ def how_sure() -> None:
     """D120: the app's confidence, said openly: measured numbers only."""
     with st.expander("How sure is the app today?"):
         st.markdown("".join(f'<p class="note"><b>{k}:</b> {v}.</p>' for k, v in questions.TODAY)
-                    + '<p class="note">It gets more accurate as engineers confirm or correct results.</p>',
+                    + '<p class="note">It gets more accurate as experts confirm or correct results.</p>',
                     unsafe_allow_html=True)

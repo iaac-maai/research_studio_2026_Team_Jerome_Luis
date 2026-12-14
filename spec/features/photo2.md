@@ -22,7 +22,7 @@ The resident sends two photos (D53): the crack close-up with a bank card, then t
 - The crack model was trained on close-ups (D48); on wide photos it can mark frames and edges. Photo 2's crack is used for place and extent only, never for the width, and the reason says it was estimated from photo 2.
 
 ## Spalling model (`src/element/spalling.py`, `src/experiments/spalling_model.py`)
-ConvNeXt-tiny trained on PHI-Net task 3 [53][55] (spalling / no spalling; 6,898 training, 837 test photos; CC BY-NC-SA 4.0), as the scene model (D54): 8 rounds, calibrated on validation. The spalling threshold is chosen on the validation photos so that at least 90 % of spalling photos are caught (illustrative): a missed spalling can lower a level; a false one sends the case up, to an engineer. Reported on the test photos once: share caught, false alarms.
+ConvNeXt-tiny trained on PHI-Net task 3 [53][55] (spalling / no spalling; 6,898 training, 837 test photos; CC BY-NC-SA 4.0), as the scene model (D54): 8 rounds, calibrated on validation. The spalling threshold is chosen on the validation photos so that at least 90 % of spalling photos are caught (illustrative): a missed spalling can lower a level; a false one sends the case up, to an expert. Reported on the test photos once: share caught, false alarms.
 
 ## The level, from both photos (`auto_triage`, D55 extended)
 - Spalling or exposed bar seen on photo 2: the type is **spalling with exposed bar** (risk matrix), whatever the line's direction.

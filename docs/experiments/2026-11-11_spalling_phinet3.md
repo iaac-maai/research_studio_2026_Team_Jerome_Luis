@@ -12,7 +12,7 @@ Best validation accuracy 0.858. Temperature 1.0. Threshold chosen on validation 
 | spalling (310) | 278 | 32 |
 | no spalling (527) | 101 | 426 |
 
-Spalling caught **89.7 %**; false alarms **19.2 %**; accuracy 84.1 %. A missed spalling can lower a level; a false one sends the case up to an engineer, so the threshold favours catching.
+Spalling caught **89.7 %**; false alarms **19.2 %**; accuracy 84.1 %. A missed spalling can lower a level; a false one sends the case up to an expert, so the threshold favours catching.
 
 ## The ten simulated cases (`src/app/simulate.py`)
 Photo 2: real PHI-Net task 6 test photos of damaged columns, beams and walls on which the crack model finds a large crack (chosen also because the element model reads the element right). Photo 1: synthetic with a bank card, its crack in the same direction. Dry run with the real models, before the live run:

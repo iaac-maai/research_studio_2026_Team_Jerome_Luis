@@ -1,6 +1,6 @@
 # Feature: triage rules (`src/triage/matrix.py`)
 
-Status: implemented with risk matrix v3.0-illustrative (`spec/features/risk_matrix.md`). All thresholds are illustrative until calibrated with the engineering partners.
+Status: implemented with risk matrix v3.0-illustrative (`spec/features/risk_matrix.md`). All thresholds are illustrative until calibrated with the expert partners.
 
 ## Inputs
 - `pattern`: one of the seven reinforced-concrete patterns in `spec/features/risk_matrix.md`, from the pattern model.
@@ -13,15 +13,15 @@ Status: implemented with risk matrix v3.0-illustrative (`spec/features/risk_matr
 - `location`: where on the element the crack is: end zone, middle or unknown (unknown counts as an end zone; matrix v3, D28).
 
 ## Outputs
-| Level | Meaning (deck, slide 6) | Engineer review |
+| Level | Meaning (deck, slide 6) | Expert review |
 |---|---|---|
 | Retake | Photo unusable; take it again following the protocol | No |
 | Expert needed | The system is unsure; a human decides | Yes |
 | Category 1 | Routine monitoring | No |
 | Category 2 | Low-cost advice, recheck | No |
-| Category 3 | Engineer must confirm | Yes |
+| Category 3 | Expert must confirm | Yes |
 
-Every result carries a one-sentence reason and a next step with a recheck interval, e.g. "diagonal shear crack in a beam, 1.5 mm wide, 1 to 3 mm band: Category 3; raised because rust staining along the crack." / "An engineer must confirm; the case is sent now."
+Every result carries a one-sentence reason and a next step with a recheck interval, e.g. "diagonal shear crack in a beam, 1.5 mm wide, 1 to 3 mm band: Category 3; raised because rust staining along the crack." / "An expert must confirm; the case is sent now."
 The tool never outputs "safe", a clearance or a permit.
 
 ## Decision order
@@ -47,4 +47,4 @@ The confidence thresholds are module constants, not function arguments, so they 
 - Band boundaries go to the wider band.
 
 ## Not yet covered
-Comparison against the non-AI baseline (an engineer's visual check): needs engineer-labelled photos (see `docs/data_map.md`).
+Comparison against the non-AI baseline (an expert's visual check): needs expert-labelled photos (see `docs/data_map.md`).

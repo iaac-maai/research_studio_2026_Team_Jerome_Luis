@@ -3,7 +3,7 @@
 Status: first version, 2 Dec 2026. Code: `src/triage/priority.py`. Tests: `tests/test_priority.py`.
 
 ## Purpose
-In a tab of the engineer's wall (Category 3, Expert needed, Category 2, Category 1), which case to open first. The counters on top are the priorities, from the most to the least urgent, and each one filters the list; inside each, the case that has waited longest comes first.
+In a tab of the expert's wall (Category 3, Expert needed, Category 2, Category 1), which case to open first. The counters on top are the priorities, from the most to the least urgent, and each one filters the list; inside each, the case that has waited longest comes first.
 
 ## Rules (first match wins; every value illustrative until calibrated)
 | Level | Priority | When |
@@ -24,4 +24,4 @@ In a tab of the engineer's wall (Category 3, Expert needed, Category 2, Category
 - No word that means "safe".
 
 ## Not yet
-Checked against the order an engineer would choose; the engineer's own priority, set on the wall.
+Checked against the order an expert would choose; the expert's own priority, set on the wall.

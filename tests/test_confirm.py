@@ -1,4 +1,4 @@
-"""The engineer's confirmation of a case (D227, spec/features/engineer_confirm.md)."""
+"""The expert's confirmation of a case (D227, spec/features/engineer_confirm.md)."""
 
 import pytest
 
@@ -20,7 +20,7 @@ def test_save_newest_wins_and_undo(tmp_path):
 def test_a_changed_level_needs_a_sentence():
     assert confirm.problem("Category 3", "Category 3", "") is None
     assert confirm.problem("Category 3", "Category 1", "  ") is not None
-    assert confirm.problem("Expert needed", "Category 2", "") is not None  # the engineer decides, with a reason
+    assert confirm.problem("Expert needed", "Category 2", "") is not None  # the expert decides, with a reason
     assert confirm.problem("Category 3", "Category 1", "Paint only.") is None
 
 
@@ -39,7 +39,7 @@ def test_the_two_views_split_the_wall():
 
 
 def test_the_element_label_is_kept_for_training(tmp_path):
-    """D228: the engineer's element becomes a label; the photo only when it may be used for training; "Not clear"
+    """D228: the expert's element becomes a label; the photo only when it may be used for training; "Not clear"
     is no label; the newest label of a case wins."""
     from element import labels
     assert labels.save("a", "Not clear", b"jpg", tmp_path) is None

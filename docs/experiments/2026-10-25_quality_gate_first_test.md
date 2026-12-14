@@ -4,7 +4,7 @@ Deliverable for 29 Oct: "agent working on real data as a first test".
 Spec: `spec/features/quality_gate.md`. Code: `src/experiments/real_data_quality.py`. Figure: `figures/08_real_data_quality_gate.png`.
 
 ## What was run
-The quality gate's image checks (sharpness, brightness) on six public datasets, downloaded into `data/raw/` (git-ignored). First run: every image of crack-seg and Darbhanga (8,288). Later runs added SDNET2018, METU, Strathclyde and the Haiti 2010 engineer photos: up to 2,000 random images per group (about 23,000 in the last run).
+The quality gate's image checks (sharpness, brightness) on six public datasets, downloaded into `data/raw/` (git-ignored). First run: every image of crack-seg and Darbhanga (8,288). Later runs added SDNET2018, METU, Strathclyde and the Haiti 2010 expert photos: up to 2,000 random images per group (about 23,000 in the last run).
 
 | Dataset | Images | Size | Labels | Check of the download |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@ The coin check is not implemented, so every image was treated as if the coin wer
 |---|---|---|---|
 | 1 | Strathclyde brick facades | 100% / 100% | none |
 | 2 | crack-seg (roads, walls) | 97% / - | too bright |
-| 3 | **Haiti 2010 engineer photos** (full-size field photos) | 95% (light 94%, moderate 92%, severe 94%) | blurred |
+| 3 | **Haiti 2010 expert photos** (full-size field photos) | 95% (light 94%, moderate 92%, severe 94%) | blurred |
 | 4 | SDNET2018 pavement | 91% / 82% | blurred |
 | 5 | Darbhanga brick masonry | 72% / 95% | blurred |
 | 6 | METU building concrete | 37% / 3% | blurred |
@@ -41,7 +41,7 @@ The figure orders the datasets by fit to our concept, best first (`docs/data_map
 
 | # | Dataset | Fit to our concept | Accepted by the quality gate |
 |---|---|---|---|
-| 1 | Haiti 2010 (engineer survey) | high | 95% |
+| 1 | Haiti 2010 (expert survey) | high | 95% |
 | 2 | Darbhanga (brick masonry) | medium | 76% |
 | 3 | Strathclyde (brick facades) | medium | 100% |
 | 4 | METU (building concrete) | low | 20% |
@@ -58,9 +58,9 @@ The figure orders the datasets by fit to our concept, best first (`docs/data_map
 | Darbhanga | crack | 2,000 | 73% | 219.6 | 123.9 | blurred |
 | Darbhanga | no crack | 203 | 95% | 233.9 | 149.9 | blurred |
 | Darbhanga | unlabelled (test) | 213 | 89% | 286.6 | 121.7 | blurred |
-| Haiti 2010, building rated light | engineer: light | 167 | 94% | 792.6 | 118.8 | blurred |
-| Haiti 2010, building rated moderate | engineer: moderate | 241 | 92% | 554.9 | 126.1 | blurred |
-| Haiti 2010, building rated severe | engineer: severe | 633 | 94% | 633.1 | 123.8 | blurred |
+| Haiti 2010, building rated light | expert: light | 167 | 94% | 792.6 | 118.8 | blurred |
+| Haiti 2010, building rated moderate | expert: moderate | 241 | 92% | 554.9 | 126.1 | blurred |
+| Haiti 2010, building rated severe | expert: severe | 633 | 94% | 633.1 | 123.8 | blurred |
 | Haiti 2010, photo not linked to a building | not linked | 2,000 | 96% | 973.1 | 120.1 | blurred |
 | Strathclyde brick facades | crack | 350 | 100% | 1,418.7 | 135.6 | - |
 | Strathclyde brick facades | no crack | 350 | 100% | 964.6 | 151.4 | - |
@@ -80,7 +80,7 @@ First run on every crack-seg image (4,029): 97% pass, 118 too bright, 14 blurred
 2. **Bug found and fixed: sharpness depended on resolution.** Before the fix the gate rejected 63% of all Darbhanga images as blurred. Scaling the same images to 416 px dropped the blurred share from 67% to 11% (sample of 107 images). A phone photo at about 4000 px would almost always have failed. The gate now measures on a copy scaled to 512 px (`spec/decisions.md` D8). This is why a test on real data was worth doing before the pilot.
 3. **Cracked brick images score lower on sharpness than uncracked ones** (73% vs 95% pass). Possible reasons: close-ups of cracks, smoother surfaces, or real blur. Not tested; we need to look at the rejected images before changing anything.
 4. **Second problem found: the blur measure confuses smooth surfaces with blur.** The gate rejects 75 to 89% of SDNET2018 wall and deck tiles, but only 9 to 16% of pavement. These are 256 px tiles, so it is not the resolution bug. A visual check of 8 rejected cracked-wall tiles: most are in focus, smooth low-contrast concrete with hairline cracks; a few look slightly soft. Laplacian variance measures texture as much as focus. On real walls this means **hairline cracks on smooth plaster or concrete would be sent back for retake again and again**. That is safe (a retake is never a Category 1) but makes the tool unusable for exactly the walls we care about. **Confirmed on building walls:** on METU (concrete surfaces of campus buildings, the closest of these sets to our concept, D14) the gate rejects 61% of cracked and 97% of uncracked tiles. Textured brick passes (Strathclyde brick facades: 100%), so the problem is specific to smooth surfaces: plaster and concrete. Not fixed yet: we need photos with known blur to choose a better measure (`spec/decisions.md` D12).
-5. **Real field photos pass.** The Haiti photos are full-size camera photos of damaged buildings taken by engineers; 95% pass. Each photo in a building folder carries that building's engineer rating (1,041 photos; the other photos are camera dumps sorted by photographer and date, whose photo log was lost in the broken download). The gate accepts photos of lightly, moderately and severely damaged buildings at the same rate (92 to 94%), so it does not filter out the serious cases. One photo in the original archive is all zeros; the gate records it as "unreadable file" (a retake) instead of crashing. This is the first test on photos like the ones the tool will receive, and it shows the 512 px working size (D8) works on them. They are not phone photos and have no coin, so the thresholds are still not calibrated.
+5. **Real field photos pass.** The Haiti photos are full-size camera photos of damaged buildings taken by experts; 95% pass. Each photo in a building folder carries that building's expert rating (1,041 photos; the other photos are camera dumps sorted by photographer and date, whose photo log was lost in the broken download). The gate accepts photos of lightly, moderately and severely damaged buildings at the same rate (92 to 94%), so it does not filter out the serious cases. One photo in the original archive is all zeros; the gate records it as "unreadable file" (a retake) instead of crashing. This is the first test on photos like the ones the tool will receive, and it shows the 512 px working size (D8) works on them. They are not phone photos and have no coin, so the thresholds are still not calibrated.
 6. **"Too bright" is the main failure on crack-seg** (118 of 4,029). Many images are pale concrete or pavement; the 220 limit may be too strict for light walls. To check on the pilot phone photos.
 
 ## Update 27 Oct 2026: PHI-Net added

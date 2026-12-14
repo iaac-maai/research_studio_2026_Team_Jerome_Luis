@@ -16,7 +16,7 @@ import threading
 import time
 from pathlib import Path
 
-from app.core import PhotoRejected, analyse, analyse_element
+from app.core import PhotoRejected, analyse, analyse_element, say_element
 
 INBOX = Path(__file__).resolve().parents[2] / "data" / "inbox"
 POLL_S = 1.0
@@ -31,7 +31,7 @@ def process_case(case: Path, wall, model, device, gpu, element_model, scene_mode
         meta = json.loads((case / "case.json").read_text(encoding="utf-8")) if (case / "case.json").exists() else {}
         demo = meta.get("demo") if isinstance(meta.get("demo"), dict) else None
         r = analyse((case / "crack.jpg").read_bytes(), True, True, wall, model, device, gpu, scene_model,
-                    bool(meta.get("card_placed")), test=demo is None)
+                    bool(meta.get("card_placed")), test=demo is None or bool(meta.get("simulated")))  # D254
         r.real_photos = str(meta.get("kind", "")).lower().startswith(("real", "field"))  # D113
         if demo is not None:
             demo_answers(r, demo)  # D232: before photo 2, which gives the level
@@ -45,6 +45,9 @@ def process_case(case: Path, wall, model, device, gpu, element_model, scene_mode
                 info.update(element=a.element, level=(r.triage or {}).get("level"))
             except PhotoRejected as e:
                 info["element_refused"] = str(e)
+        elif isinstance(meta.get("element_said"), dict):  # D280
+            if say_element(r, meta["element_said"], wall):
+                info.update(element=r.element.element, level=(r.triage or {}).get("level"))
     except (OSError, ValueError, PhotoRejected) as e:
         info["error"] = f"{type(e).__name__}: {e}"
     done = case.parent / "done"

@@ -7,7 +7,7 @@ Mark which pixels of a usable photo are crack. The mask feeds the width measurem
 
 ## Model (`src/segmentation/train.py`)
 U-Net with a ResNet-34 encoder pre-trained on ImageNet (`segmentation-models-pytorch`), one output channel (crack / not crack). No Ultralytics code (AGPL-3.0, D9).
-Pre-trained on public crack sets now; fine-tuned on our own engineer-labelled photos later (learn loop, box [9]).
+Pre-trained on public crack sets now; fine-tuned on our own expert-labelled photos later (learn loop, box [9]).
 
 - Training: train split only; random flips, 90° turns and brightness/contrast changes; loss = binary cross-entropy + Dice (cracks are about 1 to 2 % of the pixels, Dice keeps them from being ignored); AdamW, cosine learning rate, 25 epochs, batch 16, mixed precision on the GPU (illustrative).
 - The model kept is the epoch with the best crack F1 on the val split. The test split is used once, at the end, for the reported score.
@@ -89,7 +89,7 @@ The crack photos of E. Corres Sojo's EPFL group: the TOPO-Loss "WILD" set [108] 
 ## Limits
 - Mostly pavement, concrete surfaces and walls; few columns and beams; no scale in any image. Off-concept for informal buildings (D14), used only to pre-train crack pixels.
 - crack-seg polygons are drawn wider than the crack (checked on a sample, 29 Oct); CrackSeg9k masks are thin. Both teach where the crack is; width in mm must not be calibrated on crack-seg masks.
-- Thresholds (127, 416 px, 80/10/10) are illustrative until checked against engineer-labelled photos.
+- Thresholds (127, 416 px, 80/10/10) are illustrative until checked against expert-labelled photos.
 
 ## One photo in, one statement out (`src/segmentation/predict.py`)
 Quality gate first (blurred, too dark or too bright: Retake; a missing card does not stop crack or no crack, it makes the width unknown; with a bank card the width is measured, `spec/features/app_measure.md`, D46). The photo's long side is scaled to 832 px (illustrative) and padded to a multiple of 32; the crack-rule thresholds grow with the photo size. Output: the statement, a one-sentence reason with the confidence, and the photo with the crack in red.

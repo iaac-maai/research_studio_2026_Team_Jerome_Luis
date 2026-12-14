@@ -3,7 +3,7 @@
 Fetched by the server, so the resident's phone talks to no one but the app; only the coordinates leave it, as they
 already do for OpenStreetMap. With GOOGLE_MAPS_API_KEY set (never committed) it is Google's satellite view (Maps
 Static API); without it, Esri World Imagery, free with its credit line. The photo is not kept and never reaches the
-engineer's wall (rule 9)."""
+expert's wall (rule 9)."""
 
 from __future__ import annotations
 

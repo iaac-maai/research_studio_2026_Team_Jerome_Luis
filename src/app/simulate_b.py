@@ -1,4 +1,4 @@
-"""Population B (D129, D139, D140): thirty-eight real cases for the meeting with the engineer, each chosen for one question we need answered.
+"""Population B (D129, D139, D140): thirty-eight real cases for the meeting with the expert, each chosen for one question we need answered.
 Sent alone: none of the other populations. The other residents stay in simulate.py.
 
 Usage, from the repository root, with the app running (py src/app/launch.py):
@@ -8,7 +8,7 @@ Usage, from the repository root, with the app running (py src/app/launch.py):
 
 The list is data/inbox_cases/population_b.json (local, never committed: it points to local photos, rule 9). Each case is
 either a field pair of the team ({"field": "pair_1"}) or a survey photo with the close-up cut from it
-({"photo": ..., "crop": [x0, y0, x1, y1]}), and carries "question": what we ask the engineer about it.
+({"photo": ..., "crop": [x0, y0, x1, y1]}), and carries "question": what we ask the expert about it.
 """
 
 import argparse
@@ -76,7 +76,7 @@ def main(argv=None) -> None:
             print(f"B{i}: {c['question']}")
         return
     INBOX.mkdir(parents=True, exist_ok=True)
-    print(f"Population B: {len(spec)} cases for the engineer, alone, into {INBOX}.")
+    print(f"Population B: {len(spec)} cases for the expert, alone, into {INBOX}.")
     stamp = time.strftime("%H%M%S")
     for i, (crack, element, meta) in enumerate(cases(spec), 1):
         _write(INBOX / f"{stamp}_B{i:02d}", crack, element, meta)

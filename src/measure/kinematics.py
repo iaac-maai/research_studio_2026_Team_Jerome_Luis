@@ -176,13 +176,14 @@ def from_path(mask: np.ndarray | None, path_px: np.ndarray, widths_px: np.ndarra
         widths_px = 2 * dist[np.clip(path[:, 1].round().astype(int), 0, mask.shape[0] - 1),
                              np.clip(path[:, 0].round().astype(int), 0, mask.shape[1] - 1)]
     w = np.broadcast_to(np.asarray(widths_px, float), (len(path),))
-    k = mm_per_px or 1.0
+    k, wide = mm_per_px or 1.0, 0
     for si in np.arange(STEP_PX / 2, s[-1] - STEP_PX / 2, STEP_PX):
         i = int(np.searchsorted(s, si))
         lo, hi = int(np.searchsorted(s, si - STEP_PX)), min(len(path) - 1, int(np.searchsorted(s, si + STEP_PX)))
         t = path[hi] - path[max(0, lo)]
         if np.hypot(*t) < 1e-6 or w[i] < MIN_WIDTH_PX:
             continue
+        wide += 1
         st = station(mask, path[i], t / np.hypot(*t), float(w[i]), edges_px)
         if st is None or st.opening <= 0:
             continue
@@ -190,8 +191,12 @@ def from_path(mask: np.ndarray | None, path_px: np.ndarray, widths_px: np.ndarra
         st.sliding = None if st.sliding is None else st.sliding * k
         out.stations.append(st)
     if not out.stations:
-        out.reason = ("The crack is too thin or its faces too smooth to match: opening and sliding not read "
-                      f"(faces need about {MIN_WIDTH_PX:.0f} px across).")
+        if wide:  # D259: wide enough, but the photo does not show both faces
+            out.reason = ("The two faces of the crack are not both clear along it (broken plaster, shadow or dust "
+                          "beside it): opening and sliding not read.")
+        else:
+            out.reason = ("The crack is too thin or its faces too smooth to match: opening and sliding not read "
+                          f"(faces need about {MIN_WIDTH_PX:.0f} px across).")
         return out
     op = np.array([x.opening for x in out.stations])
     sl = np.array([abs(x.sliding) for x in out.stations if x.sliding is not None])
@@ -215,13 +220,15 @@ def for_crack(c, unit_mm: bool) -> Kinematics | None:
     """Opening and sliding of one measured crack (a CrackMeasurement): its main line, its measured edges and widths.
     In mm when the width was measured with a bank card (unit_mm), else in the photo's pixels."""
     path = getattr(c, "main_path_px", None)
-    edges = getattr(c, "profile_edges_px", None)
-    prof = getattr(c, "profile_px", None)
-    if path is None or edges is None or prof is None or len(prof) < 3:
+    # D259: the faces all along the main line; the width's own points are fewer (none near a branch or broken plaster)
+    edges = getattr(c, "face_edges_px", None)
+    if edges is None:
+        edges = getattr(c, "profile_edges_px", None)
+    if path is None or edges is None or len(edges) < 3:
         return None
     from scipy.spatial import cKDTree
     edges = np.asarray(edges, float)
     wpx = np.linalg.norm(edges[:, 1] - edges[:, 0], axis=1)
-    _, j = cKDTree(np.asarray(prof, float)).query(np.asarray(path, float))
+    _, j = cKDTree(edges.mean(axis=1)).query(np.asarray(path, float))
     k = from_path(None, path, wpx[j], float(c.mm_per_px) if unit_mm and c.mm_per_px else None, edges.reshape(-1, 2))
     return k

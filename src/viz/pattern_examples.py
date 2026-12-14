@@ -43,14 +43,14 @@ COMMONS = {
     "bridge_spalling": ("Betonkorrosion unter Autobahnbruecke (01).JPG", "Karl-Heinz Wellmann", "CC BY-SA 3.0"),
 }
 # Columns follow the rows of the risk matrix. Photo: ("commons", key) or (PHI-Net task, image index).
-# basis: an engineer label from PHI-Net, or the team's pick (not yet confirmed by an engineer).
+# basis: an expert label from PHI-Net, or the team's pick (not yet confirmed by an expert).
 EXAMPLES = [
     ("surface_map", [("commons", "asr_pillar"), ("commons", "asr_barrier"), (T3, 5374)],
      "clear examples + team pick"),
-    ("flexural", [(T8, 1433), (T8, 1562), (T8, 1195)], "engineer label"),
-    ("diagonal_shear", [(T8, 4048), (T8, 3825), (T8, 3393)], "engineer label"),
+    ("flexural", [(T8, 1433), (T8, 1562), (T8, 1195)], "expert label"),
+    ("diagonal_shear", [(T8, 4048), (T8, 3825), (T8, 3393)], "expert label"),
     ("along_bar", [("commons", "rust_crack"), ("commons", "bar_exposed"), (T3, 6004)], "team pick, to confirm"),
-    ("column_horizontal", [("commons", "imperial_column"), (T8, 1253), (T8, 1611)], "engineer label + team pick"),
+    ("column_horizontal", [("commons", "imperial_column"), (T8, 1253), (T8, 1611)], "expert label + team pick"),
     ("spalling_exposed_bar", [("commons", "burst_column"), ("commons", "rust_soffit"), ("commons", "bridge_spalling")],
      "clear examples"),
     ("joint", [(T8, 61)], "team pick, to confirm"),
@@ -92,8 +92,8 @@ def pattern_examples():
     ax.set_ylim(0, 135)
     ax.set_axis_off()
     ax.text(2.4, 128.5, "CRACK FEATURES AND TYPES", fontsize=38, weight="bold", color=K, va="center")
-    ax.text(2.4, 121.5, "Real photos of each crack pattern in the risk matrix (figure 03). 'Engineer label': PHI-Net's "
-            "label; 'team pick': chosen by the team, to confirm with the engineer.", fontsize=13, color="#444444",
+    ax.text(2.4, 121.5, "Real photos of each crack pattern in the risk matrix (figure 03). 'Expert label': PHI-Net's "
+            "label; 'team pick': chosen by the team, to confirm with the expert.", fontsize=13, color="#444444",
             va="center")
     col_w, size, top = 33.6, 30.0, 100.0
     for k in range(1, len(EXAMPLES)):  # a separator line between patterns

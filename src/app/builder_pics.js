@@ -668,7 +668,7 @@ const P3_SCENES = {
       return {pos: [14, 6.5, 18], at: [0, 3.6, 0], fov: 32}; },
   },
   built: {
-    firm(k) {  // a company, with an engineer and drawings: the engineer in a white helmet reads the plan, a site worker
+    firm(k) {  // a company, with an expert and drawings: the expert in a white helmet reads the plan, a site worker
       // in his vest points at the frame going up, behind them the crane, the fence and the site office
       k.ground('soil'); const con = k.surf('concrete'), yel = k.plain(0xd9a52a, {roughness: .5});
       k.block({floors: 4, wall: 'plaster', faces: [], windows: false, door: false, parapet: false, rebar: true, z: -3});

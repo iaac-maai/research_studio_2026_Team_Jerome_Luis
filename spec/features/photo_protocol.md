@@ -1,11 +1,11 @@
 # Feature: photo protocol and pilot (`src/pilot/prepare.py`)
 
-Status: version 2 (27 Oct 2026), for the three scales S, O and P of pipeline v3 (`spec/features/pipeline.md`). Version 1 used a coin; the printed scale card replaces it (decision D24). To be tested on ordinary phones, then fixed with the engineering partners in Phase 1.
+Status: version 2 (27 Oct 2026), for the three scales S, O and P of pipeline v3 (`spec/features/pipeline.md`). Version 1 used a coin; the printed scale card replaces it (decision D24). To be tested on ordinary phones, then fixed with the expert partners in Phase 1.
 
 ## Pilot goal
 About 30 cracks on public facades in Barcelona, in one week (target is an assumption).
 Tests: can a non-expert follow the protocol; does the quality gate work on real phone photos; how many pixels across the crack a phone gets at each distance; can width be read from the scale card.
-The pilot has **no risk labels**: we are not engineers, so we record what we measure, never a risk level.
+The pilot has **no risk labels**: we are not experts, so we record what we measure, never a risk level.
 
 ## Ethics and privacy (AGENTS.md rule 9)
 - Only public facades seen from the street. Do not enter private property; ask the owner before touching a wall.
@@ -41,7 +41,7 @@ For quality-gate testing, also take **one deliberately bad shot per five cracks*
 ## Label sheet (`data/pilot/labels.csv`)
 Columns, one row per photo:
 `photo_id, building_id, crack_id, scale (S/O/P), element, material, pattern_guess, width_band_card, width_mm_card, flash (on/off), card_visible (yes/no), deliberately_bad (yes/no), notes`
-`pattern_guess` uses the seven patterns in `spec/features/risk_matrix.md` or `unsure`; `element` uses column, beam, slab, load_bearing_wall or infill_wall; it is our guess, to compare later with an engineer. `width_band_card` uses the matrix bands (under_0.3, 0.3_to_1, 1_to_3, over_3).
+`pattern_guess` uses the seven patterns in `spec/features/risk_matrix.md` or `unsure`; `element` uses column, beam, slab, load_bearing_wall or infill_wall; it is our guess, to compare later with an expert. `width_band_card` uses the matrix bands (under_0.3, 0.3_to_1, 1_to_3, over_3).
 A template is in `docs/templates/pilot_labels.csv`.
 
 ## Preparation

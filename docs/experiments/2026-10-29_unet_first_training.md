@@ -33,7 +33,7 @@ Per pixel (crack class), how well the red line matches the dataset's crack outli
 
 ## Limits
 - Public photos, mostly pavement and concrete surfaces, few columns or beams, no scale card: this shows the model finds crack lines; it does not show it works on informal buildings (D14) or with phone photos. Next check: our own pilot photos.
-- The truth is the datasets' own outlines, not an engineer's; crack-seg outlines are wider than the cracks.
+- The truth is the datasets' own outlines, not an expert's; crack-seg outlines are wider than the cracks.
 - No width in mm yet (day 3, needs the scale card). "No crack found" is never a safety statement (rule 1).
 - Errors cluster in a few source photos, so the percentages move a lot with a few photos; treat them as a first indication.
 
@@ -55,7 +55,7 @@ Test photos (1,203; same photos for all three):
 Val photos (1,082), for the record: v1 missed 1 crack and raised 21 false alarms (18 brick); v2 missed 24 (22 of them GAPS384 asphalt road tiles: grainy concrete taught as "no crack" looks like asphalt) and raised 3; v3 missed 5 (3 asphalt) and raised 9 (0 brick). **On val, v3 misses more than v1 (5 against 1); on test, fewer (12 against 17).** Val and test together: v3 missed 17, v1 18; false alarms 16 against 42.
 Decision: v3 passes the rule on the test photos and is now `models/unet_crack.pt`; v1 and v2 are kept (`models/unet_crack_v1.pt`, `_v2.pt`). The mixed val result is why the pilot photos must decide next.
 
-Whole scenes (30 Haiti 2010 engineer photos, local only): v1 30 "Crack found", v2 29 (1 Expert needed), v3 28 (2 No crack found). Close-up no-crack photos do not teach the model what a window frame or a wire is; whole scenes need a "close-up of a surface?" check before the model (next step).
+Whole scenes (30 Haiti 2010 expert photos, local only): v1 30 "Crack found", v2 29 (1 Expert needed), v3 28 (2 No crack found). Close-up no-crack photos do not teach the model what a window frame or a wire is; whole scenes need a "close-up of a surface?" check before the model (next step).
 
 ## 9 Nov: model v4, building concrete with crack masks (D48)
 v4 adds the Özgenel Concrete Crack Segmentation Dataset [49]: 458 photos of concrete on METU campus buildings with crack masks, cut into 12 tiles each (`src/segmentation/ozgenel.py`; train 4,236, val 672, test 588 tiles, split by photo). Trained as v3 (`--exclude metu_ sdnet_ --repeat darb_=5`), 25 rounds; best val F1 0.776 (round 21; v3's val set had no Özgenel tiles, so the two are not comparable).

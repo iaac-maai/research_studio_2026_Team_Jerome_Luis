@@ -1,8 +1,8 @@
-"""The engineer's confirmation of a case: his level beside the app's (D227). Spec: spec/features/engineer_confirm.md.
+"""The expert's confirmation of a case: his level beside the app's (D227). Spec: spec/features/engineer_confirm.md.
 
-AGENTS.md rule 4: an engineer confirms every Category 3 and every referral. A confirmed case leaves the wall's
+AGENTS.md rule 4: an expert confirms every Category 3 and every referral. A confirmed case leaves the wall's
 "To review" and appears in "Confirmed" under his level. The app's level is never changed (rule 5). Kept on this laptop
-only, one line per confirmation or undo, keyed by the photo (the id of the engineer's reading, D158)."""
+only, one line per confirmation or undo, keyed by the photo (the id of the expert's reading, D158)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 FILE = Path(__file__).resolve().parents[2] / "data" / "engineer_readings" / "confirmed.jsonl"
-LEVELS = ("Category 3", "Category 2", "Category 1")  # the engineer's choices: never "safe" (rule 1)
+LEVELS = ("Category 3", "Category 2", "Category 1")  # the expert's choices: never "safe" (rule 1)
 REVIEW, CONFIRMED = "review", "confirmed"
 
 

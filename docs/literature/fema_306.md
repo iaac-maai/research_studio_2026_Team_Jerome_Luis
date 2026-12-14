@@ -6,7 +6,7 @@
 - Library entry (EERI): https://mitigation.eeri.org/resource-library/building-professionals/evaluation-of-earthquake-damaged-concrete-and-masonry-wall-buildings-basic-procedures-manual-fema-306
 - The PDF is not kept in the repository (13 MB); download it from the link.
 
-**What we used it for (11 Nov 2026):** to check whether the angle bands of our written crack-type rules (D43, `src/triage/pattern_rules.py`: vertical up to 25 degrees, diagonal 35 to 55, horizontal from 65) are backed by engineering literature. Trigger: a field-test crack read at 28 degrees from vertical fell between the bands and was called unclear. Result: FEMA 306 backs the principle (flexure across the member, shear diagonal) but gives shear cracks in walls as 35 to 70 degrees from the horizontal, wider than our diagonal band; it gives no 25 or 65 degree limit. The rules in code are unchanged until the engineer decides.
+**What we used it for (11 Nov 2026):** to check whether the angle bands of our written crack-type rules (D43, `src/triage/pattern_rules.py`: vertical up to 25 degrees, diagonal 35 to 55, horizontal from 65) are backed by engineering literature. Trigger: a field-test crack read at 28 degrees from vertical fell between the bands and was called unclear. Result: FEMA 306 backs the principle (flexure across the member, shear diagonal) but gives shear cracks in walls as 35 to 70 degrees from the horizontal, wider than our diagonal band; it gives no 25 or 65 degree limit. The rules in code are unchanged until the expert decides.
 
 Read 11 Nov 2026 from the full NIST scan (270 pages, text layer). Page numbers are the manual's own. Scope: **earthquake damage to concrete and masonry wall buildings** (wall piers, spandrels, coupling beams, infilled frames), not columns or slabs in general, and not cracks from settlement, shrinkage or corrosion.
 
@@ -24,13 +24,13 @@ Example RC1A, isolated wall or stronger pier, ductile flexural (p. 96 to 97):
 - Slight: crack widths up to 1/4 in. (6.4 mm), shear cracks up to 1/8 in.
 - Moderate: spalling or vertical cracking at the toe.
 - Other guides use 1/16 in. (1.6 mm) for insignificant shear cracking and 1/8 in. for the next step (for example lines of RC1B, RC3). The limits differ by component and behaviour mode.
-These are for earthquake damage that engineers then analyse; they are much wider than the 0.3 mm and 1 mm edges of our width bands, which serve a different purpose (`spec/features/risk_matrix.md`).
+These are for earthquake damage that experts then analyse; they are much wider than the 0.3 mm and 1 mm edges of our width bands, which serve a different purpose (`spec/features/risk_matrix.md`).
 
 ## What it means for our pattern rules (D43; not changed in code)
 1. **Backed:** the principle that the crack's direction against the element tells flexure from shear: across the member is flexure (horizontal in a pier, vertical in a spandrel or beam), diagonal is shear.
 2. **Our diagonal band is narrower than FEMA 306's.** FEMA 306: shear cracks typically 35 to 70 degrees from the horizontal, that is **20 to 55 degrees from the vertical** in a wall pier. Our rule calls only 35 to 55 degrees from vertical "diagonal" and up to 25 degrees "vertical". A crack 28 degrees from vertical in a wall pier (field test, 11 Nov) lies inside FEMA's shear range, while our rules call it "in between", unclear (which gives Expert needed, so it is not lowered).
 3. **Not backed by it:** the numbers 25 and 65 degrees, and anything for columns (FEMA 306 treats walls). The angle range is "typical" and depends on axial load and geometry, so no fixed band is exact.
-4. Proposal for the engineer, not done: widen the wall's diagonal band towards FEMA's 20 to 55 degrees from vertical, or keep the gap and let unclear cracks go to an expert as now.
+4. Proposal for the expert, not done: widen the wall's diagonal band towards FEMA's 20 to 55 degrees from vertical, or keep the gap and let unclear cracks go to an expert as now.
 
 ## Not read
 ACI 224R-01 [94]: sold by ACI, no free official copy. The IAAC library may have access.

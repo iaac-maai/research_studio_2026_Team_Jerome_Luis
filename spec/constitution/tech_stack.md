@@ -12,8 +12,8 @@ Status on 10 Nov 2026: partly built; each line says what runs now. Full pipeline
 - Agent: adds the number of floors, type, year and footprint of a building from OpenStreetMap over MCP (the official `mcp` Python SDK; `spec/features/mcp_building_data.md`). MCP data is untrusted input: it adds context and never lowers a level (AGENTS.md rule 8).
 - Rules: written triage rules in `src/triage/` (auditable, not learned): risk matrix v3 per crack; building risk score per building (`spec/features/building_score.md`).
 - Monitoring: crack IDs, marker stickers and repeat photos (`spec/features/monitoring.md`).
-- Interfaces: resident app and engineer review screen (Streamlit prototype). The class demo runs now (`src/app/`: phone page, live wall, a page per result) on a fixed ngrok link (D40).
-- Learning loop: engineer corrections stored as labels; batch retraining of the learned models, checked on held-out data before use (human-in-the-loop learning).
+- Interfaces: resident app and expert review screen (Streamlit prototype). The class demo runs now (`src/app/`: phone page, live wall, a page per result) on a fixed ngrok link (D40).
+- Learning loop: expert corrections stored as labels; batch retraining of the learned models, checked on held-out data before use (human-in-the-loop learning).
 - Phone page's way in: Three.js r170 (MIT, vendored in `src/app/vendor/`, source [146], D211), with a canvas fallback.
 - Tests: pytest.
 

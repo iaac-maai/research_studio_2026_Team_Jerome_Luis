@@ -6,7 +6,7 @@ from app import world_map
 def test_points_keep_only_what_the_map_needs():
     raw = [{"number": "3", "lat": "-1.29", "lon": 36.8, "colour": "#e5484d", "tip": "<b>#3</b>", "level": "x"}]
     assert world_map.points(raw) == [{"number": 3, "lat": -1.29, "lon": 36.8, "colour": "#e5484d",
-                                      "tip": "<b>#3</b>", "floors": 0}]
+                                      "tip": "<b>#3</b>", "floors": 0, "level": "x", "outline": []}]
 
 
 def test_one_world_a_globe_or_flat_and_the_fly_in():
@@ -34,3 +34,15 @@ def test_the_stars_show_in_light_mode_too():
     """D205: the cosmos in both modes, white stars on a dark page, dark grey ones on a white page."""
     assert ".slmap-root.space .slstars { opacity: 1; }" in world_map.CSS and ":not(.light) .slstars" not in world_map.CSS
     assert "rgba(30,34,40," in world_map._JS and "c._light === light" in world_map._JS
+
+
+def test_the_dots_are_small_from_far_and_grow_on_the_way_down():  # D256
+    from pathlib import Path
+    src = Path(world_map.__file__).read_text(encoding="utf-8")
+    assert "width: var(--s, 7px)" in src and "(7 + 9 * k)" in src and "dots(root); });" in src
+
+
+def test_the_map_shows_one_level_or_all_cases():  # D257
+    js = world_map._JS
+    assert "'All cases'" in js and "'Expert needed'" in js and "filter(root)" in js
+    assert world_map.points([{"number": 1, "lat": 0, "lon": 0, "colour": "#fff", "tip": "", "level": "Category 3"}])[0]["level"] == "Category 3"

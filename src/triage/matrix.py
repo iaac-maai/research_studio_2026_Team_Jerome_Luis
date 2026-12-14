@@ -1,4 +1,4 @@
-"""Risk matrix v3 and decision rules. Every value is illustrative until calibrated with the engineering partners.
+"""Risk matrix v3 and decision rules. Every value is illustrative until calibrated with the expert partners.
 
 Spec: spec/features/risk_matrix.md (matrix) and spec/features/triage.md (decision order). Decisions: spec/decisions.md.
 The numbers live in risk_matrix_v3.json; this module only applies them.
@@ -37,7 +37,7 @@ MATERIAL_BANDS = _DATA["material_bands"]  # D166: concrete strict, masonry loose
 CONSEQUENCES = {k: v["name"] for k, v in _DATA["consequence"]["items"].items()}  # D168
 CONSEQUENCE_RAISE = _DATA["consequence"]["raise"]
 THIN_WALL_ELEMENTS = set(_DATA["thin_wall_crack_elements"])
-SUPPORTED_MATERIALS = set(MATERIAL_BANDS)  # concrete (D17); masonry only on walls, given by an engineer (D166)
+SUPPORTED_MATERIALS = set(MATERIAL_BANDS)  # concrete (D17); masonry only on walls, given by an expert (D166)
 
 CONFIDENCE_THRESHOLD = 0.8  # illustrative; fixed here so callers cannot lower it
 MATERIAL_THRESHOLD = 0.8  # illustrative; below it the material counts as unsure
@@ -120,7 +120,7 @@ def location_with_answers(location: str, near_joint: str | None) -> str:
 
 def _thin_wall_crack(pattern, element, width_mm, unc, confidence, angle, escalators, place=None) -> Result | None:
     """D136: a single crack in a wall, measured with a card, thin and not diagonal: Category 2 (never 1), raised by
-    every warning sign. None when any of it is missing: an engineer decides, as before."""
+    every warning sign. None when any of it is missing: an expert decides, as before."""
     if pattern != "none" or element not in THIN_WALL_ELEMENTS or angle is None:
         return None
     if not (_valid(angle) and 0 <= angle < THIN_WALL["max_angle_deg"]):
@@ -148,7 +148,7 @@ def assess(pattern: str, element: str, width_mm: float, confidence: float, image
            escalators: tuple[str, ...] = (), location: str = "unknown", exposed_steel: bool = False,
            wall_angle_deg: float | None = None, consequences: tuple[str, ...] = (),
            place: dict | None = None, red_flags: tuple[str, ...] = ()) -> Result:
-    """Return level, one-sentence reason, engineer-review flag and next step. Any doubt goes to an expert.
+    """Return level, one-sentence reason, expert-review flag and next step. Any doubt goes to an expert.
     Order: photo usable -> material -> element and pattern -> confidence -> width -> base level -> raises
     (element, then location on the element, then place in the building (D190), then warning signs) -> element first
     (D164: main at least Category 2; a brittle type on it Category 3, D167) -> consequence (D168). A secondary element
@@ -170,14 +170,14 @@ def assess(pattern: str, element: str, width_mm: float, confidence: float, image
     if exposed_steel is True:  # D112: visible bars are critical whatever the crack looks like; no crack reading needed
         return _result("Category 3", STEEL_REASON)
     if not _valid(material_confidence) or not MATERIAL_THRESHOLD <= material_confidence <= 1:
-        return _result("Expert needed", "Material unclear from the photo: an engineer decides.")
+        return _result("Expert needed", "Material unclear from the photo: an expert decides.")
     if material not in SUPPORTED_MATERIALS:
-        return _result("Expert needed", f"Material not supported ({material}): an engineer decides.")
+        return _result("Expert needed", f"Material not supported ({material}): an expert decides.")
     if element not in ELEMENTS:
         return _result("Expert needed", "Structural element not recognised.")
     masonry_ok = MATERIAL_BANDS[material]["elements"]
     if masonry_ok != "all" and element not in masonry_ok:  # D166: masonry is read only on walls
-        return _result("Expert needed", f"A {material} {ELEMENTS[element]} is not read by these rules: an engineer "
+        return _result("Expert needed", f"A {material} {ELEMENTS[element]} is not read by these rules: an expert "
                                         "decides.")
     if pattern not in PATTERNS:
         thin = None if material != "concrete" else _thin_wall_crack(pattern, element, width_mm, width_uncertainty_mm,
@@ -185,7 +185,7 @@ def assess(pattern: str, element: str, width_mm: float, confidence: float, image
         return thin or _result("Expert needed", "Crack pattern not recognised.")
     if not _allowed(pattern, element):
         return _result("Expert needed",
-                       f"A {PATTERN_NAMES[pattern]} on a {ELEMENTS[element]} does not fit: an engineer decides.")
+                       f"A {PATTERN_NAMES[pattern]} on a {ELEMENTS[element]} does not fit: an expert decides.")
     if not _valid(confidence) or not 0 <= confidence <= 1:
         return _result("Expert needed", "Model confidence missing or invalid.")
     if confidence < CONFIDENCE_THRESHOLD:

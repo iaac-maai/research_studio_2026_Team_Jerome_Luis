@@ -6,7 +6,7 @@ building. The phone shows it beside "Which side is the street?" and "What is aro
 recognises the place. Nothing is read out of the picture: no answer is filled from it and no level moves (Google's
 terms do not allow extracting data from it; rules 5, 6 and 8). It needs GOOGLE_MAPS_API_KEY (never committed);
 without it, or where Google has no panorama, there is no picture and nothing else changes. The picture is not kept
-on disk and never reaches the engineer's wall. Only the building's coordinates leave the server, as for the map."""
+on disk and never reaches the expert's wall. Only the building's coordinates leave the server, as for the map."""
 
 from __future__ import annotations
 

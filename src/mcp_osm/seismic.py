@@ -315,7 +315,7 @@ def high_hazard(ctx: dict | None) -> dict | None:
 
 
 def words(ctx: dict | None) -> list[str]:
-    """The block for the engineer, one line each; [] without a place."""
+    """The block for the expert, one line each; [] without a place."""
     if not ctx or not ctx.get("found"):
         return []
     out = []

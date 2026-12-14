@@ -89,7 +89,7 @@ Searched to back or correct the angle bands of our crack-type rules (D43). Full 
 | NZ C5 [99], AeDES [100], ACI 224R [94] | Not read (download refused, no file, or sold) | To read |
 
 ## 8. Midterm feedback follow-up (added 11 Nov 2026)
-Sources for the reviewers' open points (post-disaster scale, how engineers assess today, prior work, capture distance): `docs/literature/midterm_followup/README.md`, sources [102] to [107].
+Sources for the reviewers' open points (post-disaster scale, how experts assess today, prior work, capture distance): `docs/literature/midterm_followup/README.md`, sources [102] to [107].
 
 ## 9. Baselines (added 11 Nov 2026)
 Existing trained crack models to compare our U-Net against (OmniCrack30k, Rezaie et al. 2020 from the reference thesis, SAM 3.1 zero-shot, and others): `docs/literature/baselines/README.md`.

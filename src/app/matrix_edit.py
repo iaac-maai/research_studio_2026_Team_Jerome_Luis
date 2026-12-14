@@ -1,4 +1,4 @@
-"""D231: the engineer's own points in the risk matrix, E, M, S and C, for one case. His level is computed from them by
+"""D231: the expert's own points in the risk matrix, E, M, S and C, for one case. His level is computed from them by
 the written rule (triage.score.level_of, rule 5) and shown as the case's main level; the app's level is kept beside
 it, smaller, and is never changed. Kept in data/engineer_readings/ (never committed), one line per change; the last
 line of a case counts, and an empty one takes his points back. Spec: spec/features/engineer_confirm.md."""
@@ -11,7 +11,7 @@ from pathlib import Path
 
 FILE = Path(__file__).resolve().parents[2] / "data" / "engineer_readings" / "matrix_edits.jsonl"
 KEYS = ("E", "M", "S", "C")
-SCALE = {"E": range(0, 4), "M": range(0, 4), "S": range(0, 4), "C": range(-1, 7)}  # C: change -1 to +4, context +2
+SCALE = {"E": range(0, 4), "M": range(0, 4), "S": range(0, 4), "C": range(-1, 4)}  # D278: C from -1 to +3
 
 
 def valid(points: dict) -> bool:
@@ -57,6 +57,10 @@ def active(file: Path | None = None) -> dict:
             row = json.loads(line)
         except json.JSONDecodeError:
             continue
+        if isinstance(row.get("points"), dict) and isinstance(row["points"].get("C"), int):  # kept before D278: C over +3 counts as +3
+            row["points"]["C"] = min(row["points"]["C"], SCALE["C"][-1])
+            if valid(row["points"]):
+                row["level"] = level(row["points"])
         if row.get("points") is None:
             out.pop(row.get("case"), None)
         elif valid(row.get("points")):

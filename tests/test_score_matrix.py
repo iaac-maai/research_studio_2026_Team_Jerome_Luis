@@ -155,7 +155,7 @@ def test_version_and_risk_words():
 
 def test_a_diagonal_crack_on_any_wall_stays_m3():
     """D224: the infill row (diagonal M 2) was tried on the checking set and gave Category 2 to three broken infill
-    walls the team rated Category 3, so a diagonal crack on a wall stays M 3 until an engineer's levels say otherwise."""
+    walls the team rated Category 3, so a diagonal crack on a wall stays M 3 until an expert's levels say otherwise."""
     for frame in (None, "infill", "brick"):
         r = assess("diagonal_shear", "load_bearing_wall", None, 0.95, True,
                    answers={"building": {"frame": frame}} if frame else None)
@@ -172,11 +172,34 @@ def test_spalling_on_a_column_is_never_cosmetic():
     assert assess("surface_map", "column", None, 0.95, True).score["M"] == [0, 0]  # no spalling: unchanged
 
 
-def test_missing_paint_or_plaster_without_a_crack_is_never_category_3():
-    """D235: no crack, only the edges of missing paint or plaster: Category 2, even on a column, growing; steel and
-    red flags still come first."""
+def test_missing_paint_or_plaster_without_a_crack_is_small_only_on_a_wall():
+    """D235: no crack, only the edges of missing paint or plaster, on a wall: Category 2. D260: on a column, beam or
+    ceiling it may be the concrete cover: broken pieces seen give Category 3, else an expert decides; never Category 2.
+    Steel and red flags still come first."""
     a = {"changed": "yes"}
-    r = score.assess(None, "column", None, 0.9, True, spalling=True, answers=a, finish_loss_only=True)
-    assert r.level == "Category 2"
+    for wall in ("load_bearing_wall", "infill_wall"):
+        assert score.assess(None, wall, None, 0.9, True, spalling=True, answers=a,
+                            finish_loss_only=True).level == "Category 2"
+    for main in ("column", "beam", "slab"):
+        assert score.assess(None, main, None, 0.9, True, spalling=True, finish_loss_only=True).level == "Category 3"
+        assert score.assess(None, main, None, 0.9, True, finish_loss_only=True).level == "Expert needed"
+    assert score.assess(None, None, None, 0.9, True, spalling=True, finish_loss_only=True).level == "Expert needed"
     assert score.assess(None, "column", None, 0.9, True, exposed_steel=True, finish_loss_only=True).level == "Category 3"
     assert score.assess(None, "column", None, 0.9, True, red_flags=("lean",), finish_loss_only=True).level == "Category 3"
+
+
+def test_a_small_patch_of_lost_coat_is_category_2_never_1_and_never_hides_a_danger():  # D277
+    def at(element="column", **k):
+        return assess(None, element, None, .9, True, spalling=True, small_loss=True, **k).level
+    assert at() == "Category 2" and at("load_bearing_wall") == "Category 2"
+    assert at(exposed_steel=True) == "Category 3" and at(red_flags=("collapse",)) == "Category 3"
+    assert at(None) == "Expert needed"
+
+
+def test_the_context_ends_at_plus_3():  # D278
+    a = {"building": {"others": ["x"], "age": "old", "use": "school"}, "earthquake": "yes", "changed": "yes", "sticking": "yes",
+         "sounds": "yes"}
+    r = assess("flexural", "beam", .2, .9, True, answers=a)
+    assert r.score["C"] == [3, 3]
+    from app import matrix_edit, matrix_view
+    assert list(matrix_edit.SCALE["C"]) == [-1, 0, 1, 2, 3] == sorted(matrix_view.SCALE["C"])

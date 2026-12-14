@@ -18,8 +18,9 @@ EDGE_BAND = 0.015  # share of the straight part's length: pixels this close to i
 EDGE_BAND_PX = 4  # ... and never less than this many pixels (the line has a width)
 EDGE_SHARE = 0.5  # share of the group's pixels on its straight part: less, and the group is a crack with a straight bit
 EDGE_REST_STRAIGHT = 0.85  # a leftover piece with this share on its own straight line is part of the corner
-EDGE_WANDER_MAX = 0.006  # centre line's stray / length: above it, a crack, not a corner (11 Nov: real corners 0.0005
-                         # to 0.0025, synthetic cracks 0.0087 to 0.019; illustrative until checked on real photos)
+EDGE_WANDER_MAX = 0.0032  # centre line's stray / length: above it, a crack, not a corner (11 Nov: real corners 0.0005
+                          # to 0.0025, synthetic cracks 0.0087 to 0.019; D260: 0.006 threw away a real, very straight
+                          # crack, so the limit is now just above the corners; illustrative until calibrated)
 
 # A crack is a line: a thick, round patch is not counted as one (D54; illustrative until calibrated)
 BLOB_MAX_ELONGATION = 3.0  # length / width at or under this: a patch, not a line (a round patch is about 1)

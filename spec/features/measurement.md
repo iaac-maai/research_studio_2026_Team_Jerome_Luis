@@ -9,6 +9,9 @@ From one crack close-up (scale P) that also shows a reference object of known si
 Any card in the ID-1 size works (bank, ID, access, loyalty card): only its outline counts. When no closed outline is found (field case 4 Nov: a light access card on a light wall, a finger across one edge), a second search joins straight edge pieces into four lines in two near-parallel pairs. Each side must lie at least 45 % on edges and the four together 70 % (illustrative), and the shape must fit a card under perspective as before.
 Choosing among card-shaped candidates (field case 4 Nov, a card shown too large): a shape touching the photo's edge is rejected (a shadow joined to it); a shape lying wholly inside another card-shaped one is print on the card (a letter, a logo box); of the rest, those whose sides lie well on edges (score at least 0.6, or within 0.25 of the best) are kept and the largest wins. Before, the largest shape won. Limits illustrative.
 Both searches run on every photo (before, the straight-edge search ran only when the first found nothing, so a closed outline over print stopped it). A candidate must also be one object: along all four sides the inside differs from the outside the same way (at least 1 grey level, illustrative); a shape over print or over a crack fails this on at least one side. Checked on phone screenshots only: screenshots carry the app's own drawn outline, which the search then finds, so original photos are needed for a real check.
+Steadier since D266 (14 Dec): the brightest colour channel is searched too, for a dark card on a coloured wall; each good candidate is placed on the full photo several times, on the outermost edge from the wall to the card (light print near a dark card's side is not its side), and the outline most of them end on is taken. When the edges give no card, or one over the tilt limit, SAM 3.1 outlines it and the outline must still fit a card of this size.
+Widths along the crack (D269): the points that are not clean are coloured too, kept between the narrowest and the widest clean width; the width of the result comes from the clean points only.
+
 The default reference is a bank-card-sized card (ISO/IEC 7810 ID-1, 85.60 x 53.98 mm: bank, ID, loyalty or an expired card), flat on the wall next to the crack, with the card number and name covered.
 1. **Find.** Four-sided shapes from OpenCV contours (edges and brightness or colour thresholds) on a copy with a long side of 1000 px.
 2. **Is it a card?** For each shape the camera pose is solved (planar PnP, IPPE). The shape counts as a card only if a card of this size, at most 35 degrees off straight, reprojects onto its corners within 2 % of the card's diagonal. A square tile or a long strip does not pass. The largest passing shape is taken.
@@ -28,7 +31,7 @@ If no card is found: Retake ("bank card not found"). The app and the command lin
 ## One photo in, one result out (`analyse.py`)
 Quality gate (sharpness, brightness; `src/quality/gate.py`) -> card and tilt -> crack mask in the search box (default: the whole photo; card excluded; only the longest piece by default) -> width and length -> outcome:
 - **Retake:** the gate fails, no card, tilt over 20 degrees, or fewer than 3 px across the crack.
-- **Width not measured:** no crack found; the case goes to an engineer (D3).
+- **Width not measured:** no crack found; the case goes to an expert (D3).
 - **Measured:** width, uncertainty and length, plus `matrix_input` for `triage.matrix.assess()` and the width band of the upper end. It is never a level: the level needs the pattern and the element.
 
 ## App (`app.py`, Streamlit, local only)
@@ -88,7 +91,7 @@ Homography against a known mapping; card scale in any click order; refusal of ba
 **What it shows, and what not.**
 - The printed lines test the card scale, the tilt handling and the width method against a width known to within the printer's ink spread. They do not test the U-Net: a line on white paper is not a crack on a wall.
 - Real cracks have no independent truth here. The gauge reading is made by eye and neighbouring gauge lines are far apart (0.3, 0.5, 1 mm), so differences of that size are expected. The spread between photos of one crack is the cleaner number.
-- This is not a calibration against a crack microscope or a feeler gauge. No pass mark is set: the error the risk matrix can accept is to be agreed with the structural engineer.
+- This is not a calibration against a crack microscope or a feeler gauge. No pass mark is set: the error the risk matrix can accept is to be agreed with the structural expert.
 - Reading the results (hypotheses to test with this data, not findings): a bias on the printed lines points at the scale or the width method; cracks that are consistently wider than the gauge reading point at the U-Net mask, which is trained on masks drawn wider than the crack (`spec/features/segmentation.md`).
 
 **Tests** (`tests/test_width_check.py`): the printed width of every line and the 100 mm bar on the rendered sheet; reading the table, with bad rows stopping the run and naming the line; the statistics on hand-made results; the report never uses a pass or safety word; a synthetic photo of the real sheet seen at an angle, with a dark card in its frame: the markers recover the sheet to within 3 pixels, every resolvable line is measured within 0.35 mm, the unresolvable ones are refused, and the card's scale agrees with the sheet's within 3 %; a photo with a missing marker, an empty frame or no card says so; real-crack photos go through the app's pipeline and give a spread.

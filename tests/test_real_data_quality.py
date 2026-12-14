@@ -73,7 +73,7 @@ def test_find_images_haiti_uses_building_ratings(tmp_path):
     (root / "NEES_Database__The_Haiti_Earthquake_Database.csv").write_text(
         "BuildingNumber,RC Damage,MW Damage\nA001,Light,Severe\nA003,Moderate,N/A\n", encoding="latin-1")
     labels = {k[1]: len(v) for k, v in find_images(root).items()}
-    assert labels == {"engineer: severe": 2, "engineer: moderate": 1, "not linked to a building": 3}
+    assert labels == {"expert: severe": 2, "expert: moderate": 1, "not linked to a building": 3}
 
 
 def test_unreadable_file_is_rejected_not_a_crash(tmp_path):

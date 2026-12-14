@@ -297,7 +297,7 @@ const FUSES = {home: ['Homes', '#f6c453'], shop: ['Shops', '#5aa9e6'], work: ['W
 
 // ---------- D158: Enrique Corres Sojo's context (call of 30 Nov 2026), asked as drawings ----------
 // What kind of building, how big (in steps), who built it, how many people, the stairs' box, what the cracked part is made
-// of, other cracks (the shaking comes from the place and the date since D219). Context for the engineer; since D219 some of it counts in the score (src/triage/score.py) (rule 8).
+// of, other cracks (the shaking comes from the place and the date since D219). Context for the expert; since D219 some of it counts in the score (src/triage/score.py) (rule 8).
 const panes = (x, y, w, h, n, m) => { let s = ''; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) s += rc(x + 6 + i * (w - 12) / n, y + 5 + j * (h - 6) / m, (w - 12) / n - 6, h / m - 9, K.glass); return s; };
 // ---------- D170: isometric line drawings, as on sui.io: boxes on a dashed plan grid ----------
 // x runs right and down, y left and down, z up; the visible faces are the top, x = max (right) and y = max (left).
@@ -375,7 +375,7 @@ const crowd = (n, x0 = 16) => { let s = LAND; for (let i = n - 1; i >= 0; i--) s
 const PEOPLE = {few: ['Up to 5', crowd(3, 56)], family: ['6 to 20 homes', crowd(8)], many: ['21 to 100', crowd(16)],
   crowd: ['More than 100', crowd(14) + ln('M136 26h18M145 17v18', C.ink, 4)]};
 const BUILDERS = {
-  firm: ['A company with an engineer', LAND + rc(80, 34, 62, 70, K.t) + panes(80, 34, 62, 70, 2, 3) + rc(18, 40, 40, 30, '#fff6e3') + ln('M24 48h28M24 56h20M24 62h24', C.pick, 2) + man(38, 104, .8)],
+  firm: ['A company with an expert', LAND + rc(80, 34, 62, 70, K.t) + panes(80, 34, 62, 70, 2, 3) + rc(18, 40, 40, 30, '#fff6e3') + ln('M24 48h28M24 56h20M24 62h24', C.pick, 2) + man(38, 104, .8)],
   mason: ['Local builder, no plans', LAND + rc(76, 60, 70, 44, '#c98f6b') + ln('M76 74H146M76 88H146M98 60v14M120 60v14M88 74v14M110 74v14M132 74v14', '#8c5c3c', 1.5) + man(44, 104, .9)],
   family: ['Family and friends', LAND + rc(92, 64, 56, 40, K.hi) + man(24, 104, .8) + man(48, 104, .7) + man(70, 104, .6)],
   aid: ['Government or aid group', LAND + rc(56, 44, 60, 60, K.t) + ln('M40 104V20', C.ink, 3) + pl('40 20H66V36H40', C.pick)],
@@ -413,7 +413,7 @@ const STARTS = {
 // D189: a frame seen from the front: two columns, a beam, the wall between; the crack in magenta
 const FR = ROOM + rc(0, 108, 160, 12, K.wood) + rc(34, 36, 92, 72, K.f) + rc(18, 20, 16, 88, K.d) + rc(126, 20, 16, 88, K.d) + rc(18, 20, 124, 16, K.d);
 const NEARBY = {
-  // D189: where the crack is, by element and place (what an engineer reads first); each answer feeds questions.py's
+  // D189: where the crack is, by element and place (what an expert reads first); each answer feeds questions.py's
   // "on", "near_opening" and "near_joint" through builder.WHERE (sources: FEMA 306 [93], EMS-98 [119] p. 16)
   col_end: ['On a column, near its top or bottom', FR + cr('M18 98l16-6', 2.6) + cr('M18 44l16 5', 2.6)],
   col_mid: ['On a column, halfway up', FR + cr('M18 64l8 2 8-1', 2.6)],

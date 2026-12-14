@@ -1,7 +1,7 @@
 # Crack kinematics: opening and sliding (D99)
 
 ## Why
-Jerome, 22 Nov: the app must read cracks the way an engineer does. E. Corres Sojo's thesis [46] (ch. 5.1, 5.2) reads a crack by its **kinematics**: how far the two faces moved apart (**opening**, across the crack) and along each other (**sliding**, along the crack). Opening alone is the width we already measure; sliding together with opening is what an engineer looks at to judge which mechanism is active (for example shear). The thesis computes it from the crack photo with the method of Pantoja-Rosero et al. 2022 [48].
+Jerome, 22 Nov: the app must read cracks the way an expert does. E. Corres Sojo's thesis [46] (ch. 5.1, 5.2) reads a crack by its **kinematics**: how far the two faces moved apart (**opening**, across the crack) and along each other (**sliding**, along the crack). Opening alone is the width we already measure; sliding together with opening is what an expert looks at to judge which mechanism is active (for example shear). The thesis computes it from the crack photo with the method of Pantoja-Rosero et al. 2022 [48].
 
 ## What it does
 1. **The principle [48].** The two faces of a crack were one surface before it opened: the bumps of one face match the hollows of the other. Moving one face back onto the other gives the displacement of the crack at that point. Its part across the crack is the opening, its part along the crack the sliding.
@@ -9,16 +9,18 @@ Jerome, 22 Nov: the app must read cracks the way an engineer does. E. Corres Soj
 3. **Output per crack:** opening and sliding at each station, their medians and largest values, the share of sliding (sliding / opening), and a one-line reading: "mostly opening" (sliding under 0.3 x opening), "opening and sliding" (0.3 to 1), "mostly sliding" (over 1). Thresholds illustrative until calibrated. In mm with a bank card, else in pixels.
 4. **Shown only.** Nothing here changes a level (rule 5). One photo shows the displacement since the crack formed, not a movement over time.
 
+5. **Where the faces are read (D259).** Along the crack's main line, its direction smoothed over the crack's width, from the photo's own dark-to-light edges; the points next to side branches count too. Only for the movement: the width keeps its stricter points.
+
 ## In the app
 - Crack viewer: small arrows at the stations (across the crack: opening; along it: sliding); chips `OPENING` and `SLIDING`; the reading line.
 - Result: a "Based on" panel naming the method [48] and the thesis [46].
 
-## Read like an engineer (all shown only)
+## Read like an expert (all shown only)
 - **Movement:** the chips `OPENING`, `SLIDING`, `MOVEMENT` and the arrows in the crack viewer (button ⇄); the main crack's values in the chips, every crack's arrows on the photo.
 - **The error of every width:** a grey band ± 1 pixel on the "width along the crack" chart (`WIDTH_UNCERTAINTY_PX`, [46] ch. 5.2: photo widths matched a crack microscope within one pixel at most points on a 50-year-old crack; dust and worn edges make it larger).
 - **Photo advice** on the phone page, from [46] ch. 5.2: phone flat to the wall, wipe the dust off the crack, on a shiny wall try without flash.
 - **Growth since an earlier photo** (`src/measure/growth.py`): the resident may give the result number of an earlier photo of the same crack. Both must be measured with a bank card (mm). Grown only when the widest width grew by more than the two photos' errors combined (root of the sum of squares, an assumption) ([46] ch. 5.3, D23). Narrower by more than the error: "more likely a different spot, light or distance", never "closing".
-- **"Read like an engineer" panel** in the result window (`src/app/engineer.py`): how the crack moved, how sure the width is, a crack along a bar weakens the bar's grip (bond, [46] ch. 2 and 4), the growth, and what it rests on; the sources by name. It says that the level does not come from this work.
+- **"Read like an expert" panel** in the result window (`src/app/engineer.py`): how the crack moved, how sure the width is, a crack along a bar weakens the bar's grip (bond, [46] ch. 2 and 4), the growth, and what it rests on; the sources by name. It says that the level does not come from this work.
 
 ## Wired to the level
 - `growing` (D103): set when the growth is beyond the two photos' errors combined; +1 level, never lower.

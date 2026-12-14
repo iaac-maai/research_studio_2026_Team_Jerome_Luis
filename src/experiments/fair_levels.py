@@ -5,7 +5,7 @@
     py src/experiments/fair_levels.py score --label before          those levels against the fair ones
 
 Everything stays in data/private/fair_levels/ (ignored by git): photos are never committed (rule 9). The fair levels are
-the team's reading, not an engineer's.
+the team's reading, not an expert's.
 """
 
 from __future__ import annotations
@@ -280,7 +280,7 @@ def main(argv=None) -> None:
     groups = {"all": None, "fix": [c["id"] for c in cases if c["half"] == "fix"],
               "check": [c["id"] for c in cases if c["half"] == "check"],
               "with a card": [c["id"] for c in cases if c["card"]]}
-    report = {"label": args.label, "note": "fair levels: the team's reading, not an engineer's (D222)",
+    report = {"label": args.label, "note": "fair levels: the team's reading, not an expert's (D222)",
               "disagree": sorted(k for k, v in fair.items() if not v["agree"]),
               "scores": {g: score(levels, fair, ids) for g, ids in groups.items()}, "app": app}
     path = OUT / f"score_{args.label}.json"
@@ -311,7 +311,7 @@ label{display:block;margin:3px 0} textarea{width:100%;min-height:60px;box-sizing
 .dots span.done{background:#111}.dots span.here{outline:2px solid #22d3ee}
 .zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;z-index:9;cursor:zoom-out}.zoom img{width:100%;height:100%;object-fit:contain}
 </style></head><body>
-<header><b>Fair levels</b><span>the team's reading, not an engineer's · the app's answer is hidden</span>
+<header><b>Fair levels</b><span>the team's reading, not an expert's · the app's answer is hidden</span>
 <input id="who" placeholder="your name, then Enter"><span id="count"></span><div class="bar"><i id="prog"></i></div>
 <button id="prev">&larr;</button><button id="next">&rarr;</button><button id="dl">Download my answers</button></header>
 <main><figure><img id="p1"><figcaption id="c1"></figcaption></figure>

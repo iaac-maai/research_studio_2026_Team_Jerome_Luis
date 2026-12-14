@@ -1,6 +1,6 @@
 """D219: the crack assessment matrix v1.1 (Jerome Eid and Luis Wulf, Dec 2026) as the app's category:
-Score = E + M + S + C. E element importance, M mechanism, S severity (each 0 to 3), C the change modifiers (no cap)
-and the context modifiers (at most +2 together). 0 to 3 is Category 1, 4 to 5 Category 2, 6 or more Category 3;
+Score = E + M + S + C. E element importance, M mechanism, S severity (each 0 to 3), C the change modifiers
+and the context modifiers (at most +2 together), C from -1 to +3 in all (D278). 0 to 3 is Category 1, 4 to 5 Category 2, 6 or more Category 3;
 then the overrides; last, E, M or S at 0 keeps it out of Category 3 (D237); C at 0 does not (D248: it often means
 nothing is known about the building, and not knowing must never lower a level, rule 2). An answer the resident did not know is scored at its best and its worst: the same category is
 shown, different categories give U, "Expert needed". Red flags first: any one is Category 3.
@@ -25,11 +25,21 @@ BANDS = ((0, 3, "Category 1"), (4, 5, "Category 2"), (6, None, "Category 3"))  #
 U = "Expert needed"
 RISK_WORDS = {"Category 1": "Low", "Category 2": "Medium", "Category 3": "High"}
 CONTEXT_CAP = 2
+C_MIN, C_MAX = -1, 3  # D278 (Jerome): C counts at most as much as E, M or S, so the context alone never makes a Category 3
 # D235 (Jerome): missing paint or plaster with no crack is not critical: advice and a new photo, never Category 3.
 # After the red flags and exposed steel, which still give Category 3. Category 2, not 1: the photo cannot tell paint
 # or plaster from the concrete under it, so a new photo follows (rule 3: Category 1 is earned).
-FINISH_LOSS_REASON = ("No crack: only missing paint or plaster. Advice and a new photo in a month; an engineer raises "
+FINISH_LOSS_REASON = ("No crack: only missing paint or plaster. Advice and a new photo in a month; an expert raises "
                       "it if the wall under it is damaged.")
+
+# D260 (Jerome): on a column, beam or ceiling the same loss may be the concrete cover, so it is never only advice.
+WALLS = {"load_bearing_wall", "infill_wall", "partition_wall"}
+LOSS_ON_MAIN_REASON = ("Pieces have broken off a column, beam or ceiling: the concrete under the plaster may be damaged, "
+                       "so an expert must look.")
+SMALL_LOSS_REASON = ("No crack and no steel: only a small patch of paint or plaster has come off, under 250 mm. Advice and a "
+                     "new photo in a month; an expert raises it if the concrete below is damaged.")
+LOSS_UNSURE_REASON = ("Paint or plaster is missing, and this may be a column, beam or ceiling: the photo cannot show "
+                      "whether the concrete under it is damaged, so an expert decides.")
 
 # ---- E: element importance (question C1, here the element model on photo 2) ----------------------------------------
 E_POINTS = {"column": 3, "load_bearing_wall": 3, "beam": 2, "slab": 2, "infill_wall": 1, "partition_wall": 1}
@@ -239,7 +249,7 @@ def _tri(yes: bool, maybe: bool = False) -> str:
 
 def vulnerable_signs(a: dict) -> list[tuple[str, str]]:
     """(words, yes|maybe|no) for each vulnerability: built before 1980 or unknown, floors added, soft storey, no
-    engineer (A9), overhang or tower (A11), heavier use (A17), wall removed (A18). Short columns are not asked."""
+    expert (A9), overhang or tower (A11), heavier use (A17), wall removed (A18). Short columns are not asked."""
     b = a.get("building") or {}
     dunno, past = set(b.get("dunno") or ()), b.get("past")
     past_known = isinstance(past, list)
@@ -256,7 +266,7 @@ def vulnerable_signs(a: dict) -> list[tuple[str, str]]:
         ("built before 1980 or not known", age),
         ("floors added", _tri(added, added_maybe)),
         ("ground floor opened up (soft storey)", _tri(soft, past_maybe)),
-        ("built without an engineer", _tri(built in NO_ENGINEER, built is None and "built" in dunno)),
+        ("built without an expert", _tri(built in NO_ENGINEER, built is None and "built" in dunno)),
         ("overhang or tower on a base", _tri(b.get("upper") in IRREGULAR_UP, b.get("upper") is None and "upper" in dunno)),
         ("heavier use than built for", _tri(past_known and "heavier" in past, past_maybe)),
         ("a wall removed or cut", _tri(past_known and "opened" in past, past_maybe)),
@@ -345,9 +355,9 @@ def _case(e: int, m: int, s: int, c: int, now: bool, red_ok: bool, corrosion: bo
 
 
 def level_of(e: int, m: int, s: int, c: int) -> str:
-    """D231: the category of one set of points, as the engineer sets them in the matrix: the bands and the same
+    """D231: the category of one set of points, as the expert sets them in the matrix: the bands and the same
     overrides as the app's full score (E 3 and M 3 is Category 3, E 3 and S 1 or more at least Category 2, E 0 at most
-    Category 1, E, M or S at 0 at most Category 2, D237, D248). No gate and no estimate: the engineer has looked."""
+    Category 1, E, M or S at 0 at most Category 2, D237, D248). No gate and no estimate: the expert has looked."""
     return _case(e, m, s, c, False, True, False)
 
 
@@ -367,7 +377,7 @@ def assess(pattern: str | None, element: str | None, width_mm: float | None, con
            material_confidence: float = 1.0, exposed_steel: bool = False, spalling: bool = False,
            rust_stain: bool = False, growing: bool = False, red_flags: tuple[str, ...] = (),
            answers: dict | None = None, seismic: dict | None = None, wall_from_model: bool = True,
-           finish_loss_only: bool = False) -> ScoreResult:
+           finish_loss_only: bool = False, small_loss: bool = False) -> ScoreResult:
     """The category from E + M + S + C (matrix v1.1), after the gates. answers: the resident's answers, with the
     drawing's facts under "building" (app/builder.py). seismic: the place's earthquake context (D215)."""
     a = answers or {}
@@ -380,16 +390,25 @@ def assess(pattern: str | None, element: str | None, width_mm: float | None, con
     if exposed_steel is True:  # D112: S = 3 and bars visible; kept as its own rule, never lower
         return _result("Category 3", STEEL_REASON, now="Category 3", quake="Category 3",
                        why_now="Exposed steel.", why_quake="Exposed steel.")
+    if small_loss and element in E_POINTS:  # D277: no crack, only a small patch of lost coat, measured with a card
+        return _result("Category 2", SMALL_LOSS_REASON, now="Category 2", quake="Category 2",
+                       why_now="A small patch of lost coat, no crack.", why_quake="A small patch of lost coat, no crack.")
+    if finish_loss_only and element not in WALLS:  # D260: only a wall's missing paint or plaster is a small matter
+        if spalling and element in E_POINTS:
+            return _result("Category 3", LOSS_ON_MAIN_REASON, now="Category 3", quake="Category 3",
+                           why_now="Broken cover on an element that carries the building.",
+                           why_quake="Broken cover on an element that carries the building.")
+        return _result(U, LOSS_UNSURE_REASON)
     if finish_loss_only:  # D235: no crack, only the edges of missing paint or plaster: never Category 3
         return _result("Category 2", FINISH_LOSS_REASON, now="Category 2", quake="Category 2",
                        why_now="Missing paint or plaster, no crack.", why_quake="Missing paint or plaster, no crack.")
     if not _valid(material_confidence) or not MATERIAL_THRESHOLD <= material_confidence <= 1:
-        return _result(U, "Material unclear from the photo: an engineer decides.")
+        return _result(U, "Material unclear from the photo: an expert decides.")
     if element not in E_POINTS:
-        return _result(U, "Structural element not recognised: an engineer decides.")
+        return _result(U, "Structural element not recognised: an expert decides.")
     if not _valid(confidence) or not CONFIDENCE_THRESHOLD <= confidence <= 1:
-        return _result(U, f"Model not confident enough ({confidence:.2f}): an engineer decides."
-                       if _valid(confidence) else "Model confidence missing: an engineer decides.")
+        return _result(U, f"Model not confident enough ({confidence:.2f}): an expert decides."
+                       if _valid(confidence) else "Model confidence missing: an expert decides.")
 
     b = a.get("building") or {}
     frame = b.get("frame")
@@ -401,7 +420,7 @@ def assess(pattern: str | None, element: str | None, width_mm: float | None, con
     ch, ch_why = change_points(a, growing)
     ctx_now, ctx_full, ctx_why = context_points(a, seismic, e)
     corrosion = pattern == "along_bar" and rust_stain and not spalling
-    c_now, c_full = ch + ctx_now, ch + ctx_full
+    c_now, c_full = (Range(*(min(max(v, C_MIN), C_MAX) for v in (r.lo, r.hi))) for r in (ch + ctx_now, ch + ctx_full))
 
     best, worst = _both(e, m, s, c_full, False, corrosion)
     now_b, now_w = _both(e, m, s, c_now, True, corrosion)
@@ -435,9 +454,9 @@ def assess(pattern: str | None, element: str | None, width_mm: float | None, con
     why = ch_why + ctx_why
     if level == U and (best != worst or raw_b != raw_w):
         lo_c, hi_c = (best, worst) if best != worst else (raw_b, raw_w)
-        reason = f"{parts}: best case {lo_c}, worst case {hi_c}, so an engineer decides ({what})."
+        reason = f"{parts}: best case {lo_c}, worst case {hi_c}, so an expert decides ({what})."
     elif level == U:
-        reason = f"{parts} would be Category 1, but the width is estimated, so an engineer decides ({what})."
+        reason = f"{parts} would be Category 1, but the width is estimated, so an expert decides ({what})."
     else:
         zeros = zero_parts(e.lo, m.lo, s.lo, c_full.lo)
         held = level == "Category 2" and raw_b == "Category 3"

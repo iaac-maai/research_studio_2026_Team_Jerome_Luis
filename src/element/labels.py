@@ -1,6 +1,6 @@
-"""The engineer's element for a confirmed case, kept as a training label for the element model (D228).
+"""The expert's element for a confirmed case, kept as a training label for the element model (D228).
 
-Saved when the engineer confirms a case and names its element (spec/features/engineer_confirm.md). The photo of the
+Saved when the expert confirms a case and names its element (spec/features/engineer_confirm.md). The photo of the
 whole element (photo 2) is saved with the label only for cases that may be used for training (test cases: a
 resident's consent does not cover training, rule 9, as for the crack corrections, D133); otherwise the label alone.
 The element model is retrained from these in a batch, by a command, once there are enough (MIN_TO_RETRAIN), behind a
@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 
 DIR = Path(__file__).resolve().parents[2] / "data" / "element_labels"
-# the engineer's words -> the element model's class (CLASSES in element/predict.py); None: not a label
+# the expert's words -> the element model's class (CLASSES in element/predict.py); None: not a label
 CHOICES = {"Column": "column", "Beam": "beam", "Wall that carries the building": "wall",
            "Wall that carries only itself": "wall", "Slab": "others", "Not clear": None}
 MIN_TO_RETRAIN = 30  # labels with a photo before a batch retraining is worth running (illustrative)

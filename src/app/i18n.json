@@ -317,7 +317,6 @@
     "6 to 20": "6 a 20",
     "More than 20": "Más de 20",
     "Sources": "Fuentes",
-    "A company with an engineer": "Una empresa con ingeniero",
     "Local builder, no plans": "Albañil local, sin planos",
     "Family and friends": "Familia y amigos",
     "Government or aid group": "Gobierno o grupo de ayuda",
@@ -360,7 +359,8 @@
     "an expert looks first": "un experto mira primero",
     "Share with the experts' wall": "Compartir con el muro de los expertos",
     "Share where it is (only experts see it, on their map)": "Compartir dónde está (solo los expertos lo ven, en su mapa)",
-    "Your place is sent to OpenStreetMap, a public map, and to an aerial and a street photo service, to find your building, and to the USGS earthquake catalogue. Experts see it only if you share it.": "Tu ubicación se envía a OpenStreetMap, un mapa público, y a un servicio de fotos aéreas y de calle, para encontrar tu edificio, y al catálogo de terremotos del USGS. Los expertos solo la ven si la compartes."
+    "Your place is sent to OpenStreetMap, a public map, and to an aerial and a street photo service, to find your building, and to the USGS earthquake catalogue. Experts see it only if you share it.": "Tu ubicación se envía a OpenStreetMap, un mapa público, y a un servicio de fotos aéreas y de calle, para encontrar tu edificio, y al catálogo de terremotos del USGS. Los expertos solo la ven si la compartes.",
+    "A company with an expert": "Una empresa con un experto"
   },
   "fr": {
     "Gallery": "Galerie",
@@ -671,7 +671,6 @@
     "6 to 20": "6 à 20",
     "More than 20": "Plus de 20",
     "Sources": "Sources",
-    "A company with an engineer": "Une entreprise avec ingénieur",
     "Local builder, no plans": "Maçon local, sans plans",
     "Family and friends": "Famille et amis",
     "Government or aid group": "État ou ONG",
@@ -714,7 +713,8 @@
     "an expert looks first": "un expert regarde d’abord",
     "Share with the experts' wall": "Partager avec le mur des experts",
     "Share where it is (only experts see it, on their map)": "Partager où c’est (seuls les experts le voient, sur leur carte)",
-    "Your place is sent to OpenStreetMap, a public map, and to an aerial and a street photo service, to find your building, and to the USGS earthquake catalogue. Experts see it only if you share it.": "Votre position est envoyée à OpenStreetMap, une carte publique, et à un service de photos aériennes et de rue, pour trouver votre bâtiment, et au catalogue des séismes de l'USGS. Les experts ne la voient que si vous la partagez."
+    "Your place is sent to OpenStreetMap, a public map, and to an aerial and a street photo service, to find your building, and to the USGS earthquake catalogue. Experts see it only if you share it.": "Votre position est envoyée à OpenStreetMap, une carte publique, et à un service de photos aériennes et de rue, pour trouver votre bâtiment, et au catalogue des séismes de l'USGS. Les experts ne la voient que si vous la partagez.",
+    "A company with an expert": "Une entreprise avec un expert"
   },
   "pt": {
     "Gallery": "Galeria",
@@ -1025,7 +1025,6 @@
     "6 to 20": "6 a 20",
     "More than 20": "Mais de 20",
     "Sources": "Fontes",
-    "A company with an engineer": "Uma empresa com engenheiro",
     "Local builder, no plans": "Pedreiro local, sem plantas",
     "Family and friends": "Família e amigos",
     "Government or aid group": "Governo ou grupo de ajuda",
@@ -1068,7 +1067,8 @@
     "an expert looks first": "um especialista vê primeiro",
     "Share with the experts' wall": "Partilhar com o mural dos especialistas",
     "Share where it is (only experts see it, on their map)": "Partilhar onde é (só os especialistas o veem, no mapa deles)",
-    "Your place is sent to OpenStreetMap, a public map, and to an aerial and a street photo service, to find your building, and to the USGS earthquake catalogue. Experts see it only if you share it.": "Sua localização é enviada ao OpenStreetMap, um mapa público, e a um serviço de fotos aéreas e de rua, para encontrar seu prédio, e ao catálogo de sismos do USGS. Os especialistas só a veem se você compartilhar."
+    "Your place is sent to OpenStreetMap, a public map, and to an aerial and a street photo service, to find your building, and to the USGS earthquake catalogue. Experts see it only if you share it.": "Sua localização é enviada ao OpenStreetMap, um mapa público, e a um serviço de fotos aéreas e de rua, para encontrar seu prédio, e ao catálogo de sismos do USGS. Os especialistas só a veem se você compartilhar.",
+    "A company with an expert": "Uma empresa com especialista"
   },
   "de": {
     "Gallery": "Galerie",
@@ -1379,7 +1379,6 @@
     "6 to 20": "6 bis 20",
     "More than 20": "Mehr als 20",
     "Sources": "Quellen",
-    "A company with an engineer": "Eine Firma mit Ingenieur",
     "Local builder, no plans": "Örtlicher Maurer, ohne Pläne",
     "Family and friends": "Familie und Freunde",
     "Government or aid group": "Staat oder Hilfsorganisation",
@@ -1422,7 +1421,8 @@
     "an expert looks first": "ein Experte schaut zuerst",
     "Share with the experts' wall": "Mit der Wand der Experten teilen",
     "Share where it is (only experts see it, on their map)": "Teilen, wo es ist (nur Experten sehen es, auf ihrer Karte)",
-    "Your place is sent to OpenStreetMap, a public map, and to an aerial and a street photo service, to find your building, and to the USGS earthquake catalogue. Experts see it only if you share it.": "Dein Ort wird an OpenStreetMap, eine öffentliche Karte, und an einen Luft- und Straßenbilddienst geschickt, um dein Gebäude zu finden, und an den Erdbebenkatalog des USGS. Experten sehen ihn nur, wenn du ihn teilst."
+    "Your place is sent to OpenStreetMap, a public map, and to an aerial and a street photo service, to find your building, and to the USGS earthquake catalogue. Experts see it only if you share it.": "Dein Ort wird an OpenStreetMap, eine öffentliche Karte, und an einen Luft- und Straßenbilddienst geschickt, um dein Gebäude zu finden, und an den Erdbebenkatalog des USGS. Experten sehen ihn nur, wenn du ihn teilst.",
+    "A company with an expert": "Eine Firma mit Experten"
   },
   "ar": {
     "Gallery": "المعرض",
@@ -1733,7 +1733,6 @@
     "6 to 20": "من 6 إلى 20",
     "More than 20": "أكثر من 20",
     "Sources": "المصادر",
-    "A company with an engineer": "شركة مع مهندس",
     "Local builder, no plans": "بنّاء محلي بلا مخططات",
     "Family and friends": "العائلة والأصدقاء",
     "Government or aid group": "الحكومة أو منظمة إغاثة",
@@ -1776,7 +1775,8 @@
     "an expert looks first": "يطّلع عليه خبير أولًا",
     "Share with the experts' wall": "شارك مع لوحة الخبراء",
     "Share where it is (only experts see it, on their map)": "شارك مكانه (يراه الخبراء فقط، على خريطتهم)",
-    "Your place is sent to OpenStreetMap, a public map, and to an aerial and a street photo service, to find your building, and to the USGS earthquake catalogue. Experts see it only if you share it.": "يُرسَل مكانك إلى OpenStreetMap، وهي خريطة عامة، وإلى خدمة صور جوية وصور شوارع، للعثور على مبناك، وإلى فهرس الزلازل التابع لـ USGS. لا يراه الخبراء إلا إذا شاركته."
+    "Your place is sent to OpenStreetMap, a public map, and to an aerial and a street photo service, to find your building, and to the USGS earthquake catalogue. Experts see it only if you share it.": "يُرسَل مكانك إلى OpenStreetMap، وهي خريطة عامة، وإلى خدمة صور جوية وصور شوارع، للعثور على مبناك، وإلى فهرس الزلازل التابع لـ USGS. لا يراه الخبراء إلا إذا شاركته.",
+    "A company with an expert": "شركة مع خبير"
   },
   "after": {
     "es": {

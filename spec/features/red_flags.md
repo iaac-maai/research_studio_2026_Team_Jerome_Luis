@@ -16,7 +16,7 @@ One question in the drawing, first in the Building chapter: "Do you see any of t
 | loose | D7 | Loose parapet, chimney, gable or wall panel |
 | danger | D8 | Gas smell, live wires, or flooding |
 
-- Any one tapped: **Category 3** at once (`assess(..., red_flags=...)`, checked before the photo itself, so even a Retake), engineer review (rule 4). The one-sentence reason names what was seen and what to do now: leave the building (D1 to D6; D5: not by those stairs); D7: keep everyone away, that area is red; D8: leave, switch nothing, call the emergency number and the gas or power company.
+- Any one tapped: **Category 3** at once (`assess(..., red_flags=...)`, checked before the photo itself, so even a Retake), expert review (rule 4). The one-sentence reason names what was seen and what to do now: leave the building (D1 to D6; D5: not by those stairs); D7: keep everyone away, that area is red; D8: leave, switch nothing, call the emergency number and the gas or power company.
 - The advice starts with the flag's step.
 - "None of these" and "I don't know" say nothing: they never lower a level.
 

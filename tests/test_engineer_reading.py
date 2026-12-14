@@ -1,4 +1,4 @@
-"""D99: the crack read like an engineer: growth beyond the error only, the notes panel, the viewer's movement data."""
+"""D99: the crack read like an expert: growth beyond the error only, the notes panel, the viewer's movement data."""
 import sys
 from pathlib import Path
 

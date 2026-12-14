@@ -191,3 +191,22 @@ def test_only_test_cases_and_the_team_demo_photos_may_train():
     assert may_train(SimpleNamespace(stats={"test": True}, demo=None))
     assert may_train(SimpleNamespace(stats={}, demo={"city": "Naples"}))
     assert not may_train(SimpleNamespace(stats={}, demo=None))
+
+
+def test_a_case_without_a_crack_keeps_its_clean_photo(monkeypatch):
+    """D253: no crack found, the wall still has the clean photo, so a spalling can be drawn on it."""
+    import io
+
+    from PIL import Image
+
+    from app import core
+    monkeypatch.setattr(core, "run_measured", lambda photo, *a: core.MeasuredResult(
+        "No crack found", "none", None, Image.new("RGB", (40, 30), (255, 0, 0))))
+    buf = io.BytesIO()
+    Image.new("RGB", (40, 30), (0, 200, 0)).save(buf, "PNG")
+    wall = core.Wall()
+    r = core.analyse(buf.getvalue(), True, True, wall, None)
+    e = wall.get(r.wall_number)
+    assert e.marks is None and e.zoom is not None
+    red, green, _ = Image.open(io.BytesIO(e.zoom)).convert("RGB").getpixel((20, 15))
+    assert green > 150 > red  # the photo itself, not the picture with the app's marks

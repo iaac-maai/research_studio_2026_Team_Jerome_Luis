@@ -1,7 +1,7 @@
-"""The engineer's own reading of a case, in Enrique Corres Sojo's order (call of 30 Nov 2026, D158).
+"""The expert's own reading of a case, in Enrique Corres Sojo's order (call of 30 Nov 2026, D158).
 
 Does the crack make sense for the element; which element, and does it carry the building; what damage mode; then two
-risks judged apart: for the normal use of the building now, and for the next earthquake. These are the engineer's
+risks judged apart: for the normal use of the building now, and for the next earthquake. These are the expert's
 answers, kept beside the app's level, never in place of it: the app's level still comes only from src/triage/ (rule 5),
 and nothing here lowers it. Saved under data/ (never committed), one line per reading, to send the ~30 cases to him.
 Spec: spec/features/engineer_reading.md."""
@@ -80,7 +80,7 @@ def latest(file: Path = FILE) -> dict[str, dict]:
 
 
 def to_csv(rows: dict[str, dict]) -> str:
-    """All readings as a table to send: one row per case, the app's level beside the engineer's answers."""
+    """All readings as a table to send: one row per case, the app's level beside the expert's answers."""
     cols = ["case", "wall_number", "app_level", "app_now", "app_quake", *OPTIONS, "note", "at"]
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=cols, extrasaction="ignore")
@@ -91,7 +91,7 @@ def to_csv(rows: dict[str, dict]) -> str:
 
 
 def disagrees(row: dict) -> list[str]:
-    """Where the engineer's reading and Enrique's own rule of thumb part: a main element should be at least medium,
+    """Where the expert's reading and Enrique's own rule of thumb part: a main element should be at least medium,
     a shear mode high (notes, section 2). A flag to look at again, not a correction."""
     flags = []
     risks = (row.get("use_now"), row.get("next_quake"))
@@ -106,7 +106,7 @@ ORDER = {"Low": 0, "Medium": 1, "High": 2}
 
 
 def differs(row: dict, app_risks: dict | None) -> list[str]:
-    """D165: where the engineer's two risks and the app's part. Shown to look at again; neither is corrected."""
+    """D165: where the expert's two risks and the app's part. Shown to look at again; neither is corrected."""
     out = []
     for mine, app, words in (("use_now", "now", "now"), ("next_quake", "quake", "in the next earthquake")):
         a, b = row.get(mine), (app_risks or {}).get(app)
@@ -124,7 +124,7 @@ def app_risks_of(entry) -> dict:
 
 
 def app_side_html(entry) -> str:
-    """D164, D165, D167 for the engineer, first in the Crack tab: the element and its role, the app's two risks, the
+    """D164, D165, D167 for the expert, first in the Crack tab: the element and its role, the app's two risks, the
     type's failure mode. All from the written rules in src/triage/."""
     import html as h
     from triage.crack_types import PATTERNS, info

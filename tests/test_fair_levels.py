@@ -38,7 +38,7 @@ def test_the_page_is_blind_and_local(tmp_path):
     case = {"id": "H-00000001", "card": False, "crack": str(raw), "element": str(raw), "crop": [0, 0, 100, 100]}
     path = fl.page([case], tmp_path / "out")
     html = path.read_text(encoding="utf-8")
-    assert "H-00000001" in html and "the app's answer is hidden" in html and "not an engineer" in html
+    assert "H-00000001" in html and "the app's answer is hidden" in html and "not an expert" in html
     assert "level" not in json.loads((tmp_path / "out" / "cases.json").read_text())[0]  # no app output stored
     with Image.open(tmp_path / "out" / "img" / "H-00000001_1.jpg") as im:
         assert im.size == (100, 100)  # the close-up is the crop

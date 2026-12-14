@@ -83,7 +83,7 @@ def test_overrides_and_unknowns():
     assert suggest(shape(5), "infill_wall").pattern == "flexural"  # D234: straight vertical, the M 1 row
     assert suggest(shape(80), "load_bearing_wall").pattern == "flexural"  # straight horizontal
     assert suggest(shape(30), "infill_wall").pattern is None  # D250: leaning 30 degrees is not straight
-    assert suggest(shape(58), "infill_wall").pattern is None  # between straight and diagonal: an engineer reads it
+    assert suggest(shape(58), "infill_wall").pattern is None  # between straight and diagonal: an expert reads it
     with pytest.raises(ValueError):
         suggest(shape(45), "roof")
 

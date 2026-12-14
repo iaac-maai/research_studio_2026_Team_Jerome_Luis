@@ -16,9 +16,9 @@ Owner: J = Jerome, L = Luis, C = coding agent (Claude). Fill in the blanks.
 
 ### To do
 - [ ] Test the phone page with people who know nothing about buildings (protocol in `spec/features/evaluation.md`) (J, L)
-- [ ] Meeting with the engineer, 27 Nov: is steel always Category 3? advice list, growth animation, zoom (J, L)
+- [ ] Meeting with the expert, 27 Nov: is steel always Category 3? advice list, growth animation, zoom (J, L)
 - [ ] Two spalls still painted as crack on the wall: a better spall model needs real labelled spalls (C)
-- [x] Review of 26 Nov, rest of the list (L, 26 Nov, D115 to D124): millimetres only (door scale without a card), angles per segment against photo 2, layers and legend, corrections on the engineer's wall, questions and the knock, advice per level, the photo in steps, no author's names in the app, the engineer's map with time and place
+- [x] Review of 26 Nov, rest of the list (L, 26 Nov, D115 to D124): millimetres only (door scale without a card), angles per segment against photo 2, layers and legend, corrections on the expert's wall, questions and the knock, advice per level, the photo in steps, no author's names in the app, the expert's map with time and place
 - [ ] Best cases first on the wall (review of 26 Nov) (C)
 - [ ] Our own photos with a bank card: without them the wall has no Category 1 or 2 (J, L)
 
@@ -39,7 +39,7 @@ Owner: J = Jerome, L = Luis, C = coding agent (Claude). Fill in the blanks.
 - [x] Possible spalling from SAM 3.1 and written rules, unverified; every traced crack carried onto the element photo (C, 21 Nov, D93)
 - [x] Real test set of 74 survey cases, reviewed by eye; the element photo traces every crack and spalled area inside the element's outline (C, 21 Nov, D94 to D96)
 - [x] Element photo: cracks traced whole, not in dashes; only the element holding the crack; no red ring in the parts view (C, 22 Nov, D97, D98)
-- [x] The crack read like an engineer, from Corres Sojo's thesis: opening and sliding arrows, ± 1 px width band, photo advice, growth since an earlier photo, "Read like an engineer" panel, arrows in 3D (C, 22 Nov, D99)
+- [x] The crack read like an expert, from Corres Sojo's thesis: opening and sliding arrows, ± 1 px width band, photo advice, growth since an earlier photo, "Read like an expert" panel, arrows in 3D (C, 22 Nov, D99)
 - [x] EPFL crack sets downloaded and checked (TOPO-Loss WILD, DIC, kinematics); crack model v5 trained on them replaces v4: 3 real cracks missed instead of 9 (C, 22 Nov, D100)
 - [x] Growth beyond the measurement's error raises the level (C, 22 Nov, D103); the EPFL group's own model tried; it does a different job, not used in the app (D104)
 - [x] Simulator sends every real case by default, field pairs first (C, 22 Nov, D101, D102)
@@ -77,7 +77,7 @@ Owner: J = Jerome, L = Luis, C = coding agent (Claude). Fill in the blanks.
 - [ ] Email to Enrique Corres Sojo on 17 Nov: send the five questions in `docs/literature/corres_sojo_questions.md` (J + L, C drafts)
 - [x] Detailed drawing in 3D (stations, sections, width chart, tension direction), width and confidence heatmaps, enhanced view (C, 16 Nov, D81)
 - [ ] Real 3D scan of the crack surface: short video around the crack with the card, photogrammetry (C, next)
-- [ ] Stress map: Karamba3D model of the element once the engineering partner gives loads and materials; illustrative only (J + L, engineer)
+- [ ] Stress map: Karamba3D model of the element once the expert partner gives loads and materials; illustrative only (J + L, expert)
 - [x] Measurements on the photo itself: widest width, length, direction, scale bar, the card as scale (C, 16 Nov, D80; teacher's request)
 - [x] Commit and push D76 to D81 (C, 17 Nov, 805c954)
 - [ ] Restart the app (the wall empties), then resend the Haiti cases, the field-test pairs and the cases per risk tab (C)
@@ -90,8 +90,8 @@ Owner: J = Jerome, L = Luis, C = coding agent (Claude). Fill in the blanks.
 - [x] First MCP connection built: `src/mcp_osm/`, spec and 68 tests (C, 10 Nov, D49). **Live check pending**: the public Overpass servers did not answer on 10 Nov; retry and record the result. Retried 11 Nov evening: the laptop's Python could not verify HTTPS certificates (fixed: `osm.py` now uses certifi); after the fix both overpass-api.de ("currently at capacity") and overpass.kumi.systems timed out. Second retry 11 Nov, about 19:00: all three public Overpass servers (overpass-api.de, overpass.kumi.systems, maps.mail.ru) failed even a one-node test query (502, 504, timeout), so the fault is on their side. **OpenStreetMap itself answered**: Nominatim reverse geocoding at once, and the official OSM API (`api/0.6/map`, bounding box of about 50 m) returned the test building with its tags (Basílica de la Sagrada Família, building=church, ODbL 1.0). **Done 11 Nov about 19:30:** the MCP server now falls back to the OSM API when Overpass fails (D72); live check through the MCP tool found the test landmark (`"via": "osm_api"`). Retry Overpass on 12 Nov morning: `python3 -c "import sys; sys.path.insert(0,'src'); from mcp_osm.server import building_at; print(building_at(41.40363, 2.17436))"`
 - [x] Width check kit built: printed gauge with markers, `width_check.py`, 22 tests (C, 10 Nov, D50)
 - [ ] **Take the photos for the width check:** print `docs/width_gauge/width_gauge_v2.pdf` at 100 % (check the 100 mm bar), about 10 photos of the gauge and about 10 real cracks with 3 photos each, as in `spec/features/measurement.md`, "Width check" (J + L; one hour)
-- [ ] Run `py src/measure/width_check.py <photos> <truth.csv>` and read the report together; agree with the engineer what error the matrix can accept (C, J + L)
-- [x] Element model, method B run on PHI-Net task 6 after a bug fix: not accurate enough alone (C, 10 Nov). Open: method A, slabs and beams, a rule for a hidden or unknown element for the engineer
+- [ ] Run `py src/measure/width_check.py <photos> <truth.csv>` and read the report together; agree with the expert what error the matrix can accept (C, J + L)
+- [x] Element model, method B run on PHI-Net task 6 after a bug fix: not accurate enough alone (C, 10 Nov). Open: method A, slabs and beams, a rule for a hidden or unknown element for the expert
 - [x] Wall-ceiling line read as a crack: a written rule ignores a long straight line across the photo unless another crack is there; 9 tests (C, 10 Nov, D51)
 - [x] Element model, second run: ConvNeXt-tiny, calibrated; column confidently wrong 20.5 % -> 4.9 %, 86 % right, 67 % answered; "doubt means column" rule written but barely acts (C, 10 Nov, D52)
 - [x] Element and type in the app, first Category 1/2/3 after a field worker confirms; local branch `element-in-app`, not pushed (C, 11 Nov, D53)
@@ -142,7 +142,7 @@ Owner: J = Jerome, L = Luis, C = coding agent (Claude). Fill in the blanks.
 ### Open from week 1
 - [ ] Calibrate the width: photograph known widths (printed 0.1 to 3 mm lines or a crack-width gauge) with the bank card and compare (L, C, 12 Nov)
 - [ ] The "close-up of a surface?" check; pilot photos with a bank card (C, J + L)
-- [ ] Request to a structural engineer (__)
+- [ ] Request to a structural expert (__)
 - [x] Old logo ideas removed from `branding/` (D47) (J, C, 4 Nov)
 - [ ] Decide what to do with the deleted `figures/01_pipeline.png` (still on GitHub) (J)
 
@@ -156,7 +156,7 @@ Owner: J = Jerome, L = Luis, C = coding agent (Claude). Fill in the blanks.
 - [x] Plan aligned with the syllabus dates (C, 25 Oct)
 
 ### Professor's feedback (26 Oct): answer before contacting the expert
-- [x] Pipeline v2 specified: material check, confidence on every result, engineer review, human-in-the-loop learning (C, 26 Oct)
+- [x] Pipeline v2 specified: material check, confidence on every result, expert review, human-in-the-loop learning (C, 26 Oct)
 - [x] Figures updated: pipeline, decision flow, matrix, tree, data coverage, timeline (C, 26 Oct)
 - [x] Professor's update (27 Oct) answered in the specs: pipeline v3 with three scales S, O, P (PHI-Net), building risk score, monitoring, scale card, models identify material and element (C, 27 Oct)
 - [x] Pipeline and segmentation tree figures redrawn to match (C, 27 Oct)
@@ -169,7 +169,7 @@ Owner: J = Jerome, L = Luis, C = coding agent (Claude). Fill in the blanks.
 - [ ] First model, day 3: width in mm from the mask + `predict.py` (C); ~10 photos of real cracks with a ruler or scale card (J + L)
 - [x] Reference thesis read; notes and proposed features in `docs/literature/corres_sojo_2024.md` (C, 26 Oct)
 - [ ] State-of-the-art review based on the reference thesis (C drafts Wed 28 Oct, J + L correct)
-- [ ] Engineer review screen mock-up and one-page pitch (C, Fri 30 Oct to Sun 1 Nov)
+- [ ] Expert review screen mock-up and one-page pitch (C, Fri 30 Oct to Sun 1 Nov)
 - [ ] Send the expert package to the professor (J + L, Mon 2 Nov)
 
 ### Before Thursday 29 Oct
@@ -179,8 +179,8 @@ Owner: J = Jerome, L = Luis, C = coding agent (Claude). Fill in the blanks.
 - [ ] Thursday's slides in the new layout: tree, data map, first real-data test and its two findings (J + L)
 - [ ] Decide who presents what on Thursday (J + L)
 
-### Engineer (send early, replies take time)
-- [ ] Send a dated request to a structural engineer: rate about 150 to 200 crack photos Category 1 / Category 2 / Category 3, at least 30 Category 3, by 20 Nov; put the scale card (or a coin) next to cracks in their own inspection photos (__)
+### Expert (send early, replies take time)
+- [ ] Send a dated request to a structural expert: rate about 150 to 200 crack photos Category 1 / Category 2 / Category 3, at least 30 Category 3, by 20 Nov; put the scale card (or a coin) next to cracks in their own inspection photos (__)
 
 ### Data
 - [x] Haiti 2010 Earthquake Database: 4,450 photos and the ratings of 183 buildings recovered from a broken download, run through the quality gate (C, 25 Oct)

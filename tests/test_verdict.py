@@ -1,4 +1,4 @@
-"""D155: the resident's verdict in plain words, the engineer's numbers in full. Spec: spec/features/two_readers.md."""
+"""D155: the resident's verdict in plain words, the expert's numbers in full. Spec: spec/features/two_readers.md."""
 import ast
 import re
 from pathlib import Path

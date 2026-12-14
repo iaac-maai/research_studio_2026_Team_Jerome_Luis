@@ -26,7 +26,7 @@ MEANS = {
                        "FEMA 306 [93]: shear cracks diagonal; Enrique: shear counts as brittle (D167)."),
     "along_bar": ("Along a steel bar: the bar may rust and swell, or lose its grip.",
                   "Reference thesis [46], ch. 2 to 4: splitting along bars."),
-    "column_horizontal": ("Flat across the column. A photo cannot tell which of three it is (below): an engineer "
+    "column_horizontal": ("Flat across the column. A photo cannot tell which of three it is (below): an expert "
                           "looks.", "Enrique's question, 30 Nov 2026; EMS-98 [119] p. 16; FEMA 306 [93]."),
     "spalling_exposed_bar": ("Pieces of concrete have fallen and a bar shows: the cover is gone.",
                              "EMS-98 [119] p. 16, grade 3: spalling of concrete cover."),
@@ -43,7 +43,7 @@ COLUMN_FLAT = [
      "Fine, repeating up the column, mostly on one face: sideways load bent it. Ductile while thin.",
      "FEMA 306 [93]: flexural cracks run horizontally in wall piers"),
     ("crush", "Sliding or crushing",
-     "Near the top or bottom, with an offset, spalling or bars showing. Brittle: an engineer must see it.",
+     "Near the top or bottom, with an offset, spalling or bars showing. Brittle: an expert must see it.",
      "EMS-98 [119] p. 16, grades 3 and 4"),
 ]
 

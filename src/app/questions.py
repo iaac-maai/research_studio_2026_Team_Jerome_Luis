@@ -6,7 +6,7 @@ Most ask where in the building the crack sits; a few ask about the warning signs
 and "I don't know" is always there and counts as nothing. Every answer is kept with the result as training data.
 
 The knock: the resident knocks on the wall next to the crack and records it. The app reads the sound's ringing and
-pitch, but does not yet say hollow or solid: there are no knocks labelled by engineers to learn it from. Shown
+pitch, but does not yet say hollow or solid: there are no knocks labelled by experts to learn it from. Shown
 only; the recording itself is not kept, only its numbers."""
 
 from __future__ import annotations
@@ -150,8 +150,8 @@ def knock(data: bytes) -> dict | None:
             "note": "Hollow or solid is not read yet: the app needs knocks labelled by experts to learn it."}
 
 
-# D152: a first guess, by written rule, for the engineer only: a loose plaster or render layer rings low and long, a
-# dense wall gives a short, high knock. Illustrative until calibrated against knocks labelled by engineers; shown only,
+# D152: a first guess, by written rule, for the expert only: a loose plaster or render layer rings low and long, a
+# dense wall gives a short, high knock. Illustrative until calibrated against knocks labelled by experts; shown only,
 # never used by a level.
 HOLLOW_PITCH_HZ = 1500.0  # illustrative until calibrated
 HOLLOW_RING_MS = 25.0  # illustrative until calibrated
@@ -179,6 +179,6 @@ TODAY = [
     ("Spalling", "outlined on 35 of 76 real close-ups, checked by eye by one person (D114)"),
     ("Recognising the element", "answers 67 % of 579 test photos, right on 86 % of those (README)"),
     ("Width with a bank card", "about 0.06 mm too wide on 14,198 hand-measured lab cracks (D108)"),
-    ("Crack type and level", "not yet checked against engineers: 0 engineer-rated cases so far"),
-    ("Hollow or solid from a knock", "a written guess for the engineer only, not learned yet: 0 labelled knocks"),
+    ("Crack type and level", "not yet checked against experts: 0 expert-rated cases so far"),
+    ("Hollow or solid from a knock", "a written guess for the expert only, not learned yet: 0 labelled knocks"),
 ]

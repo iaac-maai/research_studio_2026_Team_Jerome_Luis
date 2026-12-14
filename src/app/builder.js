@@ -595,7 +595,7 @@ const boot = new WeakMap();
 const PHONE = matchMedia('(max-width:820px)');  // as the CSS: the phone's layout
 
 export default function (component) {
-  if (component.data && component.data.view) return showCase(component);  // the engineer's page (builder_case.js)
+  if (component.data && component.data.view) return showCase(component);  // the expert's page (builder_case.js)
   const {parentElement: root, data, setTriggerValue, setStateValue} = component;
   let B = boot.get(root);
   if (!B) { B = make(root); boot.set(root, B); }
@@ -791,7 +791,7 @@ function make(root) {
     B.ticket = Date.now() + Math.random(); pending.add(B.ticket); B.send('ask', Object.assign({kind, ticket: B.ticket}, extra)); show();
   }
   // D181: the map's reading of what is around the chosen building, ticked for the resident to confirm; never over
-  // what the resident already said. S.fromMap keeps what the map said, so the engineer sees who said what.
+  // what the resident already said. S.fromMap keeps what the map said, so the expert sees who said what.
   // D240: question 2 pre-filled from the elevation model and OpenStreetMap (mcp_osm/terrain.py); the resident confirms
   // or changes it; an answer already given is never replaced
   function landFrom(L) {
@@ -988,7 +988,7 @@ function make(root) {
     upper() { choose('How does it go up?', UPPERS, 'upper'); },
     frame() { choose('Which material carries the building?', FRAMES, 'frame'); },
     alarm() { several('Do you see one of these severe dangers? Tap all', ALARMS, 'alarm'); },  // D216: Enrique's red flags D1 to D8, in six pictures (red_flags.py)
-    // D158: the engineer's context (Enrique Corres Sojo, 30 Nov 2026), in drawings; none of it moves a level
+    // D158: the expert's context (Enrique Corres Sojo, 30 Nov 2026), in drawings; none of it moves a level
     built() { choose('Who built it?', BUILDERS, 'built'); },
     people() { choose('How many people sleep or work here?', PEOPLE, 'people'); },
     flats() {  // D255: four pictures, not a number (D174); each keeps a number for the rule "more than 20 homes" (score.py MANY_HOMES)

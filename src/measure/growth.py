@@ -33,7 +33,7 @@ def compare(before: dict | None, now: dict, before_number: int | None = None) ->
     if change > u:
         out["grown"] = True
         out["reason"] = (f"Grown since {tag}: widest {b['width_max_mm']:.2f} → {n['width_max_mm']:.2f} mm, "
-                         f"+{change:.2f} mm, more than the measurement's error (± {u:.2f} mm). An engineer should look.")
+                         f"+{change:.2f} mm, more than the measurement's error (± {u:.2f} mm). An expert should look.")
     elif change < -u:
         out["grown"] = False
         out["reason"] = (f"Narrower than {tag} by {-change:.2f} mm, more than the error (± {u:.2f} mm): more likely a "

@@ -131,17 +131,20 @@ def test_a_card_opens_its_result_over_the_wall_on_the_same_page(page, monkeypatc
     monkeypatch.setattr(Wall, "entries", lambda self: fake)
     monkeypatch.setattr(Wall, "get", lambda self, n: next((e for e in fake if e.number == n), None))
     monkeypatch.setattr("app.confirm.FILE", tmp_path / "confirmed.jsonl")
+    shown = []  # D253: every case opens in the viewer that can be drawn on, also without a clean photo
+    monkeypatch.setattr("app.result_blocks.viewer", lambda html, key, height: shown.append(key))
     page.query_params["wall"] = "right-key"
     at = page.run()
     at.button(key="open_Expert needed").click().run()
-    assert not any('class="sl-crack"' in m.value for m in at.markdown)
+    assert not shown
     at.button(key="open-item-2").click().run()
     assert not at.exception and at.session_state["item"] == 2
-    assert any('class="sl-crack"' in m.value and "#2" in m.value for m in at.markdown)  # the clicked crack
+    assert shown and set(shown) == {"wall_viewer_2"}  # the clicked crack
+    shown.clear()
     assert any("reason 2" in m.value for m in at.markdown)  # its window
     assert _rows(at) == 2 and dict(page.query_params).get("item") is None  # the wall stays; same page
     at.button(key="sl-close").click().run()
-    assert not any('class="sl-crack"' in m.value for m in at.markdown) and _rows(at) == 2
+    assert not shown and _rows(at) == 2
 
 
 def test_the_wall_keeps_the_photo_without_the_statement_band():
@@ -176,7 +179,7 @@ def _rows(at) -> int:
 
 @NEEDS_MODEL
 def test_the_engineer_confirms_a_case_and_it_moves_to_confirmed(page, monkeypatch, tmp_path):
-    """D227: a case corrected and confirmed leaves To review and appears in Confirmed under the engineer's level;
+    """D227: a case corrected and confirmed leaves To review and appears in Confirmed under the expert's level;
     Undo sends it back. The app's level is kept beside his."""
     import io
 
@@ -198,12 +201,13 @@ def test_the_engineer_confirms_a_case_and_it_moves_to_confirmed(page, monkeypatc
     at = page.run()
     at.button(key="open_Category 3").click().run()
     at.button(key="open-item-2").click().run()
-    at.radio(key="conf_level_2").set_value("Category 2").run()
+    at.button(key="cc_cat_2_2").click().run()  # D273: the card of Category 2
     at.button(key="conf_go_2").click().run()
     assert at.error and not confirm.active()  # a changed level needs a sentence
     at.text_input(key="conf_why_2").input("Plaster only, the infill carries nothing.").run()
     monkeypatch.setattr("element.labels.DIR", tmp_path / "labels")
-    at.radio(key="conf_element_2").set_value("Wall that carries only itself").run()
+    at.pills(key="cc_wrong_2").set_value(["Element"]).run()  # D273: what was wrong, tapped
+    at.pills(key="conf_element_2").set_value("Wall that carries only itself").run()
     at.button(key="conf_go_2").click().run()
     row = next(iter(confirm.active().values()))
     assert row["level"] == "Category 2" and row["app_level"] == "Category 3" and row["changed"]
@@ -223,7 +227,7 @@ def test_the_engineer_confirms_a_case_and_it_moves_to_confirmed(page, monkeypatc
 
 @NEEDS_MODEL
 def test_the_engineer_changes_the_risk_matrix_and_his_level_leads(page, monkeypatch, tmp_path):
-    """D231: the case window's "Risk matrix" tab shows the app's points; changing one gives the engineer's level by the
+    """D231: the case window's "Risk matrix" tab shows the app's points; changing one gives the expert's level by the
     written rule, as the case's main level and its tab, with the app's level kept beside it, smaller."""
     import io
 
@@ -260,6 +264,6 @@ def test_the_engineer_changes_the_risk_matrix_and_his_level_leads(page, monkeypa
     row = next(iter(matrix_edit.active().values()))
     assert row["points"] == {"E": 3, "M": 0, "S": 1, "C": 1} and row["level"] == "Category 2"
     head = next(m.value for m in at.markdown if 'class="d-title"' in m.value)
-    assert "Category 2" in head and "the app decided Category 3" in head
+    assert "Category 2" in head and "The app said" in head and "Category 3" in head
     at.button(key="mx_back_1").click().run()
     assert matrix_edit.active() == {}

@@ -2,7 +2,7 @@
 - a ruler that runs beside the crack and follows it, a tick every 10 mm (5 mm on a short crack), a number every 50 mm,
   the total at its end: the length read as on a tape;
 - a loupe on the widest point, magnified from the full-resolution photo, with a calliper on the crack's two edges and
-  reference lines of known width beside it at the same magnification (as an engineer's crack-width card);
+  reference lines of known width beside it at the same magnification (as an expert's crack-width card);
 - a protractor at the crack's start: the vertical, dashed, and the arc to the crack's direction;
 - a map-style scale bar, black and white.
 Only when the crack was measured with a bank card: without one nothing on the photo is in mm. A photo shows no depth,
