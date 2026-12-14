@@ -173,7 +173,7 @@ def test_the_engineer_removes_by_tapping_and_drawn_spalling_is_dashed_with_its_l
     buf = io.BytesIO()
     Image.new("RGB", (40, 30)).save(buf, "JPEG")
     h = crack_view.viewer_html(buf.getvalue(), None, None, engineer=True)
-    for words in ("Remove all cracks", "Bring all back", "Tap a crack or a spalling to remove it", "Spalling (added)",
+    for words in ("Remove all ", "Bring back", "Click a wrong crack or spalling to remove it", "Spalling (added)",
                   "removed_spalling", "function dfAt"):
         assert words in h
     monkeypatch.setattr("app.result_blocks.CORRECTIONS_DIR", tmp_path)  # never into data/
@@ -210,3 +210,13 @@ def test_a_case_without_a_crack_keeps_its_clean_photo(monkeypatch):
     assert e.marks is None and e.zoom is not None
     red, green, _ = Image.open(io.BytesIO(e.zoom)).convert("RGB").getpixel((20, 15))
     assert green > 150 > red  # the photo itself, not the picture with the app's marks
+
+
+def test_the_tools_are_icons_with_words_and_one_line_says_what_to_do():  # D285
+    from app.crack_view import PAGE
+    for words in ('"Look", "V"', '"Remove", "E"', '"Draw crack", "B"', '"Draw spalling", "S"', "Photo only", "Save &amp; learn", 'id="e-undo"',
+                  "draw along the missed crack", "draw around the broken area"):
+        assert words in PAGE
+    assert PAGE.count('data-i="') == 5  # every view tool has its icon
+    spark = PAGE[PAGE.index("function spark()"):PAGE.index("function scalebar()")]
+    assert 'id="knob"' in spark and "wcol(w)" in spark  # a handle to slide, in the colours of the photo's crack

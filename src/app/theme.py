@@ -25,13 +25,26 @@ TONES = {"Retake": "muted", "Expert needed": "done", "Category 1": "info", "Cate
 LEVEL_KINDS = ("info", "accent", "attention", "severe", "danger", "done")
 
 
+# D287: the name people read. "Expert needed" sounded like an emergency; it only means the app is not sure. The rules,
+# the saved cases and the tests keep the old word, so no level changes; an expert still checks every one (rule 2).
+SHOWN = {"Expert needed": "Not sure yet"}
+
+
+def said(text) -> str:
+    """A level's name, or a sentence with one in it, as people read it on the screen."""
+    out = str(text or "")
+    for inner, shown in SHOWN.items():
+        out = out.replace(inner, shown)
+    return out
+
+
 def tone(text: str) -> str:
     return TONES.get(text, "muted")
 
 
 def label(text: str, kind: str | None = None) -> str:
     """A small rounded label, tinted with its colour."""
-    return f'<span class="Label Label--{kind or tone(text)}">{html.escape(text)}</span>'
+    return f'<span class="Label Label--{kind or tone(text)}">{html.escape(said(text))}</span>'
 
 
 # D155: a sign for each answer, so a level is never told by its colour alone (colour-blind readers, projectors)
@@ -45,7 +58,7 @@ def state(text: str, kind: str | None = None) -> str:
     """A filled pill with the answer's sign: the main answer of a page."""
     sign = ICONS.get(text)
     mark = f'<i class="sign" aria-hidden="true">{sign}</i>' if sign else ""
-    return f'<span class="State State--{kind or tone(text)}{"" if sign else " State--dot"}">{mark}{html.escape(text)}</span>'
+    return f'<span class="State State--{kind or tone(text)}{"" if sign else " State--dot"}">{mark}{html.escape(said(text))}</span>'
 
 
 def _vars() -> str:
@@ -654,7 +667,11 @@ export default function () {
   // D252: the risk matrix under the pointer opens downward when its row is near the top, so it is never cut
   document.addEventListener('pointerover', (e) => {
     const row = e.target.closest && e.target.closest('[class*="st-key-card-"]');
-    if (row) row.dataset.mxDown = row.getBoundingClientRect().bottom < 640 ? '1' : '0';
+    if (!row) return;
+    const b = row.getBoundingClientRect(), pop = row.querySelector('.mx-pop'), h = (pop && pop.offsetHeight) || 430;  // D285: as wide as the case, never cut
+    const down = window.innerHeight - b.bottom >= Math.min(h, b.top - 90) || b.top - 90 < h;
+    row.dataset.mxDown = down ? '1' : '0';
+    row.style.setProperty('--mx-cut', Math.max(0, Math.round(b.bottom + h + 4 - window.innerHeight)) + 'px');
   }, {passive: true});
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   // D252: a very large, very light green glow behind the page that drifts slowly after the mouse

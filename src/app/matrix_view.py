@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from html import escape
 
-from app.theme import CATEGORY_HEX
+from app.theme import CATEGORY_HEX, said
 
 PARTS = (("E", "Element"), ("M", "Mechanism"), ("S", "Severity"), ("C", "Change, context"))
 SCALE = {"E": (3, 2, 1, 0), "M": (3, 2, 1, 0), "S": (3, 2, 1, 0), "C": (3, 2, 1, 0, -1)}
@@ -179,14 +179,14 @@ def html(d: dict, mine: dict | None = None, with_css: bool = True) -> str:
         rule = rules.overridden(*(mine[k] for k, _ in PARTS))
         left += (f'<div class="mx-out"><b style="--c:{CATEGORY_HEX.get(his, ENGINEER)}">{his}</b>'
                  + ('<span class="rule">set by a rule, not the total</span>' if rule else "")
-                 + f'<small>the app decided {escape(level)}</small></div>')
+                 + f'<small>the app decided {escape(said(level))}</small></div>')
     else:
         rule = bool(sc) and sc["total"][0] == sc["total"][1] and level != rules.category(sc["total"][0]) \
             and level in rules.RISK_WORDS
         range_ = bool(sc) and sc.get("best") != sc.get("worst")
-        left += (f'<div class="mx-out"><b style="--c:{app_colour}">{escape(level)}</b>'
+        left += (f'<div class="mx-out"><b style="--c:{app_colour}">{escape(said(level))}</b>'
                  + ('<span class="rule">set by a rule, not the total</span>' if rule else "")
-                 + (f'<small>best {escape(sc["best"])}, worst {escape(sc["worst"])}</small>' if range_ else "")
+                 + (f'<small>best {escape(said(sc["best"]))}, worst {escape(said(sc["worst"]))}</small>' if range_ else "")
                  + ('<small>width estimated</small>' if (sc or {}).get("estimated") else "") + "</div>")
     body = (f'<div class="mx-body"><div class="mx-left">{left}</div>'
             f'<div class="mx-proof">{proof_html(d)}</div></div>')
@@ -257,7 +257,7 @@ def proof_html(d: dict) -> str:
     # C: what raised it
     raised = sc.get("raised_by") if "raised_by" in sc else t.get("raised_by")
     if raised is None:
-        r = t.get("reason") or ""
+        r = said(t.get("reason"))
         raised = [w.strip() for w in r.split("raised by:")[1].rstrip(").").split(",")] if "raised by:" in r else []
     c_in = ('<div class="mx-chips">' + "".join(
         f'<span class="{"" if "(-1)" in w else "plus"}">{escape(w)}</span>' for w in raised) + "</div>"

@@ -21,7 +21,7 @@ import torch
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
-from app.theme import FONT, ICONS, MODE_JS, MONO, REVEAL_CSS, THEME_CSS, label, phone_css, scan_frame, state, wall_css  # dark concrete look (D82)
+from app.theme import FONT, ICONS, MODE_JS, MONO, REVEAL_CSS, THEME_CSS, label, phone_css, said, scan_frame, state, wall_css  # dark concrete look (D82)
 from app.logo import LOGO_CSS, logo_title
 from app import crack_view  # the crack to explore: zoom, drag, loupe (D83)
 from app import result_blocks as blocks  # the result in reading order (D115 to D122)
@@ -42,6 +42,7 @@ MODEL = ROOT / "models" / "unet_crack.pt"
 PUBLIC_URL = os.environ.get("SECOND_LOOK_URL", "")
 WALL_KEY = os.environ.get("SECOND_LOOK_WALL_KEY", "")
 ELEMENT_KEYS = {"unknown": None, **{name: key for key, name in ELEMENTS.items()}}
+NOT_SURE_HELP = "The app is not sure, so an expert must check it."  # D287
 ELEMENT_WORDS = {"column": "Column", "beam": "Beam", "wall": "Wall", "others": "Not an element", "unsure": "Unsure"}
 WALL_GALLERY_COLUMNS = 6  # photos per row in an opened collection
 MODEL_LINE = ("Model: U-Net crack segmentation, ResNet-34 encoder (crack model v5), trained on 19,357 photos: public crack "
@@ -465,7 +466,7 @@ def case_tabs(entry, number: int) -> None:
                               on_click=st.session_state.__setitem__, args=(key, k))
     draw[opened]()
     if opened != "more":  # D275: no long text in the four; the numbers stay one tap away
-        st.button("All the numbers", key=f"cct_more_{number}", type="tertiary",
+        st.button("All the numbers", key=f"cct_more_{number}", icon=":material/list_alt:",
                   on_click=st.session_state.__setitem__, args=(key, "more"))
 
 
@@ -511,6 +512,7 @@ def matrix_tab(entry) -> None:
 
     pts = row["points"] if row else None
     d = _edited(entry, live=True)
+    st.markdown('<p class="cc-hint">Click a number to change the points.</p>', unsafe_allow_html=True)  # D285
     with st.container(key="cc-matrix"):  # D273: one row per part: what the app read, and its points to tap
         for k, name in matrix_view.PARTS:
             if keys[k] not in st.session_state:
@@ -1230,17 +1232,20 @@ def wall_grid() -> None:
     with st.container(key="gh-tabs", horizontal=True, gap="small"):  # GitHub's tabs, each with its counter (D76)
         for s in RISK_TABS:
             with st.container(key=f"gh-tab-{s.replace(' ', '-')}", gap=None):
-                if st.button(f"{s} `{counts[s]}`", key=f"open_{s}", width="content",
+                if st.button(f"{said(s)} `{counts[s]}`", key=f"open_{s}", width="content",
                              type="primary" if opened == s else "secondary"):
                     opened = None if opened == s else s  # a second click closes it
                     st.session_state["opened"] = opened
     if opened is None:
-        st.markdown('<div class="gh-blank">Click a category to see its cases.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="gh-blank">Click a category to see its cases.<br>Not sure yet: the app is not sure, '
+                    'so an expert must check it.</div>', unsafe_allow_html=True)
         return
     mine = [e for e in entries if groups[e.number] == opened]
     if not mine:
-        st.markdown(f'<div class="gh-blank">No result in "{opened}" yet.</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="gh-blank">No result in "{said(opened)}" yet.</div>', unsafe_allow_html=True)
         return
+    if opened == "Expert needed":
+        st.markdown(f'<p class="d-note">{NOT_SURE_HELP}</p>', unsafe_allow_html=True)
     with st.container(key="gh-view", horizontal=True, gap="small"):  # D141: the expert picks how the cases are laid out
         view = st.session_state.setdefault("wall_view", "Rows")
         for v, name, icon in (("Rows", "List", ":material/view_list:"), ("Cards", "Cards", ":material/grid_view:")):
@@ -1275,7 +1280,7 @@ def status_strip(entries: list, groups: dict) -> str:
                            or (e.stats.get("exposed_steel_on_element_photo") or {}).get("seen"))
     cells = (("Open cases", entries, "on the four tabs", ""),
              ("Need you", [e for e in entries if groups[e.number] in ("Category 3", "Expert needed")],
-              "Category 3 and Expert needed", "#f85149"),
+              "Category 3 and Not sure yet", "#f85149"),
              ("Over the limit", [e for e in entries if age_band(age_days(e.stats, now), groups[e.number]) == "overdue"],
               "past the waiting or recheck time", "#e5a50a"),
              ("Exposed steel", [e for e in entries if steel(e)], "Category 3 by rule (D112)", "#f85149"),
@@ -1284,7 +1289,7 @@ def status_strip(entries: list, groups: dict) -> str:
 
     def pop(name: str, sub: str, es: list) -> str:
         rows = "".join(f'<em style="--c:{CATEGORY_HEX.get(groups[e.number], "#8b949e")}">#{e.number} · '
-                       f'{escape(str(groups[e.number]))}' + (f' · {escape(_demo_words(e))}' if _demo_words(e) else "")
+                       f'{escape(said(groups[e.number]))}' + (f' · {escape(_demo_words(e))}' if _demo_words(e) else "")
                        + "</em>" for e in es[:40])
         more = f"<i>and {len(es) - 40} more</i>" if len(es) > 40 else ""
         return f'<div class="kpi-pop"><i>{escape(name)}: {escape(sub)}</i>{rows or "<i>No case.</i>"}{more}</div>'
@@ -1325,7 +1330,7 @@ def _case_title(d: dict) -> str:
 def _why(d: dict) -> str:
     """The case's reason without the decision numbers of our own log (D233...): they mean nothing to the reader."""
     import re
-    return re.sub(r"\s*\(D\d+\)", "", str((d.get("triage") or {}).get("reason") or d.get("reason") or ""))
+    return said(re.sub(r"\s*\(D\d+\)", "", str((d.get("triage") or {}).get("reason") or d.get("reason") or "")))
 
 
 def _width_words(d: dict) -> str:
@@ -1468,7 +1473,7 @@ def _age_words(days: float) -> str:
 def _app_said(e, level: str) -> str:
     """D231: when the expert's matrix gives another level, the app's, smaller."""
     app = (e.stats.get("triage") or {}).get("level")
-    return f'<small class="app-said">the app decided {app}</small>' if app and engineer_level(e) and app != level else ""
+    return f'<small class="app-said">the app decided {said(app)}</small>' if app and engineer_level(e) and app != level else ""
 
 
 def matrix_pop(e) -> None:
@@ -1486,6 +1491,7 @@ def matrix_pop(e) -> None:
 def _wo_row(e, days: float, level: str = "Category 3", why: str = "") -> str:
     """One case as a wide card (D252): photo; number, what it is and why; then the facts an expert looks for first."""
     import time as _t
+    from html import escape
     d = _edited(e)
     t, band, limit = d.get("triage") or {}, age_band(days, level), bands_for(level)[0][3]
     position = (t.get("position_name") or "not known").split(" (")[0]
@@ -1500,11 +1506,13 @@ def _wo_row(e, days: float, level: str = "Category 3", why: str = "") -> str:
     facts = [("Widest", _width_words(d)), ("Position", position), ("Model sure", "—" if conf is None else f"{conf:.0%}"),
              ("Priority", why), ("Received", got), ("Place", where), ("Building", _building_line(e))]
     return (f'<div class="wo-row"><img src="data:image/jpeg;base64,{base64.b64encode(e.thumb).decode()}" '
-            f'alt="Result {e.number}"><div class="wo-main"><div class="wo-id">#{e.number:03d} {level}'
+            f'alt="Result {e.number}"><div class="wo-main"><div class="wo-id">#{e.number:03d} {said(level)}'
             + _app_said(e, level)
             + (label("TEST", "demo") if d.get("test") else "") + (label("DEMO PLACE", "demo") if _demo_words(e) else "")
             + (label("✓ RATED", "rated") if _rated(e) else "")
             + ("" if t else label(WAITING_SHORT, "done"))
+            + (f'<span class="wo-miss" title="{escape(", ".join(w for w, _ in gone))}"><i>!</i>{len(gone)} missing or not clear</span>'
+               if (gone := _missing(e)) else "")
             + f'</div><div class="wo-title">{_case_title(d)}</div><p class="wo-why">'
             + ('<span class="wo-steel">Exposed steel.</span> ' if _steel_seen(d) else "")
             + f'{_why(d)}</p><div class="wo-facts">'
@@ -1530,7 +1538,7 @@ def category_board(mine: list, level: str) -> None:
     pick_key = f"prio_{level}"
     picked = st.session_state.get(pick_key)
     with st.container(key="wo-picks", horizontal=True, gap="small"):
-        for k, name, sub in (("all", f"All {level}", "every case of this tab"), *ts):
+        for k, name, sub in (("all", f"All {said(level)}", "every case of this tab"), *ts):
             n = len(mine) if k == "all" else len(groups[k])
             on = picked == k or (picked is None and k == "all")
             with st.container(key=f"card-pick-{k}"):
@@ -1629,7 +1637,14 @@ def _read_html(entry) -> str:
     """D273: what the app read, in four pictures, and what else counts in short labels."""
     from app import case_panel
     d = _edited(entry, live=True)  # D272
-    return case_panel.tiles(d) + case_panel.signs(d)
+    from app.missing import line
+    return line(_missing(entry)) + case_panel.tiles(d) + case_panel.signs(d)
+
+
+def _missing(entry) -> list:
+    """D285: what is missing or not clear in this case; words only."""
+    from app.missing import missing
+    return missing(entry.stats, bool(getattr(entry, "photo2", None)), getattr(entry, "building", None))
 
 
 def _views_html(entry) -> str:
@@ -1781,7 +1796,7 @@ def confirm_panel(entry, overlay: bool) -> None:
 
     with st.container(key=f"sl-confirm-{entry.number}"):
         if row:
-            changed = (f' · <b>changed by you</b> (the app said {escape(str(row.get("app_level")))})'
+            changed = (f' · <b>changed by you</b> (the app said {escape(said(row.get("app_level")))})'
                        if row.get("changed") else f' · the app said the same')
             st.markdown(f'<div class="sl-confirmed" style="--c:{CATEGORY_HEX.get(row["level"], "#8b949e")}">'
                         f'<span class="sl-conf-level">✓ Confirmed: {escape(row["level"])}'
@@ -1798,7 +1813,7 @@ def confirm_panel(entry, overlay: bool) -> None:
         mx = _matrix_edits().get(case)  # D231: his level from the matrix is the one he confirms, unless he picks another
         picked = st.session_state.get(f"cc_pick_{entry.number}")
         level = picked or (mx or {}).get("level") or (app_level if app_level in confirm.LEVELS else None)
-        st.markdown('<p class="cc-ask">Your category</p>', unsafe_allow_html=True)
+        st.markdown('<p class="cc-ask">Your category <small>click one</small></p>', unsafe_allow_html=True)
         with st.container(key=f"cc-cats-{entry.number}"):
             for name in reversed(confirm.LEVELS):
                 state_ = ("-on" if name == level else "") + ("-app" if name == app_level else "")
@@ -1813,15 +1828,16 @@ def confirm_panel(entry, overlay: bool) -> None:
                              format_func=lambda k: f"{case_panel.WRONG[k]} {k}")
             if "Element" in wrong:
                 element = st.pills("Which element is it?", list(labels.CHOICES), key=f"conf_element_{entry.number}")
-            said = st.text_input("Or in your words", key=f"conf_why_{entry.number}", label_visibility="collapsed",
+            typed = st.text_input("Or in your words", key=f"conf_why_{entry.number}", label_visibility="collapsed",
                                  placeholder="Or in your words")
-            why = "; ".join(x for x in (", ".join(wrong) and "Wrong: " + ", ".join(wrong), said.strip(), own) if x)
+            why = "; ".join(x for x in (", ".join(wrong) and "Wrong: " + ", ".join(wrong), typed.strip(), own) if x)
         draft = (st.session_state.get("corr_draft") or {}).get(entry.number)
         if draft:
             st.caption(f":material/draw: {len(draft.get('removed') or [])} cracks removed, {len(draft.get('added') or [])} "
                        "drawn: saved with it, and the crack model learns.")
-        words = "Pick a category" if level is None else f"Confirm {level}" if level == app_level else f"Correct to {level}"
-        if st.button(words, key=f"conf_go_{entry.number}", type="primary", disabled=level is None, width="stretch"):
+        words = "Click a category first" if level is None else f"Case done: {level}"  # D285
+        if st.button(words, key=f"conf_go_{entry.number}", type="primary", disabled=level is None, width="stretch",
+                     icon=":material/task_alt:", help="Saves your category and your drawings, and moves the case to Confirmed"):
             err = confirm.problem(app_level, level, why)
             if err:
                 st.error("Tap what was wrong, or write it.")
@@ -2056,7 +2072,7 @@ def wall_map() -> None:
     from html import escape
     from app import world_map  # D196: MapLibre: one world, never repeated, names, darker tiles
     with globe:
-        picked, here = world_map.show([{**p, "colour": CATEGORY_HEX[p["level"]], "tip": f'<b>#{p["number"]}</b> · {escape(p["level"])}'
+        picked, here = world_map.show([{**p, "colour": CATEGORY_HEX[p["level"]], "tip": f'<b>#{p["number"]}</b> · {escape(said(p["level"]))}'
                                   f'<br>{escape(str(p["where"]))}<br>{escape(str(p["when"]))}<br>place from {escape(p["source"])}'}
                                  for p in pts], key="wall-world-map", height=MAP_HEIGHT,
                                 open_item=st.session_state.get("item"))  # D197: a closed card flies back to the world

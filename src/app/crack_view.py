@@ -526,7 +526,8 @@ button.chip:disabled { opacity:.4; cursor:default; }
 #spark .lane { position:absolute; top:0; height:20px; min-width:18px; padding:0; border:0; border-radius:6px; background:transparent; font:700 11px/20px -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; cursor:pointer; }
 #spark .lane:hover, #spark .lane.on { background:rgba(255,255,255,.1); }
 #spall { border:1px solid var(--line); border-radius:999px; background:transparent; color:var(--fg); font:600 10px/1 inherit; padding:3px 8px; cursor:pointer; }
-#spark .cap { display:flex; justify-content:space-between; font:600 10px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+#spark .cap { display:flex; justify-content:space-between; gap:10px; white-space:nowrap; overflow:hidden; font:600 10px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+#spark .cap > :first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; }
 #scale { display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex:0 0 auto; }
 #bar { height:6px; border:2px solid #fff; border-top:none; box-shadow:0 1px 3px rgba(0,0,0,.8); }
 #hint { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); padding:10px 16px; border-radius:999px; background:var(--glass);
@@ -548,6 +549,66 @@ button.chip:disabled { opacity:.4; cursor:default; }
 #bot { flex:1 1 360px; min-width:0; }
 #panel { right:12px; top:12px; max-height:calc(100% - 24px); }
 @media (max-width:560px) { #panel { left:12px; right:12px; } #tr { padding:8px 6px; } }
+/* D285: the width graph is a slider: taller, its handle always there; on the phone too */
+#spark { cursor:ew-resize; } #spark .track { position:relative; margin-top:8px; } #spark svg { height:64px; }
+#spark .cap { text-transform:none; letter-spacing:0; font-size:14px; line-height:1.3; color:var(--fg); align-items:center; }
+#spark .cap .ic { width:18px; height:18px; vertical-align:-4px; margin-right:7px; color:var(--acc); display:inline-block; }
+#spark .cap small { font-size:12px; font-weight:400; color:var(--muted); } #spv { font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; }
+#knob { position:absolute; top:-5px; bottom:-5px; width:3px; margin-left:-1.5px; border-radius:2px; background:#fff; box-shadow:0 0 0 1.5px rgba(0,0,0,.55); pointer-events:none; }
+#knob i { position:absolute; left:50%; top:50%; width:30px; height:30px; margin:-15px 0 0 -15px; border-radius:50%; background:#fff; color:#0b0d10; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 3px var(--acc), 0 2px 10px rgba(0,0,0,.6); }
+#knob i svg { width:20px; height:20px; } #spark:hover #knob i { transform:scale(1.12); }
+#knob.hello i { animation:nudge .9s ease-in-out 2 .8s; } @keyframes nudge { 25% { transform:translateX(-9px); } 75% { transform:translateX(9px); } }
+#spark .lanes { height:auto; margin-top:10px; display:flex; gap:7px; overflow-x:auto; scrollbar-width:thin; padding:1px; }
+#spark .lane { position:static; flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; height:36px; min-width:50px; padding:0 11px 0 8px; border:1.5px solid var(--muted); border-bottom:4px solid var(--k, var(--muted)); border-radius:9px; background:rgba(139,149,163,.12); color:var(--fg); font-size:16px; line-height:1; white-space:nowrap; }
+#spark .lane svg { width:20px; height:20px; color:var(--acc); } #spark .lane:hover { border-color:var(--acc); background:rgba(34,211,238,.14); } #spark .lane:active { transform:scale(.96); }
+#spark .under { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:10px; } #spark .lanes { margin:0; min-width:0; flex:0 1 auto; } #spark .marksat { display:flex; gap:7px; margin-left:auto; }
+#spark .at { border-bottom-width:1.5px; gap:7px; font-weight:500; font-size:15px; } #spark .at b { font-weight:700; } #spark .at i { width:18px; height:18px; border-radius:50%; border:3.5px solid; box-sizing:border-box; } #spark .at.max, #spark .at.min { color:var(--fg); }
+#spark .at.max i, .mk.max .ring { border-color:#fde047 !important; } #spark .at.min i, .mk.min .ring { border-color:#a78bfa !important; } .light #spark .at.max i { border-color:#d9a400 !important; } .light #spark .at.min i { border-color:#7c3aed !important; }
+.mk .ring { border-width:3px; box-shadow:0 0 0 2px rgba(0,0,0,.65), inset 0 0 0 1.5px rgba(0,0,0,.5) !important; animation:none; } .mk:hover .ring { transform:scale(1.15); }
+#spark .lane.on { border-color:var(--acc); background:var(--acc); color:var(--on, #04161a); } #spark .lane.on svg { color:var(--on, #04161a); } #spark .lane:focus-visible { outline:2px solid var(--acc); outline-offset:1px; }
+.btn svg { width:18px; height:18px; } .btn span { display:none; } #tedit { display:contents; }
+/* D285: the expert's page: information is plain text; a tool is an icon with a word, in a bar beside the photo */
+.eng { --bar:#14171c; --btn:#191d23; --hov:#272e37; --on:#04161a; --edge:rgba(255,255,255,.28); --tint:rgba(34,211,238,.16); --shade:rgba(0,0,0,.5); color:var(--fg); }
+.eng.light { --fg:#111213; --muted:#59636e; --acc:#0a7f8e; --glass:rgba(255,255,255,.95); --line:rgba(17,18,19,.14); --bar:#fff; --btn:#fff; --hov:#e8eef0; --on:#fff; --edge:rgba(17,18,19,.3); --tint:rgba(10,127,142,.12); --shade:rgba(17,18,19,.16); }
+.eng { font-size:15px; grid-template-columns:auto minmax(0,1fr) auto !important; grid-template-rows:auto auto minmax(0,1fr) auto !important; }
+.eng #top, .eng #foot { grid-column:1 / 4; } .eng #editbar { grid-column:1 / 4; grid-row:2; } .eng #mid { grid-column:2; grid-row:3; } .eng #foot { grid-row:4; }
+.eng #top { padding:14px 18px 12px; } .eng #tl { gap:8px 26px; align-items:center; }
+.eng div.chip { border:0; background:none; padding:0 4px; } .eng #scale { position:absolute; right:18px; bottom:14px; flex-direction:row; gap:20px; } .eng #top { position:relative; } .eng #tl { padding-right:230px; }
+.eng #spark .under { flex-wrap:nowrap; } .eng #spark .lane { min-width:46px; padding:0 8px 0 6px; } .eng #spark .lanes { gap:5px; } .eng #spark .marksat { flex:none; }
+.eng span.chip { flex-direction:column; align-items:flex-start; gap:3px; padding:0; border:0 !important; background:none; border-radius:0; cursor:default; }
+.eng .chip .k, .eng span.chip .k { font:500 13px/1.2 inherit; font-family:inherit; letter-spacing:0; text-transform:none; color:var(--muted) !important; } .eng .chip .val { font-size:17px; line-height:1.2; }
+.eng button.chip { border-radius:10px; align-items:center; font-size:15px; font-weight:600; padding:8px 13px; gap:8px; border-color:var(--edge); background:var(--btn); color:var(--fg); }
+.eng button.chip .val { font-size:15px; } .eng button.chip svg { width:20px; height:20px; flex:none; color:var(--acc); } .eng button.chip:hover { border-color:var(--acc); background:var(--hov); }
+.eng button.chip.on { border-color:var(--acc); color:var(--fg); background:var(--tint); } .eng button.chip:focus-visible, .eng .tool:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+.eng #tedit, .eng #tr { display:flex; flex-direction:column; flex-wrap:nowrap; gap:4px; align-self:start; max-height:calc(100% - 24px); overflow:auto; scrollbar-width:none; margin:12px; padding:6px; border:1px solid var(--edge) !important;
+  border-radius:14px; background:var(--bar); box-shadow:0 10px 30px var(--shade); grid-row:3; }
+.eng #tedit { grid-column:1; margin-right:0; } .eng #tr { grid-column:3; margin-left:0; align-items:stretch; }
+.tool, .eng #tr .btn { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:74px; height:auto; min-height:54px; padding:6px 2px; border:1px solid transparent; border-radius:10px;
+  background:transparent; color:var(--fg); font:600 12.5px/1.15 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif; cursor:pointer; transition:background .15s; }
+.tool svg, .eng #tr .btn svg { width:24px; height:24px; color:var(--fg); } .eng #tr .btn span { display:block; }
+.tool:hover, .eng #tr .btn:hover { background:var(--hov); border-color:transparent; } .tool:disabled { opacity:.35; cursor:default; background:none; }
+.tool.on, .eng #tr .btn.on { background:var(--acc) !important; color:var(--on); } .tool.on svg, .eng #tr .btn.on svg { color:var(--on); }
+#tedit hr, #tr hr { width:80%; height:1px; border:0; margin:2px auto; background:var(--line); flex:none; } #tr hr { display:none; }
+.eng #editbar { display:flex; flex-wrap:nowrap; align-items:center; gap:10px; min-height:56px; padding:8px 12px 8px 18px; border-bottom:1px solid var(--line); background:var(--bar); max-width:none; }
+#editbar .say { flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:10px; font-size:16px; line-height:1.25; font-weight:500; } #editbar .say svg { width:24px; height:24px; flex:none; color:var(--acc); }
+.eng #editbar.act { background:var(--tint); }
+.eng #e-done { font-size:16px; padding:10px 16px; } .eng #e-done.go { background:var(--acc); border-color:var(--acc); color:var(--on); } .eng #e-done.go svg { color:var(--on); } .eng #e-done.go:hover { background:#67e4f5; }
+.eng #stage.take { cursor:pointer; } .eng #stage.point { cursor:pointer; } .eng #mid.draw { box-shadow:inset 0 0 0 3px var(--acc); border-radius:6px; }
+#drawhere { position:absolute; left:50%; top:18px; transform:translateX(-50%); display:none; align-items:center; gap:10px; padding:11px 18px; border-radius:12px; background:var(--acc); color:var(--on); font-size:17px; font-weight:700; white-space:nowrap; pointer-events:none; box-shadow:0 8px 26px var(--shade); }
+#drawhere svg { width:24px; height:24px; }
+.eng .df { color:var(--fg) !important; border:0; border-left:4px solid #ff5c7a; border-radius:6px; background:var(--glass); font-size:14px; padding:4px 9px; } .eng .mk, .eng .mk.max, .eng .mk.min { color:var(--acc); } .eng .mk .tag { font-size:15px; padding:6px 11px; border-radius:10px; display:flex; gap:7px; align-items:center; color:var(--fg); border-color:var(--acc); } .eng .mk .tag svg { width:17px; height:17px; color:var(--acc); }
+.eng .mk .ring { width:36px; height:36px; animation:none; } .eng .mk .tag { left:28px; } .eng .mk.left .tag { left:auto; right:28px; } .eng .max, .eng .min { color:var(--fg); }
+.eng .mk .tag b { color:var(--fg); } .eng #bar { border-color:var(--fg); box-shadow:none; } .eng #dtags { transition:opacity .2s; } .eng #dtags.dim { opacity:.15; }
+.eng #panel { width:320px; background:var(--bar); } .eng #panel h4 { font-size:14px; letter-spacing:0; text-transform:none; } .eng #panel label .t { font-size:16px; } .eng #panel label .t small, .eng #panel .info, .eng #panel .info b { font-size:14px; } .eng #panel .facts { display:flex; flex-wrap:wrap; gap:10px 22px; } .eng #panel .facts .row { display:none; }
+.eng #lens .read .big { font-size:24px; } .eng #lens .read .small { font-size:14px; } .eng #lens .x { width:34px; height:34px; font-size:16px; }
+.eng #alert { font-size:17px; } .eng #alert .sub { font-size:15px; } .eng #hint { font-size:16px; color:var(--fg); }
+.eng #legend .cap, .eng #legend .ticks, .eng #legend .sub { font-size:13px; text-transform:none; letter-spacing:0; }
+.eng #foot { padding:10px 14px 14px; } .eng #spark { padding:12px 16px 12px; border-color:var(--edge); } .eng #spark:hover { border-color:var(--acc); }
+.eng #spark .cap { font-size:16px; } .eng #spark .cap .ic { width:22px; height:22px; vertical-align:-5px; } .eng #spark .cap small { font-size:14px; } .eng #spv { font-size:20px; } .eng #scale .chip { align-items:flex-end; }
+@media (max-width:560px) { #v:not(.eng) #bot { flex-wrap:wrap; } #v:not(.eng) #spark { flex:1 1 100%; } #v:not(.eng) #scale { flex:1 1 100%; flex-direction:row; justify-content:space-between; align-items:center; } #v:not(.eng) #spark .cap small { display:none; } }
+/* D285: the photo as it was taken: nothing drawn on it, the page stays as it is */
+.plain #lines, .plain #mask, .plain #heat, .plain #dtags, .plain #btags, .plain #marks, .plain #hov, .plain #lens, .plain #hint { display:none !important; }
+@media (max-height:760px) { .tool, .eng #tr .btn { min-height:44px; padding:3px 2px; } .tool svg, .eng #tr .btn svg { width:20px; height:20px; } }
 </style></head><body>
 <div id="v" tabindex="0" aria-label="The crack photo: drag to move, scroll or pinch to zoom, click a crack to see only it">
   <div id="top"><div id="alert"></div><div class="hud" id="tl"></div></div>
@@ -558,16 +619,18 @@ button.chip:disabled { opacity:.4; cursor:default; }
     <div id="lens"><div class="glass"></div><svg></svg><div class="read"></div><div class="x" title="Close (Esc)">✕</div></div>
   </div>
   <div id="panel"></div>
-<div id="hint">Scroll or pinch to zoom · drag to move · click a crack</div>
+<div id="hint">Scroll or pinch to zoom · drag to move · click a crack</div><div id="drawhere"></div>
   </div>
+  <div id="tedit" role="toolbar" aria-label="Correct the app"></div>
   <div class="hud" id="tr">
-    <button class="chip btn" id="zin" title="Zoom in (+)">+</button>
-    <button class="chip btn" id="zout" title="Zoom out (−)">−</button>
-    <button class="chip btn" id="fit" title="Whole photo (0)">⤢</button>
-    <button class="chip btn" id="tlay" title="Layers: what is drawn on the photo">☰</button>
-    <button class="chip btn" id="tedit" title="Correct the app: remove a false crack, draw a missed crack or spalling">✎</button>
+    <button class="chip btn" id="zin" title="Zoom in (+)" data-i="zin"><span>Zoom in</span></button>
+    <button class="chip btn" id="zout" title="Zoom out (−)" data-i="zout"><span>Zoom out</span></button>
+    <button class="chip btn" id="fit" title="The whole photo (0)" data-i="fit"><span>Fit photo</span></button>
+    <button class="chip btn" id="tlay" title="Layers: what is drawn on the photo (L)" data-i="layers"><span>Layers</span></button>
+    <button class="chip btn" id="solo" title="Only the photo, everything else hidden (F)" data-i="solo"><span>Photo only</span></button>
   </div>
-  <div id="foot"><div id="legend"></div><div id="editbar"></div>
+  <div id="editbar"></div>
+  <div id="foot"><div id="legend"></div>
   <div class="hud" id="bot"><div id="spark"></div><div id="scale"><div class="chip mono" id="zoomv">1.0×</div><div class="chip" id="scalev"><span><div id="bar"></div></span><span class="val mono" id="scalet"></span></div></div></div>
   </div>
 </div>
@@ -578,6 +641,13 @@ const $ = function (id) { return document.getElementById(id); };
 const v = $("v"), stage = $("stage"), layer = $("layer"), photo = $("photo"), mask = $("mask"), lines = $("lines");
 const lens = $("lens"), glass = lens.querySelector(".glass"), lsvg = lens.querySelector("svg"), read = lens.querySelector(".read");
 const C = D || {}, U = C.unit || "none", APPROX = !!C.approx, HAS = !!(D && D.line && D.line.length);
+// D285: one set of line icons, for everything that can be clicked
+const IC = {look: "M5 3l14 8-6 1.6L10 19z", take: "M4 15l9-10 7 6-8 9H8zM9 10l7 6M12 20h8", crack: "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3", spall: "M4 8l5-4 7 2 4 6-3 7-8 1-5-5z", undo: "M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3",
+  back: "M4 12a8 8 0 1 0 3-6M4 4v4h4", save: "M5 12l5 5L20 7", zin: "M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6M11 8v6", zout: "M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6",
+  fit: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", layers: "M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5", solo: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5", exit: "M6 6l12 12M18 6L6 18",
+  one: "M13 3l-4 6 5 3-5 4 3 5", cracks: "M7 3L4 9l4 3-4 4 2 5M18 3l-3 6 4 3-4 4 2 5", slide: "M8 8l-4 4 4 4M16 8l4 4-4 4M4 12h16", all: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"};
+const ico = function (k, c) { return '<svg class="' + (c || "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + IC[k] + '"/></svg>'; };
+document.querySelectorAll("[data-i]").forEach(function (b) { b.insertAdjacentHTML("afterbegin", ico(b.dataset.i)); });
 let W = 1, H = 1, s = 1, s0 = 1, tx = 0, ty = 0, lensAt = null, lensZ = 4;
 const R = function () { return Math.min(110, Math.max(70, Math.min(stage.clientWidth, stage.clientHeight) * 0.22)); };
 // D116: only millimetres are shown; without a scale no width number at all (pixels stay inside the app)
@@ -594,13 +664,13 @@ const ASTOPS = [[34,211,238],[251,191,36],[239,68,68]];
 function acol(a) { return grad(ASTOPS, a / 90); }
 const PAL = ["#f472b6", "#38bdf8", "#fbbf24", "#a78bfa", "#fb923c", "#e879f9", "#60a5fa", "#f87171"];
 const CR = C.cracks || [], MULTI = CR.length > 1;
-const DF = C.defects || [], DCOL = {steel: "#ef4444", spalling: "#ff5c7a", rust: "#f97316", dark: "#94a3b8", other: "#e2e8f0", water: "#38bdf8", roots: "#a3e635", pipe: "#cbd5e1"},
-  DSHORT = {steel: "Steel?", spalling: "Spalling?", rust: "Rust?", dark: "Dark patch", other: "Unusual", water: "Water?", roots: "Roots?", pipe: "Pipe?"};
+const DF = C.defects || [], DCOL = {steel: "#ef4444", spalling: "#ff5c7a", rust: "#f97316", dark: "#94a3b8", other: "#e2e8f0", water: "#38bdf8", roots: "#a3e635", pipe: "#cbd5e1", crack_edge: "#fbbf24"},  // D288
+  DSHORT = {steel: "Steel?", spalling: "Spalling?", rust: "Rust?", dark: "Dark patch", other: "Unusual", water: "Water?", roots: "Roots?", pipe: "Pipe?", crack_edge: "Broken crack edge"};
 const KIN = C.kin || [], HASKIN = KIN.some(function (k) { return k && k.st && k.st.length; });
 const REF = C.ref || {}, FROMH = !!REF.from_horizontal, AREF = FROMH ? "from horizontal" : "from vertical";
 // D118: layers, all switchable; less on at first
 const L = {lines: HAS, mode: "width", nums: false, kin: false, def: DF.length > 0, heat: false, mask: false, grow: 0};
-const hidden = new Set(), removed = new Set(), removedDf = new Set(), added = []; let sel = -1, edit = false, tool = null, drawing = null, sent = true;
+const hidden = new Set(), removed = new Set(), removedDf = new Set(), added = []; let sel = -1, edit = false, tool = null, drawing = null, sent = true, saved = false, hot = -1, knobX = null;
 
 photo.onload = function () { W = photo.naturalWidth; H = photo.naturalHeight; layer.style.width = W + "px"; layer.style.height = H + "px";
   lines.setAttribute("viewBox", "0 0 " + W + " " + H); redraw(); fit(false); };
@@ -608,6 +678,7 @@ const AREA = C.area || null;  // the detected area alone, see-through; the old a
 photo.src = PHOTO; if (AREA) mask.src = AREA; else if (MASK) mask.src = MASK;
 if (C.heat) $("heat").src = C.heat;
 const ENG = C.engineer !== false;  // the expert's wall: corrections and the unusual-surface layer
+if (ENG) { v.classList.add("eng"); $("top").appendChild($("scale")); } else { $("solo").style.display = "none"; $("editbar").style.display = "none"; }
 if (!ENG) $("tedit").style.display = "none";  // D133: also without a crack line, the expert draws the missed one
 ((C.corrected || {}).removed || []).forEach(function (i) { removed.add(i); });  // what was corrected before
 ((C.corrected || {}).added || []).forEach(function (a) { added.push(a); });
@@ -658,6 +729,8 @@ function drawLines() { let out = "";
   if (HAS && L.lines) CR.forEach(function (cr, ci) {
     const off = hidden.has(ci), gone = removed.has(ci), focus = sel < 0 || sel === ci;
     if (off) return;
+    if (ci === hot) cr.paths.forEach(function (P) { out += '<polyline points="' + P.map(function (p) { return (p[0] * W).toFixed(1) + "," + (p[1] * H).toFixed(1); }).join(" ") +
+      '" fill="none" stroke="#fff" stroke-width="12" opacity=".55" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>'; });
     cr.paths.forEach(function (P, bi) {
       const segs = (cr.branches && cr.branches[bi] && cr.branches[bi].segs) || [];
       for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], w = (a[2] != null ? a[2] : b[2]);
@@ -672,11 +745,11 @@ function drawLines() { let out = "";
         out += ln(a[0] * W, a[1] * H, b[0] * W, b[1] * H, c, sw, o, gone ? "4 5" : null); } }); });
   if (L.def) DF.forEach(function (d, i) { const pts = d.o.map(function (p) { return (p[0] * W).toFixed(1) + "," + (p[1] * H).toFixed(1); }).join(" ");
     const gone = removedDf.has(i), c = gone ? "#9ca3af" : DCOL[d.kind];  // D229: taken away by the expert
-    out += '<polygon points="' + pts + '" fill="' + c + '" fill-opacity="' + (gone ? ".04" : ".12") + '" stroke="' + c +
-      '" stroke-width="2" stroke-dasharray="' + (gone ? "2 6" : "6 4") + '" opacity="' + (gone ? .6 : 1) + '" vector-effect="non-scaling-stroke"/>'; });
+    out += '<polygon points="' + pts + '" fill="' + c + '" fill-opacity="' + (gone ? ".04" : d.kind === "crack_edge" ? "0" : ".12") + '" stroke="' + c +
+      '" stroke-width="2" stroke-dasharray="' + (gone || d.kind === "crack_edge" ? "2 6" : "6 4") + '" opacity="' + (gone ? .6 : 1) + '" vector-effect="non-scaling-stroke"/>'; });
   added.concat(drawing ? [drawing] : []).forEach(function (a) { const pts = a.pts.map(function (p) { return (p[0] * W).toFixed(1) + "," + (p[1] * H).toFixed(1); }).join(" ");
     out += a.kind === "spalling" ? '<polygon points="' + pts + '" fill="#ff5c7a" fill-opacity=".18" stroke="#ff5c7a" stroke-width="2.5" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>'
-      : '<polyline points="' + pts + '" fill="none" stroke="#f472b6" stroke-width="3.5" stroke-dasharray="7 4" vector-effect="non-scaling-stroke" stroke-linecap="round"/>'; });
+      : '<polyline points="' + pts + '" fill="none" stroke="#22d3ee" stroke-width="6" vector-effect="non-scaling-stroke" stroke-linecap="round"/>'; });
   if (L.kin) out += kinArrows();
   lines.innerHTML = '<g style="filter:drop-shadow(0 0 2px rgba(0,0,0,.9))">' + out + "</g>"; }
 function kinArrows() {  // at each point: a double arrow across the crack (opening, cyan), one along it (sliding, amber)
@@ -708,24 +781,16 @@ function crackOf(q) { let best = -1, bd = 1e9; CR.forEach(function (cr, ci) { cr
   const d = Math.hypot((p[0] - q.x) * W, (p[1] - q.y) * H); if (d < bd) { bd = d; best = ci; } }); }); }); return best; }
 function place() { const m = $("marks"); m.innerHTML = ""; if (!HAS || C.steelw || U !== "mm" || !L.lines || edit) return;
   marksNow().forEach(function (d) { const p = d[2]; if (!p) return; const el = document.createElement("div"); el.className = "mk " + d[0];
-    el.innerHTML = '<div class="ring"></div><div class="tag">' + d[1] + ' <b>' + fmt(p.w) + "</b></div>";
+    el.innerHTML = '<div class="ring"></div>'; el.title = d[1] + " " + fmt(p.w);  // D286: its name and number stand in the heatmap's legend
     el.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
     el.addEventListener("click", function (e) { e.stopPropagation(); flyTo(p, 8); openLens(p.x, p.y, d[0] === "max" ? "widest" : "narrowest", p); });
-    const qq = scr(p.x, p.y); el.style.left = qq[0] + "px"; el.style.top = qq[1] + "px"; el.classList.toggle("left", qq[0] > stage.clientWidth - 170);
+    const qq = scr(p.x, p.y); el.style.left = qq[0] + "px"; el.style.top = qq[1] + "px";
     m.appendChild(el); });
-  freeTags(m); m.classList.toggle("lensopen", !!lensAt); }
-// D138: the widest and the narrowest never cover each other: each label takes the first free side of its ring
-function freeTags(m) { const els = Array.from(m.children), sb = stage.getBoundingClientRect(), taken = els.map(function (el) { return el.querySelector(".ring").getBoundingClientRect(); });
-  const hit = function (a, b) { return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; };
-  els.forEach(function (el, i) { const tag = el.querySelector(".tag"), left = el.classList.contains("left"), sides = left ? [true, false] : [false, true];
-    const clear = function () { const t = tag.getBoundingClientRect(); return t.left >= sb.left && t.right <= sb.right && t.top >= sb.top && t.bottom <= sb.bottom &&
-      !taken.some(function (q, k) { return k !== i && hit(t, q); }); };
-    let ok = clear();
-    ["", "-44px", "44px", "-78px", "78px"].some(function (top) { return ok || sides.some(function (l) { el.classList.toggle("left", l); tag.style.top = top; ok = clear(); return ok; }); });
-    if (!ok) { el.classList.toggle("left", left); tag.style.top = ""; }
-    taken.push(tag.getBoundingClientRect()); }); }
-
-function placeTags() { const box = $("dtags"); box.classList.toggle("off", !L.def);
+  m.classList.toggle("lensopen", !!lensAt); }
+// D286: the two circles' legend, in the heatmap's box; press one to fly to its point
+function marksLegend() { if (!HAS || C.steelw || U !== "mm") return ""; return '<div class="marksat">' + marksNow().filter(function (d) { return d[2]; }).map(function (d) {
+    return '<button class="lane at ' + d[0] + '" data-at="' + d[0] + '" title="Go to the ' + d[1].toLowerCase() + ' point"><i></i>' + d[1] + " <b>" + fmt(d[2].w) + "</b></button>"; }).join("") + "</div>"; }
+function placeTags() { const box = $("dtags"); box.classList.toggle("off", !L.def); box.classList.toggle("dim", !!lensAt || sel >= 0);
   const mine = added.filter(function (a) { return a.kind === "spalling" && a.pts && a.pts.length >= 3; });
   if (box.childElementCount !== DF.length + mine.length) { box.innerHTML = ""; DF.forEach(function (d) { const el = document.createElement("div"); el.className = "df";
     el.style.color = DCOL[d.kind] || "#fff"; el.textContent = (DSHORT[d.kind] || d.kind) + (d.mm ? (d.about ? " ≈ " : " ") + d.mm[0] + " × " + d.mm[1] + " mm" : ""); el.title = d.label + " (an expert decides)"; box.appendChild(el); });
@@ -754,8 +819,8 @@ function dfAt(x, y) { for (let i = DF.length - 1; i >= 0; i--) { const o = DF[i]
 function crackAt(x, y, px) { let best = -1, bd = px * px; CR.forEach(function (cr, ci) { if (hidden.has(ci)) return; cr.paths.forEach(function (P) { P.forEach(function (p) {
   const dx = (p[0] - x) * W * s, dy = (p[1] - y) * H * s, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = ci; } }); }); }); return best; }
 
-function openLens(x, y, kind, at) { lensAt = {x: x, y: y, kind: kind || null, at: at || null}; $("marks").classList.add("lensopen"); lens.style.display = "block"; $("hint").style.opacity = 0; drawLens(); }
-function closeLens() { lensAt = null; $("marks").classList.remove("lensopen"); lens.style.display = "none"; }
+function openLens(x, y, kind, at) { lensAt = {x: x, y: y, kind: kind || null, at: at || null}; $("marks").classList.add("lensopen"); $("dtags").classList.add("dim"); lens.style.display = "block"; $("hint").style.opacity = 0; drawLens(); }
+function closeLens() { lensAt = null; $("marks").classList.remove("lensopen"); $("dtags").classList.remove("dim"); lens.style.display = "none"; }
 function drawLens() { const r = R(), p = scr(lensAt.x, lensAt.y), touch = matchMedia("(pointer: coarse)").matches;
   const cx = p[0], cy = touch ? p[1] - r - 30 : p[1];   // on a phone the loupe sits above the finger
   lens.style.left = (cx - r) + "px"; lens.style.top = (cy - r) + "px"; lens.style.width = 2 * r + "px"; lens.style.height = 2 * r + "px";
@@ -780,7 +845,8 @@ function drawLens() { const r = R(), p = scr(lensAt.x, lensAt.y), touch = matchM
     g += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="' + wcol(n.w) + '" stroke-width="3"/>'; }
   lsvg.setAttribute("width", 2 * r); lsvg.setAttribute("height", 2 * r); lsvg.innerHTML = g;
   const name = lensAt.kind === "widest" ? (removed.size ? "Widest point of the cracks left" : "Widest point · used by the level") : lensAt.kind === "narrowest" ? "Narrowest point · shown only" : (n ? "Width here" : "No crack under the loupe");
-  read.style.top = (2 * r + 10) + "px";
+  const low = cy + r + 80 > stage.clientHeight;  // D285: near the photo's end the reading goes above the loupe, never cut
+  read.style.top = low ? "auto" : (2 * r + 10) + "px"; read.style.bottom = low ? (2 * r + 10) + "px" : "auto";
   const u = lensAt.kind === "widest" && !lensAt.at && C.widest.u ? ' <span class="small">± ' + num(C.widest.u) + "</span>" : "";
   read.innerHTML = '<div class="big ' + (lensAt.kind === "widest" ? "max" : lensAt.kind === "narrowest" ? "min" : "") + '">' + (n ? fmt(n.w) + u : "–") +
     '</div><div class="small">' + name + " · loupe " + (s / s0 * lensZ).toFixed(0) + "×" + (U !== "mm" ? " · add a bank card for mm" : "") + "</div>";
@@ -791,7 +857,7 @@ function alertBar() { const a = $("alert"), CN = {water: "water or damp", roots:
   const causes = (C.causes || []).map(function (k) { return CN[k] || k; });
   if (C.steel) { a.className = ""; a.innerHTML = '⚠ Exposed steel seen: critical <span class="sub">An expert must look, whatever the crack looks like.' +
     (causes.length ? " Also possible: " + causes.join(", ") + "." : "") + "</span>"; }
-  else if (causes.length) { a.className = "cause"; a.innerHTML = "Possible " + causes.join(", ") + ' near the crack <span class="sub">It may come before the crack: tell the expert.</span>'; }
+  else if (causes.length) { a.className = "cause"; a.innerHTML = "Possible " + causes.join(", ").replace(/\ba pipe/, "pipe") + ' near the crack <span class="sub">It may come before the crack' + (ENG ? "." : ": tell the expert.") + "</span>"; }
   else { a.style.display = "none"; $("tl").style.top = "12px"; return; }
   a.style.display = "flex"; $("tl").style.top = (a.offsetHeight + 20) + "px"; }
 
@@ -809,20 +875,20 @@ function hud() { const tl = $("tl"); if (!HAS) { tl.innerHTML = chip("Crack", "n
     h += chip("Crack", (sel + 1) + " of " + CR.length, "", "", "csel") + chip("Widest", fmt(m ? m.w : cr.max), "max") + chip("Length", lenFmt(cr.length)) +
       (main && main.angle != null ? chip("Angle", Math.round(main.angle) + "° " + AREF, "", "Of the longest branch, read against " + (REF.source || "the photo") + ".") : "") +
       chip("Branches", String(br.length)) + '<button class="chip sm" id="call"><span class="k">Show all</span><span class="val">✕</span></button>';
-    if (br.length > 1) h += '<span class="row"></span>' + br.map(function (b) { return '<span class="chip sm" title="Branch ' + b.n + ', counted from the crack\'s centre"><span class="k">' + b.n +
+    if (br.length > 1 && (!ENG || L.nums)) h += '<span class="row"></span>' + br.map(function (b) { return '<span class="chip sm" title="Branch ' + b.n + ', counted from the crack\'s centre"><span class="k">' + b.n +
       '</span><span class="val">' + (b.angle != null ? Math.round(b.angle) + "°" : "–") + (U === "mm" && b.length != null ? " · " + lenFmt(b.length) : "") + (U === "mm" && b.max != null ? " · " + fmt(b.max) : "") + "</span></span>"; }).join("");
   } else {
     // D111 (Jerome): spalling on the close-up: the crack is not traced or measured inside it
-    if (C.spall) h += '<span class="chip" style="border-color:#ff5c7a" title="SAM 3.1 sees spalling: a piece of plaster or concrete has broken away. The crack is not traced or measured inside it. An expert should look."><span class="k" style="color:#ff5c7a">Spalling</span><span class="val">crack measured outside it</span></span>';
+    if (C.spall && !(ENG && DF.some(function (d) { return d.kind === "spalling"; }))) h += '<span class="chip" style="border-color:#ff5c7a" title="SAM 3.1 sees spalling: a piece of plaster or concrete has broken away. The crack is not traced or measured inside it. An expert should look."><span class="k" style="color:#ff5c7a">Spalling</span><span class="val">crack measured outside it</span></span>';
     const t = totals();  // D262
-    h += (!t.left ? chip("Crack", "taken away by the expert") : U === "mm" ? (t.widest ? chip("Widest", fmt(t.widest.w), "max", "", "cmax") : "") + (t.length != null ? chip("Length", lenFmt(t.length)) : "") : "") + scaleChip() +
+    h += (!t.left ? chip("Crack", "taken away by the expert") : U === "mm" ? (t.widest && !ENG ? chip("Widest", fmt(t.widest.w), "max", "Click: fly to the widest point", "cmax") : "") + (t.length != null ? chip("Length", lenFmt(t.length)) : "") : "") + scaleChip() +
       (MULTI ? chip("Cracks", String(CR.length - removed.size), "", "Click a crack to see only it: its colours, its widths and its branches.") : "") + defectChips();
-    if (!MULTI && C.shape && t.left) h += shapeRow(C.shape);
+    if (!ENG && !MULTI && C.shape && t.left) h += shapeRow(C.shape);
   }
   if (L.kin) h += kinRow();
   if (L.grow && C.growth) h += '<span class="row"></span>' + chip("In " + L.grow + " days", "≈ " + num((C.growth.now_mm || 0) + C.growth.per_day_mm * L.grow) + " mm", "max",
     "If it kept growing at the rate measured between the two photos (" + num(C.growth.per_day_mm * 30) + " mm a month). An illustration, not a forecast.");
-  tl.innerHTML = h;
+  tl.innerHTML = h; if (ENG) ["cmax", "csel"].forEach(function (id) { if ($(id)) $(id).insertAdjacentHTML("afterbegin", ico("zin")); });
   if ($("cmax")) $("cmax").onclick = function () { const w = totals().widest; flyTo(w, 8); openLens(w.x, w.y, "widest", w === C.widest ? null : w); };
   if ($("call")) $("call").onclick = function () { sel = -1; closeLens(); redraw(); };
   if ($("csel")) $("csel").onclick = function () { const m = extreme(sel); if (m) flyTo(m, 4); }; }
@@ -847,7 +913,7 @@ function defectChips() { const n = {}; DF.forEach(function (d) { n[d.kind] = (n[
 
 // ---- D118: the legend, always relative to the crack shown ----
 function legend() { const el = $("legend");
-  if (!HAS || !L.lines || C.steelw || edit) { el.style.display = "none"; return; } el.style.display = "block";
+  if (!HAS || !L.lines || C.steelw || (edit && ENG) || (L.mode === "width" && U === "mm")) { el.style.display = "none"; return; } el.style.display = "block";
   if (L.mode === "angle") { let st = ""; for (let i = 0; i <= 6; i++) st += acol(i * 15) + (i < 6 ? "," : "");
     el.innerHTML = '<div class="cap">Angle of each segment, ' + AREF + '</div><div class="bar" style="background:linear-gradient(90deg,' + st + ')"></div>' +
       '<div class="ticks"><span>0°</span><span>45°</span><span>90°</span></div><div class="sub">Read against ' + (REF.source || "the photo") + ".</div>"; return; }
@@ -869,6 +935,7 @@ function panel() { const p = $("panel"); if (p.style.display !== "block") return
   if (HAS) { h += "<h4>Cracks</h4>" + box("l-lines", L.lines, "Crack lines", "The traced cracks, in the colours above");
     if (MULTI) CR.forEach(function (cr, i) { if (removed.has(i)) return; h += box("l-c" + i, !hidden.has(i), '<span class="dot" style="background:' + PAL[i % PAL.length] + '"></span> Crack ' + (i + 1) + (U === "mm" && cr.max != null ? " · " + fmt(cr.max) : "")); });
     h += box("l-nums", L.nums, "Branch numbers", "Each branch numbered from the centre, with its angle"); }
+  if (ENG && !MULTI && C.shape) h += '<h4>The crack\'s shape</h4><div class="facts">' + shapeRow(C.shape) + "</div>";
   h += "<h4>More</h4>";
   if (HASKIN) h += box("l-kin", L.kin, "Movement", "How the two sides moved: apart (blue), along (amber)");
   if (DF.length) h += box("l-def", L.def, "Other damage", "Possible steel, spalling or stains, dashed");
@@ -888,25 +955,38 @@ function panel() { const p = $("panel"); if (p.style.display !== "block") return
 // ---- D119: corrections by the sender ----
 // D227: on the expert's wall every edit goes out as a draft, so "Confirm" can save it and learn without "Done"
 function draft() { if (!ENG) return; try { window.parent.postMessage({type: "sl-corrections", draft: true, removed: Array.from(removed), removed_spalling: Array.from(removedDf), added: added}, "*"); } catch (err) {} }
-function editbar() { const e = $("editbar"); if (!edit) { e.style.display = "none"; stage.classList.remove("draw"); return; } e.style.display = "flex";
-  const b = function (id, t, on, dis) { return '<button class="chip sm' + (on ? " on" : "") + '" id="' + id + '"' + (dis ? " disabled" : "") + '><span class="val">' + t + "</span></button>"; };
-  const left = CR.length - removed.size;  // D229: tap to take away, as many as needed
-  e.innerHTML = '<span class="chip sm" style="cursor:default"><span class="val">Tap a crack or a spalling to remove it, tap again to bring it back</span></span>' +
-    b("e-all", "Remove all cracks (" + left + ")", false, !left) + b("e-back", "Bring all back", false, !removed.size && !removedDf.size) +
-    b("e-crack", "Draw a missed crack", tool === "crack") + b("e-spall", "Draw spalling", tool === "spalling") + b("e-undo", "Undo", false, !order.length) +
-    b("e-done", sent ? "Done" : "Done: save and learn");
-  stage.classList.toggle("draw", !!tool);
-  $("e-all").onclick = function () { CR.forEach(function (_, i) { if (!removed.has(i)) { removed.add(i); order.push(["c", i]); } }); sel = -1; sent = false; draft(); redraw(); };
-  $("e-back").onclick = function () { removed.clear(); removedDf.clear(); order.length = 0; added.forEach(function () { order.push(["a"]); }); sent = false; draft(); redraw(); };
-  $("e-crack").onclick = function () { tool = tool === "crack" ? null : "crack"; closeLens(); redraw(); };
-  $("e-spall").onclick = function () { tool = tool === "spalling" ? null : "spalling"; closeLens(); redraw(); };
-  $("e-undo").onclick = function () { const u = order.pop(); if (!u) return;  // D229: the last step, whatever it was
-    if (u[0] === "a") added.pop(); else if (u[0] === "c") { if (removed.has(u[1])) removed.delete(u[1]); else removed.add(u[1]); }
-    else if (removedDf.has(u[1])) removedDf.delete(u[1]); else removedDf.add(u[1]); sent = false; draft(); redraw(); };
+function takeAll() { CR.forEach(function (_, i) { if (!removed.has(i)) { removed.add(i); order.push(["c", i]); } }); sel = -1; sent = false; saved = false; draft(); redraw(); }
+function backAll() { removed.clear(); removedDf.clear(); order.length = 0; added.forEach(function () { order.push(["a"]); }); sent = false; saved = false; draft(); redraw(); }
+function undo() { const u = order.pop(); if (!u) return;  // D229: the last step, whatever it was
+  if (u[0] === "a") added.pop(); else if (u[0] === "c") { if (removed.has(u[1])) removed.delete(u[1]); else removed.add(u[1]); }
+  else if (removedDf.has(u[1])) removedDf.delete(u[1]); else removedDf.add(u[1]); sent = false; saved = false; draft(); redraw(); }
+// D285: the tools, one chosen at a time, as in a drawing program; "look" is the one to start with
+const TOOLS = [["look", "Look", "V"], ["take", "Remove", "E"], ["crack", "Draw crack", "B"], ["spalling", "Draw spalling", "S"]], TICON = {look: "look", take: "take", crack: "crack", spalling: "spall"};
+const SAY = {look: HAS ? "Click a crack to read its width. Drag to move the photo." : "No crack line here. Missed one? Choose Draw crack.", take: "Click a wrong crack or spalling to remove it. Click again to bring it back.",
+  crack: "Press on the photo and draw along the missed crack.", spalling: "Press on the photo and draw around the broken area."};
+const toolNow = function () { return !edit ? "look" : tool || "take"; };
+let sayT = null;
+function pickTool(k) { edit = k !== "look"; tool = k === "crack" || k === "spalling" ? k : null; hot = -1; closeLens(); redraw();
+  const d = $("drawhere"), words = {take: "Click what is wrong", crack: "Draw on the photo, here", spalling: "Draw on the photo, here"}[k]; clearTimeout(sayT);
+  d.innerHTML = words ? ico(TICON[k]) + words : ""; d.style.display = words ? "flex" : "none"; $("hint").style.opacity = 0; if (words) sayT = setTimeout(function () { d.style.display = "none"; }, 4000); }
+function editbar() { if (!ENG) return; const now = toolNow(), e = $("editbar"), t = $("tedit");
+  t.innerHTML = TOOLS.map(function (x) { const id = {look: "t-look", take: "t-take", crack: "e-crack", spalling: "e-spall"}[x[0]];
+    return '<button class="tool' + (now === x[0] ? " on" : "") + '" id="' + id + '" data-tool="' + x[0] + '" aria-pressed="' + (now === x[0]) + '" title="' + x[1] + " (" + x[2] + ')">' + ico(TICON[x[0]]) + "<span>" + x[1] + "</span></button>"; }).join("") +
+    '<hr><button class="tool" id="e-undo" title="Undo the last step (Ctrl+Z)"' + (order.length ? "" : " disabled") + ">" + ico("undo") + "<span>Undo</span></button>";
+  t.querySelectorAll("[data-tool]").forEach(function (b) { b.onclick = function () { pickTool(b.dataset.tool); }; });
+  $("e-undo").onclick = undo;
+  const left = CR.length - removed.size, back = removed.size + removedDf.size, n = order.length;
+  const b = function (id, i, w) { return '<button class="chip" id="' + id + '">' + ico(i) + '<span class="val">' + w + "</span></button>"; };
+  e.className = now === "look" ? "" : "act";
+  e.innerHTML = '<div class="say">' + ico(TICON[now]) + "<span>" + SAY[now] + "</span></div>" +
+    (now === "take" && left > 1 ? b("e-all", "all", "Remove all " + left) : "") + (now === "take" && back ? b("e-back", "back", "Bring back") : "") +
+    '<button class="chip' + (sent ? "" : " go") + '" id="e-done"' + (sent ? " disabled" : "") + ' title="Keeps your corrections; the crack model learns from them">' + ico("save") + "<span>" +
+    (saved ? "Saved" : "Save &amp; learn" + (!sent && n ? " (" + n + ")" : "")) + "</span></button>";
+  stage.classList.toggle("draw", !!tool); $("mid").classList.toggle("draw", !!tool); stage.classList.remove("point");
+  if ($("e-all")) $("e-all").onclick = takeAll; if ($("e-back")) $("e-back").onclick = backAll;
   $("e-done").onclick = function () {  // D133: Done saves, and the app learns from it
-    if (!sent) { try { window.parent.postMessage({type: "sl-corrections", removed: Array.from(removed), removed_spalling: Array.from(removedDf), added: added}, "*"); } catch (err) {} sent = true; }
-    edit = false; tool = null; $("tedit").classList.remove("on"); redraw(); };
-  ["e-all", "e-back", "e-crack", "e-spall", "e-undo", "e-done"].forEach(function (id) { $(id).addEventListener("pointerdown", function (ev) { ev.stopPropagation(); }); }); }
+    if (!sent) { try { window.parent.postMessage({type: "sl-corrections", removed: Array.from(removed), removed_spalling: Array.from(removedDf), added: added}, "*"); } catch (err) {} sent = true; saved = true; }
+    pickTool("look"); }; }
 
 // D134: every crack in the chart, side by side, each with its own number and colour; one scale for all, so they compare
 function lanes() { const out = [], ANG = L.mode === "angle";
@@ -929,46 +1009,44 @@ function spark() { const el = $("spark"), ANG = L.mode === "angle";
   const LN = !HAS || C.steelw ? [] : lanes();
   if (!LN.length) { el.style.visibility = "hidden"; return; } el.style.visibility = "visible";
   let wm = ANG ? 90 : 1e-6; if (!ANG) LN.forEach(function (l) { l.v.forEach(function (w) { if (w != null && w > wm) wm = w; }); });
-  const Y = function (w) { return 38 - 34 * (w / wm); }, Yc = function (w) { return Math.max(0, Math.min(40, Y(w))); }, UN = !ANG && U === "mm" ? (C.unc || 0) : 0;
-  let path = "", area = "", base = "";
-  LN.forEach(function (l) { let open = false, runs = [], cur = [];
-    l.v.forEach(function (w, i) { if (w == null) { open = false; if (cur.length) runs.push(cur); cur = []; return; } cur.push(i);
-      path += (open ? "L" : "M") + l.X(i).toFixed(1) + " " + Y(w).toFixed(1); open = true; }); if (cur.length) runs.push(cur);
-    runs.forEach(function (q) { if (q.length < 2 || !UN) return; area += "M" + q.map(function (i) { return l.X(i).toFixed(1) + " " + Yc(l.v[i] + UN).toFixed(1); }).join("L") +
-      "L" + q.slice().reverse().map(function (i) { return l.X(i).toFixed(1) + " " + Yc(Math.max(0, l.v[i] - UN)).toFixed(1); }).join("L") + "Z"; });
-    base += '<line x1="' + l.x0.toFixed(1) + '" x2="' + (l.x0 + l.w).toFixed(1) + '" y1="40" y2="40" stroke="' + PAL[l.ci % PAL.length] + '" stroke-width="2.5" vector-effect="non-scaling-stroke"/>'; });
-  let gr = ""; for (let i = 0; i <= 4; i++) gr += '<stop offset="' + (i * 25) + '%" stop-color="' + (ANG ? acol(90 * (1 - i / 4)) : grad(WSTOPS, 1 - i / 4)) + '"/>';
-  const guides = ANG ? [0, 45, 90].map(function (a) { return '<line x1="0" x2="1000" y1="' + Y(a) + '" y2="' + Y(a) + '" stroke="rgba(255,255,255,.12)" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="3 4"/>'; }).join("") : "";
+  const Y = function (w) { return 38 - 34 * (w / wm); }, UN = !ANG && U === "mm" ? (C.unc || 0) : 0;
+  let bars = "", base = "";  // D285: filled with the colour the crack has on the photo at that point
+  LN.forEach(function (l) { l.v.forEach(function (w, i) { if (!i || w == null || l.v[i - 1] == null) return; const x0 = l.X(i - 1).toFixed(1), x1 = l.X(i).toFixed(1), c = ANG ? acol(w) : wcol(w);
+      bars += '<path d="M' + x0 + " 40L" + x0 + " " + Y(l.v[i - 1]).toFixed(1) + "L" + x1 + " " + Y(w).toFixed(1) + "L" + x1 + ' 40Z" fill="' + c + '" stroke="' + c + '" stroke-width="1" vector-effect="non-scaling-stroke"/>'; });
+    base += '<line x1="' + l.x0.toFixed(1) + '" x2="' + (l.x0 + l.w).toFixed(1) + '" y1="40" y2="40" stroke="' + (MULTI ? PAL[l.ci % PAL.length] : "#8b95a3") + '" stroke-width="2.5" vector-effect="non-scaling-stroke"/>'; });
+  const guides = ANG ? [0, 45, 90].map(function (a) { return '<line x1="0" x2="1000" y1="' + Y(a) + '" y2="' + Y(a) + '" stroke="#8b95a3" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="3 4" opacity=".5"/>'; }).join("") : "";
   const whom = sel >= 0 ? "crack " + (sel + 1) : MULTI ? "every crack" : "the crack";
-  const what = ANG ? "Angle along " + whom + ", " + AREF + " · 0° to 90°"
-    : "Width along " + whom + (U !== "mm" ? " · relative, no scale" : UN ? ' <span title="Grey band: the error of every width, one pixel either way (' + fmt(UN) +
-    '). Dust and worn crack edges make it larger: wipe the crack before the photo." style="text-transform:none;letter-spacing:0">· ± ' + num(UN) + " mm</span>" : "");
-  // the numbers under the chart: one button per crack, as wide as its part of the chart
-  // (one crack picked: every number stays, evenly spread, to go from crack to crack)
+  const what = ico("slide", "ic") + (ANG ? "Slide along " + (whom === "every crack" ? "the cracks" : whom) + " to read the angle <small>" + AREF + "</small>"
+    : "Slide along " + (whom === "every crack" ? "the cracks" : whom) + " to read the width" + (U !== "mm" ? " <small>no scale, no mm</small>" : UN ? ' <small title="The error of every width, one pixel either way (' + fmt(UN) +
+    '). Dust and worn crack edges make it larger: wipe the crack before the photo.">± ' + num(UN) + " mm</small>" : ""));
+  // D285: under the graph, a button for all the cracks and one for each: press a number to see only that crack
   const nums = []; CR.forEach(function (_, ci) { if (!hidden.has(ci) && !removed.has(ci)) nums.push(ci); });
-  let tabs = ""; if (MULTI) nums.forEach(function (ci, k) { const a = LN.filter(function (l) { return l.ci === ci; }); if (sel < 0 && !a.length) return;
-    const x0 = sel < 0 ? a[0].x0 : 1000 * k / nums.length, x1 = sel < 0 ? a[a.length - 1].x0 + a[a.length - 1].w : 1000 * (k + 1) / nums.length;
-    tabs += '<button class="lane' + (sel === ci ? " on" : "") + '" data-ci="' + ci + '" style="left:min(' + (x0 / 10).toFixed(2) + "%, calc(100% - 18px));width:" + ((x1 - x0) / 10).toFixed(2) + "%;color:" + PAL[ci % PAL.length] +
-      '" title="' + (sel === ci ? "Show every crack" : "Only crack " + (ci + 1)) + '">' + (ci + 1) + "</button>"; });
-  el.innerHTML = '<div class="cap"><span>' + what + '</span><span><span id="spv"></span>' + (MULTI && sel >= 0 ? ' <button id="spall">All cracks</button>' : "") + '</span></div><svg viewBox="0 0 1000 40" preserveAspectRatio="none">' +
-    '<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="38">' + gr + '</linearGradient></defs>' + guides +
-    (area ? '<path d="' + area + '" fill="#8b95a3" fill-opacity=".28" stroke="none"/>' : "") + base +
-    '<path d="' + path + '" fill="none" stroke="url(#g)" stroke-width="2.2" vector-effect="non-scaling-stroke"/>' +
-    '<line id="spl" x1="0" x2="0" y1="0" y2="40" stroke="#fff" stroke-width="1" vector-effect="non-scaling-stroke" opacity="0"/></svg>' + (tabs ? '<div class="lanes">' + tabs + "</div>" : "");
-  const svg = el.querySelector("svg");
+  const tabs = !MULTI ? "" : '<button class="lane' + (sel < 0 ? " on" : "") + '" id="spall" aria-pressed="' + (sel < 0) + '" title="Show every crack">' + ico("cracks") + "All cracks</button>" +
+    nums.map(function (ci) { return '<button class="lane' + (sel === ci ? " on" : "") + '" data-ci="' + ci + '" aria-pressed="' + (sel === ci) + '" title="' + (sel === ci ? "Show every crack" : "Only crack " + (ci + 1)) + '" style="--k:' + PAL[ci % PAL.length] + '">' + ico("one") + (ci + 1) + "</button>"; }).join("");
+  el.innerHTML = '<div class="cap"><span>' + what + '</span><span><span id="spv"></span>' + '</span></div><div class="track"><svg viewBox="0 0 1000 40" preserveAspectRatio="none">' + bars + guides + base +
+    '</svg><div id="knob"' + (knobX === null ? ' class="hello"' : "") + "><i>" + ico("slide") + "</i></div></div>" + '<div class="under">' + (tabs ? '<div class="lanes">' + tabs + "</div>" : "") + marksLegend() + "</div>";
+  const svg = el.querySelector(".track svg");
   const pick = function (e) { const b = svg.getBoundingClientRect(), x = 1000 * Math.max(0, Math.min(1, (e.clientX - b.left) / b.width));
     let l = LN[0], bd = 1e9; LN.forEach(function (q) { const d = x < q.x0 ? q.x0 - x : x > q.x0 + q.w ? x - q.x0 - q.w : 0; if (d < bd) { bd = d; l = q; } });
-    let i = 0, best = 1e9; l.P.forEach(function (_, k) { const d = Math.abs(l.X(k) - x); if (d < best) { best = d; i = k; } }); return {l: l, i: i, p: l.P[i]}; };
-  const show = function (q) { const sp = scr(q.p[0], q.p[1]), h = $("hov"), w = q.l.v[q.i], k = $("spl");
-    h.style.display = "block"; h.style.left = sp[0] + "px"; h.style.top = sp[1] + "px"; k.setAttribute("x1", q.l.X(q.i)); k.setAttribute("x2", q.l.X(q.i)); k.setAttribute("opacity", 1);
-    $("spv").textContent = [MULTI ? "crack " + (q.l.ci + 1) : "", ANG ? (w == null ? "–" : Math.round(w) + "° " + AREF) : U === "mm" ? fmt(w) + (UN && w != null ? " ± " + num(UN) : "") : ""].filter(Boolean).join(" · "); };
+    let i = 0, best = 1e9; const some = l.v.some(function (w) { return w != null; }); l.P.forEach(function (_, k) { if (some && l.v[k] == null) return; const d = Math.abs(l.X(k) - x); if (d < best) { best = d; i = k; } }); return {l: l, i: i, p: l.P[i]}; };
+  const show = function (q) { const sp = scr(q.p[0], q.p[1]), h = $("hov"), w = q.l.v[q.i];
+    h.style.display = "block"; h.style.left = sp[0] + "px"; h.style.top = sp[1] + "px"; put(q); };
+  const put = function (q) { const w = q.l.v[q.i]; $("knob").style.left = "clamp(15px, " + (q.l.X(q.i) / 10).toFixed(2) + "%, calc(100% - 15px))";
+    $("spv").textContent = [MULTI ? "crack " + (q.l.ci + 1) : "", ANG ? (w == null ? "–" : Math.round(w) + "° " + AREF) : U === "mm" ? fmt(w) : ""].filter(Boolean).join(" · "); };
+  // the handle waits at the widest point, or where it was left
+  let at = null, top = -1; LN.forEach(function (l) { l.v.forEach(function (w, i) { if (w != null && w > top) { top = w; at = {l: l, i: i, p: l.P[i]}; } }); });
+  if (knobX !== null) { let bd = 1e9; LN.forEach(function (l) { l.P.forEach(function (_, i) { if (l.v[i] == null) return; const d = Math.abs(l.X(i) - knobX); if (d < bd) { bd = d; at = {l: l, i: i, p: l.P[i]}; } }); }); }
+  if (at) put(at);
   let down = null;   // pressed and moved: the loupe runs along the cracks; a plain click flies to the point
   svg.onpointerdown = function (e) { down = e.clientX; try { svg.setPointerCapture(e.pointerId); } catch (err) {} };
-  svg.onpointermove = function (e) { const q = pick(e); show(q); if (down !== null && (down === true || Math.abs(e.clientX - down) > 4)) { down = true; openLens(q.p[0], q.p[1], null); } };
+  svg.onpointermove = function (e) { const q = pick(e); show(q); $("knob").classList.remove("hello"); knobX = q.l.X(q.i); if (down !== null && (down === true || Math.abs(e.clientX - down) > 4)) { down = true; openLens(q.p[0], q.p[1], null); } };
   svg.onpointerup = function (e) { const q = pick(e), drag = down === true; down = null; if (!drag) flyTo({x: q.p[0], y: q.p[1]}, 8); openLens(q.p[0], q.p[1], null); };
   svg.onpointercancel = function () { down = null; };
-  svg.onpointerleave = function () { $("hov").style.display = "none"; $("spl").setAttribute("opacity", 0); $("spv").textContent = ""; };
-  el.querySelectorAll(".lane").forEach(function (b) { b.onclick = function () { const ci = +b.dataset.ci; sel = sel === ci ? -1 : ci; closeLens(); redraw(); }; });
+  svg.onpointerleave = function () { $("hov").style.display = "none"; };
+  el.querySelectorAll("[data-at]").forEach(function (b) { b.onclick = function () { const d = marksNow().filter(function (x) { return x[0] === b.dataset.at; })[0]; if (!d || !d[2]) return;
+    const w = d[0] === "max" ? "widest" : "narrowest"; let bd = 1e9; LN.forEach(function (l) { l.P.forEach(function (p, i) { const t = Math.hypot(p[0] - d[2].x, p[1] - d[2].y); if (l.v[i] != null && t < bd) { bd = t; at = {l: l, i: i, p: p}; } }); });
+    put(at); knobX = at.l.X(at.i); $("knob").classList.remove("hello"); flyTo(d[2], 8); openLens(d[2].x, d[2].y, w, d[2] === C[w] ? null : d[2]); }; });
+  el.querySelectorAll(".lane[data-ci]").forEach(function (b) { b.onclick = function () { const ci = +b.dataset.ci; sel = sel === ci ? -1 : ci; knobX = null; closeLens(); redraw(); }; });
   if ($("spall")) $("spall").onclick = function () { sel = -1; closeLens(); redraw(); }; }
 
 function scalebar() { const px = W * s;   // screen px across the photo
@@ -981,10 +1059,13 @@ function scalebar() { const px = W * s;   // screen px across the photo
 // pointer: drag to move, pinch to zoom; a click picks a crack and opens the loupe; in edit mode, drawing
 const ptr = new Map(); let moved = 0, pinch = null, lensDrag = false;
 stage.addEventListener("pointerdown", function (e) { v.focus({preventScroll: true}); stage.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = 0;
-  if (tool && ptr.size === 1) { const b = stage.getBoundingClientRect(); drawing = {kind: tool, pts: [img(e.clientX - b.left, e.clientY - b.top)]}; return; }
+  if (tool && ptr.size === 1) { $("drawhere").style.display = "none"; const b = stage.getBoundingClientRect(); drawing = {kind: tool, pts: [img(e.clientX - b.left, e.clientY - b.top)]}; return; }
   lensDrag = lens.contains(e.target) && !e.target.classList.contains("x");
   if (ptr.size === 2) { drawing = null; const a = Array.from(ptr.values()); pinch = {d: Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]), s: s}; }
-  if (!lensDrag) stage.classList.add("drag"); $("hint").style.opacity = 0; });
+  if (!lensDrag) stage.classList.add("drag"); $("hint").style.opacity = 0; $("drawhere").style.display = "none"; });
+// D285: what can be clicked lights up under the mouse
+stage.addEventListener("pointermove", function (e) { if (!ENG || ptr.size || tool || !HAS || e.pointerType === "touch" || lens.contains(e.target)) return; const b = stage.getBoundingClientRect(), p = img(e.clientX - b.left, e.clientY - b.top), ci = crackAt(p[0], p[1], 18);
+  stage.classList.toggle("point", ci >= 0 || (edit && dfAt(p[0], p[1]) >= 0)); if (ci !== hot) { hot = ci; drawLines(); } });
 stage.addEventListener("pointermove", function (e) { if (!ptr.has(e.pointerId)) return; const last = ptr.get(e.pointerId), dx = e.clientX - last[0], dy = e.clientY - last[1];
   ptr.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
   if (drawing) { const b = stage.getBoundingClientRect(); drawing.pts.push(img(e.clientX - b.left, e.clientY - b.top)); drawLines(); return; }
@@ -994,9 +1075,9 @@ stage.addEventListener("pointermove", function (e) { if (!ptr.has(e.pointerId)) 
   tx += dx; ty += dy; apply(); });
 function up(e) { if (!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId); if (ptr.size < 2) pinch = null; stage.classList.remove("drag");
   if (drawing) { if (drawing.pts.length >= 3) { drawing.pts = drawing.pts.filter(function (_, i) { return i % 2 === 0 || i === drawing.pts.length - 1; })
-      .map(function (p) { return [Math.round(p[0] * 1e5) / 1e5, Math.round(p[1] * 1e5) / 1e5]; }); added.push(drawing); order.push(["a"]); sent = false; draft(); }
+      .map(function (p) { return [Math.round(p[0] * 1e5) / 1e5, Math.round(p[1] * 1e5) / 1e5]; }); added.push(drawing); order.push(["a"]); sent = false; saved = false; draft(); }
     drawing = null; redraw(); return; }
-  if (moved < 6 && ptr.size === 0 && e.type === "pointerup") {
+  if (moved < 6 && ptr.size === 0 && e.type === "pointerup" && !v.classList.contains("plain")) {
     if (e.target.classList && e.target.classList.contains("x")) { closeLens(); return; }
     if (lensDrag) return;
     const b = stage.getBoundingClientRect(), qq = img(e.clientX - b.left, e.clientY - b.top);
@@ -1005,7 +1086,7 @@ function up(e) { if (!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId); if 
     if (edit && !tool) {  // D229: a tap takes a crack (or a spalling) away; a second tap brings it back
       if (ci >= 0) { if (removed.has(ci)) removed.delete(ci); else removed.add(ci); order.push(["c", ci]); }
       else { const di = dfAt(qq[0], qq[1]); if (di < 0) return; if (removedDf.has(di)) removedDf.delete(di); else removedDf.add(di); order.push(["d", di]); }
-      sel = -1; sent = false; draft(); redraw(); return; }
+      sel = -1; sent = false; saved = false; hot = -1; draft(); redraw(); return; }
     if (ci < 0) { if (sel >= 0) { sel = -1; closeLens(); redraw(); return; } }
     else if (ci !== sel && (MULTI || edit)) { sel = ci; redraw(); }
     const n = nearest(qq[0], qq[1], 26); if (U === "mm" || n) openLens(n ? n[0] : qq[0], n ? n[1] : qq[1], null); }
@@ -1015,7 +1096,11 @@ stage.addEventListener("dblclick", function (e) { const b = stage.getBoundingCli
 v.addEventListener("wheel", function (e) { if ($("panel").contains(e.target)) return; e.preventDefault(); const b = stage.getBoundingClientRect();
   if (lensAt && lens.contains(e.target)) { lensZ = Math.max(2, Math.min(12, lensZ * Math.exp(-e.deltaY * 0.002))); drawLens(); return; }
   zoomAt(Math.exp(-e.deltaY * 0.0018), e.clientX - b.left, e.clientY - b.top, false); }, {passive: false});
-v.addEventListener("keydown", function (e) { const st = 70, k = e.key, c = [stage.clientWidth / 2, stage.clientHeight / 2];
+v.addEventListener("keydown", function (e) { if (ENG) { const t = TOOLS.filter(function (x) { return x[2].toLowerCase() === e.key.toLowerCase(); })[0];
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { undo(); e.preventDefault(); return; } if (e.ctrlKey || e.metaKey) return;
+    if (t) { solo(false); pickTool(t[0]); return; } if (e.key.toLowerCase() === "f") { $("solo").click(); return; } if (e.key.toLowerCase() === "l") { $("tlay").click(); return; }
+    if (e.key === "Escape" && v.classList.contains("plain")) { solo(false); return; } if (e.key === "Escape" && edit) { pickTool("look"); return; } }
+  const st = 70, k = e.key, c = [stage.clientWidth / 2, stage.clientHeight / 2];
   if (k === "ArrowLeft") { tx += st; apply(); } else if (k === "ArrowRight") { tx -= st; apply(); } else if (k === "ArrowUp") { ty += st; apply(); }
   else if (k === "ArrowDown") { ty -= st; apply(); } else if (k === "+" || k === "=") zoomAt(1.5, c[0], c[1], true); else if (k === "-") zoomAt(1 / 1.5, c[0], c[1], true);
   else if (k === "0") fit(true); else if (k === "Escape") { closeLens(); if (sel >= 0) { sel = -1; redraw(); } } else return; e.preventDefault(); });
@@ -1023,8 +1108,12 @@ $("zin").onclick = function () { zoomAt(1.6, stage.clientWidth / 2, stage.client
 $("zout").onclick = function () { zoomAt(1 / 1.6, stage.clientWidth / 2, stage.clientHeight / 2, true); };
 $("fit").onclick = function () { closeLens(); fit(true); };
 $("tlay").onclick = function () { const p = $("panel"), open = p.style.display !== "block"; p.style.display = open ? "block" : "none"; this.classList.toggle("on", open); panel(); };
-$("tedit").onclick = function () { edit = !edit; tool = null; this.classList.toggle("on", edit); closeLens(); redraw(); };
-["zin", "zout", "fit", "tlay", "tedit"].forEach(function (id) { $(id).addEventListener("pointerdown", function (e) { e.stopPropagation(); }); });
+// D285: "Photo only" takes every mark off the photo and puts it back; choosing a tool, a crack or the slider puts it back too
+function solo(on) { if (on) { if (edit) pickTool("look"); closeLens(); } v.classList.toggle("plain", on); const b = $("solo"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+  b.innerHTML = ico("solo") + "<span>" + (on ? "Show marks" : "Photo only") + "</span>"; b.title = on ? "Show the cracks and the labels again (F)" : "The original photo, nothing drawn on it (F)"; }
+$("solo").onclick = function () { solo(!v.classList.contains("plain")); };
+if (ENG) { solo(false); ["spark", "tedit", "tlay", "tl"].forEach(function (id) { $(id).addEventListener("pointerdown", function () { if (v.classList.contains("plain")) solo(false); }, true); }); try { const h = window.parent.document.documentElement, look = function () { v.classList.toggle("light", h.dataset.slMode !== "dark"); }; look(); new MutationObserver(look).observe(h, {attributes: true, attributeFilter: ["data-sl-mode"]}); } catch (err) {} }
+["zin", "zout", "fit", "tlay", "solo", "tedit"].forEach(function (id) { $(id).addEventListener("pointerdown", function (e) { e.stopPropagation(); }); });
 ["tl", "spark", "panel", "alert", "editbar"].forEach(function (id) { $(id).addEventListener("pointerdown", function (e) { e.stopPropagation(); }); });
 window.addEventListener("resize", function () { fit(false); alertBar(); });
 if (window.ResizeObserver) new ResizeObserver(function () { if (W <= 1) return; const z = s / s0; const sw = stage.clientWidth, sh = stage.clientHeight; s0 = Math.min(sw / W, sh / H); if (Math.abs(z - 1) < 0.02) fit(false); else apply(); }).observe(stage);  // D132: the bars around the photo change its room

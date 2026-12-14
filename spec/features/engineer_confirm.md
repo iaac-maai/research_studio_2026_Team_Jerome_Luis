@@ -62,3 +62,13 @@ follows, also before "Done"; the level does not. `src/app/case_panel.py`, `src/a
 the two views split the wall's entries.
 
 Element (D275, 14 Dec): its own button beside the risk matrix, the heatmaps and the building: the whole element and its parts side by side, large, and the knock's sound. "All the numbers" is one small line at the end.
+
+## What can be clicked (D285, 14 Dec 2026)
+- Information is plain text. A box with an icon can be clicked; the blue marks it, or marks what is chosen.
+- Under the category, one line says how many things are missing or not clear and names them (`src/app/missing.py`). The case's row in the list shows the count. Words only, no level.
+- Left of the photo: Look (V), Remove (E), Draw crack (B), Draw spalling (S), Undo (Ctrl+Z). Right: zoom, fit, layers (L), photo only (F: the original photo, nothing drawn on it; again to bring the marks back).
+- Over the photo, one line says what to do with the chosen tool, and "Save & learn" lights up with the number of changes. What can be clicked lights up under the mouse.
+- Under the photo, the width graph is a slider in the colours of the crack.
+- The main button is "Case done: Category N"; without a category it says "Click a category first".
+- The matrix under the pointer is as wide as the case, never cut by the screen.
+Tests: `tests/test_missing.py`, `tests/test_crack_view.py`, `tests/test_case_panel.py`.

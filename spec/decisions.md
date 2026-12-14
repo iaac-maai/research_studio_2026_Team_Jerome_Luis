@@ -920,3 +920,34 @@ SAM 3.1 can outline the same column twice, as a column and as a wall or a beam. 
 
 ## D282 (2026-12-14): opening a case changes nothing
 Leaving the risk matrix for another tab saved the app's highest points as if the expert had tapped them, so a case could move to Category 3 by being looked at. Points are now kept only when one of them is different from what was shown. Lines written that way before are taken back.
+
+## D283 (2026-12-14): the expert's own crack line stands out
+A crack drawn by the expert was a thin dashed pink line, hard to see beside a red patch. It is now a solid, thicker line in the app's blue, so it and the app's lines are told apart at once. Look only.
+
+## D284 (2026-12-14): the photo holds still while the width graph is read
+The small title over the width graph went from one line to two as the width changed, so the photo above shrank and grew again and again. The title now always stays on one line. The building's texts no longer show our internal decision numbers. Look only.
+
+## D285 (2026-12-14): what can be clicked looks clickable
+Feedback from a review, agreed with Jerome: information and buttons looked the same, the width graph did not show that it can be touched, the tools looked like tags, and the text was small for a shared screen. From now on, on the expert's page:
+- Information is plain text, a small name over its value. Everything that can be clicked has an icon and a button's shape. One colour, the app's blue, marks what can be clicked or is chosen; red, orange and light blue stay for the three categories and purple for "not sure".
+- The tools stand in one bar on the left of the photo, as in Photoshop, each with an icon and a word: look, remove, draw crack, draw spalling, undo. The view's tools (zoom, whole photo, layers, photo only) stand on the right. They are beside the photo, never on it (D132).
+- One line over the photo always says what to do with the chosen tool. "Save & learn" is always at its end and lights up as soon as there is something to save.
+- The width graph is taller, filled with the colours of the crack on the photo, and has a handle to slide. Under it, "All cracks" and one numbered button per crack, each with an icon: press a number to see only that crack and its colours.
+- What is missing or not clear in a case stands in one line under its category, and its count on the case's row in the list. It changes no level.
+- The matrix that opens under the pointer is as wide as the case, with larger text.
+- "Photo only" shows the original photo, with nothing drawn on it; the page around it stays. The same button, "Show marks", brings the cracks and labels back.
+- The main button is "Case done". Sizes and words only; no level, number or rule changes.
+
+## D286 (2026-12-14): the widest and the narrowest are circles, their words are in the heatmap's box
+Jerome: their labels covered the cracks and the spalling. On the photo only two circles stay, yellow for the widest and violet for the narrowest, as in the heatmap. Their names and widths stand under the width graph as two buttons with the same circles; a press flies to the point. The slider no longer stops where no width was read. Look only.
+
+## D287 (2026-12-14): "Expert needed" is shown as "Not sure yet"
+From a review: "Expert needed" sounds like an emergency, as if one must call an expert at once; it only means the app is not sure or the photo does not show enough. On every screen, the expert's and the resident's, the name is now "Not sure yet", with "An expert will check it" for the resident and "The app is not sure, so an expert must check it" for the expert. Only the name: the rules, the saved cases and the tests keep "Expert needed" inside, through one function (`said` in `src/app/theme.py`), so no level changes and an expert still checks every one (rules 2 and 4).
+
+## D288 (2026-12-14): a crack with a broken edge is a crack
+Jerome, on a field photo: the long crack in the middle was marked as spalling, only the pieces off the column's edge were right. SAM 3.1 also outlines the place where a crack's own edges broke off, and the crack was cut out there (D111). Now a patch is the broken edge of a crack when the crack goes in on one side and comes out on the other, the patch is at most 200 mm long, and it is not on the element's edge. Then:
+- the crack is drawn through it, as one crack; the joined piece is never shown as "sure";
+- its width is not read inside the patch, where the edges are gone;
+- the photo says "Broken crack edge", a thin dotted line, not "Spalling?";
+- the rules still count it as broken-off material, so no level falls by the new name.
+Without a bank card, or when the element is not outlined, nothing changes. Numbers illustrative until calibrated; checked by eye on the team's field photos, where real falls of plaster stayed spalling. `src/anomaly/crack_edges.py`.

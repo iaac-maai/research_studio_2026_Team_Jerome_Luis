@@ -132,7 +132,7 @@ function filter(root) {  // D257: only hides dots on this map; nothing changes o
     const b = document.createElement('button'), t = document.createElement('span'), c = document.createElement('b');
     b.type = 'button'; b.setAttribute('aria-pressed', String((root._level || null) === l));
     const i = document.createElement('i'); i.style.setProperty('--c', l ? P.find((p) => p.level === l).colour : 'currentColor');
-    t.textContent = l || 'All cases'; c.textContent = l ? n(l) : P.length; b.append(i, t, c);
+    t.textContent = l === 'Expert needed' ? 'Not sure yet' : l || 'All cases'; c.textContent = l ? n(l) : P.length; b.append(i, t, c);
     b.onclick = () => { root._level = l; root._pop && root._pop.remove(); filter(root); };
     box.appendChild(b);
   });

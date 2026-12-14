@@ -8,7 +8,7 @@ from __future__ import annotations
 from html import escape
 
 from app.matrix_view import BANDS, TOP, _bar, gate_of
-from app.theme import CATEGORY_HEX, ICONS
+from app.theme import CATEGORY_HEX, ICONS, said
 
 GATE_WORDS = {"photo": "Photo not usable", "flag": "Danger sign", "steel": "Exposed steel", "material": "Paint or plaster only",
               "element": "Element not clear", "model": "Model not sure"}
@@ -76,8 +76,9 @@ def ring(p: float | None) -> str:
 def head(number: int, shown: str, app_level: str, mine: bool, d: dict) -> str:
     """Pinned on top: the case's number, its category with the wall's symbol, and what the app said when changed."""
     test = " · test" if d.get("test") else ""
-    return (f'<p class="b-eye">Case {number:03d}{test}</p><p class="d-title">{symbol(shown)}{escape(shown)}</p>'
-            + (f'<p class="cc-app">The app said {symbol(app_level)} {escape(app_level)}</p>' if mine else ""))
+    return (f'<p class="b-eye">Case {number:03d}{test}</p><p class="d-title">{symbol(shown)}{escape(said(shown))}</p>'
+            + (f'<p class="cc-app">The app said {symbol(app_level)} {escape(said(app_level))}</p>' if mine else
+               '<p class="cc-app">The app is not sure, so an expert must check it.</p>' if shown == "Expert needed" else ""))
 
 
 def tiles(d: dict) -> str:
@@ -112,7 +113,7 @@ def signs(d: dict) -> str:
     if (t.get("score") or {}).get("spalling") or d.get("spalling_seen"):
         out.append('<span class="red">Spalling</span>')
     stop = gate_of(t) if t else "model"
-    if stop != "score" and not (stop == "steel" and steel):
+    if stop not in ("score", "element") and not (stop == "steel" and steel):  # D285: the element is in the line of what is missing
         word = "Broken cover" if stop == "material" and t.get("level") == "Category 3" else GATE_WORDS.get(stop, "Model not sure")
         out.append(f'<span class="why">{word}</span>')
     pos = (t.get("position_name") or "").split(" (")[0]
@@ -190,7 +191,7 @@ def total(d: dict, points: dict | None) -> str:
         rule = rng[0] == rng[1] and level in rules.RISK_WORDS and level != rules.category(rng[0])
     else:
         return '<p class="cc-none">No score: the app stopped before it. Tap the four to score it yourself.</p>'
-    return (f'<div class="cc-total"><b>{shown}</b>{_bar(rng, None)}<strong>{symbol(level)}{escape(level)}</strong></div>'
+    return (f'<div class="cc-total"><b>{shown}</b>{_bar(rng, None)}<strong>{symbol(level)}{escape(said(level))}</strong></div>'
             + ('<p class="cc-none">A written rule sets the category here, not the sum.</p>' if rule else ""))
 
 
@@ -277,6 +278,35 @@ W .cc-el figcaption span { display: inline-flex; align-items: center; gap: 6px; 
 W [class*="st-key-cc-knock-"] { display: grid !important; grid-template-columns: auto minmax(0, 1fr); gap: 20px !important; align-items: center; padding: 14px 16px; border: 1px solid var(--gh-border-strong); border-radius: var(--r); background: var(--gh-solid); }
 W .cc-sound { display: flex; gap: 14px; align-items: center; color: var(--gh-fg); } W .cc-sound b { display: block; font-size: 20px; font-weight: 500; letter-spacing: -.025em; } W .cc-sound span { font-size: 13px; color: var(--gh-muted); }
 W [class*="st-key-cct_more_"] button { color: var(--gh-muted) !important; padding: 0 !important; min-height: 0 !important; } W [class*="st-key-cct_more_"] button p { font-size: 13px !important; }
+
+/* D285: information is plain, no box; a box with an icon can be clicked; one colour for what can be clicked or is chosen */
+html:root { --go: #0a7f8e; --on-go: #fff; --sure: #8250b8; } html:root[data-sl-mode="dark"] { --go: #22d3ee; --on-go: #04161a; --sure: #c297e8; }
+W .cc-miss { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 12px 16px; margin: 0 0 18px; border-radius: 8px; border-left: 5px solid var(--sure); background: color-mix(in srgb, var(--sure) 13%, transparent); }
+W .cc-miss b { font-size: 18px; font-weight: 600; letter-spacing: -.02em; color: var(--gh-fg); display: flex; align-items: center; gap: 9px; }
+W .cc-miss i, W .wo-miss i { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--sure); color: var(--gh-page); display: inline-grid; place-items: center; font: 700 16px/1 __SANS__; }
+W .cc-miss div { display: flex; flex-wrap: wrap; gap: 4px 0; } W .cc-miss span { font-size: 16px; color: var(--gh-fg); cursor: help; } W .cc-miss span + span::before { content: "·"; margin: 0 8px; color: var(--gh-muted); }
+W .wo-miss { display: inline-flex; align-items: center; gap: 7px; font: 600 14px/1.3 __SANS__ !important; color: var(--gh-fg); margin-left: 4px; } W .wo-miss i { width: 20px; height: 20px; font-size: 13px !important; }
+W .cc-tiles { gap: 0; } W .cc-tile { border: 0; background: none; box-shadow: none; border-radius: 0; padding: 4px 16px; } W .cc-tile + .cc-tile { border-left: 1px solid var(--gh-border-strong); } W .cc-tile:first-child { padding-left: 0; }
+W .cc-tile b { font-size: 20px; } W .cc-tile span { font-size: 15px; } W .cc-gauge small { font-size: 13px; }
+W .cc-signs > span { border: 0 !important; background: none; padding: 5px 14px 5px 0; font-size: 16px; } W .cc-signs > .why::before { content: "?"; font-weight: 700; margin-right: 7px; color: var(--sure); }
+W .cc-signs details { font-size: 16px; } W .cc-signs summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border: 1px solid var(--gh-border-strong); border-radius: 8px; background: var(--gh-solid); color: var(--gh-fg); font-weight: 500; }
+W .cc-signs summary::-webkit-details-marker { display: none; } W .cc-signs summary::after { content: ""; width: 9px; height: 9px; border: solid var(--go); border-width: 0 2.5px 2.5px 0; transform: translateY(-2px) rotate(45deg); } W .cc-signs details[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+W .cc-signs summary:hover { border-color: var(--go); } W .cc-signs details p { font-size: 17px; margin-top: 10px; }
+W .cc-ask { font-size: 24px; } W .cc-ask small { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--gh-muted); margin-left: 6px; } W .cc-hint { font-size: 16px; color: var(--gh-muted); margin: 0; }
+W [class*="st-key-cc-cat-"] button { padding-right: 46px !important; } W [class*="st-key-cc-cat-"] button p { font-size: 19px !important; } W [class*="st-key-cc-cat-"] button:hover, W [class*="st-key-cc-tab-"] button:hover { border-color: var(--go) !important; }
+W [class*="st-key-cc-cat-"] button::before { content: ""; position: absolute; right: 14px; top: 14px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--gh-muted); box-sizing: border-box; }
+W [class*="st-key-cc-cat-"][class*="-on-"] button::before { border: 7px solid var(--go); } W [class*="st-key-cc-cat-"][class*="-on-"] button { border-color: var(--go) !important; box-shadow: inset 0 0 0 2px var(--go) !important; }
+W [class*="st-key-cc-cat-"][class*="-app-"] button::after { font-size: 14px; bottom: 8px; }
+W [class*="st-key-conf_go_"] button { min-height: 60px; border-radius: 10px !important; } W [class*="st-key-conf_go_"] button p { font-size: 20px !important; font-weight: 600 !important; } W [class*="st-key-conf_go_"] button [data-testid="stIconMaterial"] { font-size: 26px; }
+W [class*="st-key-conf_go_"] button:not(:disabled) { background: var(--go) !important; border-color: var(--go) !important; } W [class*="st-key-conf_go_"] button[kind="primary"]:not(:disabled) p, W [class*="st-key-conf_go_"] button[kind="primary"]:not(:disabled) span { color: var(--on-go) !important; } W [class*="st-key-conf_go_"] button p::after { content: "" !important; }
+W [class*="st-key-conf_go_"] button:disabled { opacity: 1 !important; background: none !important; border: 2px dashed var(--gh-border-strong) !important; } W [class*="st-key-conf_go_"] button[kind="primary"]:disabled p, W [class*="st-key-conf_go_"] button[kind="primary"]:disabled span { color: var(--gh-muted) !important; }
+W [class*="st-key-cc-tab-"] button p { font-size: 16px !important; margin-left: 5px; } W [class*="st-key-cc-tab-"] button [data-testid="stIconMaterial"] { font-size: 28px; color: var(--go) !important; }
+W [class*="st-key-cc-tab-"][class*="-on-"] button { border-color: var(--go) !important; background: color-mix(in srgb, var(--go) 14%, var(--gh-solid)) !important; box-shadow: inset 0 0 0 2px var(--go) !important; }
+W .cc-part span { font-size: 15px; } W .cc-part b { font-size: 18px; } W .cc-part em { font-size: 15px; color: var(--go); } W .cc-total strong { font-size: 20px; } W .cc-none, W .cc-app { font-size: 16px; }
+W .st-key-cc-matrix button[data-variant="segmented_control"] { min-width: 44px; min-height: 44px; } W .st-key-cc-matrix button[data-variant="segmented_control"] p { font-size: 18px !important; font-weight: 600; }
+W .st-key-cc-matrix button[data-variant="segmented_control"]:hover { border-color: var(--go) !important; } W .st-key-cc-matrix button[data-variant="segmented_control"][aria-checked="true"] { background: var(--go) !important; border-color: var(--go) !important; } W .st-key-cc-matrix button[data-variant="segmented_control"][aria-checked="true"] * { color: var(--on-go) !important; }
+W .cc-el figcaption { font-size: 18px; } W .cc-el figcaption span { font-size: 15px; } W .cc-sound b { font-size: 22px; } W .cc-sound span { font-size: 15px; } W .sl-heat .d-lab { font-size: 16px; }
+W [class*="st-key-cct_more_"] button { padding: 8px 16px !important; color: var(--gh-fg) !important; } W [class*="st-key-cct_more_"] button p { font-size: 16px !important; } W [class*="st-key-cct_more_"] button [data-testid="stIconMaterial"] { color: var(--go); }
 @media (max-width: 1250px) { W .cc-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } W .cc-part { grid-template-columns: 52px minmax(0, 1fr); } }
 @media (max-width: 1640px) { W [class*="st-key-cc-row-C-"] { flex-wrap: wrap !important; } W [class*="st-key-cc-row-C-"] > *:first-child { flex: 1 1 100% !important; } W [class*="st-key-cc-row-C-"] > *:last-child { margin-left: auto; } }
 """

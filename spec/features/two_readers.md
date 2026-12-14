@@ -8,7 +8,7 @@ After the photo, the first thing on the page is one card in the level's colour, 
 | Answer | Sign | Headline | Under it |
 |---|---|---|---|
 | Category 3 | ▲ | An expert must see this | Your case goes to an expert now. |
-| Expert needed | ? | An expert will look | The app is not sure, so a person decides. |
+| Expert needed, shown as "Not sure yet" (D287) | ? | An expert will check it | The app is not sure from this photo, so an expert must check it. |
 | Category 2 | ◆ | Check it again in a month | Simple steps now, then a new photo in a month. |
 | Category 1 | ● | Keep an eye on it | Photograph it again in about 6 months. |
 | Retake | ↺ | Take the photo again | The app could not read this photo. |

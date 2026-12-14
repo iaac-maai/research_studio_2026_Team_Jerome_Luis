@@ -20,7 +20,7 @@ Read `spec/constitution/mission.md`, `roadmap.md` and `tech_stack.md` before cha
 | Level | Meaning | Expert review |
 |---|---|---|
 | Retake | Photo unusable | No |
-| Expert needed | The system is unsure | Yes |
+| Expert needed (shown as "Not sure yet", D287) | The system is unsure | Yes |
 | Category 1 | Routine monitoring | No |
 | Category 2 | Low-cost advice, recheck | No |
 | Category 3 | Expert must confirm | Yes |
@@ -46,8 +46,8 @@ Every output carries a one-sentence reason. Never output "safe", a clearance or 
 - `src/element/predict.py`: the element model in the app (D52, D53); `src/triage/element_rule.py`: "doubt means column".
 - `src/element/photo2.py` and `src/element/spalling.py`: what the second photo adds (D61). `src/app/inbox.py`, `src/app/simulate.py`: simulated residents (D59).
 - `src/element/sizes.py`: typical element sizes for the test-only width estimate (D62). No 3D model of the crack and no Grasshopper or Rhino (removed, D204).
-- `src/app/crack_view.py`: the crack to explore, zoom, drag and loupe (D83); `src/app/theme.py`: the dark look (D82). `src/app/wall_look.py`: the expert wall's look (D252). `src/app/case_panel.py`: an open case in pictures (D273); `src/app/edits.py`: the card after the expert takes a crack away (D272).
-- `src/measure/cracks.py`: every crack in the photo, not only the longest (D88). `src/segmentation/sam_extend.py`: SAM 3.1 extends the crack the model found, never decides (D91). `src/anomaly/`: the autoencoder trained on sound concrete, its heatmap and the other defects (rust, dark patches), shown only (D89).
+- `src/app/crack_view.py`: the crack to explore, zoom, drag and loupe (D83), the expert's tools beside it (D285); `src/app/missing.py`: what is missing in a case (D285); `src/app/theme.py`: the dark look (D82). `src/app/wall_look.py`: the expert wall's look (D252). `src/app/case_panel.py`: an open case in pictures (D273); `src/app/edits.py`: the card after the expert takes a crack away (D272).
+- `src/measure/cracks.py`: every crack in the photo, not only the longest (D88). `src/segmentation/sam_extend.py`: SAM 3.1 extends the crack the model found, never decides (D91). `src/anomaly/`: the autoencoder trained on sound concrete, its heatmap and the other defects (rust, dark patches), shown only (D89). `src/anomaly/crack_edges.py`: a crack that goes through a broken patch stays a crack (D288).
 - `src/measure/kinematics.py`: opening and sliding of each crack from its two faces (method of [48], as in [46], D99); `src/measure/growth.py`: growth since an earlier photo, only beyond the error; `src/app/engineer.py`: the "Read like an expert" panel. `src/segmentation/epfl.py`: the EPFL crack sets behind crack model v5 (D100); `src/segmentation/epfl_unet16.py`: the EPFL group's own model, tried, does a different job, not used in the app (D104).
 - `src/element/steel.py`: possible exposed steel on the close-up, from SAM 3.1 (D107); Category 3 (D112), and possible roots and pipes, shown only (D115).
 - `src/measure/photo2_scale.py`: mm from a door in photo 2 without a card (D116). `src/app/questions.py`: questions and the knock (D120). `src/triage/advice.py`: what to do now (D121). `src/app/sequence.py`, `src/app/result_blocks.py`: the photo in steps and the phone page's result in order (D119, D122). `src/app/place.py`: when and where, for the expert's map (D124).

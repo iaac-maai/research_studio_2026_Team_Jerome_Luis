@@ -161,8 +161,20 @@ W .wo-facts { display: flex; flex-wrap: wrap; gap: 6px 32px; margin: 14px 0 0; p
 W .wo-facts div { font-size: 14px; color: var(--gh-fg); font-weight: 500; } W .wo-facts small { display: block; font-size: 12px; font-weight: 400; color: var(--gh-muted); }
 W .wo-facts .late { color: var(--gh-danger); } W .wo-steel { color: var(--gh-danger); font-weight: 600; }
 W .mx { border-radius: var(--r); background: var(--gh-solid); }
-W .mx-pop .mx { max-width: 560px; }
-W [class*="st-key-card-"][data-mx-down="1"]:has(.wo-row) [data-testid="stElementContainer"]:has(.mx-pop) { bottom: auto !important; top: 64px !important; }
+/* D285: as wide as the case, below it (above it near the screen's end), with text to read on a shared screen */
+W [class*="st-key-card-"]:has(.wo-row) [data-testid="stElementContainer"]:has(.mx-pop) { left: 0 !important; right: 0 !important; width: 100% !important; bottom: calc(100% + 6px) !important; top: auto !important; }
+W [class*="st-key-card-"][data-mx-down="1"]:has(.wo-row) [data-testid="stElementContainer"]:has(.mx-pop) { bottom: auto !important; top: calc(100% - 6px - var(--mx-cut, 0px)) !important; }
+W [class*="st-key-card-"]:has(.wo-row) .mx-pop, W [class*="st-key-card-"]:has(.wo-row) .mx-pop .mx { display: none; width: 100%; max-width: none; box-sizing: border-box; }
+W [class*="st-key-card-"]:has(.wo-row):hover .mx-pop { display: block; } W [class*="st-key-card-"]:has(.wo-row):hover .mx-pop .mx { display: flex; padding: 16px 24px; gap: 12px; border: 2px solid var(--gh-fg); }
+W .wo-row ~ *, W .mx-pop { font-size: 16px; }
+W [class*="st-key-card-"]:has(.wo-row) .mx-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 36px; } W [class*="st-key-card-"]:has(.wo-row) .mx-proof { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+W [class*="st-key-card-"]:has(.wo-row) .mx-cols { justify-content: space-between; }
+W .mx-pop .mx-gates { justify-content: space-between; } W .mx-pop .mx-gates u { flex: 1; margin-bottom: 26px; } W .mx-pop .mx-gates span { font-size: 16px; gap: 6px; } W .mx-pop .mx-gates span i { width: 18px; height: 18px; }
+W .mx-pop .mx-col > b { font-size: 24px; } W .mx-pop .mx-col > small { font-size: 16px; max-width: 150px; } W .mx-pop .mx-cells i { width: 46px; height: 21px; font-size: 15px; } W .mx-pop .mx-op { font-size: 22px; padding-bottom: 56px; } W .mx-pop .mx-sum { font-size: 44px; padding-bottom: 34px; }
+W .mx-pop .mx-bar { padding-top: 28px; } W .mx-pop .mx-bar i { height: 16px; } W .mx-pop .mx-bar em { font-size: 16px; } W .mx-pop .mx-out b { font-size: 24px; } W .mx-pop .mx-out small, W .mx-pop .mx-out .rule { font-size: 16px; }
+W .mx-pop .mx-card { padding: 9px 14px; gap: 4px; } W .mx-pop .mx-card .mx-h { font-size: 16px; } W .mx-pop .mx-card .mx-h b { font-size: 18px; } W .mx-pop .mx-card .mx-h .mx-pts { font-size: 17px; } W .mx-pop .mx-card .what { font-size: 19px; } W .mx-pop .mx-chips span { font-size: 15px; white-space: normal; border: 0; padding: 0 10px 0 0; background: none; }
+W .mx-pop .mx-gauge { height: 34px; } W .mx-pop .mx-gauge .zones { height: 12px; } W .mx-pop .mx-gauge .tick { height: 18px; width: 4px; } W .mx-pop .mx-gauge .edge { font-size: 14px; top: 15px; } W .mx-pop .mx-meter { font-size: 15px; }
+W .wo-facts div { font-size: 16px; } W .wo-facts small { font-size: 14px; } W .wo-why { font-size: 17px; } W .wo-id, W .wo-id * { font-size: 13px; }
 W [class*="st-key-card-"]:has(.wall-photo) [data-testid="stElementContainer"]:has(.mx-pop) { top: 92px; width: max-content !important; overflow: visible !important; }
 W .st-key-gh-cards > *:last-child [data-testid="stElementContainer"]:has(.mx-pop) { left: auto; right: 0; }
 

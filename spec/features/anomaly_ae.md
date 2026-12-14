@@ -56,6 +56,9 @@ Evidence (76 real cases, 26 Nov): same answers as before (crack found 71), spall
 
 With a bank card in the photo (D268, 14 Dec; `spalling_sam.find_on`): spalling is looked for on the element the card lies on, also when a crack was read. Left out: an outline that holds the card, whole tiles or the element's full width (the wall itself), and an area nowhere 20 mm wide (a crack or a rim). Each spall carries its size in mm, and the viewer shows it also when there is no crack line (D265).
 
+### The broken edge of a crack (D288, 14 Dec)
+A patch that the crack goes through (in on one side, out on the other), at most 200 mm long and not on the element's edge, is the crack's own broken edge: the crack is drawn through it, its width is not read inside it, and it still counts as broken-off material in the rules. Needs the bank card and the element's outline; else the patch stays spalling. `src/anomaly/crack_edges.py`, `tests/test_crack_edges.py`.
+
 ## Not changed (until evaluated)
 Shown only: the areas and the score do not raise the level or send a case to "Expert needed" yet. After the evaluation (rule 6) the team decides whether a high score sends the case to an expert and whether a confirmed rust stain feeds the risk matrix's "rust staining" raise. Never lowers anything.
 

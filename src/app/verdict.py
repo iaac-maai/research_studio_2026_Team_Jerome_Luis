@@ -8,12 +8,12 @@ from __future__ import annotations
 import html
 import math
 
-from app.theme import ICONS, tone
+from app.theme import ICONS, said, tone
 
 # (headline, the line under it) for each answer the resident can get
 PLAIN = {
     "Category 3": ("An expert must see this", "Your case goes to an expert now."),
-    "Expert needed": ("An expert will look", "The app is not sure, so a person decides."),
+    "Expert needed": ("An expert will check it", "The app is not sure from this photo, so an expert must check it."),
     "Category 2": ("Check it again in a month", "Simple steps now, then a new photo in a month."),
     "Category 1": ("Keep an eye on it", "Photograph it again in about 6 months."),
     "Retake": ("Take the photo again", "The app could not read this photo."),
@@ -93,7 +93,7 @@ def card_html(statement: str, level: str | None, reason: str = "", todo: list[st
         w = "Width estimated, not measured: no bank card"
     parts = [f'<div class="verdict verdict--{kind}" role="status">',
              f'<div class="verdict-top"><span class="verdict-sign" aria-hidden="true">{ICONS.get(key, "●")}</span>'
-             f'<span class="verdict-level">{esc(key)}</span></div>']
+             f'<span class="verdict-level">{esc(said(key))}</span></div>']
     el = element_line(element_name, role)
     if el:
         parts.append(f'<p class="verdict-element">{esc(el)}</p>')
@@ -106,7 +106,7 @@ def card_html(statement: str, level: str | None, reason: str = "", todo: list[st
         parts.append(risks_html(risks))
         parts.append(type_html(pattern))
     if reason:
-        parts.append(f'<p class="verdict-why"><b>Why:</b> {esc(reason)}</p>')
+        parts.append(f'<p class="verdict-why"><b>Why:</b> {esc(said(reason))}</p>')
     todo = [t for t in (todo or []) if t]
     if todo:
         parts.append(f'<div class="verdict-do"><span>Do this now</span><p>{esc(todo[0])}</p></div>')

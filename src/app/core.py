@@ -726,6 +726,22 @@ def run_measured(photo: Image.Image, model, device: str = "cpu", scene_model=Non
         if patches:
             spall = (spall or []) + patches
     spall_only, cut = False, (other if other is not None and other.any() else None)  # D125: nor SAM's extension
+    lips = None  # D288: where the crack's own edges broke off: the crack goes through, its width is not read there
+    if spall and d.statement != NO_CRACK:
+        from anomaly import crack_edges
+        known = None if getattr(readable, "element", None) is None else readable.outside()
+        to_mm = None
+        if card is not None and card.status != "retake":
+            full_mm = from_rectangle(card.corners_px, card_mod.CARD_MM, "bank card", long_first=card.long_first).to_mm
+            to_mm = lambda p: full_mm(np.asarray(p, float) / k)  # noqa: E731
+        spall, broken = crack_edges.split(spall, d.mask, known, to_mm)
+        if broken:
+            lips = _spall_mask(broken, w, h)
+            through = crack_edges.joined(broken, d.mask, prob, np.asarray(work.convert("L"), float))
+            d = replace(d, mask=d.mask | through)
+            prob = np.where(through, np.maximum(prob, crack_edges.THROUGH), prob)
+    else:
+        broken = []
     if spall:  # D111: a spall is not a crack: the crack is traced and measured only outside it
         cut = _spall_mask(spall, w, h) | (cut if cut is not None else False)
         kept = without_rim(d.mask & ~cut, _spall_mask(spall, w, h))
@@ -733,6 +749,8 @@ def run_measured(photo: Image.Image, model, device: str = "cpu", scene_model=Non
         d = replace(d, mask=kept, statement=NO_CRACK if spall_only else d.statement)
         prob = np.where(cut | (d.mask & ~kept) if spall_only else cut, 0.0, prob)
         line = SPALL_ONLY if spall_only else f"{line} {SPALL_NOTE}"
+    if broken:  # D288: still broken-off material: the rules count it as before, so no level falls
+        spall = (spall or []) + broken
     apart = False  # D264: cracks away from the steel are measured; only lines that touch it are left out
     if seen_steel and card is not None and d.statement != NO_CRACK:
         away, near_steel = away_from_steel(d.mask, steel, w, h)
@@ -806,10 +824,14 @@ def run_measured(photo: Image.Image, model, device: str = "cpu", scene_model=Non
         # widest point over all of them (src/measure/cracks.py).
         found_edges = segment(grey, None, exclude, BACKGROUND_PX, None)
         from_area, edge_lines = [], []
+        lips_full = None if lips is None else np.asarray(
+            Image.fromarray(lips.astype(np.uint8) * 255).resize(full.size, Image.NEAREST)) > 0
 
         def one(line_mask):
             along = measure(grey, line_mask, scale.to_mm, scale.rel_uncertainty, centre)
             edges = found_edges & ndimage.binary_dilation(line_mask, iterations=UNET_GROW)
+            if lips_full is not None and (edges & ~lips_full).any():
+                edges &= ~lips_full  # D288: no width where the crack's edges are gone
             wide = measure(grey, edges, scale.to_mm, scale.rel_uncertainty, centre)
             if wide.edge_line or along.edge_line:  # D233: the edge of a patch of paint or plaster loss, not a crack
                 edge_lines.append(line_mask)
