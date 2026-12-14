@@ -248,3 +248,22 @@ def test_lookup_skipped_in_tests_and_without_place():
     assert seismic_of(r) is None  # SECOND_LOOK_NO_SEISMIC is set by conftest
     r.place = None
     assert seismic_of(r) is None
+
+
+def test_the_last_earthquake_near_the_place_for_the_residents_card():  # Luis, 14 Dec 2026
+    from mcp_osm.seismic import last_quake
+    from app.verdict import quake_line, risks_html
+    ctx = {"found": True, "quakes": {"found": True, "aftershocks": {"latest": None},
+                                     "history": {"count": 1, "latest": {"mag": 5.1, "km": 90.0, "date": "1927-03-12"}}}}
+    q = last_quake(ctx)
+    assert q == {"mag": 5.1, "km": 90.0, "date": "1927-03-12"}
+    assert quake_line(q) == "Last nearby: M5.1 · 12 Mar 1927 · 90 km away"
+    newer = {"found": True, "quakes": {"found": True, "aftershocks": {"latest": {"mag": 4.2, "km": 30.0, "date": "2026-11-30"}},
+                                       "history": {"count": 1, "latest": {"mag": 5.1, "km": 90.0, "date": "1927-03-12"}}}}
+    assert last_quake(newer)["date"] == "2026-11-30"  # the latest of the two
+    none = {"found": True, "quakes": {"found": True, "history": {"count": 0, "min_mag": 5.0, "radius_km": 100, "since": "1900"}}}
+    assert quake_line(last_quake(none)) == "No M5+ within 100 km since 1900"
+    assert last_quake(None) is None and last_quake({"found": True, "quakes": {"found": False}}) is None
+    r = {"now": "Not known", "quake": "Not known", "why_now": "a", "why_quake": "b"}
+    html = risks_html(r, q)
+    assert "Daily use" in html and "Next earthquake" in html and "Expert decides" in html and "12 Mar 1927" in html

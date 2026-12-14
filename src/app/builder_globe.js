@@ -43,7 +43,7 @@ const GS_CSS = `
 .bb.globing > .gs .sllang > button{background:rgba(255,255,255,.75);color:#0b1418;border-color:rgba(0,0,0,.25)}
 @media (max-width:560px){.bb .gs .gstitle{font-size:27px}.gs .gsact{bottom:34px}}
 /* made under the crack's film (builder_intro.js) and shown as its light fades: the globe grows out of the light */
-.gs .gshead,.bb .gs .gstitle,.gs .gsact{transition:opacity 1s ease .7s}
+.gs .gshead{transition:opacity 1s ease .4s}.bb .gs .gstitle,.gs .gsact{transition:opacity 1s ease 1.3s}  /* D256: they come up while the wall dissolves */
 .gs.waiting .gshead,.bb .gs.waiting .gstitle,.gs.waiting .gsact,.gs.waiting .gsrings{opacity:0}
 .gs .gsmap,.gs .gsstars{position:absolute;inset:0}
 .gs .gsstars{pointer-events:none}
@@ -258,7 +258,7 @@ function globeStart(el, h, o = {}) {
     },
     reveal: () => {  // the crack's light fades: the globe grows out of it, then the words come
       if (shown) return; shown = true; box.classList.remove('waiting');
-      if (map && !box.classList.contains('down')) map.easeTo({zoom: worldZ(), duration: calm ? 2200 : 0, easing: (t) => 1 - Math.pow(1 - t, 3)});
+      if (map && !box.classList.contains('down')) map.easeTo({zoom: worldZ(), duration: calm ? 1900 : 0, easing: (t) => 1 - Math.pow(1 - t, 3)});  // D254: short and smooth
     },
   };
 }

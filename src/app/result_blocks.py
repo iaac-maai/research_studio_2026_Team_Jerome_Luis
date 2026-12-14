@@ -98,7 +98,7 @@ def explore(result, key: str, height: int = 560, wall=None) -> None:
     if corr and seen.get(key) != json.dumps(corr, sort_keys=True):
         seen[key] = json.dumps(corr, sort_keys=True)
         e = save_corrections(result, corr, wall)
-        st.success(f"Thank you: {len(e['removed'])} crack(s) marked as wrong, {len(e['added'])} drawn. An engineer "
+        st.success(f"Thank you: {len(e['removed'])} crack(s) marked as wrong, {len(e['added'])} drawn. An expert "
                    "checks them, and they help the models learn. The level does not change by itself.")
 
 
@@ -163,10 +163,10 @@ def where(result, key: str, wall=None) -> None:
     from app.place import valid
     if result.place:
         src = "the photo" if result.place.get("source") == "photo" else "your phone"
-        st.markdown(f'<p class="note">📍 Location shared with the engineers (from {src}).</p>', unsafe_allow_html=True)
+        st.markdown(f'<p class="note">📍 Location shared with the experts (from {src}).</p>', unsafe_allow_html=True)
         return
     st.markdown('<p class="note">📍 The photo carries no location (phones often remove it). Add your phone\'s '
-                'location for the engineers\' map:</p>', unsafe_allow_html=True)
+                'location for the experts\' map:</p>', unsafe_allow_html=True)
     if _geo is None:
         _geo = components_v2.component("sl_geo", js=_GEO_JS)
     r = _geo(key=f"geo_{key}", on_pos_change=lambda: None)
@@ -183,12 +183,12 @@ def steel_alert(result) -> None:
     """D115: exposed steel first, before anything else on the page."""
     if steel_seen(result):
         st.markdown('<div class="sl-alert"><b>⚠ Exposed steel seen: critical.</b> A steel bar is visible, so the '
-                    'concrete cover is gone. An engineer must look, whatever the crack looks like.</div>',
+                    'concrete cover is gone. An expert must look, whatever the crack looks like.</div>',
                     unsafe_allow_html=True)
     cs = [CAUSE_WORDS[c] for c in causes_seen(result) if c in CAUSE_WORDS]
     if cs:
         st.markdown(f'<div class="sl-alert cause"><b>Possible {", ".join(cs)} near the crack.</b> It may come '
-                    'before the crack: tell the engineer.</div>', unsafe_allow_html=True)
+                    'before the crack: tell the expert.</div>', unsafe_allow_html=True)
 
 
 def todo(result) -> None:
@@ -270,6 +270,13 @@ def _dir() -> str:
     return ' dir="rtl"' if st.session_state.get("lang") == "ar" else ""
 
 
+def _after_answer(result, wall) -> None:
+    if result.triage and not result.triage.get("steel_first"):
+        auto_triage(result, wall)  # a "yes" to a sign can only raise the level
+    elif wall is not None and result.wall_number is not None:
+        wall.update(result.wall_number, result.to_dict())
+
+
 def ask(result, key: str, wall=None) -> None:
     """D120: a few short questions, one at a time; every answer is kept as training data. D247: only those still
     asked after the photos (questions.ASKED), in the resident's language, each optional."""
@@ -285,9 +292,25 @@ def ask(result, key: str, wall=None) -> None:
     with st.container(key=f"ask_{key}"):
         st.markdown(f'<p class="m-head"{d}>{tr("A few questions · {a} of {b}", a=done, b=total)}</p>',
                     unsafe_allow_html=True)
+        taps = [x for x in questions.taps_left(a) if x["key"] not in drawn]
         if q is None:
             st.markdown(f'<p class="note"{d}>{tr("Thank you. Your answers are with the result.")}</p>',
                         unsafe_allow_html=True)
+        elif taps:  # UX round (14 Dec 2026): every yes-or-no question on one screen, tap all that apply
+            st.markdown(f'<p class="lead-s"{d}>{tr("Tap all that are true")} <span class="note">{tr("(optional)")}</span>'
+                        '</p>', unsafe_allow_html=True)
+            keys = [x["key"] for x in taps]
+            words = {k: tr(questions.TAP_WORDS.get(k, questions.BY_KEY[k]["text"])) for k in keys}
+            got = st.pills(tr("Tap all that are true"), keys, selection_mode="multi", format_func=words.get,
+                           key=f"taps_{key}", label_visibility="collapsed")
+            c1, c2 = st.columns(2)
+            sent = c1.button(tr("Done") if got else tr("None of these"), key=f"taps_go_{key}", type="primary",
+                             width="stretch")
+            dunno = c2.button(tr("I don't know"), key=f"taps_dk_{key}", width="stretch")
+            if sent or dunno:
+                questions.apply_taps(a, keys, got, dont_know=dunno)
+                _after_answer(result, wall)
+                st.rerun()
         else:
             st.markdown(f'<p class="lead-s"{d}>{tr(q["text"])} <span class="note">{tr("(optional)")}</span></p>',
                         unsafe_allow_html=True)  # D246
@@ -296,10 +319,7 @@ def ask(result, key: str, wall=None) -> None:
             for c, (val, words) in zip(cols, opts):
                 if c.button(tr(words), key=f"q_{key}_{q['key']}_{val}", width="stretch"):
                     a[q["key"]] = val
-                    if result.triage and not result.triage.get("steel_first"):
-                        auto_triage(result, wall)  # a "yes" to a sign can only raise the level
-                    elif wall is not None and result.wall_number is not None:
-                        wall.update(result.wall_number, result.to_dict())
+                    _after_answer(result, wall)
                     st.rerun()
         if a:
             with st.expander(tr("Your answers")):
@@ -315,7 +335,7 @@ def knock(result, key: str, wall=None) -> None:
     d = _dir()
     with st.expander(tr("Knock on the wall (optional)")):
         st.markdown(f'<p class="note"{d}>' + tr("Knock firmly with a knuckle or a spoon right next to the crack, 2 or 3 "
-                    "times, and record it. Engineers listen for a hollow sound. The app keeps the numbers of the "
+                    "times, and record it. Experts listen for a hollow sound. The app keeps the numbers of the "
                     "sound, not the recording.") + '</p>', unsafe_allow_html=True)
         rec = st.audio_input(tr("Record the knock"), key=f"knock_{key}")
         if rec is None:

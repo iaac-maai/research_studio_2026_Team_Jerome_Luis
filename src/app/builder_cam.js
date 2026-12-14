@@ -48,25 +48,9 @@ function cardFit(src, sw, sh, cx, cy, wV, cv) {
   const sure = best.score / (mean + 3);
   return best.score > 7 && sure > 2.4 ? {size: best.size, sure} : null;
 }
-// D243: a photo chosen from the gallery: is there a card, and as large as at the step's distance? The same check as the
-// brackets (cardFit), searched around the middle of the photo: anywhere in the middle for the close photo, near the very
-// middle for the far one (the card is tiny there). {ok, why: 'none' | 'far' | 'near', metres: the distance it was taken
-// from, read from the card's size (CAM_FOV_DEG, an assumption)}. Only a guide: the server finds and measures the card.
-function cardIn(img, metres, cv) {
-  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, short = Math.min(w, h);
-  const across = 2 * metres * Math.tan(CAM_FOV_DEG / 2 * Math.PI / 180), want = CARD_MM[0] / 1000 / across * short;
-  let best = null;
-  for (const k of [.35, 1, 2.8]) {  // cardFit looks from half to twice its size: these three cover a sixth to six times
-    const wV = want * k, step = .5 * wV / short, span = Math.min(.22, 6 * step);  // steps of half a card: cardFit reaches a quarter each way
-    for (let fy = -span; fy <= span + 1e-9; fy += step) for (let fx = -span; fx <= span + 1e-9; fx += step) {
-      let f = null; try { f = cardFit(img, w, h, w / 2 + fx * short, h / 2 + fy * short, wV, cv); } catch (e) {}
-      if (f && (!best || f.sure > best.sure)) best = {sure: f.sure, px: f.size * wV};
-    }
-  }
-  if (!best) return {ok: false, why: 'none', metres: null};
-  const r = best.px / want, at = metres / r;  // illustrative until calibrated: within about a third of the distance asked
-  return {ok: r >= .72 && r <= 1.4, why: r < .72 ? 'far' : r > 1.4 ? 'near' : null, metres: at};
-}
+// Luis, 14 Dec 2026: a photo from the gallery is sent as it is. The card may lie anywhere in it and the photo may be
+// taken a little closer or farther: the server finds and measures the card, and says when a photo cannot be read.
+// The brackets are only a guide for the camera in the page.
 const CAM_CSS = `
 .slcam{position:fixed;inset:0;z-index:2147483200;background:#000;color:#fff;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
 .slcam video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
@@ -115,7 +99,7 @@ function camShoot(steps, send, done, quit) {
   try { if (typeof langWatch === 'function') langWatch(box); } catch (e) {}
   const video = box.querySelector('video'), svg = box.querySelector('svg.guide'), msg = box.querySelector('.msg'), shut = box.querySelector('.shut');
   const lup = box.querySelector('canvas.loupe');
-  let stream = null, n = 0, busy = false, lens = null, raf = 0, geo = null, fitAt = 0, hist = [], fits = false;
+  let stream = null, n = 0, busy = false, lens = null, raf = 0, geo = null, fitAt = 0, hist = [], fits = false, seenAt = 0;
   const fitCv = document.createElement('canvas');
   const stop = () => { if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; };
   const close = () => { stop(); cancelAnimationFrame(raf); box.remove(); removeEventListener('resize', guide); };
@@ -150,7 +134,8 @@ function camShoot(steps, send, done, quit) {
   function paint(f) {
     const b = svg.querySelector('.br'), t = svg.querySelector('.hint'); if (!b || !t) return;
     b.setAttribute('stroke', fits ? '#3b8bff' : '#ffffff');
-    t.textContent = tr(fits ? 'It fits. Hold still and take the photo.' : !f ? 'The card here' : f.size < 1 ? 'Come closer' : 'Step back a little');
+    const lost = !f && seenAt && performance.now() - seenAt > 3000;  // UX round (14 Dec 2026): no card for 3 s, said plainly
+    t.textContent = tr(fits ? 'It fits. Hold still and take the photo.' : lost ? 'No card seen: put it flat beside the crack' : !f ? 'The card here' : f.size < 1 ? 'Come closer' : 'Step back a little');
     t.setAttribute('fill', fits ? '#8fc0ff' : '#ffffff');
   }
   // on each frame: the window from the live picture; a few times a second: is the card in the brackets?
@@ -165,7 +150,7 @@ function camShoot(steps, send, done, quit) {
     }
     if (!geo || now - fitAt < 160) return; fitAt = now;
     let f = null; try { f = cardFit(video, video.videoWidth, video.videoHeight, geo.cx, geo.cy, geo.wV, fitCv); } catch (e) {}
-    hist.push(f); if (hist.length > 3) hist.shift();
+    hist.push(f); if (hist.length > 3) hist.shift(); if (f || !seenAt) seenAt = now;
     const inside = (r, lo, hi) => r && r.size >= lo && r.size <= hi;  // it fits: two of the last three, a margin to leave it again
     fits = fits ? hist.filter((r) => inside(r, .8, 1.22)).length >= 2 : hist.filter((r) => inside(r, .86, 1.16)).length >= 2;
     paint(f);
@@ -180,7 +165,8 @@ function camShoot(steps, send, done, quit) {
     whyBox.classList.remove('on'); msg.textContent = tr('Sent. Now the second photo.'); setTimeout(() => { msg.textContent = ''; }, 2600); busy = false; shut.disabled = false; words();
   }
   shut.onclick = () => {
-    if (busy || !video.videoWidth) return; busy = true; shut.disabled = true;
+    if (busy || !video.videoWidth) return;
+    busy = true; shut.disabled = true;
     try { taken(jpeg(video, video.videoWidth, video.videoHeight)); } catch (e) { busy = false; shut.disabled = false; msg.textContent = tr('The photo did not work. Try again.'); }
   };
   box.querySelector('.x').onclick = () => { close(); if (quit) quit(n); };
@@ -188,12 +174,6 @@ function camShoot(steps, send, done, quit) {
   // sent; when it does not fit, a short reason and a retake. Two photos chosen in the other order are swapped.
   const gal = box.querySelector('input.galin'), whyBox = box.querySelector('.why');
   const why = (t, h) => { whyBox.querySelector('b').textContent = t; whyBox.querySelector('p').textContent = h; whyBox.classList.add('on'); msg.textContent = ''; busy = false; shut.disabled = false; };
-  const away = (m) => (m < 1 ? trf('about {n} cm', {n: Math.round(m * 10) * 10}) : trf('about {n} m', {n: (Math.round(m * 2) / 2).toLocaleString(LANG)}));
-  const reason = (c, st) => {
-    const at = st.metres < 1 ? tr("about 70 cm, an arm's length") : tr('about 5 m');
-    if (c.why === 'none') return tr(st.metres < 1 ? 'No bank card found near the middle of this photo. Put the card flat on the wall right beside the crack, and take the photo again from {at}.' : 'No bank card found in the middle of this photo. Keep the card on the wall beside the crack, in the middle of the photo, and take it again from {at}.').replace('{at}', at);
-    return trf(c.why === 'far' ? 'The card is too small in this photo: it was taken from {d}. Take it again from {at}.' : 'The card is too large in this photo: it was taken from {d}. Take it again from {at}.', {d: away(c.metres), at});
-  };
   const load = (f) => new Promise((ok, no) => { const img = new Image(), url = URL.createObjectURL(f); img.onload = () => { URL.revokeObjectURL(url); ok(img); }; img.onerror = () => { URL.revokeObjectURL(url); no(new Error('image')); }; img.src = url; });
   const openGal = () => { whyBox.classList.remove('on'); gal.click(); };
   box.querySelector('.gal').onclick = openGal; box.querySelector('.pick2').onclick = openGal;
@@ -201,19 +181,9 @@ function camShoot(steps, send, done, quit) {
   whyBox.querySelector('.ag').onclick = openGal;
   gal.onchange = async () => {
     const fs = Array.from(gal.files || []).slice(0, steps.length - n); gal.value = ''; if (!fs.length || busy) return;
-    busy = true; shut.disabled = true; msg.textContent = tr('Checking the photo…');
+    busy = true; shut.disabled = true;
     let imgs; try { imgs = await Promise.all(fs.map(load)); } catch (e) { why(tr('Please take this photo again'), tr('The photo did not work. Try again.')); return; }
-    await new Promise((r) => setTimeout(r, 40));  // the words show before the check
-    let checks = imgs.map((im, i) => cardIn(im, steps[n + i].metres, fitCv));
-    if (imgs.length === 2 && !checks[0].ok) {  // chosen the other way round?
-      const sw = [cardIn(imgs[1], steps[n].metres, fitCv), cardIn(imgs[0], steps[n + 1].metres, fitCv)];
-      if (sw[0].ok) { imgs.reverse(); checks = sw; }
-    }
-    msg.textContent = '';
-    for (let i = 0; i < imgs.length; i++) {
-      if (!checks[i].ok) { why(trf('Please take photo {a} again', {a: n + 1}), reason(checks[i], steps[n])); return; }
-      taken(jpeg(imgs[i], imgs[i].naturalWidth, imgs[i].naturalHeight));
-    }
+    for (const im of imgs) taken(jpeg(im, im.naturalWidth, im.naturalHeight));  // in the order chosen
   };
   // without the camera in the page: the phone's own camera, one photo after the other
   const input = box.querySelector('input.cap'); box.querySelector('.pick').onclick = () => input.click();

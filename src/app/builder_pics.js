@@ -32,7 +32,7 @@ function p3kit() {
   const V = (x, y, z) => new T.Vector3(x, y, z);
 
   // ---- surfaces: canvases made once, in metres (the boxes' UVs are in metres, see geo) ----
-  const CAN = {};
+  const CAN = {}, CANV = {};
   const can = (k, f) => CAN[k] || (CAN[k] = f());
   const noisy = (w, h, base, o = {}) => concreteCanvas(w, h, Object.assign({base, pores: 0, stains: 0}, o));
   function bricks(w, h, brick, mortar, bw, bh, jitter, seed) {  // courses in running bond, each brick a little different
@@ -255,7 +255,7 @@ function p3kit() {
     // a building: a concrete frame (posts, slabs) with walls between, windows, a door, a parapet; o: w, d, floors, fh,
     // wall (a surface name), color, open (the ground floor only posts), rebar (bars out of the top posts), tank, faces
     k.block = (o = {}) => {
-      const g = k.group(o.parent), w = o.w || 8, d = o.d || 7, n = o.floors || 3, fh = o.fh || 3, sl = .22, cw = .32;
+      const g = k.group(o.parent), w = o.w || 8, d = o.d || 7, n = o.floors || 3, fh = o.fh || 3, sl = .22, cw = o.cw || .32;
       const wall = o.wallMat || surf(o.wall || 'plaster', o.color ? {color: o.color} : {}), con = surf('concrete');
       const bays = (L) => Math.max(1, Math.round(L / 3.6)), bx = bays(w), bz = bays(d);
       const faces = o.faces || ['front', 'right', 'left', 'back'];
@@ -390,6 +390,55 @@ function p3kit() {
     // the plumb line: a thin straight red line, to see a lean against it
     k.line = (a, b, m = M.red(), r = .03) => { const A = V(...a), B = V(...b), L = A.distanceTo(B), me = new T.Mesh(new T.CylinderGeometry(r, r, L, 6), m);
       me.position.copy(A).add(B).multiplyScalar(.5); me.quaternion.setFromUnitVectors(V(0, 1, 0), B.clone().sub(A).normalize()); scene.add(me); return me; };
+    // ---- D255: the details that make a picture read at a glance ----
+    // a canvas painted once, as a flat picture on a wall (a decal): soot, a flood line, a stain; faces +z unless ry
+    const decal = (key, draw, w, h, x, y, z, ry = 0) => {
+      const c = CANV[key] || (CANV[key] = (() => { const cv = document.createElement('canvas'); cv.width = 256; cv.height = Math.round(256 * h / w) || 256; draw(cv.getContext('2d'), cv.width, cv.height); return cv; })());
+      const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; const m = new T.MeshStandardMaterial({map: tx, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2}); m.userData.own = true;
+      const me = new T.Mesh(new T.PlaneGeometry(w, h), m); me.position.set(x, y, z); me.rotation.y = ry; scene.add(me); return me; };
+    let sd2 = 17; const rnd2 = () => { sd2 = (sd2 * 16807) % 2147483647; return sd2 / 2147483647; };
+    // soot over a burnt window: black at the opening, rising and spreading in tongues, fading upwards
+    k.soot = (x, y, z, w = 2.2, h = 3.4, ry = 0) => decal('soot', (g, W, H) => {
+      const gr = g.createLinearGradient(0, H, 0, 0); gr.addColorStop(0, 'rgba(12,10,9,.95)'); gr.addColorStop(.45, 'rgba(20,17,15,.7)'); gr.addColorStop(1, 'rgba(30,26,22,0)');
+      g.filter = 'blur(5px)'; g.fillStyle = gr; g.beginPath(); g.moveTo(W * .3, H);
+      for (let i = 0; i <= 10; i++) { const a = i / 10; g.lineTo(W * (.3 - .26 * a) + Math.sin(a * 13) * W * .05, H * (1 - a)); }
+      for (let i = 10; i >= 0; i--) { const a = i / 10; g.lineTo(W * (.7 + .26 * a) + Math.sin(a * 11 + 1) * W * .05, H * (1 - a)); }
+      g.closePath(); g.fill(); g.filter = 'none';
+    }, w, h, x, y, z, ry);
+    // a flood line: the wall stained brown up to the water's height, a sharp tide mark on top
+    k.floodline = (x, y0, z, w, hgt, ry = 0) => decal('flood' + w, (g, W, H) => {
+      const top = H * .06, gr = g.createLinearGradient(0, top, 0, H); gr.addColorStop(0, 'rgba(92,70,40,.75)'); gr.addColorStop(.12, 'rgba(110,88,56,.45)'); gr.addColorStop(1, 'rgba(70,55,35,.6)'); g.fillStyle = gr;
+      g.beginPath(); g.moveTo(0, top); for (let xx = 0; xx <= W; xx += 8) g.lineTo(xx, top + Math.sin(xx * .09) * 2 + (rnd2() - .5) * 3); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+      g.strokeStyle = 'rgba(60,44,24,.9)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, top); for (let xx = 0; xx <= W; xx += 8) g.lineTo(xx, top + Math.sin(xx * .09) * 2); g.stroke();
+    }, w, hgt, x, y0 + hgt / 2, z, ry);
+    // a window burnt or blown out: the opening black, its glass gone, shards on the ground under it
+    k.hole = (x, y, z, w = 1.2, h = 1.3, o = {}) => { k.box(w, h, .08, x, y, z + .05, M.dark()); if (o.shards) k.chunks({n: 14, x, z: z + 1.4, r: 1.2, s: [.04, .12], m: M.glass(), seed: 9}); };
+    // fire in a window: flames as a bright painted sprite, their glow on the wall
+    k.fire = (x, y, z, s = 1.3) => { const c = CANV.fire || (CANV.fire = (() => { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 192; const g = cv.getContext('2d');
+        for (const [col, k2] of [['255,120,30', 1], ['255,190,60', .7], ['255,245,200', .38]]) { g.fillStyle = `rgba(${col},.95)`; g.beginPath(); g.moveTo(64 - 52 * k2, 190);
+          for (let i = 0; i <= 8; i++) { const a = i / 8, xx = 64 - 52 * k2 + a * 104 * k2, yy = 190 - (110 + 60 * Math.abs(Math.sin(a * 9.4))) * k2 * (1 - Math.abs(a - .5)); g.lineTo(xx, yy); } g.lineTo(64 + 52 * k2, 190); g.fill(); }
+        return cv; })());
+      const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; const m = new T.SpriteMaterial({map: tx, transparent: true, depthWrite: false, toneMapped: false}); m.userData.own = true;
+      const sp = new T.Sprite(m); sp.position.set(x, y, z); sp.scale.set(s * .67, s, 1); scene.add(sp); k.glow(x, y, z + .2, s * 2.2, '255,140,50'); return sp; };
+    // the town around: two plain neighbours, a power pole with its wires to the house
+    k.town = (o = {}) => {
+      const L = k.block({x: o.lx ?? -11.5, z: o.lz ?? -1, w: 6, d: 7, floors: o.lf || 2, color: 0xbfc6c4, door: false, parapet: true});
+      const B = k.block({x: o.bx ?? -3, z: o.bz ?? -15, w: 10, d: 6, floors: o.bf || 3, color: 0xd9cfbf, door: false});
+      if (o.pole !== false) { const px = o.px ?? -7.2, pz = o.pz ?? 5; k.box(.22, 8, .22, px, 4, pz, k.surf('concrete')); k.box(1.4, .12, .12, px, 7.6, pz, k.surf('concrete'));
+        for (const dx of [-.6, .6]) k.tube([[px + dx, 7.65, pz], [(px + dx) / 2 - 1.5, 6.6, pz / 2 + 1.8], [-3.2 + dx, 5.6, 3.6]], .012, M.dark()); }
+      return [L, B];
+    };
+    // an air conditioner on a wall, a satellite dish: small things every house has
+    k.ac = (x, y, z) => { k.box(.8, .55, .3, x, y, z + .15, k.plain(0xe8e8e4, {roughness: .5})); k.box(.5, .4, .02, x, y, z + .31, k.plain(0x9aa0a4)); };
+    // inside: a window in the left wall with the day behind it, a sofa, a small table, a rug, a picture
+    k.furnish = (r, o = {}) => {
+      const x0 = -r.w / 2; k.box(.04, 1.2, 1.3, x0 + .02, 1.5, o.wz ?? -.2, k.plain(0xd9e7ef, {emissive: 0xd9e7ef, emissiveIntensity: .6}));
+      for (const [a, b, c, d] of [[.06, 1.36, .08, 0], [.06, .08, 1.36, .62], [.06, .08, 1.36, -.62]]) k.box(a, b, c, x0 + .05, 1.5 + d * 0, (o.wz ?? -.2) + d, M.frame());
+      const sx = o.sx ?? .6, sz = -r.d / 2 + .55, fab = k.plain(o.sofa || 0x6d7f8c, {roughness: .95});
+      if (o.sofa !== false) { k.box(2, .42, .85, sx, .21, sz, fab); k.box(2, .5, .2, sx, .62, sz - .33, fab); for (const s of [-1, 1]) k.box(.2, .3, .85, sx + s * .95, .55, sz, fab); }
+      if (o.table !== false) { k.box(.9, .05, .55, sx, .45, sz + 1.1, M.wood()); for (const [a, b] of [[-.4, -.22], [.4, -.22], [-.4, .22], [.4, .22]]) k.box(.04, .42, .04, sx + a, .21, sz + 1.1 + b, M.wood()); }
+      if (o.rug !== false) k.patch(sx, sz + 1.1, .9, '128,84,60', .4);
+    };
     return k;
   }
   // two scenes side by side in one picture, a thin white line between: the left and the right half of the image
@@ -531,54 +580,92 @@ const P3_SCENES = {
       return {pos: [.55, 1.5, 1.05], at: [-1.55, .78, -1.2], fov: 50, sun: [4, 6, 8]};
     },
   },
-  past: {
-    added(k) {
-      k.ground('paving'); k.street(9);
-      k.block({floors: 2, color: 0xd3c2a3, parapet: false});
-      const g = k.group(); g.position.y = 6; k.block({floors: 1, wall: 'brick', parent: g, parapet: false, rebar: true, windows: false});
-      k.person(6, 6);
-      return {pos: [14, 8, 18], at: [0, 4.5, 0], fov: 32};
+  past: {  // D255: each answer's sign large and plain, in a street with neighbours
+    added(k) {  // two old floors, a new one in bare brick on top, and the next one begun: posts with their bars out
+      k.ground('paving'); k.street(9); k.town({bf: 3});
+      k.block({floors: 2, wall: 'plasterOld', color: 0xd9c7a6, parapet: false});
+      const g = k.group(); g.position.y = 6; k.block({floors: 1, wall: 'brick', parent: g, parapet: false, windows: false});
+      const g2 = k.group(); g2.position.y = 9; k.block({floors: 1, parent: g2, parapet: false, windows: false, faces: [], rebar: true, fh: 1.4});
+      k.box(.06, 4.2, .5, 4.35, 8.4, 2.6, k.M.wood()); for (let i = 0; i < 9; i++) k.box(.08, .05, .5, 4.4, 6.6 + i * .45, 2.6, k.M.wood());  // a ladder
+      k.person(1.2, 1.8, {y: 9.2, shirt: 0x3d6e8f, pants: 0x3a3a3a, skin: 0x8a5a3c, hold: 'block', ry: .4});
+      k.person(6.4, 5.6, {shirt: 0x8f3d3d, pants: 0x2f3440, skin: 0x7a4e33, ry: -.6});
+      return {pos: [15, 9.5, 20], at: [0, 5.6, 0], fov: 34};
     },
-    openfloor(k) {
-      k.ground('paving'); k.street(9);
-      k.block({floors: 3, color: 0xc8cfd1, open: true, door: false});
-      k.car(-1.6, .4, {color: 0x6f7b85}); k.car(2.4, -1.5, {color: 0xb9a78a, ry: .1});
-      return {pos: [14, 6.5, 18], at: [0, 3.6, 0], fov: 32};
+    openfloor(k) {  // the ground floor gone to thin posts: cars and a motorbike under the floors above
+      k.ground('paving'); k.street(9); k.town();
+      k.block({floors: 3, fh: 3.2, color: 0xd2c7b3, open: true, door: false, cw: .24});
+      k.car(-1.6, .6, {color: 0x6f7b85}); k.car(2.3, -1.4, {color: 0xb23a2e, ry: .1});
+      k.person(4.8, 4.6, {shirt: 0xd8b24a, pants: 0x30343c, skin: 0x7a4e33, ry: -.4});
+      return {pos: [14, 6, 18], at: [0, 3.4, 0], fov: 33};
     },
-    quake(k) {
-      k.ground('paving'); k.street(9);
-      k.block({floors: 3, color: 0xd8ccb2});
-      for (const [x, y, s] of [[-.75, 1.4, 2], [.75, 1.4, 5], [-.75, 4.4, 7], [.75, 4.4, 11]]) { k.crack([x - .45, y + 1, 3.55], [x + .45, y - 1, 3.55], {seed: s, w: .09}); k.crack([x + .45, y + 1, 3.55], [x - .45, y - 1, 3.55], {seed: s + 1, w: .09}); }
-      k.rubble(0, 4.6, 1.8, 18, 13, k.surf('plaster', {color: 0xd8ccb2}));
-      return {pos: [12, 6.5, 19], at: [0, 4, 1], fov: 32};
+    quake(k) {  // X cracks on both faces, the parapet thrown down, the pavement split
+      k.ground('paving'); k.street(9); k.town({pole: false});
+      k.block({floors: 3, color: 0xd8ccb2, parapet: false});
+      const wall = k.surf('plaster', {color: 0xd8ccb2});
+      k.box(8.3, .9, .14, -2.4, 9.45, -3.58, wall); k.box(.14, .9, 7.3, -4.08, 9.45, 0, wall); k.box(3.2, .9, .14, -2.6, 9.45, 3.58, wall);  // what is left of the parapet
+      for (const [x, y, s] of [[-.75, 1.4, 2], [.75, 1.4, 5], [-.75, 4.4, 7], [.75, 4.4, 11]]) { k.crack([x - .55, y + 1.1, 3.55], [x + .55, y - 1.1, 3.55], {seed: s, w: .13}); k.crack([x + .55, y + 1.1, 3.55], [x - .55, y - 1.1, 3.55], {seed: s + 1, w: .13}); }
+      for (const [z, y, s] of [[-1.2, 1.4, 21], [1.2, 4.4, 23]]) { k.crack([4.05, y + 1.1, z - .6], [4.05, y - 1.1, z + .6], {n: [1, 0, 0], seed: s, w: .12}); k.crack([4.05, y + 1.1, z + .6], [4.05, y - 1.1, z - .6], {n: [1, 0, 0], seed: s + 1, w: .12}); }
+      k.chunks({n: 26, x: 1.8, z: 5.2, r: 2.2, s: [.12, .45], m: wall, seed: 5});  // the parapet, broken on the pavement
+      k.crack([-9, .01, 8.5], [9, .01, 5.6], {n: [0, 1, 0], seed: 31, w: .22, depth: 6});  // the ground split
+      k.person(7.2, 7.2, {shirt: 0x3d6e8f, pants: 0x30343c, skin: 0x8a5a3c, ry: .9, step: .35, left: [.6, .5, .4, 0], right: [.3, .3, .2, 0]});
+      return {pos: [13, 7, 19], at: [0, 4, 1.5], fov: 34};
     },
-    heavier(k) {
+    heavier(k) {  // D256: the weight itself: the roof loaded with water tanks, bricks and sacks, big red arrows pressing down on it,
+      // the floors under it bending a little and cracked where the load comes down
       k.ground('paving'); k.street(9);
-      k.block({floors: 3, color: 0xcfd6d4, tank: true});
-      for (const [x, z] of [[-2.5, -1.8], [-1, -1.8], [.6, 1.2], [-2.4, 1.3]]) k.tank(x, 9, z);
-      for (let i = 0; i < 6; i++) k.box(.9, .55, .6, 1.6 + (i % 3) * .95, 9.28 + Math.floor(i / 3) * .56, 1.4, k.plain(0xb8a98a));
-      return {pos: [13, 12, 17], at: [0, 6.5, 0], fov: 32};
+      k.block({floors: 3, color: 0xd9cfbf, parapet: false});
+      const top = 9, steel = k.plain(0x55595e, {metalness: .6, roughness: .45});
+      k.box(3.4, .12, 2.2, -1.9, top + 1.0, -1.6, steel); for (const [x, z] of [[-3.5, -2.6], [-.3, -2.6], [-3.5, -.6], [-.3, -.6]]) k.box(.1, 1, .1, x, top + .5, z, steel);  // the tank stand
+      for (const [x, z] of [[-2.8, -2.1], [-1.0, -2.1], [-2.8, -1.1], [-1.0, -1.1]]) k.tank(x, top + 1.06, z);
+      for (let i = 0; i < 3; i++) for (let l = 0; l < 3; l++) k.box(1.1, .45, .9, 1.4 + i * 1.15, top + .23 + l * .46, -1.8, k.surf('brick'));  // pallets of bricks
+      const sack = k.plain(0xd6c7a1, {roughness: 1}); for (let i = 0; i < 4; i++) for (let l = 0; l < 3; l++) k.box(.85, .3, .55, -2.9 + i * .9, top + .16 + l * .31, 1.6, sack);
+      k.box(1.6, 1.1, 1.2, 2.3, top + .55, 1.4, k.surf('concrete'));  // a block of concrete
+      const red = k.plain(0xe0483e, {emissive: 0xe0483e, emissiveIntensity: .35, roughness: .5});
+      const arrow = (x, z, y0, L) => { const sh = new k.T.Mesh(new k.T.CylinderGeometry(.16, .16, L, 16), red); sh.position.set(x, y0 + .7 + L / 2, z); k.scene.add(sh);
+        const hd = new k.T.Mesh(new k.T.ConeGeometry(.45, .8, 20), red); hd.rotation.x = Math.PI; hd.position.set(x, y0 + .4, z); k.scene.add(hd); };
+      arrow(-1.9, -1.6, top + 2.4, 1.6); arrow(2.5, -1.8, top + 1.5, 1.8); arrow(-1.5, 1.6, top + 1.0, 1.8); arrow(2.3, 1.4, top + 1.2, 1.6);
+      k.crack([-1.2, 8.7, 3.57], [-.4, 6.6, 3.57], {seed: 14, w: .1}); k.crack([1.6, 8.7, 3.57], [.9, 6.8, 3.57], {seed: 15, w: .09});  // where the load comes down
+      k.person(5.4, 5.6, {shirt: 0x5c7a3a, pants: 0x30343c, skin: 0x7a4e33, hair: 0x1d1a18, ry: -.6, right: [1.6, .2, .2, 0]});
+      return {pos: [12, 15, 17], at: [0, 7.8, 0], fov: 40, shadow: 24};
     },
-    damaged(k) {
-      k.ground('paving'); k.street(9);
+    damaged(k) {  // fire at the top (flames, soot), a window blown out in the middle, the flood's brown line below
+      k.ground('paving'); k.street(9); k.town({pole: false});
       k.block({floors: 3, color: 0xd5cdbd});
-      const soot = k.box(1.8, 2.1, .02, -1.6, 5.6, 3.66, k.M.soot()); soot.castShadow = false;
-      k.box(.9, 1.4, .03, .75, 1.9, 3.56, k.surf('plaster', {color: 0xbcae92})).castShadow = false;
-      k.crack([.5, 8.4, 3.55], [.95, 6.3, 3.55], {seed: 4, w: .09});
-      return {pos: [12, 6.5, 19], at: [0, 4.3, 1], fov: 32};
+      k.hole(-1.33, 7.55, 3.55); k.soot(-1.33, 9.0, 3.72, 3.0, 3.4); k.fire(-1.33, 7.5, 3.75, 1.35);
+      k.hole(1.33, 7.55, 3.55); k.soot(1.33, 8.9, 3.72, 2.0, 2.6);
+      k.hole(1.33, 4.55, 3.55, 1.2, 1.3, {shards: true}); k.crack([.5, 6, 3.56], [-.3, 3.6, 3.56], {seed: 4, w: .1});
+      k.floodline(0, 0, 3.62, 8.2, 1.2); k.floodline(4.12, 0, 0, 7.2, 1.2, Math.PI / 2);
+      k.water(0, .03, 6.5, 16, 5, k.plain(0x6f6648, {roughness: .1, metalness: .4, transparent: true, opacity: .8}));
+      k.box(4.2, .04, 1.4, -.6, .02, 4.4, k.M.dark());  // mud left by the water
+      return {pos: [12, 6.3, 19], at: [0, 4.4, 1.5], fov: 34};
     },
-    opened(k) {
-      k.room({w: 6, d: 4, h: 2.8, wall: 'plaster', back: false});
-      const wall = k.surf('plaster');
-      k.box(1.3, 2.8, .2, -2.4, 1.4, -2.1, wall); k.box(1.1, 2.8, .2, 2.5, 1.4, -2.1, wall); k.box(3.6, .5, .2, .05, 2.55, -2.1, wall);
+    opened(k) {  // two rooms made one: the wall between broken out, its brick ends raw, the rubble and the hammer still there
+      const r = k.room({w: 6, d: 4, h: 2.8, wall: 'plaster', back: false});
+      const wall = k.surf('plaster'), bri = k.surf('brick');
+      k.box(1.3, 2.8, .2, -2.4, 1.4, -2.1, wall); k.box(1.1, 2.8, .2, 2.5, 1.4, -2.1, wall); k.box(3.6, .45, .2, .05, 2.58, -2.1, wall);
+      k.box(.12, 2.35, .21, -1.69, 1.17, -2.1, bri); k.box(.12, 2.35, .21, 1.89, 1.17, -2.1, bri);  // the raw brick at the cut
       k.box(6.4, 2.8, .2, 0, 1.4, -5.3, k.surf('plaster', {color: 0xd8d0c0})); k.box(6.4, .1, 3.2, 0, -.05, -3.6, k.surf('floor'));
-      k.rubble(.1, -1.4, .9, 26, 17, wall);
+      k.box(1.2, .8, .5, -1.6, .4, -4.9, k.M.wood()); k.box(.9, 1.6, .04, 1.6, 1.4, -5.19, k.plain(0x8aa0ad));  // the room behind: a chest, a picture
+      k.rubble(.1, -1.3, 1.0, 34, 17, wall); k.chunks({n: 18, x: .1, z: -1.6, r: .9, s: [.05, .14], m: bri, seed: 12}); k.patch(.1, -1.3, 1.6, '200,192,178', .6);
+      const h = k.group(); h.position.set(1.2, .05, -.6); h.rotation.set(0, .5, Math.PI / 2); k.box(.05, 1, .05, 0, 0, 0, k.M.wood(), h); k.box(.12, .12, .3, 0, .5, 0, k.plain(0x3a3d40, {metalness: .6, roughness: .4}), h);
+      k.lamp(.2, 2.5, -.4); r;
       return {pos: [2.2, 1.7, 3.2], at: [-.1, 1.2, -2], fov: 48, sun: [6, 9, 10], shadow: 9};
     },
   },
   age: {
-    fresh(k) { k.ground('paving'); k.block({floors: 3, color: 0xf0ece4}); k.tree(-6.5, 3, 5); k.person(5.5, 5.4); return {pos: [14, 7, 18], at: [0, 4, 0], fov: 32}; },
-    old(k) { k.ground('paving'); k.block({floors: 2, wall: 'plasterRuin', fh: 3.4}); k.crack([-.9, 6.1, 3.55], [-.5, 3.8, 3.55], {seed: 5, w: .08}); k.person(5.5, 5.4); return {pos: [14, 6.5, 18], at: [0, 3.6, 0], fov: 32}; },
+    fresh(k) {  // D255: new: clean white walls, big glass, a balcony rail, a young tree, a new car
+      k.ground('paving'); k.street(9); const b = k.block({floors: 3, color: 0xf6f4ef}); k.tree(-6.5, 3, 4.2); k.car(8.8, 1.8, {color: 0x2f5d8a, ry: -.25});
+      for (const y of [3, 6]) { k.box(7.6, .05, .05, 0, y + 1.05, 3.75, k.plain(0x9aa4aa, {metalness: .6, roughness: .3})); k.box(7.6, .9, .03, 0, y + .55, 3.74, k.plain(0xbfd6e0, {transparent: true, opacity: .45, roughness: .1})); }
+      k.ac(3.1, 4.6, 3.55); k.person(-2.8, 5.4, {shirt: 0x3d6e8f, pants: 0x30343c, skin: 0x8a5a3c, hair: 0x1d1a18, ry: .3}); b;
+      return {pos: [14, 7, 18], at: [0, 4, 0], fov: 32}; },
+    old(k) {  // D255: old: stained and broken plaster, the brick showing through, rust running, wires everywhere
+      k.ground('paving'); k.street(9); k.block({floors: 2, wall: 'plasterRuin', fh: 3.4, color: 0xc9b896});
+      const bri = k.surf('brick'); for (const [x, y, w, h] of [[-2.6, 1.0, 1.4, .8], [2.2, 4.9, 1.1, .7], [3.0, .5, .9, .6], [-.4, 5.9, .8, .5]]) k.box(w, h, .03, x, y, 3.56, bri);
+      for (const x of [-3.4, .9, 3.6]) k.box(.08, 1.6, .02, x, 2.0, 3.58, k.plain(0x7a4a2c, {transparent: true, opacity: .55}));  // rust running from the bars
+      k.crack([-.9, 6.1, 3.57], [-.5, 3.8, 3.57], {seed: 5, w: .1}); k.crack([2.9, 3.2, 3.57], [3.4, 1.4, 3.57], {seed: 9, w: .08});
+      for (const dy of [0, .25, .45]) k.tube([[-4.3, 6.2 + dy, 3.7], [-1, 5.7 + dy, 3.75], [2, 6 + dy, 3.7], [4.3, 5.6 + dy, 3.72]], .015, k.M.dark());
+      k.person(5.5, 5.4, {shirt: 0x8f3d3d, pants: 0x3a3a3a, skin: 0x7a4e33, hair: 0x1d1a18, ry: -.5});
+      return {pos: [14, 6.5, 18], at: [0, 3.6, 0], fov: 32}; },
   },
   built: {
     firm(k) {  // a company, with an engineer and drawings: the engineer in a white helmet reads the plan, a site worker
@@ -644,15 +731,37 @@ const P3_SCENES = {
     tower(k) { k.ground('paving'); k.block({w: 16, d: 12, floors: 1, fh: 3.6, color: 0xcdd3d3}); const g = k.group(); g.position.y = 3.6; k.block({w: 6, d: 6, floors: 6, color: 0xcdd3d3, parent: g, door: false}); return {pos: [24, 15, 30], at: [0, 9, 0], fov: 32, shadow: 26}; },
     steps(k) { k.ground('paving'); k.block({w: 12, d: 9, floors: 1, color: 0xd6ccb7}); let g = k.group(); g.position.set(-1.5, 3, -1.5); k.block({w: 9, d: 6, floors: 1, color: 0xd6ccb7, parent: g, door: false}); g = k.group(); g.position.set(-3, 6, -3); k.block({w: 6, d: 3, floors: 1, color: 0xd6ccb7, parent: g, door: false}); return {pos: [18, 11, 22], at: [0, 3.5, 0], fov: 32}; },
   },
+  flats: {  // D255: how many homes, as four sizes of building in the same street
+    one(k) { k.ground('paving'); k.street(8); k.block({w: 6, d: 6, floors: 1, fh: 3, color: 0xe2d3b5}); k.tree(-5, 2.5, 4.5); k.person(3.6, 4.6, {shirt: 0x3d6e8f, pants: 0x30343c, skin: 0x8a5a3c, hair: 0x1d1a18, ry: -.4}); return {pos: [11, 5, 14], at: [0, 1.8, 0], fov: 34}; },
+    few(k) { k.ground('paving'); k.street(9); k.block({w: 9, d: 7, floors: 2, color: 0xd9cdb4}); k.ac(2.4, 4.5, 3.55); k.person(5.2, 5.2, {shirt: 0x8f3d3d, pants: 0x30343c, skin: 0x7a4e33, hair: 0x1d1a18, ry: -.5}); return {pos: [14, 6, 18], at: [0, 3, 0], fov: 32}; },
+    some(k) { k.ground('paving'); k.street(9); k.block({w: 11, d: 8, floors: 5, color: 0xcfd6d4}); for (const y of [4.5, 7.5, 10.5]) k.ac(-3.2, y, 4.05); return {pos: [20, 11, 26], at: [0, 7, 0], fov: 34, shadow: 26}; },
+    many(k) { k.ground('paving'); k.street(12); k.block({x: -5, w: 10, d: 9, floors: 8, color: 0xd9cfbf}); k.block({x: 8, z: -3, w: 10, d: 9, floors: 6, color: 0xc6ced0}); return {pos: [26, 16, 34], at: [1, 10, 0], fov: 36, shadow: 32}; },
+  },
   others: {
-    next(k) { k.room({w: 5, d: 4, wall: 'plaster', ceiling: true}); k.lamp(.2, 2.5, -.4); k.crack([-1.2, 2.4, -1.99], [-.6, .2, -1.99], {seed: 3, w: .035}); k.crack([-2.49, 2.3, -.4], [-2.49, .6, .9], {n: [1, 0, 0], seed: 8, w: .035}); return P3_ROOM_CAM; },
-    floor(k) { k.room({w: 7, d: 4, wall: 'plaster', ceiling: true}); k.lamp(-.6, 2.5, -.4); for (const [x, s] of [[-2.4, 2], [-.4, 5], [1.8, 9]]) k.crack([x, 2.5, -1.99], [x + .5, .5, -1.99], {seed: s, w: .035}); k.crack([-3.49, 2.2, -.8], [-3.49, .9, .6], {n: [1, 0, 0], seed: 4, w: .035}); return {pos: [2.4, 1.7, 3.8], at: [-.8, 1.3, -1.4], fov: 50, sun: [6, 9, 10], shadow: 9}; },
-    floors(k) { k.ground('paving'); k.block({floors: 3, color: 0xd9cdb4}); for (const [x, y, s] of [[-.95, 2.5, 2], [.55, 5.5, 6], [-.9, 8.4, 9]]) k.crack([x, y, 3.55], [x + .4, y - 2, 3.55], {seed: s, w: .1}); return {pos: [12, 6.5, 19], at: [0, 4.5, 1], fov: 32}; },
-    outside(k) { k.ground('paving'); k.street(9); k.block({floors: 2, color: 0xcfd3cf}); k.crack([4.05, 5.4, -1.5], [4.05, 3.2, .8], {n: [1, 0, 0], seed: 3, w: .11}); k.crack([-.9, 2.6, 3.55], [-.5, .3, 3.55], {seed: 7, w: .11}); k.person(6.8, 5.5); return {pos: [14, 5.5, 17], at: [0, 3, 1], fov: 32}; },
+    next(k) {  // D255: the cracked wall and the one beside it, in a lived-in room
+      const r = k.room({w: 5, d: 4, wall: 'plaster', ceiling: true}); k.furnish(r, {sx: .9, table: false}); k.lamp(.2, 2.5, -.4);
+      k.crack([-1.2, 2.5, -1.99], [-.5, .1, -1.99], {seed: 3, w: .06}); k.crack([-2.49, 2.4, -.9], [-2.49, .5, .5], {n: [1, 0, 0], seed: 8, w: .06}); return P3_ROOM_CAM; },
+    floor(k) {  // D255: many cracks in one room
+      const r = k.room({w: 7, d: 4, wall: 'plaster', ceiling: true}); k.furnish(r, {sx: 1.2, sofa: false}); k.lamp(-.6, 2.5, -.4);
+      for (const [x, s] of [[-2.4, 2], [-.6, 5], [1.2, 9], [2.6, 13]]) k.crack([x, 2.6, -1.99], [x + .5, .3, -1.99], {seed: s, w: .06, branches: 1});
+      k.crack([-3.49, 2.3, -.9], [-3.49, .8, .7], {n: [1, 0, 0], seed: 4, w: .06}); return {pos: [2.4, 1.7, 3.8], at: [-.8, 1.3, -1.4], fov: 50, sun: [6, 9, 10], shadow: 9}; },
+    floors(k) {  // D255: a crack on every floor, each with its red ring of attention
+      k.ground('paving'); k.street(9); k.block({floors: 3, color: 0xd9cdb4});
+      for (const [x, y, s] of [[-.95, 2.6, 2], [.55, 5.6, 6], [-.9, 8.5, 9]]) k.crack([x, y, 3.57], [x + .45, y - 2.1, 3.57], {seed: s, w: .15});
+      k.person(5.8, 5.6, {shirt: 0x5c7a3a, pants: 0x30343c, skin: 0x8a5a3c, hair: 0x1d1a18, ry: -.6, right: [1.3, .2, .2, 0]});
+      return {pos: [12, 6.5, 19], at: [0, 4.5, 1], fov: 32}; },
+    outside(k) {  // D255: the cracks on the outer walls, seen from the street
+      k.ground('paving'); k.street(9); k.block({floors: 2, color: 0xcfd3cf});
+      k.crack([4.07, 5.4, -1.5], [4.07, 3.1, .8], {n: [1, 0, 0], seed: 3, w: .15}); k.crack([-.9, 2.7, 3.57], [-.4, .2, 3.57], {seed: 7, w: .15}); k.crack([2.6, 5.6, 3.57], [3.1, 3.6, 3.57], {seed: 12, w: .12});
+      k.person(6.8, 5.5, {shirt: 0x8f3d3d, pants: 0x30343c, skin: 0x7a4e33, hair: 0x1d1a18, ry: -.7, right: [1.3, .2, .2, 0]}); return {pos: [14, 5.5, 17], at: [0, 3, 1], fov: 32}; },
   },
   side: {
-    inside(k) { k.room({w: 5, d: 4, wall: 'plaster', color: 0xe6dfcf, ceiling: true}); k.lamp(.2, 2.5, -.4); k.crack([-.6, 2.5, -1.99], [-.1, .4, -1.99], {seed: 3, w: .04}); k.person(.9, -.4, {ry: -.5}); return P3_ROOM_CAM; },
-    outside(k) { k.ground('paving'); k.street(8); k.block({floors: 2, color: 0xd6cab2}); k.crack([.55, 2.6, 3.55], [1.0, .3, 3.55], {seed: 9, w: .1}); k.person(3.3, 5.3, {ry: -.4}); return {pos: [11, 4.2, 15], at: [0, 2.6, 2], fov: 32}; },
+    inside(k) {  // D255: a crack on the wall of a lived-in room, someone looking at it
+      const r = k.room({w: 5, d: 4, wall: 'plaster', color: 0xe6dfcf, ceiling: true}); k.furnish(r, {sx: 1.2, table: false}); k.lamp(.2, 2.5, -.4);
+      k.crack([-.8, 2.6, -1.99], [-.2, .3, -1.99], {seed: 3, w: .07, branches: 2}); k.person(.2, -.6, {shirt: 0x3d6e8f, pants: 0x30343c, skin: 0x8a5a3c, hair: 0x1d1a18, ry: -2.6, right: [1.2, .2, .3, 0]}); return P3_ROOM_CAM; },
+    outside(k) {  // D255: a crack on the outside wall, someone pointing at it from the street
+      k.ground('paving'); k.street(8); k.block({floors: 2, color: 0xd6cab2}); k.crack([.55, 2.7, 3.57], [1.05, .2, 3.57], {seed: 9, w: .15, branches: 2});
+      k.person(3.3, 5.3, {shirt: 0xd8b24a, pants: 0x30343c, skin: 0x7a4e33, hair: 0x1d1a18, ry: -.6, right: [1.3, .3, .2, 0]}); return {pos: [11, 4.2, 15], at: [0, 2.6, 2], fov: 32}; },
   },
   ground: {
     flat(k) { k.ground('grass'); k.block({floors: 2, color: 0xd6ccb7}); k.tree(-6, 3, 5); return {pos: [14, 6.5, 18], at: [0, 3.4, 0], fov: 32}; },

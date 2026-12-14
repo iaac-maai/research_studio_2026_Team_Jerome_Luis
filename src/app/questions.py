@@ -67,6 +67,29 @@ def next_question(answers: dict) -> dict | None:
     return next((q for q in ASKED if q["key"] not in answers), None)
 
 
+# UX round (14 Dec 2026): the yes-or-no questions on one screen, "tap all that apply"; short words for the taps
+TAP_WORDS = {"near_opening": "It starts at a window or door corner", "near_joint": "It is where the wall meets the floor, "
+             "ceiling or a column", "sticking": "Doors or windows near it stick", "sounds": "I heard cracking sounds",
+             "water": "The wall there is damp or drips", "changed": "It got longer or wider"}
+
+
+def yes_no(q: dict) -> bool:
+    return [v for v, _ in q["options"]] == ["yes", "no"]
+
+
+def taps_left(answers: dict) -> list[dict]:
+    """The yes-or-no questions still open, in order: asked together on one screen."""
+    return [q for q in ASKED if yes_no(q) and q["key"] not in answers]
+
+
+def apply_taps(answers: dict, keys: list[str], tapped, dont_know: bool = False) -> None:
+    """One screen's answer: a tapped line is "yes", one not tapped "no" (the resident saw the list); "I don't know"
+    for all of them is kept as such. A "no" never lowers a level (rule 2): only signs raise."""
+    tapped = set(tapped or ())
+    for k in keys:
+        answers[k] = DONT_KNOW if dont_know else "yes" if k in tapped else "no"
+
+
 def words(answers: dict) -> list[tuple[str, str]]:
     """(question, answer in words) for every answer given, in the questions' order."""
     out = []
@@ -124,7 +147,7 @@ def knock(data: bytes) -> dict | None:
     knocks = int(len(starts[np.diff(np.r_[-rate, starts]) > rate // 10])) or 1  # knocks at least 0.1 s apart
     return {"pitch_hz": None if pitch is None else round(pitch), "brightness_hz": None if centroid is None else
             round(centroid), "ring_ms": round(ring_ms, 1), "knocks": knocks, "reading": None,
-            "note": "Hollow or solid is not read yet: the app needs knocks labelled by engineers to learn it."}
+            "note": "Hollow or solid is not read yet: the app needs knocks labelled by experts to learn it."}
 
 
 # D152: a first guess, by written rule, for the engineer only: a loose plaster or render layer rings low and long, a

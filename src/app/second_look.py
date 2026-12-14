@@ -7,6 +7,7 @@ Start it with src/app/launch.py (the team's fixed ngrok link and QR); on its own
 """
 
 import base64
+import html
 import io
 import json
 import os
@@ -624,18 +625,17 @@ BUILD_LOOK_CSS = (
     "<style>"
     f".stApp, .stApp p, .stApp li, .stApp span:not([data-testid='stIconMaterial']), .stApp label, .stApp button p {{ font-family: {_SANS}; }}"
     f"{_BAR} {{ background: none !important; padding: 12px 12px 6px !important; }}"
-    f"{_BAR} .gh-header {{ height: 56px; padding: 0 64px 0 20px !important; box-sizing: border-box; background: var(--gh-solid, #fff);"
+    f"{_BAR} .gh-header {{ height: 56px; padding: 0 20px !important; box-sizing: border-box; background: var(--gh-solid, #fff);"
     " border: 1px solid var(--gh-border, #e1e3e6); border-radius: 10px; box-shadow: 0 1px 2px rgba(17,18,19,.10), 0 8px 24px rgba(17,18,19,.12); }"
     f"{_BAR} .gh-header .logo {{ font-family: {_SANS}; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }}"
-    f"{_BAR} .gh-header .gh-right {{ font-family: {_SANS}; font-size: 13px; letter-spacing: 0; text-transform: none; }}"
     "html:not([data-sl-mode='dark']), html:not([data-sl-mode='dark']) body, html:not([data-sl-mode='dark']) .stApp.stApp {"
     " background: #eaf1f1 !important; }"
     "html:not([data-sl-mode='dark']) .stApp.stApp { background-image: radial-gradient(60vw 46vw at 104% 4%, rgba(12,154,171,.10), transparent 70%),"
     " radial-gradient(46vw 40vw at -8% 62%, rgba(12,154,171,.07), transparent 70%) !important; background-attachment: fixed !important; }"
-    "html .stApp [data-testid='stHeader'] { top: 12px; right: 18px; left: auto; width: auto; height: 56px; min-height: 0; z-index: 70; background: none; }"
+    "html .stApp [data-testid='stHeader'] { display: none; }"  # D255: no menu for the resident
     "@media (max-width: 560px) { "
-    f"{_BAR} {{ padding: 8px 8px 4px !important; }} {_BAR} .gh-header {{ height: 52px; padding: 0 52px 0 14px !important; }}"
-    f" {_BAR} .gh-header .logo {{ font-size: 21px; }} html .stApp [data-testid='stHeader'] {{ top: 8px; right: 10px; height: 52px; }} }}"
+    f"{_BAR} {{ padding: 8px 8px 4px !important; }} {_BAR} .gh-header {{ height: 52px; padding: 0 14px !important; }}"
+    f" {_BAR} .gh-header .logo {{ font-size: 21px; }} }}"
     "</style>")
 
 
@@ -646,7 +646,7 @@ def build_page() -> None:
     _mode_watcher()(key="sl_mode")
     from app import wall_look
     st.markdown(f"<style>{wall_look.fonts()}</style>", unsafe_allow_html=True)  # D253: Inter and JetBrains Mono, as the wall
-    st.markdown(f'<div class="gh-header">{logo_title()}<span class="gh-right">Your building</span></div>',
+    st.markdown(f'<div class="gh-header">{logo_title()}</div>',  # D255: the logo alone
                 unsafe_allow_html=True)
     # D229: the scene and the questions side by side need the width; the photo part keeps the phone's column
     st.markdown(BUILD_PAGE_CSS, unsafe_allow_html=True)
@@ -654,7 +654,8 @@ def build_page() -> None:
     box = st.session_state.setdefault("builder_reply", {})
     told_done = bool((st.session_state.get("cam") or {}).get("done"))  # the answer to the camera's photos is there
     out = _builder(tuple((builder.HERE / f).stat().st_mtime for f in (*builder.FILES, "i18n.json") if (builder.HERE / f).exists()))(
-        key="sl_builder", data={"reply": box.get("r"), "crack": box.get("crack"), "cam": {"done": told_done, "demo": demo_cam_ok()}},
+        key="sl_builder", data={"reply": box.get("r"), "crack": box.get("crack"), "cam": {"done": told_done, "demo": demo_cam_ok()},
+                               "gkey": os.environ.get("GOOGLE_MAPS_API_KEY") or None},  # Google's 3D tiles, shown only
         on_ask_change=lambda: None, on_building_change=lambda: None, on_photo_change=lambda: None,
         on_lang_change=lambda: None)
     lang = getattr(out, "lang", None)  # D247: the drawing's language, for the questions after the photos
@@ -720,6 +721,13 @@ def camera_photo(photo) -> bool:
     """Keep one photo of the drawing's camera (builder_cam.js) in the session: {"n": 1 or 2, "data": a JPEG data URL,
     "id": the pair's id, "share", "where", "ticket"}. Photo 1 starts a new pair. Only a JPEG within the size limit is
     kept; nothing is written to disk (rule 9). Returns whether a photo was kept."""
+    if isinstance(photo, dict) and photo.get("reset") is True:  # UX round: another crack in the same building
+        cam = st.session_state.get("cam") or {}
+        if photo.get("ticket") is None or photo.get("ticket") not in cam.get("tickets", ()):
+            st.session_state["cam"] = {"id": None, "p1": None, "p2": None, "done": False,
+                                       "tickets": [photo.get("ticket")], "share": False, "where": False}
+            (st.session_state.get("builder_reply") or {}).pop("crack", None)  # the map's answer stays
+        return False
     if isinstance(photo, dict) and photo.get("demo") and photo.get("n") in (1, 2) and demo_cam_ok():  # D245: the team's trial
         data = demo_photo(photo["n"])
         if data:
@@ -768,9 +776,9 @@ def phone_page(header: bool = True) -> None:
     else:
         with st.container(key="ph-intro"):
             st.markdown('<p class="lead">Photograph a crack.<br>See it measured.</p>'
-                        '<p class="lead-sub">Free, about a minute. An engineer looks at anything serious.</p>'
+                        '<p class="lead-sub">Free, about a minute. An expert looks at anything serious.</p>'
                         + ('<div class="ph-doors"><a class="door door-main" href="?build" target="_self"><b>Show your building '
-                           'first</b><span>About 3 minutes of tapping drawings. The engineer understands much more.</span></a>'
+                           'first</b><span>About 3 minutes of tapping drawings. The expert understands much more.</span></a>'
                            '<a class="door" href="#ph-photo-start"><b>Just the photo</b><span>Straight to the crack.</span>'
                            '</a></div>' if header else '')
                         + '<div class="tips" id="ph-photo-start">'
@@ -787,8 +795,8 @@ def phone_page(header: bool = True) -> None:
         with st.container(key="ph-options"):
             st.markdown('<p class="m-head">Before the photo</p>', unsafe_allow_html=True)
             card_placed = st.checkbox("I put a bank or credit card next to the crack")  # no tick: no card search (D56)
-            share = st.checkbox("Share with the engineers' wall")
-            share_location = st.checkbox("Share where the photo was taken (only engineers see it, on their map)",
+            share = st.checkbox("Share with the experts' wall")
+            share_location = st.checkbox("Share where the photo was taken (only experts see it, on their map)",
                                          disabled=not share) and share
             # D99: a second visit of the same crack, compared only beyond the measurement's error ([46])
             before = st.text_input("Photographed this crack before? Its result number", placeholder="optional, e.g. 12",
@@ -796,7 +804,7 @@ def phone_page(header: bool = True) -> None:
             # one confirmation (D34): it is the consent, so its terms stand right above the button
             st.markdown('<p class="note">By confirming you agree: you took the photo, it shows no faces, house numbers '
                         'or addresses, and it is analysed. It is analysed in memory, not saved. Its location is read only '
-                        'if you tick "Share where the photo was taken", and then only the engineers see it.</p>',
+                        'if you tick "Share where the photo was taken", and then only the experts see it.</p>',
                         unsafe_allow_html=True)
             if not st.session_state.get("ph_ready"):
                 if st.button("Confirm", key="ph-confirm", type="primary", width="stretch"):
@@ -851,6 +859,16 @@ def phone_page(header: bool = True) -> None:
                             "source": drawn.get("from") or "phone", "accuracy_m": drawn.get("accuracy_m")}
         if result.wall_number is not None:
             wall.update(result.wall_number, result.to_dict())
+        if (result.seismic is None and not os.environ.get("SECOND_LOOK_NO_SEISMIC")
+                and valid(drawn.get("lat"), drawn.get("lon"))):
+            # Luis, 14 Dec 2026: the earthquakes near the drawn building (USGS, GEM) also when the place is not shared:
+            # the resident gave it to find the building; only the context is kept, not the place (rule 8: it may raise
+            # the earthquake risk, never the level)
+            from app.core import seismic_of
+            result.place = result.place or {"lat": float(drawn["lat"]), "lon": float(drawn["lon"]), "_tmp": True}
+            seismic_of(result)
+            if result.place.get("_tmp"):
+                result.place = None
         from app.core import red_flag_first
         red_flag_first(result, wall)  # D216: a red flag tapped in the drawing is Category 3 at once
     if cam and cam.get("p1") and not cam.get("p2"):  # both photos first, then the answer: photo 2 is on its way
@@ -885,9 +903,8 @@ def phone_page(header: bool = True) -> None:
         if not verdict_waits(result):
             blocks.knock(result, upload.file_id, wall)  # D120; D246: the knock first, above the questions
             blocks.ask(result, upload.file_id, wall)  # D120
-    if result.card is not None:
-        measurement_block(result, upload.name)
-    blocks.how_sure()  # D120
+    # Luis, 14 Dec 2026: the measurement's details and "how sure is the app" are kept with the result and shown on the
+    # experts' wall, not on the resident's page (fewer words)
     st.markdown(f'<p class="note">{NOT_A_SAFETY_CHECK}</p>', unsafe_allow_html=True)
 
 
@@ -906,6 +923,7 @@ def verdict_block(result) -> None:
     """D155: one verdict in plain words; the numbers fold away below."""
     with st.container(key="ph-result"):  # D155: one verdict in plain words; the numbers fold away below
         st.markdown(verdict_card(result), unsafe_allow_html=True)
+        _verdict_extras(result)  # UX round (14 Dec 2026): read aloud, the own photo to come closer, a reminder
         if result.statement == "Retake":  # D161: what a good photo looks like, in pictures
             st.markdown('<div class="tips tips-retake">' + "".join(
                 f'<span>{TIP_SKETCHES[k]}<span><b>{t}</b>{w}</span></span>' for k, t, w in RETAKE_TIPS) + '</div>',
@@ -913,11 +931,28 @@ def verdict_block(result) -> None:
         if result.growth:  # D99: since the last visit, beyond the error only
             st.markdown(f'<p class="reason"><b>Since the last visit:</b> {result.growth["reason"]}</p>',
                         unsafe_allow_html=True)
-        if result.triage or result.statement in (CRACK, UNSURE):
-            with st.expander("Details for the engineer"):  # the rule's full wording and the next step
-                if result.triage:
-                    level_block(result)
-                st.markdown(f'<p class="note">{result.reason}</p>', unsafe_allow_html=True)
+
+
+def _verdict_extras(result) -> None:
+    """UX round (14 Dec 2026): the answer read aloud; on a Retake for distance, the own photo with the part to come
+    closer to; on Category 1 or 2, a calendar reminder to photograph it again."""
+    from app import ux
+    from app.core import told
+    from app.verdict import PLAIN, answer
+    level = (result.triage or {}).get("level")
+    key = answer(result.statement, level)
+    head, line = PLAIN[key]
+    todo = [t for t in (told(result) or []) if t]
+    components.html(ux.speak_html(". ".join([head, line] + todo[:1]), st.session_state.get("lang") or "en"), height=52)
+    if result.statement == "Retake" and ux.wants_closer(result.reason) and result.overlay is not None:
+        st.image(ux.closer_hint(result.overlay), width="stretch",
+                 caption="Come this close: the blue frame is about what a photo from within 1 m shows. "
+                         "Only the column or wall, the card beside the crack.")
+    ics = ux.recheck_ics(level, result.wall_number)
+    if ics:
+        st.download_button(f"Remind me to photograph it again in {ux.RECHECK_DAYS[level]} days", ics,
+                           file_name="second-look-recheck.ics", mime="text/calendar",
+                           key=f"ics_{result.wall_number}_{id(result)}", width="stretch")
 
 
 RETAKE_TIPS = (("close", "Closer", "within 1 m, the crack in the middle"),
@@ -952,9 +987,10 @@ def verdict_card(result) -> str:
         width, estimated = result.scale_estimate["crack"]["width_max_mm"], True
     estimated = estimated or bool(t.get("estimated"))  # D220: S estimated without a card, marked on the card
     reason = t.get("reason") or result.reason
+    from mcp_osm.seismic import last_quake
     return card_html(result.statement, t.get("level"), reason, told(result), width, estimated,
                      element_name=t.get("element_name"), role=t.get("role"), pattern=t.get("pattern"),
-                     risks=t.get("risks"))  # D164, D165, D167
+                     risks=t.get("risks"), quake=last_quake(result.seismic))  # D164, D165, D167; the last earthquake
 
 
 def classification_block(result, key: str) -> None:
@@ -998,25 +1034,41 @@ def classification_block(result, key: str) -> None:
                     seen[key] = second.file_id
                     cam["done"] = True
         a, s = result.element, result.suggested_pattern()
-        cells = [_cell("Element", "—" if a is None else (ELEMENT_WORDS.get(a.element, a.element)),
-                       "send the photo above" if a is None else
-                       (f"model, {a.probability:.0%}" if a.element != UNSURE_ELEMENT else "model unsure"),
-                       red=a is not None and a.could_be_column),
-                 _cell("Position", *_position_cell(result))]
-        if s is not None and s.pattern is not None:  # the crack's kind, only when the rules could read it
-            cells.insert(1, _cell("Type of crack", PATTERN_NAMES[s.pattern].capitalize(),
-                                  "read from the crack's shape and direction" + ("" if s.clear else ", unclear")))
-        if result.parts is not None:
-            cells.append(_cell("Lies on", *parts_words(result.parts)))
         if result.on_element is not None and result.on_element.overlay is not None:
-            st.image(result.on_element.overlay, caption="Photo 2: the element the crack lies on in light blue, the crack in magenta", width="stretch")
-        st.markdown('<div class="m-grid">' + "".join(cells) + "</div>", unsafe_allow_html=True)
+            st.image(result.on_element.overlay, caption="The element in light blue, the crack in magenta", width="stretch")
+        if a is not None:  # Luis, 14 Dec 2026: the element, the type and the place as pictures; the notes stay on the wall
+            st.markdown(phone_tiles(result, a, s), unsafe_allow_html=True)
         if result.triage is None:
             level_block(result)  # the level itself stands at the top of the page once given (D121)
-        if a is None and result.location is None:
-            return
-        with st.expander("How it was read"):  # the notes behind element, type and position, folded away (D83)
-            _classification_notes(result, a)
+
+
+ELEMENT_ICONS = {  # small drawings of what the crack lies on (Luis, 14 Dec 2026)
+    "column": '<svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 6h32M10 46h32"/><rect x="19" y="6" width="14" height="40" fill="currentColor" fill-opacity=".12"/></svg>',
+    "beam": '<svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 10v34M42 10v34"/><rect x="6" y="16" width="40" height="10" fill="currentColor" fill-opacity=".12"/></svg>',
+    "wall": '<svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="9" width="38" height="34" fill="currentColor" fill-opacity=".12"/><path d="M7 20h38M7 31h38M19 9v11M33 9v11M13 20v11M27 20v11M41 20v11M19 31v12M33 31v12"/></svg>',
+}
+UNSURE_ICON = '<svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="26" cy="26" r="18"/><path d="M20 21a6 6 0 1 1 8 5.6c-1.4.6-2 1.6-2 3V31M26 37v.5"/></svg>'
+PLACE_ICONS = {"end": '<svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="19" y="5" width="14" height="42" fill="currentColor" fill-opacity=".1"/><rect x="19" y="5" width="14" height="10" fill="#ef4444" fill-opacity=".55" stroke="none"/><rect x="19" y="37" width="14" height="10" fill="#ef4444" fill-opacity=".55" stroke="none"/></svg>',
+               "mid": '<svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="19" y="5" width="14" height="42" fill="currentColor" fill-opacity=".1"/><rect x="19" y="20" width="14" height="12" fill="#f59e0b" fill-opacity=".6" stroke="none"/></svg>'}
+
+
+def phone_tiles(result, a, s) -> str:
+    """The element, the crack's type and where on the element, as three small pictures with one or two words."""
+    from triage.crack_types import PATTERNS, info
+    from app.verdict import expert
+    el = a.element if a.element in ELEMENT_ICONS else None
+    tiles = [("On", ELEMENT_ICONS.get(el, UNSURE_ICON), ELEMENT_WORDS.get(a.element, a.element) if el else "Not sure",
+              a.could_be_column)]
+    if s is not None and s.pattern is not None and s.pattern in PATTERNS:
+        t = info(s.pattern)
+        tiles.append(("Type", t["svg"], PATTERN_NAMES[s.pattern].capitalize() + ("" if s.clear else " ?"), False))
+    where_, _ = _position_cell(result)
+    if where_ and where_ != "—":
+        end = (result.triage or {}).get("position") != "middle"  # not known counts as an end (the more serious)
+        tiles.append(("Where", PLACE_ICONS["end" if end else "mid"], expert(where_).capitalize(), False))
+    return '<div class="ph-tiles">' + "".join(
+        f'<div class="ph-tile{" red" if red else ""}"><span>{k}</span>{svg}<b>{html.escape(str(v))}</b></div>'
+        for k, svg, v, red in tiles) + "</div>"
 
 
 def _classification_notes(result, a) -> None:
@@ -1117,7 +1169,7 @@ def _type_sub(result, s) -> str:
     if (result.crack is None or not result.crack.found) and result.pixel_shape is None:
         return "no crack line to read its direction and shape"
     if s is None or s.pattern is None:
-        return "not clear from the photo: an engineer decides"
+        return "not clear from the photo: an expert decides"
     no_card = result.crack is None or not result.crack.found
     return ("suggested by the written rules" + (", read in the photo (no card)" if no_card else "")
             + ("" if s.clear else ", unclear"))
@@ -1131,7 +1183,7 @@ def level_block(result) -> None:
     st.markdown(f'<p class="statement">{state(t["level"])}</p><p class="reason">{t["reason"]}</p>'
                 + (f'<p class="m-line">{t["why"]}</p>' if t.get("why") else "")
                 + f'<p class="m-line">{t["next_step"]}</p>'
-                + ('<p class="m-line m-red"><b>An engineer must confirm this result.</b></p>'
+                + ('<p class="m-line m-red"><b>An expert must confirm this result.</b></p>'
                    if t["engineer_review"] else ""), unsafe_allow_html=True)
 
 

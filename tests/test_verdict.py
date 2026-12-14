@@ -35,9 +35,9 @@ def test_width_in_words_has_one_decimal_at_most():
 def test_an_engineer_must_confirm_category_3_and_every_referral():  # rule 4
     assert CONFIRM == {"Category 3", "Expert needed"}
     for statement, level in (("Crack found", "Category 3"), ("Expert needed", None), ("Crack found", "Expert needed")):
-        assert "An engineer must confirm" in card_html(statement, level, "a reason")
+        assert "An expert must confirm" in card_html(statement, level, "a reason")
     for statement, level in (("Crack found", "Category 1"), ("Crack found", "Category 2"), ("Retake", None)):
-        assert "An engineer must confirm" not in card_html(statement, level, "a reason")
+        assert "An expert must confirm" not in card_html(statement, level, "a reason")
 
 
 def test_doubt_never_reads_as_category_1():  # rule 2
@@ -104,3 +104,32 @@ def test_the_engineer_gets_every_number_and_a_dash_where_none():
 @pytest.mark.parametrize("words", ["Crack found", "Retake"])
 def test_the_status_strip_names_no_statement(words):  # the wall shows risk tabs only (D78)
     assert words not in SRC.read_text(encoding="utf-8").split("def status_strip")[1].split("def tech_line")[0]
+
+
+def test_the_answer_and_what_to_do_stay_open_the_why_folds_away():  # UX round, 14 Dec 2026
+    html = card_html("Crack found", "Category 2", "thin crack in a wall", ["first", "second"])
+    fold = html.index('<details class="verdict-more">')
+    assert html.index("Do this now") < fold < html.index("<b>Why:</b>")
+
+
+def test_expert_needed_is_not_worded_as_a_failure():
+    head, line = PLAIN["Expert needed"]
+    assert "expert" in head and "not a bad sign" in line.lower()  # Luis, 14 Dec 2026: "expert" for the resident
+
+
+def test_the_answer_shows_pictures_and_says_expert():  # Luis, 14 Dec 2026
+    from app.verdict import expert, gauge_html, scale_html
+    html = card_html("Crack found", "Category 2", "an engineer reads it", ["Tell the engineer"], width_mm=0.46,
+                     risks={"now": "Low", "quake": "High", "why_now": "w1", "why_quake": "w2"})
+    assert 'vs-c vs-2 on' in html and 'class="vgauge"' in html and 'class="vr-bars"' in html
+    assert "engineer" not in html.lower() and "Tell the expert" in html  # the resident reads "expert"
+    assert html.index("Why, and more") < html.index("w1")  # the reasons fold away
+    assert "An expert decides" in scale_html("Expert needed") and scale_html("Retake") == ""
+    assert gauge_html(None) == "" and expert("Engineers and an engineer") == "Experts and an expert"
+
+
+def test_the_residents_page_keeps_the_technical_details_out():  # Luis, 14 Dec 2026
+    src = (Path(__file__).parents[1] / "src" / "app" / "second_look.py").read_text(encoding="utf-8")
+    page = src.split("    upload_key = key\n    result = done[upload_key]")[1].split("\ndef verdict_waits")[0]
+    assert "measurement_block(" not in page and "how_sure(" not in page
+    assert 'st.expander("Details for the engineer")' not in src and 'st.expander("How it was read")' not in src

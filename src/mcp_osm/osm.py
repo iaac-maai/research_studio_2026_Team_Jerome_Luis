@@ -389,13 +389,35 @@ def fetch_nominatim(text: str, timeout: float = 12) -> list:
         return json.loads(r.read().decode("utf-8"))
 
 
+PHOTON_URL = os.environ.get("SECOND_LOOK_PHOTON_URL", "https://photon.komoot.io/api/")
+
+
+def fetch_photon(text: str, timeout: float = 10) -> list:
+    """The same search on Photon (komoot, OpenStreetMap data), when OpenStreetMap's own is down; as Nominatim's list."""
+    url = PHOTON_URL + "?" + urllib.parse.urlencode({"q": text, "limit": 1})
+    req = urllib.request.Request(url, headers={"User-Agent": "building-outline-prototype/0.1"})
+    with urllib.request.urlopen(req, timeout=timeout, context=_tls()) as r:  # noqa: S310 (a fixed https endpoint)
+        feats = json.loads(r.read().decode("utf-8")).get("features") or []
+    return [{"lat": f["geometry"]["coordinates"][1], "lon": f["geometry"]["coordinates"][0]} for f in feats[:1]]
+
+
+def fetch_address(text: str) -> list:
+    """Luis, 14 Dec 2026: OpenStreetMap's search can hang for a while: once more with a short wait, then Photon."""
+    for f in (lambda t: fetch_nominatim(t, timeout=8), lambda t: fetch_nominatim(t, timeout=8), fetch_photon):
+        try:
+            return f(text)
+        except Exception:  # noqa: BLE001  the next one
+            continue
+    raise OSError("no address search answered")
+
+
 def find_place(text: str, fetch=None, now=None) -> dict:
     """A typed address -> its latitude and longitude, nothing else. Never raises; the text is neither kept nor returned."""
     queried = (now or datetime.now(timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
     if not isinstance(text, str) or not 3 <= len(text.strip()) <= 200:
         return not_found("bad_input", queried, {"message": "text must have 3 to 200 characters"})
     try:
-        hits = (fetch or fetch_nominatim)(text.strip())
+        hits = (fetch or fetch_address)(text.strip())
         lat, lon = float(hits[0]["lat"]), float(hits[0]["lon"])
     except IndexError:
         return not_found("no_such_place", queried)

@@ -38,12 +38,43 @@ def photos() -> dict:
     return out
 
 
+INTRO_LOCAL = HERE.parents[1] / "data" / "intro"  # local only, never committed: a photo whose licence is not recorded yet
+
+
+def intro_photo() -> dict | None:
+    """The way in's real crack (Luis, 14 Dec 2026): a concrete wall photo turned upright, the same wall with the crack
+    retouched away, and the crack's centre line, so the real crack grows into the wall. From photos/intro/ when
+    credits.json names its licence, else from data/intro/ (local, not committed); None keeps the drawn crack."""
+    import base64
+    import json
+    try:
+        credits = json.loads((PHOTOS / "credits.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        credits = {}
+    c = (credits.get("intro") or {}).get("crack")
+    licensed = isinstance(c, dict) and c.get("licence") and c.get("author")
+    for folder in ([PHOTOS / "intro"] if licensed else []) + [INTRO_LOCAL]:
+        files = [folder / n for n in ("crack.jpg", "clean.jpg", "line.json")]
+        if all(f.is_file() for f in files):
+            try:
+                geo = json.loads(files[2].read_text(encoding="utf-8"))
+            except ValueError:
+                return None
+            url = lambda f: "data:image/jpeg;base64," + base64.b64encode(f.read_bytes()).decode("ascii")
+            return {"crack": url(files[0]), "clean": url(files[1]), "w": int(geo["w"]), "h": int(geo["h"]),
+                    "line": [[float(x), float(y)] for x, y in geo["line"]][:400], "spread": int(geo.get("spread", 60)),
+                    "credit": f'{c["author"]}, {c["licence"]}' if licensed and folder != INTRO_LOCAL else None}
+    return None
+
+
 def three() -> str:
-    """Three.js r170 (MIT, vendor/three.module.min.js, D211) as a function, `loadThree()`, that returns the library: the
+    """Three.js r170 (MIT, D211) with 3DTilesRendererJS 0.5.4 (NASA-AMMOS, Apache-2.0: TilesRenderer, the Google Cloud
+    and glTF plugins, DRACOLoader), bundled once with esbuild into vendor/three_tiles.module.min.js (Luis, 14 Dec 2026:
+    Google's photorealistic 3D tiles on the resident's page), as a function, `loadThree()`, that returns the library: the
     module's last `export{a as B,...}` becomes `return {B: a, ...}`, so it travels inside the component's one script,
     with no network and no static server. It runs only when the way in plays."""
     import re
-    code = (HERE / "vendor" / "three.module.min.js").read_text(encoding="utf-8")
+    code = (HERE / "vendor" / "three_tiles.module.min.js").read_text(encoding="utf-8")
     i = code.rindex("export{")
     pairs = re.findall(r"([\w$]+) as ([\w$]+)", code[i:])
     return "let THREE_ = null;\nfunction loadThree() { if (!THREE_) THREE_ = (function () {\n" + code[:i] + "\nreturn {" + \
@@ -62,7 +93,8 @@ def source() -> str:
     put = "".join(f"usePhotos({name}, PHOTOS.{group} || {{}});" for group, name in PHOTO_SETS.items())
     return js.replace("/*PHOTOS*/", f"const PHOTOS = {json.dumps(photos())};{put}", 1).replace(
         "/*I18N*/", f"const I18N = {json.dumps(languages(), ensure_ascii=False)};", 1).replace(
-        "/*LOGO*/", f"const SL_LOGO = {json.dumps(logo_mark())};", 1)
+        "/*LOGO*/", f"const SL_LOGO = {json.dumps(logo_mark())};", 1).replace(
+        "/*INTRO*/", f"const INTRO_PHOTO = {json.dumps(intro_photo())};", 1)
 
 
 def logo_mark() -> dict:
@@ -95,7 +127,12 @@ def storeys(b: dict) -> tuple[int | None, str | None]:
     return None, None
 
 
-def reply(ask: dict, call=None, aerial=None, street=None, land=None) -> dict:
+def merge_overture(osm: list, ov: list) -> list:
+    from mcp_osm.overture import merge
+    return merge(osm, ov)
+
+
+def reply(ask: dict, call=None, aerial=None, street=None, land=None, overture=None) -> dict:
     """The map's answer to one question of the drawing: {"kind": "near", lat, lon} or {"kind": "place", text}.
     Only numbers come back; a failing map is {"found": False, "reason": ...}. D172: with the outlines come the photo
     from above, the country's average household size and, for each outline, its floors from the map.
@@ -121,6 +158,8 @@ def reply(ask: dict, call=None, aerial=None, street=None, land=None) -> dict:
                             f.get("features"))
             out["map"] = m or None
         return out
+    if overture is None and call is None:  # Luis, 14 Dec 2026: Overture beside OpenStreetMap (not in tests with a fake map)
+        from mcp_osm.overture import near as overture
     if call is None:
         from mcp_osm.client import call
     if ask.get("kind") == "find":  # a typed address: only where it is, so the globe flies at once; the buildings next
@@ -128,6 +167,8 @@ def reply(ask: dict, call=None, aerial=None, street=None, land=None) -> dict:
         if not p.get("found"):
             return {"ticket": ask.get("ticket"), "kind": "find", "found": False, "lat": None, "lon": None,
                     "reason": "no_such_place" if p.get("reason") in ("no_such_place", "bad_input") else "unavailable"}
+        if overture:  # the globe flies for some seconds: Overture's buildings there are fetched meanwhile
+            overture(p["lat"], p["lon"], 50, 0)
         return {"ticket": ask.get("ticket"), "kind": "find", "found": True, "lat": p["lat"], "lon": p["lon"], "reason": None}
     if aerial is None:
         from app.aerial import image as aerial
@@ -148,9 +189,16 @@ def reply(ask: dict, call=None, aerial=None, street=None, land=None) -> dict:
         return out
     r = call("buildings_near", lat=lat, lon=lon, radius_m=50)
     buildings = [b for b in r.get("buildings") or [] if isinstance(b, dict)]
+    if overture:  # what OpenStreetMap lacks, from Overture (waits a little; the next ask has the rest)
+        try:
+            buildings = merge_overture(buildings, overture(lat, lon, 50, 2.5))
+        except Exception:  # noqa: BLE001  a second source: OpenStreetMap's answer stands alone
+            pass
     for b in buildings:
         b["floors"], b["floors_from"] = storeys(b)
-    found = bool(r.get("found"))
+        if b.get("via") == "overture" and b["floors_from"]:
+            b["floors_from"] = "overture"
+    found = bool(r.get("found")) or bool(buildings)
     country = call("country_at", lat=lat, lon=lon) if found else {}
     return {**out, "found": found, "reason": r.get("reason"), "lat": lat, "lon": lon, "buildings": buildings,
             "aerial": aerial(lat, lon) if found else None,

@@ -213,9 +213,12 @@ def aftershocks(events: list[dict], when: datetime) -> dict:
 
 def history(events: list[dict]) -> dict:
     biggest = max(events, key=lambda e: (e["mag"], -e["km"]), default=None)
+    latest = max(events, key=lambda e: e["time"], default=None)  # Luis, 14 Dec 2026: the last one, for the resident
     return {"count": len(events), "since": HISTORY_FROM[:4], "min_mag": HISTORY_MIN_MAG, "radius_km": HISTORY_RADIUS_KM,
             "largest": None if biggest is None else {"mag": biggest["mag"], "km": biggest["km"],
                                                      "date": biggest["time"].strftime("%Y-%m-%d")},
+            "latest": None if latest is None else {"mag": latest["mag"], "km": latest["km"],
+                                                   "date": latest["time"].strftime("%Y-%m-%d")},
             "lower_bound": True}
 
 
@@ -282,6 +285,22 @@ def context(lat, lon, when, fetch=None, path: Path | None = None, now: datetime 
         return {"found": False, "reason": "no_place"}
     return {"found": True, "hazard": hazard_at(float(lat), float(lon), path),
             "quakes": earthquakes_near(lat, lon, when, fetch, now)}
+
+
+def last_quake(ctx: dict | None) -> dict | None:
+    """Luis, 14 Dec 2026: the last earthquake near the place before the photo, for the resident's card: the latest of the
+    aftershocks window (M4+, 100 km, 30 days) and the history (M5+, 100 km, since 1900). {"mag", "km", "date"}, or
+    {"none": True, ...} when the catalogue answered and had none, or None when it was not asked or did not answer."""
+    q = (ctx or {}).get("quakes") or {}
+    if not (ctx or {}).get("found") or not q.get("found"):
+        return None
+    cands = [x for x in ((q.get("aftershocks") or {}).get("latest"), (q.get("history") or {}).get("latest")) if x]
+    if cands:
+        return max(cands, key=lambda e: e["date"])
+    h = q.get("history") or {}
+    if h.get("count") == 0:
+        return {"none": True, "min_mag": h.get("min_mag"), "radius_km": h.get("radius_km"), "since": h.get("since")}
+    return None
 
 
 def strong_event(ctx: dict | None) -> dict | None:

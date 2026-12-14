@@ -20,8 +20,8 @@ def test_phone_page_has_one_tick_and_states_the_consent_terms(page):
     at = page.run()
     assert not at.exception
     labels = [c.label for c in at.checkbox]  # the card tick (D56) and the share tick; consent is the upload (D34)
-    assert labels == ["I put a bank or credit card next to the crack", "Share with the engineers' wall",
-                      "Share where the photo was taken (only engineers see it, on their map)"]
+    assert labels == ["I put a bank or credit card next to the crack", "Share with the experts' wall",
+                      "Share where the photo was taken (only experts see it, on their map)"]
     assert not any(c.value for c in at.checkbox)  # all off: no card search, nothing shared, no place, unless ticked
     text = " ".join(m.value for m in at.markdown)
     assert "temporary disguise" not in text  # the quote was removed (D78)

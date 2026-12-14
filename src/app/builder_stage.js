@@ -5,7 +5,7 @@
 // ground. What was told, not a measure: 4 m a floor (an assumption), the lean and the signs are symbols. Nothing is
 // read from the scene or the photo, and it moves no level (rules 5, 6, 8).
 const ST_SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-const ST_CREDIT = 'Aerial photo: Esri, Maxar, Earthstar Geographics · Buildings © OpenStreetMap contributors · A drawing, not to scale';
+const ST_CREDIT = 'Aerial photo: Esri, Maxar, Earthstar Geographics · Buildings © OpenStreetMap contributors, Overture Maps Foundation (ODbL) · A drawing, not to scale';
 const ST = {cy: '#22d3ee', red: '#ff3b5c', amb: '#f0b45a', blue: '#3b8bff', brown: '#a07850', con: '#e3e8ec', win: '#ffd27a', pale: '#cfd6dd'};
 const ST_SOIL = {rock: '#8d8a84', sand: '#d8c08c', clay: '#b07a4a', wetland: '#4f8f8a', fill: '#7a5f45', paved: '#6d737a'};
 const ST_WALLS = {brick: '#c58a66', stone: '#a9a397', mud: '#a47b52', shear: '#cfd5da'};  // carried by its walls
@@ -21,37 +21,54 @@ const ST_CSS = `
 .gs .stv svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .gs .stv path{fill:none;stroke-width:1}
 .gs .stv circle{stroke:none}
-.gs .sttop{position:absolute;left:16px;right:16px;top:14px;display:flex;justify-content:space-between;gap:12px;font:600 11px/1.2 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:#c9d2dc;text-shadow:0 1px 3px #000}
-.gs .sttop b{color:#22d3ee;font-weight:600}
+.gs .stbar{position:absolute;left:16px;right:60px;top:16px;height:4px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}
+.gs .stbar i{display:block;height:100%;width:0;background:#22d3ee;border-radius:2px;transition:width .6s cubic-bezier(.2,.7,.2,1)}
 .gs .sttag{position:absolute;left:0;top:0;max-width:min(240px,36%);padding:6px 9px 7px;background:rgba(6,9,13,.78);border:1px solid rgba(255,255,255,.14);border-left:2px solid var(--t,#22d3ee);color:#eef1f5;font-size:12.5px;line-height:1.25;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .35s,border-color .35s;will-change:transform}
 .gs .sttag i{display:block;font:600 9.5px/1.2 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--t,#22d3ee);margin-bottom:2px;font-style:normal}
-.gs .sttag i b{color:#fff;margin-right:6px}
+.gs .sttag i svg{width:12px;height:12px;vertical-align:-2px;margin-right:5px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .gs .sttag.hot{border-color:var(--t,#22d3ee);box-shadow:0 0 0 1px var(--t,#22d3ee),0 8px 30px rgba(0,0,0,.5)}
 .gs .sttag.dim{opacity:.55}
-.gs .stdot{position:absolute;left:0;top:0;min-width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:11px;background:rgba(6,9,13,.85);border:1px solid var(--t,#22d3ee);color:#fff;font:600 10px/20px ui-monospace,"SF Mono",Menlo,monospace;text-align:center;padding:0 4px;will-change:transform}
+.gs .stdot{position:absolute;left:0;top:0;min-width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:11px;background:rgba(6,9,13,.85);border:1px solid var(--t,#22d3ee);color:var(--t,#22d3ee);display:grid;place-items:center;padding:0;will-change:transform}
+.gs .stdot svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gs .stdot i{width:6px;height:6px;border-radius:3px;background:currentColor}
 .gs .stsay{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 30px;background:linear-gradient(transparent,rgba(4,6,9,.86) 45%);color:#fff;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s}
 .gs .stsay.on{opacity:1;transform:none}
+.gs .stsay span svg{width:12px;height:12px;vertical-align:-2px;margin-right:5px;stroke:currentColor;fill:none;stroke-width:2.2}
 .gs .stsay span{display:block;font:600 11px/1.2 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--t,#22d3ee);margin-bottom:5px}
 .gs .stsay b{display:block;font-size:clamp(18px,2.4vw,26px);font-weight:600;line-height:1.15;letter-spacing:-.01em}
 .gs .stsay em{display:block;font-style:normal;font-size:14px;color:#f0b45a;margin-top:6px}
-.gs .stcr{position:absolute;left:12px;right:12px;bottom:6px;font-size:9.5px;line-height:1.2;color:rgba(255,255,255,.72);text-shadow:0 1px 2px #000;pointer-events:none}
+.gs .stinfo{position:absolute;left:10px;bottom:8px;width:24px;height:24px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(6,9,13,.55);color:#fff;font:600 13px/1 Georgia,serif;font-style:italic;display:grid;place-items:center;padding:0;cursor:pointer;pointer-events:auto}
+.gs .stcr{position:absolute;left:40px;right:12px;bottom:8px;font-size:10px;line-height:1.25;color:#fff;background:rgba(6,9,13,.78);padding:5px 8px;border-radius:6px;pointer-events:none;display:none}
+.gs .stcr.on{display:block}
+.gs .stgoo{position:absolute;right:12px;bottom:8px;font:500 15px/1 "Product Sans",Arial,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none;letter-spacing:.01em}
 .gs .stctl{position:absolute;right:12px;top:40px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}
 .gs .stctl .sllang > button{width:auto;border-radius:0;padding:0 8px;font-size:11px}
 .gs .stctl > button{width:34px;height:34px;border:1px solid rgba(255,255,255,.25);background:rgba(6,9,13,.7);color:#fff;font:600 17px/1 ui-monospace,monospace;cursor:pointer;display:grid;place-items:center;padding:0}
 .gs .stctl > button:hover{border-color:#22d3ee;color:#22d3ee}
-.gs .sthint{position:absolute;left:16px;top:40px;font:600 10.5px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:#cfd6de;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:999px;transition:opacity .6s;white-space:nowrap}
+.gs .sthint{position:absolute;left:50%;top:42%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:32px;background:rgba(6,9,13,.55);display:grid;place-items:center;transition:opacity .6s;pointer-events:none}
+.gs .sthint svg{width:40px;height:40px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:sthand 1.6s ease-in-out infinite}
+@keyframes sthand{0%,100%{transform:translateX(-9px)}50%{transform:translateX(9px)}}
 .gs .sthint.off{opacity:0}
+@media (prefers-reduced-motion:reduce){.gs .sthint svg{animation:none}}
 .gs .stempty{position:absolute;left:0;right:0;top:46%;text-align:center;font:600 12px/1.4 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:#8d98a5}
 @media (max-width:560px){.gs .stsay{padding:30px 14px 26px}.gs .stsay b{font-size:17px}.gs .stsay em{font-size:12.5px}}
 @media (max-width:820px){
-.bb.staged .gs .sttop{top:10px;left:12px;right:60px}.bb.staged .gs .sttop > span:first-child{display:none}
+.bb.staged .gs .stbar{top:12px;left:12px;right:56px}
 .bb.staged .gs .stctl{top:8px;right:8px}
-.bb.staged .gs .sthint{top:34px;left:12px}
 .bb.staged .gs .stsay{display:none}  /* the answer is on its label in the scene and in the list: the building stays free */
-.bb.staged .gs .stcr{bottom:auto;top:calc(var(--slsee,36dvh) - 30px);font-size:8.5px;left:10px;right:10px}
+.bb.staged .gs .stcr,.bb.staged .gs .stinfo{bottom:auto;top:calc(var(--slsee,36dvh) - 34px)}
 }
 @media (prefers-reduced-motion:reduce){.gs .stsay,.gs .sttag{transition:none}}
 `;
+
+// D255: the answers in the scene carry a small picture of their question, not a number
+const ST_ICON = {where: 'M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', pick: 'M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z',
+  age: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', built: 'M14 6l4 4-9 9H5v-4zM13 7l4 4', floors: 'M4 20h16M6 20V5h12v15M6 10h12M6 15h12',
+  upper: 'M5 20V12h4V7h6v5h4v8z', flats: 'M4 20V9l8-5 8 5v11M10 20v-6h4v6', past: 'M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4l3 2',
+  frame: 'M5 20V4M12 20V4M19 20V4M3 9h18M3 15h18', alarm: 'M12 4l9 16H3zM12 10v4M12 17v.5', others: 'M8 3l3 6-3 4 4 8M16 5l-2 5 3 3',
+  level: 'M4 20h16M4 14h16M4 8h16M15 11l3 3-3 3', side: 'M4 20V4h10v16M14 12h7M18 9l3 3-3 3', spot: 'M12 3v4M12 17v4M3 12h4M17 12h4M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'};
+const stIcon = (k) => (ST_ICON[k] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ST_ICON[k]}"/></svg>` : '');
+const ST_HAND = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 26V12a3 3 0 0 1 6 0v10l8 2a4 4 0 0 1 3 4.5L35 40H22l-7-8a2.6 2.6 0 0 1 4-3.4z"/><path d="M6 10h8M6 10l3-3M6 10l3 3M42 10h-8M42 10l-3-3M42 10l-3 3"/></svg>';
 
 const stLL = (o, p) => [o[0] + p[0] / (111320 * Math.cos(o[1] * Math.PI / 180)), o[1] + p[1] / 110540];  // [lon, lat] + metres
 const stHeight = (b) => (typeof b.height_m === 'number' && isFinite(b.height_m) && b.height_m >= 2 ? b.height_m
@@ -60,7 +77,7 @@ const stHeight = (b) => (typeof b.height_m === 'number' && isFinite(b.height_m) 
 
 // the buildings of the map's own tiles (OpenFreeMap, OpenStreetMap data) around a place, in metres east and north of
 // it, as our map server gives them; no floors (the tiles' height is a guess, used only to draw). Up to 90 m away.
-function stTileBuildings(map, lat, lon) {
+function stTileBuildings(map, lat, lon, far = 90) {
   if (!map || !map.getSource || !map.getSource('gs-ofm')) return [];
   let fs = []; try { fs = map.querySourceFeatures('gs-ofm', {sourceLayer: 'building'}); } catch (e) { return []; }
   const kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110540, seen = new Set(), out = [];
@@ -72,7 +89,7 @@ function stTileBuildings(map, lat, lon) {
     for (const poly of polys) {
       const ring = poly && poly[0]; if (!Array.isArray(ring) || ring.length < 4) continue;
       const xy = ring.slice(0, -1).map(([a, b]) => [(a - lon) * kx, (b - lat) * ky]);
-      const c = centre(xy); if (!isFinite(c[0]) || Math.hypot(c[0], c[1]) > 90) continue;
+      const c = centre(xy); if (!isFinite(c[0]) || Math.hypot(c[0], c[1]) > far) continue;
       const id = `${f.id ?? ''}:${c[0].toFixed(1)}:${c[1].toFixed(1)}`; if (seen.has(id)) continue; seen.add(id);
       let a = 0; xy.forEach((p, i) => { const q = xy[(i + 1) % xy.length]; a += p[0] * q[1] - q[0] * p[1]; }); if (Math.abs(a) / 2 < 10) continue;
       const inside = within(0, 0, xy), h = f.properties ? Number(f.properties.render_height) : NaN;
@@ -80,7 +97,7 @@ function stTileBuildings(map, lat, lon) {
         floors: null, height_m: null, draw_h: isFinite(h) && h > 0 ? h : null, year_built: null, from: 'tiles'});
     }
   }
-  return out.sort((x, y) => x.distance_m - y.distance_m).slice(0, 40);
+  return out.sort((x, y) => x.distance_m - y.distance_m).slice(0, far > 90 ? 400 : 40);
 }
 
 // the resident's answers as one Three.js group, in metres: x east, y north, z up, from the building's centre (or, while
@@ -133,6 +150,14 @@ function stModel(T, S, ctx) {
   // D239: walls as plaster (a fine grain, not a measure), so the building reads as built; each floor its own group, so
   // the camera can lift the floors above off and look into the room (stage3d cutTo)
   const grain = stGrain(T), plaster = (c, o = .97, x = {}) => std(c, o, Object.assign({map: grain, roughness: .93}, x));
+  // Luis, 14 Dec 2026: over Google's 3D tiles (ctx.real) the drawing is a veil over the real building: blue, see-through,
+  // its floors as thick lines that show through trees and roofs, scaled to the height the tiles show (drawing only)
+  const real = ctx.real || null;
+  const ring = (parent, poly, zs, w, c, o, posts) => {
+    const m = new T.MeshBasicMaterial({color: c, transparent: true, opacity: o, depthTest: false, depthWrite: false});
+    zs.forEach((z) => poly.forEach((p, j) => { const q = poly[(j + 1) % poly.length], b = bar([p[0], p[1], z], [q[0], q[1], z], w, m); b.renderOrder = 9; parent.add(b); }));
+    if (posts && zs.length > 1) poly.forEach((p) => { const b = bar([p[0], p[1], zs[0]], [p[0], p[1], zs[zs.length - 1]], w * .8, m); b.renderOrder = 9; parent.add(b); });
+  };
   const FL = {}, flG = (i) => { if (!FL[i]) { FL[i] = new T.Group(); FL[i].userData.fl = i; bld.add(FL[i]); } return FL[i]; };
   let bld = null;
   const hullOf = (poly, z0, h) => poly.flatMap((p) => [V(p[0], p[1], z0), V(p[0], p[1], z0 + h)]);  // the corners, for a tap
@@ -142,16 +167,30 @@ function stModel(T, S, ctx) {
     Object.keys(A).forEach((k) => { A[k] = A[k].getWorldPosition(new T.Vector3()); });
     // each part of a floor its own material, so a floor can fade alone
     Object.values(FL).forEach((G) => G.traverse((o) => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.userData.o = o.material.opacity; } }));
-    return {g, A, pick, floors, pulse, FL, inner, spotN, postC: !!(S.outline && (ST_POSTS[S.frame] || (Array.isArray(S.past) && S.past.includes('openfloor')) || S.base === 'open')), cutL: typeof S.level === 'number' ? S.level : null};
+    return {g, A, pick, floors, pulse, FL, inner, spotN, kz: g.scale.z, postC: !!(S.outline && (ST_POSTS[S.frame] || (Array.isArray(S.past) && S.past.includes('openfloor')) || S.base === 'open')), cutL: typeof S.level === 'number' ? S.level : null};
   };
 
+  const greys = (parent) => (ctx.grey || []).forEach((b) => {  // the buildings around, as the map's shapes in grey
+    const me = prism(b.outline, 0, Math.min(b.h, 150), std('#b4bac0', 1, {roughness: .95})); me.renderOrder = 1; parent.add(me); parent.add(edges(me, '#eef1f4', .45));
+  });
   if (ctx.mode === 'pick') {  // the buildings around the place given; the one chosen in cyan
+    if (real) greys(g);
     (ctx.list || []).forEach((b, i) => {
       if (!Array.isArray(b.outline) || b.outline.length < 3) return;
-      const on = i === ctx.chosen, h = stHeight(b);
-      const me = prism(b.outline, 0, h, on ? std(ST.cy, .7, {emissive: ST.cy, emissiveIntensity: .3}) : std(ST.pale, .52));
+      const on = i === ctx.chosen, h = (real && real.h(b.outline)) || stHeight(b);
+      if (real) {  // Google's buildings are there: ours is only an outline over the real one, the chosen one in blue
+        const o = real.grow(b.outline), me = prism(o, 0, h, on ? std(ST.cy, .38, {emissive: ST.cy, emissiveIntensity: .45, depthWrite: false}) : flat('#ffffff', .0));
+        me.userData.pick = i; me.userData.hull = hullOf(b.outline, 0, h); me.renderOrder = on ? 3 : 1; pick.push(me); g.add(me);
+        if (on) ring(g, o, [0, h], .32, ST.cy, 1, true);
+        if (on) { const c = centre(b.outline); mark(g, 'pick', c[0], c[1], h); }
+        return;
+      }
+      // Luis, 14 Dec 2026: the map's own blocks show the buildings (as at the end of the flight); ours draws only the
+      // chosen one, a little wider so it lies over the map's block; the others are there to be tapped, unseen
+      const c0 = centre(b.outline), R0 = Math.max(1, radius(b.outline)), kk = (R0 + .35) / R0, o = on ? b.outline.map((p) => [c0[0] + (p[0] - c0[0]) * kk, c0[1] + (p[1] - c0[1]) * kk]) : b.outline;
+      const me = prism(o, 0, on ? h + .3 : h, on ? std(ST.cy, .72, {emissive: ST.cy, emissiveIntensity: .3}) : flat('#ffffff', 0));
       me.userData.pick = i; me.userData.hull = hullOf(b.outline, 0, h); me.renderOrder = on ? 3 : 1; pick.push(me); g.add(me);
-      g.add(edges(me, on ? '#e8fbff' : '#ffffff', on ? .95 : .4));
+      if (on) { g.add(edges(me, '#e8fbff', .95)); ring(g, o, [0, h + .3], .25, ST.cy, .9, true); }
       if (on) { const c = centre(b.outline); mark(g, 'pick', c[0], c[1], h); }
     });
     pin(g, [0, 0], 0, 5, ST.cy); mark(g, 'where', 0, 0, 5);
@@ -168,7 +207,8 @@ function stModel(T, S, ctx) {
   const level = typeof S.level === 'number' && S.level >= -u && S.level < n ? S.level : null;
 
   // the buildings around, from the map: light blocks
-  (S.around || []).forEach((o, i) => {
+  const greyG = new T.Group(); g.add(greyG); if (real) greys(greyG);  // not stretched with the building (below)
+  (real ? [] : S.around || []).forEach((o, i) => {
     if (!Array.isArray(o) || o.length < 3) return;
     const me = prism(o, 0, (S.aroundH || [])[i] || 6, std(ST.pale, .36)); me.renderOrder = 1; g.add(me); g.add(edges(me, '#ffffff', .25));
   });
@@ -233,15 +273,17 @@ function stModel(T, S, ctx) {
     const poly = floorPoly(S, i, out), hole = S.hole ? floorPoly(S, i, S.hole) : null, z0 = zOf(S, i), h = zOf(S, i + 1) - z0;
     const crack = level === i, later = added.includes(i), under = i < 0, col = crack ? ST.red : later ? ST.amb : under ? '#8fa0ad' : ST.con;
     const glow = crack ? {emissive: ST.red, emissiveIntensity: .22} : later ? {emissive: ST.amb, emissiveIntensity: .18} : {};
-    const slab = prism(poly, z0, .3, std(under ? col : '#c9ccc9', under ? .4 : .98, under ? glow : {}), hole); bld.add(slab);
+    const slab = prism(poly, z0, .3, real ? std(ST.cy, .3, {depthWrite: false}) : std(under ? col : '#c9ccc9', under ? .4 : .98, under ? glow : {}), hole); bld.add(slab);
     let hit = slab;
     if (!(open && i === 0)) {
       // the wall: plaster in the age's tone, or brick, stone, mud as said; the crack's floor and a floor added later tinted
       const bare = self && i === n - 1 && !ST_SURF[S.frame], surf = ST_SURF[S.frame] || (bare ? 'brick' : null), tone = surf ? '#ffffff' : face;
       const tint = crack ? (surf ? '#ffc4cb' : '#f1c9cd') : later ? (surf ? '#ffe2b0' : '#f3dcb5') : tone;
-      const vol = prism(poly, z0 + .3, h - .3, under ? std(col, .16) : surf ? std(tint, .97, Object.assign({map: stTex(T, surf), roughness: surf === 'sheet' ? .55 : .92, metalness: surf === 'sheet' ? .35 : 0}, glow)) : plaster(tint, .97, glow), hole);
+      const vol = real ? prism(poly, z0 + .3, h - .3, std(crack ? ST.red : later ? ST.amb : ST.cy, crack || later ? .42 : .26, {emissive: crack ? ST.red : later ? ST.amb : ST.cy, emissiveIntensity: .4, depthWrite: false}), hole)
+        : prism(poly, z0 + .3, h - .3, under ? std(col, .16) : surf ? std(tint, .97, Object.assign({map: stTex(T, surf), roughness: surf === 'sheet' ? .55 : .92, metalness: surf === 'sheet' ? .35 : 0}, glow)) : plaster(tint, .97, glow), hole);
       vol.renderOrder = 2; flG(i).add(vol); hit = vol;
-      flG(i).add(edges(vol, crack ? '#ff6b80' : later ? '#ffc66b' : under ? '#a9bccb' : ST.cy, crack || later ? 1 : under ? .75 : .32, under));
+      if (real) ring(flG(i), poly, [z0], crack || later ? .3 : .2, crack ? ST.red : later ? ST.amb : ST.cy, .95, false);
+      else flG(i).add(edges(vol, crack ? '#ff6b80' : later ? '#ffc66b' : under ? '#a9bccb' : ST.cy, crack || later ? 1 : under ? .75 : .32, under));
     } else bld.add(edges(slab, ST.amb, 1));
     hit.userData.floor = i; hit.userData.hull = hullOf(poly, z0, h); floors.push(hit);
     const f = front(poly);
@@ -249,10 +291,11 @@ function stModel(T, S, ctx) {
     if (later) mark(bld, 'past', f[0], f[1], z0 + h / 2, true);
     if (open && i === 0) mark(bld, 'past', f[0], f[1], z0 + h / 2, true);
   }
-  const top = floorPoly(S, n - 1, out), roof = prism(top, zTop, .3, std('#c9ccc9', .98), S.hole ? floorPoly(S, n - 1, S.hole) : null);
-  flG(n).add(roof); flG(n).add(edges(roof, ST.cy, .5));
+  const top = floorPoly(S, n - 1, out), roof = prism(top, zTop, .3, real ? std(ST.cy, .3, {depthWrite: false}) : std('#c9ccc9', .98), S.hole ? floorPoly(S, n - 1, S.hole) : null);
+  flG(n).add(roof);
+  if (real) ring(flG(n), top, [zOf(S, -u), zTop], .32, ST.cy, 1, true); else flG(n).add(edges(roof, ST.cy, .5));
   if (S.built === 'firm') top.forEach((p, j) => { const q = top[(j + 1) % top.length]; flG(n).add(bar([p[0], p[1], zTop + .55], [q[0], q[1], zTop + .55], .22, std('#e8eae8'))); });  // a parapet, finished
-  if (old) out.forEach((p, j) => {  // old: dark streaks where rain runs down from the roof
+  if (old && !real) out.forEach((p, j) => {  // old: dark streaks where rain runs down from the roof
     if ((S.touch || []).includes(j)) return;
     const q = out[(j + 1) % N], o = outOf(out, j), L = Math.hypot(q[0] - p[0], q[1] - p[1]);
     for (let s = 1.1; s < L - .6; s += 2.3) { const f = s / L, x = p[0] + (q[0] - p[0]) * f + o.n[0] * .03, y = p[1] + (q[1] - p[1]) * f + o.n[1] * .03, len = 1.2 + 1.6 * ((s * 7.3) % 1);
@@ -392,6 +435,10 @@ function stModel(T, S, ctx) {
   if (past.length) mark(bld, 'past', fb[0], fb[1], 1.5, true);
   if (flags.length) mark(bld, 'alarm', ft[0], ft[1], zTop, true);
   if (states.length) mark(bld, 'state', fb[0], fb[1], 2, true);
+  if (real) {  // as wide as the real building and a little more (the veil lies outside its walls), as high as the tiles show
+    const H = real.h(out), k = H ? Math.max(.45, Math.min(2.4, H / zTop)) : 1, kx = (R + .5) / Math.max(R, 1);
+    g.scale.set(kx, kx, k); greyG.scale.set(1 / kx, 1 / kx, 1 / k);
+  }
   return done();
 }
 
@@ -536,17 +583,152 @@ function stage3d(el) {
   let T = null; try { T = loadThree(); } catch (e) { console.warn('three:', e); }
   let box = null, view = null, map = null, solo = null, scene = null, model = null, key = '', S0 = null, ctx0 = {}, mvp = null, tags = [], hot = null, still = 0, onTap = () => {}, focusK = null, want = null, askedMap = false, held = false;
   const st = document.createElement('style'); st.textContent = ST_CSS; el.prepend(st);
+  // ---- Luis, 14 Dec 2026: Google's photorealistic 3D tiles (Map Tiles API, 3DTilesRendererJS) on the map, in place of
+  // the aerial photo and the grey blocks. Shown only: nothing is read from them (D179, rules 5, 6, 8). Google's logo
+  // and its data credits stay on the picture, as its terms ask. Without a key, a T without the renderer, or no tiles
+  // at the place, the aerial photo and the blocks stay.
+  let gk = null, tiles = null, lodCam = null, tilesAt = '', ground = null, shown3d = false, measT = 0;
+  const heights = new Map();  // an outline -> the height of its roof in the tiles (m above the street), drawing only
+  const ENU = (lat, lon, h) => {  // the earth-centred frame (WGS84) -> east, north, up in metres around (lat, lon, h)
+    const f = lat * Math.PI / 180, l = lon * Math.PI / 180, a = 6378137, e2 = 6.69437999014e-3, N = a / Math.sqrt(1 - e2 * Math.sin(f) ** 2);
+    const P = [(N + h) * Math.cos(f) * Math.cos(l), (N + h) * Math.cos(f) * Math.sin(l), (N * (1 - e2) + h) * Math.sin(f)];
+    const E = [-Math.sin(l), Math.cos(l), 0], Nn = [-Math.sin(f) * Math.cos(l), -Math.sin(f) * Math.sin(l), Math.cos(f)], U = [Math.cos(f) * Math.cos(l), Math.cos(f) * Math.sin(l), Math.sin(f)];
+    const d = (v) => -(v[0] * P[0] + v[1] * P[1] + v[2] * P[2]);
+    return new T.Matrix4().set(E[0], E[1], E[2], d(E), Nn[0], Nn[1], Nn[2], d(Nn), U[0], U[1], U[2], d(U), 0, 0, 0, 1);
+  };
+  function tilesStart() {
+    if (!gk || !T || !T.TilesRenderer || !scene || !map || !ctx0.origin) return;
+    const at = ctx0.origin.map((v) => v.toFixed(5)).join(',');
+    if (tiles && at === tilesAt) return;
+    if (tiles) {  // the same tiles, anchored at the new place (the building's centre after the choice): no reload
+      tilesAt = at; ground = null; heights.clear();
+      tiles.group.matrix.copy(ENU(ctx0.origin[1], ctx0.origin[0], 0)); tiles.group.matrixWorldNeedsUpdate = true; settle(); return;
+    }
+    tilesAt = at; ground = null;
+    try {
+      tiles = new T.TilesRenderer();
+      tiles.registerPlugin(new T.GoogleCloudAuthPlugin({apiToken: gk, autoRefreshToken: true}));
+      tiles.registerPlugin(new T.GLTFExtensionsPlugin({dracoLoader: new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/')}));
+      tiles.errorTarget = 10;
+    } catch (e) { console.warn('3d tiles:', e); tiles = null; return; }
+    tiles.group.matrixAutoUpdate = false; tiles.group.matrix.copy(ENU(ctx0.origin[1], ctx0.origin[0], 0)); tiles.group.renderOrder = -2; tiles.group.visible = false;  // shown once it stands on our ground (settle)
+    lodCam = lodCam || new T.PerspectiveCamera(); tiles.setCamera(lodCam);
+    tiles.addEventListener('load-model', (e) => { if (e && e.scene) e.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach(cutMat); }); if (map) map.triggerRepaint(); });
+    tiles.addEventListener('tiles-load-end', () => { settle(); measure(); if (map) map.triggerRepaint(); });
+    tiles.addEventListener('load-error', (e) => console.warn('3d tiles:', e && e.error && e.error.message));
+    scene.add(tiles.group);
+  }
+  // Luis, 14 Dec 2026: of Google's 3D only the chosen building stays: each tile's shader drops what lies outside its
+  // footprint (a little wider, for the eaves), seen from above; the buildings around are the map's shapes in grey
+  const CUT = {slP: {value: Array.from({length: 64}, () => new T.Vector2())}, slN: {value: 0}};
+  function cutMat(m) {
+    if (!m || m.userData.slCut) return; m.userData.slCut = true;
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.slP = CUT.slP; sh.uniforms.slN = CUT.slN;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSlW;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvSlW = (modelMatrix * vec4(transformed, 1.0)).xy;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSlW;\nuniform vec2 slP[64];\nuniform int slN;')
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        { bool inS = false; for (int i = 0; i < 64; i++) { if (i >= slN) break; int j = i == 0 ? slN - 1 : i - 1; vec2 a = slP[i], b = slP[j];
+          if ((a.y > vSlW.y) != (b.y > vSlW.y) && vSlW.x < (b.x - a.x) * (vSlW.y - a.y) / (b.y - a.y) + a.x) inS = !inS; }
+          if (!inS) discard; }`)
+        .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.86, .89, .92), .35);');  // Google's building a little faded, so the drawing reads over it
+    };
+    m.customProgramCacheKey = () => 'slcut'; m.needsUpdate = true;
+  }
+  function cutTo3d(poly) {  // the footprint to keep, in metres from the origin; none: nothing of Google's 3D shows
+    const P = poly && poly.length > 2 ? real.grow(poly, 1.2).slice(0, 64) : [];
+    P.forEach((p, i) => CUT.slP.value[i].set(p[0], p[1])); CUT.slN.value = P.length;
+  }
+  // the map's own shapes around, in grey, without the chosen building's (its pieces in the tiles)
+  function greyOf(poly) {
+    const o = ctx0.origin; if (!map || !o) return [];
+    const c0 = poly ? centre(poly) : null;
+    return stTileBuildings(map, o[1], o[0], 250).filter((b) => { if (!poly) return true; const c = centre(b.outline); return !within(c[0], c[1], poly) && !within(c0[0], c0[1], b.outline); })
+      .map((b) => ({outline: b.outline, h: b.draw_h || 6}));
+  }
+  const chosenPoly = () => (ctx0.mode === 'pick' ? (ctx0.list && ctx0.list[ctx0.chosen] ? ctx0.list[ctx0.chosen].outline : null) : S0 && S0.outline && S0.outline.length > 2 ? S0.outline : null);
+  // the ground: the tiles' heights are above the ellipsoid; the lowest third of a ring of rays around the building is the
+  // street, moved to our 0 (the floors stand on it). Again after each load, until it is sure.
+  function settle() {
+    if (!tiles || (ground && ground.sure)) return;
+    tiles.group.updateMatrixWorld(true);
+    const rc = new T.Raycaster(), hits = [], R = Math.max(18, (S0 && S0.outline ? radius(S0.outline) : 10) * 1.8);
+    for (let k = 0; k < 16; k++) {
+      const a = k * Math.PI / 8; rc.set(new T.Vector3(R * Math.cos(a), R * Math.sin(a), 3000), new T.Vector3(0, 0, -1));
+      const h = rc.intersectObject(tiles.group, true)[0]; if (h) hits.push(h.point.z);
+    }
+    if (hits.length < 5) return;
+    hits.sort((x, y) => x - y); const z = hits[Math.floor(hits.length / 6)];
+    tiles.group.matrix.premultiply(new T.Matrix4().makeTranslation(0, 0, -z)); tiles.group.matrixWorldNeedsUpdate = true;
+    ground = {sure: hits.length >= 10 && Math.abs(z) < .5};
+    tiles.group.visible = true;
+    if (!shown3d) { shown3d = true; dressTiles(); go(); }
+    measure();
+  }
+  // the roof over an outline: rays straight down at its middle and around it, the median hit above our ground
+  function roofOf(poly) {
+    if (!tiles || !ground || !tiles.group.visible) return null;
+    const c = centre(poly), rc = new T.Raycaster(), hits = [], pts = [c];
+    poly.forEach((p) => [.35, .7].forEach((f) => pts.push([c[0] + (p[0] - c[0]) * f, c[1] + (p[1] - c[1]) * f])));
+    pts.slice(0, 25).forEach((p) => { rc.set(new T.Vector3(p[0], p[1], 3000), new T.Vector3(0, 0, -1)); const h = rc.intersectObject(tiles.group, true)[0]; if (h) hits.push(h.point.z); });
+    if (hits.length < 3) return null;
+    hits.sort((x, y) => x - y); const z = hits[Math.floor(hits.length / 2)];
+    return z >= 2.5 && z <= 300 ? z : null;
+  }
+  const hKey = (poly) => poly.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(';');
+  const real = {h: (poly) => heights.get(hKey(poly)) || null,
+    grow: (poly, m = .5) => { const c = centre(poly), R = Math.max(1, radius(poly)), k = (R + m) / R; return poly.map((p) => [c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k]); }};
+  // after each load: the heights again; the drawing again when one changed by more than a metre (not more than every 1.2 s)
+  function measure() {
+    if (!shown3d || !S0) return;
+    clearTimeout(measT);
+    measT = setTimeout(() => {
+      const polys = ctx0.mode === 'pick' ? (ctx0.list || []).map((b) => b.outline).filter((o) => Array.isArray(o) && o.length > 2) : S0.outline && S0.outline.length > 2 ? [S0.outline] : [];
+      let moved = false;
+      polys.forEach((o) => { const k = hKey(o), z = roofOf(o), was = heights.get(k); if (z && (!was || Math.abs(z - was) > 1)) { heights.set(k, z); moved = true; } });
+      if (moved) go();
+    }, 1200);
+  }
+  // the aerial photo and the map's blocks: shown while the building is chosen, hidden under Google's 3D after
+  function paintMap() {
+    if (!map || !shown3d) return;
+    if (map.getLayer('st-sat')) map.setLayoutProperty('st-sat', 'visibility', 'visible');  // the ground around the cut
+    if (map.getLayer('gs-bld')) { map.setLayoutProperty('gs-bld', 'visibility', 'visible'); map.setPaintProperty('gs-bld', 'fill-extrusion-opacity', 0); }  // ours in grey instead (greyOf); still loaded, so its shapes can be read
+  }
+  function dressTiles() {  // the tiles are there: the aerial photo and the map's grey blocks give way, Google's credits show
+    paintMap();
+    if (view && !view.querySelector('.stgoo')) view.insertAdjacentHTML('beforeend', '<div class="stgoo">Google</div>');
+    credits();
+  }
+  function credits() {
+    if (!tiles || !view) return;
+    const a = []; try { tiles.getAttributions(a); } catch (e) {}
+    const words = a.filter((x) => x && x.type === 'string').map((x) => x.value).join(' · ');
+    const cr = view.querySelector('.stcr'); if (cr) cr.textContent = '3D: Google' + (words ? ' · ' + words : '') + ' · Buildings © OpenStreetMap contributors, Overture Maps Foundation (ODbL) · A drawing, not to scale';
+  }
+  // the map's camera as a camera the tiles can choose their detail for: its place and turn from the inverse picture
+  function lodFrom(m4) {
+    const inv = m4.clone().invert(), pt = (x, y, z, w) => { const v = new T.Vector4(x, y, z, w).applyMatrix4(inv); return new T.Vector3(v.x / v.w, v.y / v.w, v.z / v.w); };
+    const C = pt(0, 0, 1, 0), mid = pt(0, 0, 0, 1), up = pt(0, .5, 0, 1).sub(mid).normalize();
+    lodCam.position.copy(C); lodCam.up.copy(up); lodCam.lookAt(mid); lodCam.updateMatrixWorld(true);
+    lodCam.projectionMatrix.multiplyMatrices(m4, lodCam.matrixWorld); lodCam.projectionMatrixInverse.copy(lodCam.projectionMatrix).invert();
+    tiles.setResolution(lodCam, Math.max(1, box.clientWidth), Math.max(1, box.clientHeight));
+  }
 
   function ui() {  // the overlay: step, labels, the line that says what changed, credits, zoom
     view = document.createElement('div'); view.className = 'stv';
-    view.innerHTML = `<svg class="stl" aria-hidden="true"></svg><div class="sttop"><span>Second Look · your building</span><span class="stn"></span></div><div class="stctl"><button type="button" data-z="1" aria-label="Closer">+</button><button type="button" data-z="-1" aria-label="Further">−</button><button type="button" data-z="0" aria-label="Back to the building">◎</button></div><div class="sthint">Drag sideways to turn</div><div class="stsay" role="status"></div><span class="stcr">${ST_CREDIT}</span>`;
+    view.innerHTML = `<svg class="stl" aria-hidden="true"></svg><div class="stbar" role="progressbar" aria-label="Progress"><i></i></div><div class="stctl"><button type="button" data-z="1" aria-label="Closer">+</button><button type="button" data-z="-1" aria-label="Further">−</button><button type="button" data-z="0" aria-label="Back to the building">◎</button></div><div class="sthint" aria-label="Drag sideways to turn">${ST_HAND}</div><div class="stsay" role="status"></div><button type="button" class="stinfo" aria-label="Sources">i</button><span class="stcr">${ST_CREDIT}</span>`;
     box.appendChild(view);
     view.querySelector('.stctl').prepend(langButton());  // D232: the language can be changed here too
-    setTimeout(() => { if (view) view.querySelector('.sthint').classList.add('off'); }, 9000);
+    // D255: the hand shows once in a visit, then never again
+    let shown = false; try { shown = sessionStorage.getItem('sl-hint-1') === '1'; sessionStorage.setItem('sl-hint-1', '1'); } catch (e) {}
+    if (shown) view.querySelector('.sthint').classList.add('off'); else setTimeout(() => { if (view) view.querySelector('.sthint').classList.add('off'); }, 4000);
+    const info = view.querySelector('.stinfo'); info.onclick = (e) => { e.stopPropagation(); view.querySelector('.stcr').classList.toggle('on'); };
     view.querySelectorAll('.stctl > button').forEach((b) => { b.onclick = () => { still = performance.now(); zoom(+b.dataset.z); }; });
     let drag = null;
     const hint = () => view.querySelector('.sthint').classList.add('off');
-    box.addEventListener('pointerdown', (e) => { if (e.target.closest('.stctl')) return; drag = {x: e.clientX, y: e.clientY, far: 0, id: e.pointerId}; still = performance.now(); });
+    box.addEventListener('pointerdown', (e) => { if (e.target.closest('.stctl,.stinfo')) return; drag = {x: e.clientX, y: e.clientY, far: 0, id: e.pointerId}; still = performance.now(); });
     box.addEventListener('pointermove', (e) => {
       if (!drag || drag.id !== e.pointerId) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.far = Math.max(drag.far, Math.hypot(dx, dy)); drag.x = e.clientX; drag.y = e.clientY; still = performance.now();
@@ -583,6 +765,7 @@ function stage3d(el) {
         const o = ctx0.origin, mc = maplibregl.MercatorCoordinate.fromLngLat(o, 0), s = mc.meterInMercatorCoordinateUnits();
         mvp = new T.Matrix4().fromArray(raw).multiply(new T.Matrix4().makeTranslation(mc.x, mc.y, mc.z).scale(new T.Vector3(s, -s, s)));
         this.cam.projectionMatrix.copy(mvp); this.cam.projectionMatrixInverse.copy(mvp).invert();
+        if (tiles) { try { lodFrom(mvp); tiles.update(); if (shown3d) credits(); } catch (e) { console.warn('3d tiles:', e); } }
         this.r.resetState(); this.r.render(scene, this.cam); frame();
       }};
   }
@@ -597,6 +780,7 @@ function stage3d(el) {
       m.setPaintProperty('gs-bld', 'fill-extrusion-opacity', ours() ? 0 : .88);
     }
     if (!m.getLayer('sl-3d')) m.addLayer(mapLayer());
+    tilesStart();
     m.setMaxZoom(23); m.setMaxPitch(80);  // D239: close enough to look into one room m.dragPan.disable(); m.scrollZoom.disable(); m.doubleClickZoom.disable(); m.keyboard.disable(); m.touchPitch.disable(); m.dragRotate.disable();
     m.on('movestart', (e) => { if (e.originalEvent) still = performance.now(); });
     spin();
@@ -708,6 +892,15 @@ function stage3d(el) {
       depth /= pts.length;
       if (!best || depth < best.depth) best = {o, depth};
     }
+    // Luis, 14 Dec 2026: in the choice, a tap on no drawn building gives its place on the ground (metres from the
+    // origin): the page takes the map's shape there, so every building on the map can be chosen
+    if (!best && ctx0.mode === 'pick') {
+      const inv = mvp.clone().invert(), nx = x / W() * 2 - 1, ny = 1 - y / H() * 2;
+      const a = new T.Vector4(nx, ny, -1, 1).applyMatrix4(inv), b = new T.Vector4(nx, ny, 1, 1).applyMatrix4(inv);
+      const A_ = new T.Vector3(a.x / a.w, a.y / a.w, a.z / a.w), B_ = new T.Vector3(b.x / b.w, b.y / b.w, b.z / b.w);
+      const g0 = new T.Ray(A_, B_.sub(A_).normalize()).intersectPlane(new T.Plane(new T.Vector3(0, 0, 1), 0), new T.Vector3());
+      if (g0) { onTap({at: [g0.x, g0.y]}); return; }
+    }
     if (best) onTap(best.o.userData);
   }
   function turn(dx, dy) {
@@ -731,10 +924,10 @@ function stage3d(el) {
     if (ctx0.mode === 'pick') {
       const L = ctx0.list || [], b = L[ctx0.chosen] || null, pts = (b ? [b.outline] : L.map((x) => x.outline)).flat().filter(Boolean);
       const c = b ? centre(b.outline) : [0, 0], span = pts.length ? Math.max(70, ...pts.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]) * 2.6)) : 70;  // the neighbours stay in view, to tap another
-      return {c: [c[0], c[1], b ? stHeight(b) / 2 : 0], span, pitch: 52};
+      return {c: [c[0], c[1], b ? ((shown3d && real.h(b.outline)) || stHeight(b)) / 2 : 0], span, pitch: 52};
     }
     if (!S || !S.outline) return {c: [0, 0, 0], span: 60, pitch: 55};
-    const R = radius(S.outline), n = Math.max(1, S.floors || 1), zT = zOf(S, n), zB = zOf(S, -(S.under || 0));
+    const R = radius(S.outline), n = Math.max(1, S.floors || 1), kz = model.kz || 1, zK = (S_, i) => zOf(S_, i) * kz, zT = zK(S, n), zB = zK(S, -(S.under || 0));
     const lv = typeof S.level === 'number' ? S.level : null, d = streetDir(S), deg = 180 / Math.PI;
     let [yaw, pitch, what, cut] = SHOTS[k] || [0, 58, 'whole'];
     // D239: from the crack's floor on, the camera stays close to that floor; it goes into the room only when the crack
@@ -746,12 +939,12 @@ function stage3d(el) {
     let bear = Math.atan2(-d[0], -d[1]) * deg + yaw, c, span;  // seen from the street, turned by the shot's yaw
     if (cut === 'in') {  // the whole room from above its open top, a little towards the far wall with the crack: high enough not to look into the floor
       const poly = floorPoly(S, lv, S.outline), r0 = centre(poly), rr = Math.max(3, ...poly.map((p) => Math.hypot(p[0] - r0[0], p[1] - r0[1])));
-      const zf = zOf(S, lv), hh = zOf(S, lv + 1) - zf;
+      const zf = zK(S, lv), hh = zK(S, lv + 1) - zf;
       c = [r0[0] - d[0] * rr * .18, r0[1] - d[1] * rr * .18, zf + hh * .35]; span = Math.max(9, Math.min(rr * 2.3, 26)); pitch = 44; yaw = 0;
       bear = Math.atan2(-d[0], -d[1]) * deg;
     }
     else if (what === 'site') { c = [0, 0, zT / 3]; span = Math.max(R * 4.2, zT * 1.4, 40); }
-    else if (what === 'level') { c = [0, 0, (zOf(S, lv) + zOf(S, lv + 1)) / 2]; span = Math.max(1.45 * R, 12); }
+    else if (what === 'level') { c = [0, 0, (zK(S, lv) + zK(S, lv + 1)) / 2]; span = Math.max(1.45 * R, 12); }
     else if (what === 'spot') { const a = model.A.spot; c = [a.x, a.y, a.z]; span = Math.max(R * 1.1, 11); if (model.spotN) bear = Math.atan2(-model.spotN[0], -model.spotN[1]) * deg + yaw; }
     else if (what === 'face') { c = [0, 0, zT / 2]; span = Math.max(2 * R, zT * 1.15, 18); }
     else c = [0, 0, (zT + Math.min(0, zB)) / 2], span = Math.max(2.5 * R, (zT - Math.min(0, zB)) * 1.35, 22);
@@ -799,12 +992,15 @@ function stage3d(el) {
       if (typeof f.bear === 'number') { const y = -f.bear * Math.PI / 180, o = solo.o; to.yaw = o.yaw + Math.atan2(Math.sin(y - o.yaw), Math.cos(y - o.yaw)); }
     }
   }
-  const ours = () => !!(S0 && ((ctx0.list || []).length || (S0.outline && S0.outline.length > 2)));
+  const ours = () => !!(S0 && ctx0.mode !== 'pick' && S0.outline && S0.outline.length > 2);  // in the choice the map's blocks stay (Luis, 14 Dec 2026)
   function go() {  // the model again, once there is a host
     if (!scene || !S0) return;
     if (map && map.getLayer('gs-bld')) map.setPaintProperty('gs-bld', 'fill-extrusion-opacity', ours() ? 0 : .88);
     if (model) { scene.remove(model.g); model.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
-    model = stModel(T, S0, ctx0); scene.add(model.g);
+    const cp = chosenPoly(); if (shown3d) cutTo3d(cp);
+    model = stModel(T, S0, shown3d ? Object.assign({}, ctx0, {real, grey: greyOf(cp)}) : ctx0); scene.add(model.g);
+    paintMap();
+    tilesStart();
     if (solo) solo.floor();
     if (map) map.triggerRepaint();
     // the camera goes again to what the question is about: a new choice, a new floor, the model grown
@@ -833,19 +1029,19 @@ function stage3d(el) {
       S0 = S; ctx0 = Object.assign({}, ctx, {origin: o});
       if (!map && !solo) solo = soloHost();  // at once; the map replaces it when it has loaded
       if (o && !map && !askedMap) { askedMap = true; ownMap(o); }
-      if (k !== key) { key = k; go(); }
+      if (k !== key) { key = k; go(); measure(); }
       if (fresh) replay();
     },
     focus(k) { if (!model) { want = k; focusK = k; return; } if (k !== focusK) focus(k); },
-    step(n, of) { last.step = [n, of]; if (!view) return; view.querySelector('.stn').innerHTML = n ? `Step <b>${String(n).padStart(2, '0')}</b> / ${String(of).padStart(2, '0')}` : 'All told'; },
+    step(n, of) { last.step = [n, of]; if (!view) return; const b = view.querySelector('.stbar'); b.querySelector('i').style.width = (n && of ? Math.min(100, 100 * n / (of + 1)) : 100) + '%'; b.setAttribute('aria-valuenow', n || of); b.setAttribute('aria-valuemax', of); },
     // the labels: [{k, n, title, value, tone, anchor}], the hot one (just answered or pointed at) on top
     labels(list, h) {
       last.labels = [list, h]; hot = h; if (!view) return;
       view.querySelectorAll('.sttag,.stdot').forEach((x) => x.remove());
       tags = list.map((t) => {
         const node = document.createElement('div'); node.className = 'sttag' + (t.k === h ? ' hot' : ''); node.style.setProperty('--t', t.tone);
-        node.innerHTML = `<i>${t.n ? `<b>${String(t.n).padStart(2, '0')}</b>` : ''}${t.title}</i>${t.value}`; view.appendChild(node);
-        const dot = document.createElement('div'); dot.className = 'stdot'; dot.style.setProperty('--t', t.tone); dot.textContent = t.n ? String(t.n).padStart(2, '0') : '•'; view.appendChild(dot);
+        node.innerHTML = `<i>${stIcon(t.k)}${t.title}</i>${t.value}`; view.appendChild(node);
+        const dot = document.createElement('div'); dot.className = 'stdot'; dot.style.setProperty('--t', t.tone); dot.innerHTML = stIcon(t.k) || '<i></i>'; view.appendChild(dot);
         return Object.assign({}, t, {node, dot, w: node.offsetWidth, h: node.offsetHeight});
       });
       frame(); if (map) map.triggerRepaint();
@@ -856,11 +1052,13 @@ function stage3d(el) {
       last.say = t; if (!view) return; const s = view.querySelector('.stsay');
       if (!t) { s.classList.remove('on'); return; }
       s.style.setProperty('--t', t.tone || ST.cy);
-      s.innerHTML = `<span>${t.n ? String(t.n).padStart(2, '0') + ' · ' : ''}${t.title}</span><b>${t.value}</b>${t.diff ? `<em>${t.diff}</em>` : ''}`;
+      s.innerHTML = `<span>${stIcon(t.k)}${t.title}</span><b>${t.value}</b>${t.diff ? `<em>${t.diff}</em>` : ''}`;
       s.classList.remove('on'); void s.offsetWidth; s.classList.add('on');
       clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove('on'), 7000);
     },
     onTap(f) { onTap = f; },
+    gkey(k) { if (typeof k === 'string' && /^[\w-]{20,60}$/.test(k) && k !== gk) { gk = k; tilesStart(); } },
+    tilesNow(lat, lon, far) { return map ? stTileBuildings(map, lat, lon, far || 90) : []; },
     tiles(lat, lon, cb) {
       const m = map; if (!m) { cb([]); return; }
       let over = false; const end = (L) => { if (!over) { over = true; cb(L); } };

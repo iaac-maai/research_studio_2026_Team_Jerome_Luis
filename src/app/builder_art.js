@@ -146,19 +146,19 @@ const BASES = {
   stilts: ['On posts in water or mud', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(34, 16, 92, 48, K.t) + [40, 66, 90, 114].map((x) => rc(x, 64, 6, 50, '#8e6b43')).join('') + wet('M0 96H160V120H0z')],
 };
 const UPPERS = {
-  same: ['Same size all the way up', LAND + rc(48, 14, 64, 90, K.t) + ln('M48 36H112M48 58H112M48 80H112')],
-  less: ['Smaller at the top', LAND + rc(36, 58, 88, 46, K.t) + rc(54, 14, 52, 44, K.t) + ln('M36 80H124M54 36H106')],
-  out: ['Sticks out above the street', LAND + rc(54, 78, 60, 26, K.t) + rc(34, 14, 92, 64, K.t) + ln('M34 36H126M34 58H126') + arrow('M50 92H36m7-6l-7 6 7 6')],
-  tower: ['A tower on a wide base', LAND + rc(10, 72, 140, 32, K.t) + rc(56, 4, 46, 68, K.t) + ln('M10 88H150M56 26H102M56 48H102')],
-  steps: ['In steps, like a terrace', LAND + rc(20, 76, 120, 28, K.t) + rc(20, 46, 86, 30, K.t) + rc(20, 16, 50, 30, K.t)],
+  same: ['Same size to the top', LAND + rc(48, 14, 64, 90, K.t) + ln('M48 36H112M48 58H112M48 80H112')],
+  less: ['Smaller on top', LAND + rc(36, 58, 88, 46, K.t) + rc(54, 14, 52, 44, K.t) + ln('M36 80H124M54 36H106')],
+  out: ['Upper floors stick out', LAND + rc(54, 78, 60, 26, K.t) + rc(34, 14, 92, 64, K.t) + ln('M34 36H126M34 58H126') + arrow('M50 92H36m7-6l-7 6 7 6')],
+  tower: ['Tower on a wide base', LAND + rc(10, 72, 140, 32, K.t) + rc(56, 4, 46, 68, K.t) + ln('M10 88H150M56 26H102M56 48H102')],
+  steps: ['In steps, like terraces', LAND + rc(20, 76, 120, 28, K.t) + rc(20, 46, 86, 30, K.t) + rc(20, 16, 50, 30, K.t)],
 };
 const FRAMES = {
-  concrete: ['Concrete frame: posts, beams, floors', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + [14, 50, 86].map((y) => rc(14, y, 132, 9, K.f)).join('') + [16, 74, 132].map((x) => rc(x, 14, 12, 100, K.f)).join('')],
-  infill: ['Concrete frame, brick or block walls between', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(14, 14, 132, 100, '#c98f6b') + ln('M14 34H146M14 46H146M14 72H146M14 84H146M14 98H146M44 23V50M60 34V50M100 23V50M116 34V50M44 59V86M100 59V86M58 72V86M116 72V86M44 95V114M104 95V114', '#8c5c3c', 1.5) + [14, 50, 86].map((y) => rc(14, y, 132, 9, K.f)).join('') + [16, 74, 132].map((x) => rc(x, 14, 12, 100, K.f)).join('')],
-  brick: ['Brick or block walls, no concrete posts', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(14, 12, 132, 102, '#c98f6b') + ln('M14 26H146M14 40H146M14 54H146M14 68H146M14 82H146M14 96H146' + [12, 40, 68, 96].map((y) => `M44 ${y}v14M80 ${y}v14M116 ${y}v14`).join('') + [26, 54, 82].map((y) => `M28 ${y}v14M62 ${y}v14M98 ${y}v14M132 ${y}v14`).join(''), '#8c5c3c', 1.5)],
+  concrete: ['Concrete posts and beams', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + [14, 50, 86].map((y) => rc(14, y, 132, 9, K.f)).join('') + [16, 74, 132].map((x) => rc(x, 14, 12, 100, K.f)).join('')],
+  infill: ['Concrete posts, brick walls', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(14, 14, 132, 100, '#c98f6b') + ln('M14 34H146M14 46H146M14 72H146M14 84H146M14 98H146M44 23V50M60 34V50M100 23V50M116 34V50M44 59V86M100 59V86M58 72V86M116 72V86M44 95V114M104 95V114', '#8c5c3c', 1.5) + [14, 50, 86].map((y) => rc(14, y, 132, 9, K.f)).join('') + [16, 74, 132].map((x) => rc(x, 14, 12, 100, K.f)).join('')],
+  brick: ['Brick walls, no posts', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(14, 12, 132, 102, '#c98f6b') + ln('M14 26H146M14 40H146M14 54H146M14 68H146M14 82H146M14 96H146' + [12, 40, 68, 96].map((y) => `M44 ${y}v14M80 ${y}v14M116 ${y}v14`).join('') + [26, 54, 82].map((y) => `M28 ${y}v14M62 ${y}v14M98 ${y}v14M132 ${y}v14`).join(''), '#8c5c3c', 1.5)],
   shear: ['Concrete walls, no posts', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(14, 12, 132, 102, K.f) + rc(34, 34, 26, 26, '#3d444a') + rc(100, 34, 26, 26, '#3d444a') + rc(66, 78, 28, 36, '#3d444a')],
-  stone: ['Stone, earth or mud walls', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(14, 12, 132, 102, '#c9bfa8') + ln('M14 38l36 4 30-6 36 6 30-4M14 66l30-4 40 6 34-6 28 4M14 92l40 4 34-6 58 4M50 12l-4 30M104 12l4 30M36 40l4 24M84 36l-2 32M124 42l-4 22M60 66l4 28M104 64l-6 28M44 94l-4 20M110 92l6 22', '#7c7260', 2)],
-  wood: ['Steel, wood or metal sheets', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(20, 40, 120, 74, '#c59a63') + ln('M38 40V114M56 40V114M74 40V114M92 40V114M110 40V114M128 40V114', '#8a6535', 2) + pl('10 42L26 18H150L134 42', '#9aa7b0')],
+  stone: ['Stone or mud walls', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(14, 12, 132, 102, '#c9bfa8') + ln('M14 38l36 4 30-6 36 6 30-4M14 66l30-4 40 6 34-6 28 4M14 92l40 4 34-6 58 4M50 12l-4 30M104 12l4 30M36 40l4 24M84 36l-2 32M124 42l-4 22M60 66l4 28M104 64l-6 28M44 94l-4 20M110 92l6 22', '#7c7260', 2)],
+  wood: ['Steel, wood or sheet metal', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(20, 40, 120, 74, '#c59a63') + ln('M38 40V114M56 40V114M74 40V114M92 40V114M110 40V114M128 40V114', '#8a6535', 2) + pl('10 42L26 18H150L134 42', '#9aa7b0')],
 };
 const HAS = {
   lift: ['Lift', rc(0, 0, 160, 120, K.room, 'stroke="none"') + rc(48, 12, 64, 102, K.d) + rc(56, 24, 22, 90, K.t) + rc(82, 24, 22, 90, K.t) + arrow('M124 50V28m-7 8l7-8 7 8M124 70v22m-7-8l7 8 7-8')],
@@ -194,8 +194,8 @@ const SIDES = {
   both: ['Both sides of the wall', rc(0, 0, 160, 120, K.room, 'stroke="none"') + rc(68, 0, 24, 120, K.t) + cr('M82 8l-6 32 8 30-6 42') + man(34, 110, 1) + man(126, 110, 1)],
 };
 const AGES = {  // two answers: the rules read before or after 1980 (score.py AGE_BEFORE_1980)
-  fresh: ['Quite new: built after 1980, probably', LAND + rc(50, 26, 60, 78, '#fff') + [36, 60].map((y) => win(60, y, 14, 14, 2, 26)).join('') + rc(72, 82, 16, 22, '#8e6b43') + ln('M126 18l3 9 9 3-9 3-3 9-3-9-9-3 9-3z', C.amb, 2.5, `fill="${C.amb}"`) + ln('M30 34l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', C.amb, 2.5, `fill="${C.amb}"`)],
-  old: ['Quite old: built before 1980, probably', LAND + rc(74, 20, 70, 84, K.d) + [30, 54].map((y) => win(86, y, 14, 14, 2, 30)).join('') + pl('74 20h26l-8 12-10 4-8 12z', '#8b8378') + man(28, 106, 1.6) + ln('M44 78l6 28', C.ink, 4)],
+  fresh: ['Newer, after 1980', LAND + rc(50, 26, 60, 78, '#fff') + [36, 60].map((y) => win(60, y, 14, 14, 2, 26)).join('') + rc(72, 82, 16, 22, '#8e6b43') + ln('M126 18l3 9 9 3-9 3-3 9-3-9-9-3 9-3z', C.amb, 2.5, `fill="${C.amb}"`) + ln('M30 34l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', C.amb, 2.5, `fill="${C.amb}"`)],
+  old: ['Older, before 1980', LAND + rc(74, 20, 70, 84, K.d) + [30, 54].map((y) => win(86, y, 14, 14, 2, 30)).join('') + pl('74 20h26l-8 12-10 4-8 12z', '#8b8378') + man(28, 106, 1.6) + ln('M44 78l6 28', C.ink, 4)],
 };
 const NEARS = {
   river: ['River, sea or lake', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(16, 26, 46, 60, K.t) + pl('0 86H70L84 120H0', K.grass) + wet('M70 86H160V120H84z') + ln('M92 98q8-7 16 0t16 0M110 110q8-7 16 0t16 0', '#fff', 3)],
@@ -270,12 +270,12 @@ const BLD = (x, w, n, f = K.t) => {
 const SEC = (y = 104) => rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(0, y, 160, 120 - y, K.soil, 'stroke="none" fill-opacity=".25"') + EARTH(y) + ln(`M0 ${y}H160`, C.ink, 1.6);
 const BOTH = (d) => arrow(d);
 const PAST = {
-  added: ['Floors were built on top later', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(46, 54, 68, 60, K.t) + rc(46, 18, 68, 36, K.f, 'stroke-dasharray="6 4"') + rc(0, 112, 160, 8, K.grass, 'stroke="none"')],  // D188: was its own question
-  openfloor: ['Ground floor opened up: only posts, cars or a shop', BASES.open[1]],  // D188: for the soft-storey rule (two_risks.py)
-  quake: ['Earthquake', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + EARTH(104) + BLD(52, 56, 4) + ln('M0 104q10-5 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0', C.ink, 1.6) + BOTH('M24 114H136m-8-5l8 5-8 5M32 109l-8 5 8 5') + cr('M60 68l9 9-3 6 8 8', 2.6) + cr('M100 50l-8 8 3 5', 2.2)],
-  heavier: ['Its use changed, more weight', SEC() + BLD(48, 64, 3) + rc(56, 38, 18, 14, K.d) + rc(78, 32, 26, 20, K.wet, 'fill-opacity=".7"') + arrow('M40 30v22m-6-7l6 7 6-7M120 30v22m-6-7l6 7 6-7')],
-  damaged: ['Damaged before: fire, flood, a blast, cracks', SEC() + BLD(44, 72, 4) + cr('M58 52l8 10-3 6 8 10', 2.6) + rc(92, 66, 18, 14, K.d, 'stroke-dasharray="3 2"') + ln('M120 30h24M132 18v24', C.mut, 1.6)],  // D216: earlier damage
-  opened: ['A wall was removed or cut', rc(0, 0, 160, 120, K.room, 'stroke="none"') + rc(8, 8, 144, 10, C.ink, 'fill-opacity=".85"') + rc(8, 102, 144, 10, C.ink, 'fill-opacity=".85"') + rc(18, 18, 14, 84, K.d) + rc(128, 18, 14, 84, K.d) + `<rect x="62" y="18" width="36" height="84" stroke="${C.red}" stroke-width="2" stroke-dasharray="6 4"/>` + ln('M62 18L98 102M98 18L62 102', C.red, 2.6) + arrow('M80 30v18m-6-6l6 6 6-6')],
+  added: ['Floors added on top', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + rc(46, 54, 68, 60, K.t) + rc(46, 18, 68, 36, K.f, 'stroke-dasharray="6 4"') + rc(0, 112, 160, 8, K.grass, 'stroke="none"')],  // D188: was its own question
+  openfloor: ['Ground floor opened up', BASES.open[1]],  // D188: for the soft-storey rule (two_risks.py)
+  quake: ['Hit by an earthquake', rc(0, 0, 160, 120, K.sky, 'stroke="none"') + EARTH(104) + BLD(52, 56, 4) + ln('M0 104q10-5 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0', C.ink, 1.6) + BOTH('M24 114H136m-8-5l8 5-8 5M32 109l-8 5 8 5') + cr('M60 68l9 9-3 6 8 8', 2.6) + cr('M100 50l-8 8 3 5', 2.2)],
+  heavier: ['Heavy weight added on top', SEC() + BLD(48, 64, 3) + rc(56, 38, 18, 14, K.d) + rc(78, 32, 26, 20, K.wet, 'fill-opacity=".7"') + arrow('M40 30v22m-6-7l6 7 6-7M120 30v22m-6-7l6 7 6-7')],
+  damaged: ['Damaged: fire, flood, blast', SEC() + BLD(44, 72, 4) + cr('M58 52l8 10-3 6 8 10', 2.6) + rc(92, 66, 18, 14, K.d, 'stroke-dasharray="3 2"') + ln('M120 30h24M132 18v24', C.mut, 1.6)],  // D216: earlier damage
+  opened: ['A wall removed or cut', rc(0, 0, 160, 120, K.room, 'stroke="none"') + rc(8, 8, 144, 10, C.ink, 'fill-opacity=".85"') + rc(8, 102, 144, 10, C.ink, 'fill-opacity=".85"') + rc(18, 18, 14, 84, K.d) + rc(128, 18, 14, 84, K.d) + `<rect x="62" y="18" width="36" height="84" stroke="${C.red}" stroke-width="2" stroke-dasharray="6 4"/>` + ln('M62 18L98 102M98 18L62 102', C.red, 2.6) + arrow('M80 30v18m-6-6l6 6 6-6')],
 };
 const STATES = {  // D231: asked once as red flags (ALARMS): "It leans" (lean), "The ground around it went down" and "One side went down" (ground), "Pieces fall off" (loose)
   split: ['Gap opened to the next building', SEC() + BLD(16, 52, 4) + `<g transform="rotate(4 74 104)">${BLD(74, 58, 4)}</g>` + `<path d="M68 104L68 32L78 32z" fill="${C.red}" fill-opacity=".18" stroke="${C.red}" stroke-width="1.6"/>`],
@@ -286,12 +286,12 @@ const STATES = {  // D231: asked once as red flags (ALARMS): "It leans" (lean), 
 // ---------- D216: Enrique's red flags (D1 to D8), one question; any one tapped is Category 3 (src/triage/red_flags.py) ----------
 const POSTX = (x, y, h, f = K.f) => rc(x, y, 18, h, f);
 const ALARMS = {
-  sinks: ['It leans or sinks, or the ground cracks or slides', SEC() + `<g transform="rotate(7 60 104)">${BLD(60, 50, 5)}</g>` + ln('M60 104V10', C.red, 1.4, 'stroke-dasharray="4 4"')],  // D1 and D6 (red_flags.py)
-  falls: ['Part fell down, a floor sags, or the stairs broke away', SEC() + BLD(30, 50, 4) + pl('80 104L84 70L104 62L128 80L132 104', K.d) + ln('M30 52Q55 66 80 52', C.red, 3)],  // D2 and D5
-  bars: ['A post or wall crushed: bent bars, broken concrete', ROOM + POSTX(64, 8, 104, K.f) + hole('M62 46l22-4 2 30-24 4z') + ln('M68 42q8 18 0 34M78 42q-8 18 0 34', K.steel, 4)],  // D3
-  xcol: ['A post with an X crack, pieces falling off', ROOM + POSTX(64, 8, 104, K.f) + cr('M66 30L82 74M82 30L66 74', 2.6) + pl('100 88l6-2 2 6-6 2', K.d) + pl('108 102l5-1 1 5-5 1', K.d) + ln('M104 76v8', C.red, 1.6)],  // D4
-  loose: ['Loose parapet, chimney, gable or wall panel', SEC() + BLD(40, 70, 4) + rc(40, 34, 70, 10, K.d) + `<g transform="rotate(14 110 40)">${rc(96, 22, 14, 22, K.d)}</g>` + ln('M118 50v10M124 58v8', C.red, 2) + man(132, 104, .8)],  // D7: that area is red
-  danger: ['Gas smell, live wires, or flooding', rc(0, 0, 160, 120, K.room, 'stroke="none"') + rc(0, 88, 160, 32, K.wood) + wet('M0 94q10-4 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0V120H0z') + ln('M30 10v30l-8 10m8-10l8 10', C.ink, 2) + ln('M18 54l-6 6M42 54l6 6M30 58v8', C.amb, 2.4) + `<path d="M104 30q-8 10 0 20t0 20" stroke="${C.mut}" stroke-width="3" fill="none"/><path d="M120 26q-8 10 0 20t0 20" stroke="${C.mut}" stroke-width="3" fill="none"/>`],  // D8
+  sinks: ['It leans, sinks or slides', SEC() + `<g transform="rotate(7 60 104)">${BLD(60, 50, 5)}</g>` + ln('M60 104V10', C.red, 1.4, 'stroke-dasharray="4 4"')],  // D1 and D6 (red_flags.py)
+  falls: ['Part fell, a floor sags', SEC() + BLD(30, 50, 4) + pl('80 104L84 70L104 62L128 80L132 104', K.d) + ln('M30 52Q55 66 80 52', C.red, 3)],  // D2 and D5
+  bars: ['Post or wall crushed', ROOM + POSTX(64, 8, 104, K.f) + hole('M62 46l22-4 2 30-24 4z') + ln('M68 42q8 18 0 34M78 42q-8 18 0 34', K.steel, 4)],  // D3
+  xcol: ['X-shaped crack in a post', ROOM + POSTX(64, 8, 104, K.f) + cr('M66 30L82 74M82 30L66 74', 2.6) + pl('100 88l6-2 2 6-6 2', K.d) + pl('108 102l5-1 1 5-5 1', K.d) + ln('M104 76v8', C.red, 1.6)],  // D4
+  loose: ['Loose parapet or chimney', SEC() + BLD(40, 70, 4) + rc(40, 34, 70, 10, K.d) + `<g transform="rotate(14 110 40)">${rc(96, 22, 14, 22, K.d)}</g>` + ln('M118 50v10M124 58v8', C.red, 2) + man(132, 104, .8)],  // D7: that area is red
+  danger: ['Gas smell, live wires, flooding', rc(0, 0, 160, 120, K.room, 'stroke="none"') + rc(0, 88, 160, 32, K.wood) + wet('M0 94q10-4 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0V120H0z') + ln('M30 10v30l-8 10m8-10l8 10', C.ink, 2) + ln('M18 54l-6 6M42 54l6 6M30 58v8', C.amb, 2.4) + `<path d="M104 30q-8 10 0 20t0 20" stroke="${C.mut}" stroke-width="3" fill="none"/><path d="M120 26q-8 10 0 20t0 20" stroke="${C.mut}" stroke-width="3" fill="none"/>`],  // D8
 };
 const FUSES = {home: ['Homes', '#f6c453'], shop: ['Shops', '#5aa9e6'], work: ['Work, school', '#9b8cd9'], crowd: ['Many people', '#e57a9a'], park: ['Cars', '#a3adb8'], store: ['Storage', '#cf9d66'], void: ['Empty', '#ffffff']};
 
@@ -372,13 +372,13 @@ const PACES = {
   big: ['20 to 40 steps', pace(96)], huge: ['More than 40 steps', pace(124)],
 };
 const crowd = (n, x0 = 16) => { let s = LAND; for (let i = n - 1; i >= 0; i--) s += man(x0 + (i % 8) * 18, 102 - Math.floor(i / 8) * 30, .62); return s; };
-const PEOPLE = {few: ['Up to 5', crowd(3, 56)], family: ['6 to 20', crowd(8)], many: ['21 to 100', crowd(16)],
+const PEOPLE = {few: ['Up to 5', crowd(3, 56)], family: ['6 to 20 homes', crowd(8)], many: ['21 to 100', crowd(16)],
   crowd: ['More than 100', crowd(14) + ln('M136 26h18M145 17v18', C.ink, 4)]};
 const BUILDERS = {
-  firm: ['A company, with an engineer and drawings', LAND + rc(80, 34, 62, 70, K.t) + panes(80, 34, 62, 70, 2, 3) + rc(18, 40, 40, 30, '#fff6e3') + ln('M24 48h28M24 56h20M24 62h24', C.pick, 2) + man(38, 104, .8)],
-  mason: ['A local builder, no drawings', LAND + rc(76, 60, 70, 44, '#c98f6b') + ln('M76 74H146M76 88H146M98 60v14M120 60v14M88 74v14M110 74v14M132 74v14', '#8c5c3c', 1.5) + man(44, 104, .9)],
-  family: ['The family, with friends', LAND + rc(92, 64, 56, 40, K.hi) + man(24, 104, .8) + man(48, 104, .7) + man(70, 104, .6)],
-  aid: ['The government or an aid group', LAND + rc(56, 44, 60, 60, K.t) + ln('M40 104V20', C.ink, 3) + pl('40 20H66V36H40', C.pick)],
+  firm: ['A company with an engineer', LAND + rc(80, 34, 62, 70, K.t) + panes(80, 34, 62, 70, 2, 3) + rc(18, 40, 40, 30, '#fff6e3') + ln('M24 48h28M24 56h20M24 62h24', C.pick, 2) + man(38, 104, .8)],
+  mason: ['Local builder, no plans', LAND + rc(76, 60, 70, 44, '#c98f6b') + ln('M76 74H146M76 88H146M98 60v14M120 60v14M88 74v14M110 74v14M132 74v14', '#8c5c3c', 1.5) + man(44, 104, .9)],
+  family: ['Family and friends', LAND + rc(92, 64, 56, 40, K.hi) + man(24, 104, .8) + man(48, 104, .7) + man(70, 104, .6)],
+  aid: ['Government or aid group', LAND + rc(56, 44, 60, 60, K.t) + ln('M40 104V20', C.ink, 3) + pl('40 20H66V36H40', C.pick)],
 };
 const CORES = {
   box: ['Solid concrete walls all around them', rc(0, 0, 160, 120, K.room, 'stroke="none"') + rc(40, 10, 80, 100, '#59636b') + rc(52, 22, 56, 76, K.t) + ln('M56 90h16v-14h16v-14h16v-14', C.ink, 3)],
@@ -397,10 +397,10 @@ const MADE = {
   board: ['Wood, board, metal sheet', rc(0, 0, 160, 120, '#c59a63', 'stroke="none"') + ln('M20 0V120M44 0V120M68 0V120M92 0V120M116 0V120M140 0V120', '#8a6535', 2)],
 };
 const OTHERS = {
-  next: ['The wall next to it, or behind it', rc(0, 0, 160, 120, K.room, 'stroke="none"') + roomBack(K.f) + cr('M40 30l10 30-6 30') + cr('M150 20l-6 40 4 40', 2.6)],
+  next: ['On the wall beside it', rc(0, 0, 160, 120, K.room, 'stroke="none"') + roomBack(K.f) + cr('M40 30l10 30-6 30') + cr('M150 20l-6 40 4 40', 2.6)],
   floor: ['Many on this floor', rc(0, 0, 160, 120, K.room, 'stroke="none"') + roomBack(K.f) + cr('M30 30l8 30') + cr('M80 24l-6 26 6 30') + cr('M120 40l10 34')],
   floors: ['On other floors too', LAND + rc(46, 8, 68, 96, K.t) + ln('M46 40H114M46 72H114', C.ink, 2) + cr('M60 14l6 20') + cr('M96 48l-4 18') + cr('M70 80l8 18')],
-  outside: ['On the outside walls too', LAND + rc(40, 20, 80, 84, K.hi) + cr('M56 28l10 30-6 34') + cr('M102 40l-8 26')],
+  outside: ['On outside walls too', LAND + rc(40, 20, 80, 84, K.hi) + cr('M56 28l10 30-6 34') + cr('M102 40l-8 26')],
 };
 
 // ---------- D169: the questions after the photo, asked here as drawings instead (questions.py keys) ----------
