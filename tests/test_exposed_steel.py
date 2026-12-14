@@ -79,3 +79,23 @@ def test_the_close_up_takes_a_weaker_bar_than_the_element_photo():  # D251
     weak = [("rebar", _mask(), 0.40)]
     assert CLOSE_MIN_SCORE < MIN_SCORE
     assert decide(weak, CLOSE_MIN_SCORE)["seen"] and not decide(weak)["seen"]
+
+
+def test_a_crack_away_from_the_steel_is_measured(monkeypatch):  # D264
+    from app import core
+    from test_app_measure import DEMO_MODEL, _demo
+    photo, _ = _demo(1.0)
+    plain = core.run_measured(photo, DEMO_MODEL, card_placed=True)
+    corner = [{"kind": "steel", "label": "x", "centre": [.02, .02], "outline": [[0, 0], [.03, 0], [.03, .03], [0, .03]]}]
+    steel = {"seen": True, "score": 0.8, "prompt": "rebar", "defects": corner}
+    monkeypatch.setattr(core, "_check_steel", lambda full: dict(steel))
+    r = core.run_measured(photo, DEMO_MODEL, card_placed=True)
+    assert r.steel_apart and r.measured and abs(r.crack.width_max_mm - plain.crack.width_max_mm) < 0.05
+    assert core.steel_seen(r)  # the level is still Category 3 (D112)
+    x, y = np.median(plain.crack.main_path_px, axis=0) / photo.size
+    on = [{**corner[0], "outline": [[x - .03, y - .03], [x + .03, y - .03], [x + .03, y + .03], [x - .03, y + .03]]}]
+    monkeypatch.setattr(core, "_check_steel", lambda full: {**steel, "defects": on})
+    r = core.run_measured(photo, DEMO_MODEL, card_placed=True)
+    assert not r.steel_apart and not r.measured and r.measure_note == core.STEEL_NOTE
+    monkeypatch.setattr(core, "_check_steel", lambda full: {**steel, "prompt": "many bars"})
+    assert not core.run_measured(photo, DEMO_MODEL, card_placed=True).measured

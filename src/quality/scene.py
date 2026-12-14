@@ -74,11 +74,13 @@ def probabilities(model, photo: Image.Image, device: str = "cpu") -> dict[str, f
     return dict(zip(SCENES, map(float, calibrate(p.cpu().numpy()[0], TEMPERATURE))))
 
 
+CARD_NEAR_SHARE = 0.04  # D279, of the photo's long side: a card this long means at most about 2 m of wall in the photo
 HALVES_NEEDED = 2  # with a card found: this many of the photo's four halves read as a close-up are enough (D58)
 
 
 def crack_photo_check(probs: dict[str, float] | None, close_up_min: float = CLOSE_UP_MIN,
-                      card_found: bool = False, halves: list[float] | None = None) -> SceneAnswer:
+                      card_found: bool = False, halves: list[float] | None = None,
+                      card_share: float | None = None) -> SceneAnswer:
     """A crack photo must be a close-up; otherwise Retake (rule 2: an unusable photo means retake).
     With a bank card found in the photo (D68), the photo shows a wall at a known distance: a crack photo from about
     1 m reads as 'a whole element' to this model (trained on very close PHI-Net close-ups), so then only a photo
@@ -89,7 +91,7 @@ def crack_photo_check(probs: dict[str, float] | None, close_up_min: float = CLOS
         return SceneAnswer(None, None, True, "No scene check (model not installed).")
     best = max(probs, key=probs.get)
     if card_found:
-        if best != "structure":
+        if best != "structure" or (card_share or 0) >= CARD_NEAR_SHARE:  # D279: so near, it is no whole building
             return SceneAnswer(best, probs["close_up"], True, f"A wall with the bank card ({NAMES[best]}, "
                                                               f"{probs[best]:.0%}): the card shows it is a wall.")
         if halves is not None and sum(h >= close_up_min for h in halves) >= HALVES_NEEDED:
@@ -131,11 +133,12 @@ def halves_of(photo: Image.Image) -> list[Image.Image]:
             img.crop((w // 2, 0, w, h))]
 
 
-def check(model, photo: Image.Image, device: str = "cpu", kind: str = "crack", card_found: bool = False) -> SceneAnswer:
+def check(model, photo: Image.Image, device: str = "cpu", kind: str = "crack", card_found: bool = False,
+          card_share: float | None = None) -> SceneAnswer:
     probs = None if model is None else probabilities(model, photo, device)
     if kind != "crack":
         return element_photo_check(probs)
     halves = None
     if card_found and probs is not None and max(probs, key=probs.get) == "structure":
         halves = [probabilities(model, h, device)["close_up"] for h in halves_of(photo)]
-    return crack_photo_check(probs, card_found=card_found, halves=halves)
+    return crack_photo_check(probs, card_found=card_found, halves=halves, card_share=card_share)

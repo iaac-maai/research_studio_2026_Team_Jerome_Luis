@@ -28,7 +28,7 @@ from quality.gate import check
 from quality import scene as scene_mod
 from triage.red_flags import flags_of
 from segmentation.decide import CRACK, LOW_THRESHOLD, NO_CRACK, PIXEL_THRESHOLD, UNSURE, Decision, decide
-from segmentation.predict import draw_overlay, probability, working_image
+from segmentation.predict import WORK_SIZE, draw_overlay, probability, working_image
 from triage.element_rule import ElementAnswer
 from triage.matrix import (BAND_NAMES, ELEMENTS, MODES, PATTERN_NAMES, PLACE_KEYS, ROLE, ROLE_NAMES,
                            Result as LevelResult, assess, location_with_answers, width_band)
@@ -122,6 +122,8 @@ class MeasuredResult:
     pixel_crack: CrackMeasurement | None = field(default=None, repr=False)  # the crack in pixels, no card (D83)
     kinematics: list | None = field(default=None, repr=False)  # opening and sliding per crack (D99), shown only
     growth: dict | None = None  # the change since an earlier photo of the same crack (D99), shown only
+    small_loss: bool = False  # D277: no crack, only small patches of lost coat, in mm from the card
+    steel_apart: bool = False  # D264: steel on the photo, but the measured cracks do not touch it
     exposed_steel: dict | None = None  # possible exposed steel on the close-up (D107); None: not checked
     spalling_close: list | None = None  # spalled areas on the close-up (D111), found before the crack is measured
     spalling_element: bool | None = None  # photo 2: a spalled area (SAM 3.1) at the crack (D111); None: not checked
@@ -223,7 +225,29 @@ def _full_mask(prob: np.ndarray, keep: np.ndarray, size: tuple[int, int]) -> np.
     return (p > LOW_THRESHOLD) & k
 
 
-def crack_line_mask(full: Image.Image, prob: np.ndarray, keep: np.ndarray, cut: np.ndarray | None = None) -> np.ndarray:
+CARD_SHARE = 0.2  # D267: the card's diagonal / the photo's long side on the close-ups the crack model is used to
+CLOSER_MAX = 2.0  # at most this many times the usual working size (illustrative)
+
+
+def closer_side(corners_px, size: tuple[int, int]) -> int:
+    """D267: the long side at which the crack model reads a photo with a card. The card tells how far away the photo was
+    taken: the farther, the larger the photo is read, so a thin crack is as wide for the model as on a close-up."""
+    q = np.asarray(corners_px, float)
+    share = float(np.linalg.norm(q[2] - q[0])) / max(size)
+    return int(round(WORK_SIZE * min(CLOSER_MAX, max(1.0, CARD_SHARE / max(share, 1e-6)))))
+
+
+def _check_spalling_on(full: Image.Image, card, readable) -> list | None:
+    """D268: the damaged areas on the element the card lies on; None when SAM 3.1 is not on this laptop or fails."""
+    try:
+        from anomaly import spalling_sam
+        return spalling_sam.find_on(full, None if card is None else card.corners_px, readable)
+    except Exception:  # noqa: BLE001  never stops the answer
+        return None
+
+
+def crack_line_mask(full: Image.Image, prob: np.ndarray, keep: np.ndarray, cut: np.ndarray | None = None,
+                    readable=None) -> np.ndarray:
     """Where the crack runs, full size: the crack model's crack, extended by SAM 3.1's connected lines (D91), never
     inside a spalled area (cut, working size, D111)."""
     from segmentation.sam_extend import extended
@@ -236,13 +260,20 @@ def crack_line_mask(full: Image.Image, prob: np.ndarray, keep: np.ndarray, cut: 
         out &= ~(area & added)
     if cut is not None and cut.any():
         out &= ~(np.asarray(Image.fromarray(cut.astype(np.uint8) * 255).resize(full.size, Image.NEAREST)) > 0)
+    if readable is not None and readable.joints.any():  # D267: nor SAM's lines in the joints
+        from quality.element_mask import without_joints
+        size = (prob.shape[1], prob.shape[0])
+        small = np.asarray(Image.fromarray(out.astype(np.uint8) * 255).resize(size, Image.BILINEAR)) > 0
+        gone = small & ~without_joints(small, readable.joints)
+        if gone.any():
+            out &= ~(np.asarray(Image.fromarray(gone.astype(np.uint8) * 255).resize(full.size, Image.NEAREST)) > 0)
     return out
 
 
 def pixel_line(full: Image.Image, prob: np.ndarray, keep: np.ndarray,
-               cut: np.ndarray | None = None) -> CrackMeasurement | None:
+               cut: np.ndarray | None = None, readable=None) -> CrackMeasurement | None:
     """The U-Net's crack line measured in the photo's pixels (no millimetres), with the same code as with a card."""
-    line = crack_line_mask(full, prob, keep, cut)
+    line = crack_line_mask(full, prob, keep, cut, readable)
     if not line.any():
         return None
     grey = np.asarray(full.convert("L"), dtype=float)
@@ -323,6 +354,7 @@ def _draw_card_and_widest(overlay: Image.Image, scale: float, card, crack, full:
 
 STEEL_NO_CRACK = ("No crack line found, but exposed steel on the photo (SAM 3.1): the concrete cover is gone. "
                   "Exposed steel is Category 3 with the element photo (D112); an expert confirms it.")
+STEEL_APART_NOTE = "Exposed steel is on the photo too: only the cracks that do not touch it are measured."  # D264
 STEEL_NOTE = ("Exposed steel on the photo (SAM 3.1): Category 3 with the element photo (D112), whatever the crack looks "
               "like; the traced lines may follow the steel, so their widths are not used.")
 
@@ -396,6 +428,75 @@ def _spall_mask(spall: list, w: int, h: int) -> np.ndarray:
     for f in spall:
         cv2.fillPoly(m, [np.round(np.asarray(f["outline"], float) * (w, h)).astype(np.int32)], 1)
     return ndimage.binary_dilation(m > 0, iterations=max(1, round(SPALL_CUT_SHARE * max(w, h))))
+
+
+RIM_REACH, RIM_LONGEST = 0.01, 0.03  # D277, of the long side: how near a patch, and how short, a piece of its rim is
+
+
+def without_rim(lines: np.ndarray, patch: np.ndarray) -> np.ndarray:
+    """D277: the short pieces left right beside a patch that came off are its rim, not cracks. A longer line that starts
+    at the patch stays whole."""
+    side = max(lines.shape)
+    labels, n = ndimage.label(lines, structure=np.ones((3, 3), bool))
+    near = ndimage.binary_dilation(patch, iterations=max(1, round(RIM_REACH * side)))
+    out = lines.copy()
+    for i, box in enumerate(ndimage.find_objects(labels), start=1):
+        piece = labels[box] == i
+        if max(piece.shape) <= RIM_LONGEST * side and (near[box] & piece).any():
+            out[box][piece] = False
+    return out
+
+
+SMALL_LOSS_MM = 250.0  # D277: the longest side of a small patch of lost coat, illustrative until calibrated
+SMALL_LOSS_MM2 = 30000.0  # all the patches together, about half a sheet of A4
+
+
+def small_loss(spall: list | None, card, size: tuple[int, int]) -> bool:
+    """D277: every patch on the photo is small, in millimetres from the bank card. Without a readable card: not known,
+    so not small (rule 2)."""
+    if not spall or card is None or card.status == "retake":
+        return False
+    import cv2
+    to_mm = from_rectangle(card.corners_px, card_mod.CARD_MM, "bank card", long_first=card.long_first).to_mm
+    total = 0.0
+    for f in spall:
+        o = to_mm(np.asarray(f["outline"], float) * size).astype(np.float32)
+        total += float(cv2.contourArea(o))
+        if max(cv2.minAreaRect(o)[1]) > SMALL_LOSS_MM or total > SMALL_LOSS_MM2:
+            return False
+    return True
+
+
+STEEL_ON_SHARE = 0.4  # D276: a post or a cable at the element's side reached 0.37 in it on two field photos, a real bar 1.0 (illustrative)
+
+
+def steel_on_element(steel: dict | None, readable, w: int, h: int, share: float = STEEL_ON_SHARE) -> dict | None:
+    """D267: bars, cables or a fence behind the element the card lies on are not its steel. Only when that element was
+    outlined; a mark that lies on it for a good part stays."""
+    if not steel or not steel.get("seen") or not steel.get("defects") or getattr(readable, "element", None) is None:
+        return steel
+    import cv2
+    kept = []
+    for f in steel["defects"]:
+        m = np.zeros((h, w), np.uint8)
+        cv2.fillPoly(m, [np.round(np.asarray(f["outline"], float) * (w, h)).astype(np.int32)], 1)
+        if (m > 0).sum() == 0 or (readable.element & (m > 0)).sum() >= share * (m > 0).sum():
+            kept.append(f)
+    if len(kept) == len(steel["defects"]):
+        return steel
+    return {**steel, "seen": bool(kept), "defects": kept}
+
+
+def away_from_steel(mask: np.ndarray, steel: dict, w: int, h: int) -> tuple[np.ndarray, np.ndarray]:
+    """D264: (the crack model's lines that do not touch the steel, the steel's area grown a little). A line that touches
+    it may follow the bar or the broken concrete on it, so all of that line goes. Many bars are a net through the whole
+    element: then no line counts as away from them."""
+    if steel.get("prompt") == "many bars" or not steel.get("defects"):
+        return np.zeros_like(mask), np.zeros_like(mask)
+    area = _spall_mask(steel["defects"], w, h)
+    labels, _ = ndimage.label(mask, structure=np.ones((3, 3)))
+    touching = np.unique(labels[area & mask])
+    return mask & ~np.isin(labels, touching[touching > 0]), area
 
 
 def _traced_mask(traced, w: int, h: int, fallback: np.ndarray) -> np.ndarray:
@@ -508,7 +609,7 @@ def steel_first(result: MeasuredResult, wall: Wall | None = None) -> LevelResult
 def _add_kinematics(r: MeasuredResult) -> None:
     """Opening and sliding of every traced crack (D99): the method of [48] used in the reference thesis [46], read on
     the crack's measured edges. In mm with a bank card that measured the width, else in pixels. Shown only."""
-    if (r.exposed_steel or {}).get("seen"):  # D107: the lines may follow the steel, not a crack's two faces
+    if (r.exposed_steel or {}).get("seen") and not r.steel_apart:  # D107: the lines may follow the steel, not a crack's two faces
         return
     try:
         from measure.kinematics import for_crack
@@ -564,25 +665,46 @@ def run_measured(photo: Image.Image, model, device: str = "cpu", scene_model=Non
         reason = f"The photo is {' and '.join(problems)}; please take it again."
         return MeasuredResult("Retake", reason, None, draw_overlay(work, np.zeros((h, w), bool), "Retake", reason))
     rgb = np.asarray(full)
-    card = card_mod.detect_card(rgb) if card_placed else None  # first: a found card shows the photo is a wall (D68)
-    scene = scene_mod.check(scene_model, full, device, "crack", card is not None) if scene_model is not None else None
+    card = card_mod.find_card(rgb) if card_placed else None  # first: a found card shows the photo is a wall (D68)
+    card_share = None if card is None else float(np.linalg.norm(np.ptp(np.asarray(card.corners_px), axis=0))) * 0.846 / max(full.size)
+    # (a card's long side is 0.846 of its diagonal)
+    scene = (scene_mod.check(scene_model, full, device, "crack", card is not None, card_share)
+             if scene_model is not None else None)
     if scene is not None and not scene.ok:
         r = MeasuredResult("Retake", scene.reason, None, draw_overlay(work, np.zeros((h, w), bool), "Retake",
                                                                        scene.reason))
         r.scene = scene
         return r
 
+    readable = None  # D267: the element the card lies on, the fence before it and the joints between its tiles
+    if card is not None:
+        from quality import element_mask
+        side = closer_side(card.corners_px, full.size)
+        if side > max(w, h):  # taken from farther away: the crack model looks at it larger
+            img, (w, h) = working_image(full, side)
+            work = img.crop((0, 0, w, h))
+        centre_xy = tuple(np.mean(card.corners_px, axis=0) / np.array(full.size, float))
+        readable = element_mask.find(full, (w, h), centre_xy)
+    else:  # D276: a column in the middle of the photo is the element also without a card
+        from quality import element_mask
+        readable = element_mask.find(full, (w, h), None)
     prob = probability(model, img, device)[:h, :w]
     k = w / full.width  # full photo -> working size
     if card is not None:  # the card's edges are straight dark lines: never read them as the crack
         prob = np.where(reference_mask((h, w), card.corners_px * k, CARD_PAD * max(w, h)), 0.0, prob)
     from quality.not_wall import find as not_wall
     other = not_wall(full, (w, h))  # D125: roof tiles, windows, shutters, gutters, pipes: a crack is on the wall
+    if readable is not None:
+        other = readable.outside() if other is None else other | readable.outside()
     if other is not None and other.any():
         prob = np.where(other, 0.0, prob)
+    if readable is not None:  # D267: lines that run in the joints between tiles are not cracks
+        faint = prob > LOW_THRESHOLD
+        prob = np.where(faint & ~element_mask.without_joints(faint, readable.joints), 0.0, prob)
     d = decide(prob, scale=max(w, h) / 416)
     line = f"{d.reason} Confidence {d.confidence:.0%}." if d.confidence else d.reason
     steel = _check_steel(full)  # D107: on every usable close-up, a crack line found or not
+    steel = steel_on_element(steel, readable, w, h)
     seen_steel = bool((steel or {}).get("seen"))
     if scene is not None and scene.far and d.statement == NO_CRACK and card is None and not seen_steel:
         # D110 (D112: bare steel on a far photo is not a retake: it goes on to Category 3): a photo farther than a close-up with no crack line found: thin cracks do not show there, so a retake
@@ -592,7 +714,12 @@ def run_measured(photo: Image.Image, model, device: str = "cpu", scene_model=Non
         return r
     if scene is not None and scene.far and d.statement in (CRACK, UNSURE):
         line += scene_mod.FAR_CRACK
-    spall = _check_spalling(full, prob, d, card) if d.statement != NO_CRACK else None
+    if card is not None or readable is not None:  # D268, D276: on the element, a crack line found or not
+        spall = _check_spalling_on(full, card, readable)
+    else:
+        spall = _check_spalling(full, prob, d, card) if d.statement != NO_CRACK else None
+        if not spall and scene is not None and scene.close_up < 0.5:  # D276: more than a close-up: the damage is all over it
+            spall = _check_spalling_on(full, None, None)
     if d.statement != NO_CRACK:  # D113: wide areas of the crack model that are not a dark gap (no SAM needed)
         from anomaly.spalling_sam import wide_patches
         patches = wide_patches(np.asarray(work), d.mask)
@@ -601,11 +728,19 @@ def run_measured(photo: Image.Image, model, device: str = "cpu", scene_model=Non
     spall_only, cut = False, (other if other is not None and other.any() else None)  # D125: nor SAM's extension
     if spall:  # D111: a spall is not a crack: the crack is traced and measured only outside it
         cut = _spall_mask(spall, w, h) | (cut if cut is not None else False)
-        kept = d.mask & ~cut
+        kept = without_rim(d.mask & ~cut, _spall_mask(spall, w, h))
         spall_only = not kept.any()
         d = replace(d, mask=kept, statement=NO_CRACK if spall_only else d.statement)
-        prob = np.where(cut, 0.0, prob)
+        prob = np.where(cut | (d.mask & ~kept) if spall_only else cut, 0.0, prob)
         line = SPALL_ONLY if spall_only else f"{line} {SPALL_NOTE}"
+    apart = False  # D264: cracks away from the steel are measured; only lines that touch it are left out
+    if seen_steel and card is not None and d.statement != NO_CRACK:
+        away, near_steel = away_from_steel(d.mask, steel, w, h)
+        if away.any():
+            apart, cut = True, near_steel | (cut if cut is not None else False)
+            prob = np.where(near_steel | (d.mask & ~away), 0.0, prob)
+            d = replace(d, mask=away)
+            line += " " + STEEL_APART_NOTE
     if seen_steel and d.statement == NO_CRACK:  # bare steel is never "no crack found": a person decides (rule 2)
         line = STEEL_NO_CRACK if not spall_only else f"{SPALL_ONLY} {STEEL_NOTE}"
     elif seen_steel and card is None:  # with a card, the note comes as "Width not measured: ..."
@@ -638,6 +773,7 @@ def run_measured(photo: Image.Image, model, device: str = "cpu", scene_model=Non
         return r
 
     r = MeasuredResult(d.statement, line, d.confidence, work, d, card)
+    r.steel_apart = apart
     edge_only = False  # D233: every line found is the edge of a patch of paint or plaster loss
     traced_line = None  # the full-size line the cracks are traced from (D111: the red layer shows exactly it)
     r.scene = scene
@@ -647,7 +783,8 @@ def run_measured(photo: Image.Image, model, device: str = "cpu", scene_model=Non
         r.statement = UNSURE
     if spall_only and not seen_steel:
         r.measure_note = SPALL_ONLY
-    if seen_steel:  # D107: no width from lines that may follow the steel
+        r.small_loss = small_loss(spall, card, full.size)  # D277
+    if seen_steel and not apart:  # D107: no width from lines that may follow the steel
         r.measure_note = STEEL_NOTE
     elif card.status == "retake":
         r.measure_note = card.message
@@ -656,7 +793,7 @@ def run_measured(photo: Image.Image, model, device: str = "cpu", scene_model=Non
     if d.statement in (CRACK, UNSURE) and r.measure_note is None:
         grey = np.asarray(full.convert("L"), dtype=float)
         exclude = reference_mask(grey.shape, card.corners_px, CARD_PAD * max(full.size))
-        unet = crack_line_mask(full, prob, d.mask, cut) & ~exclude
+        unet = crack_line_mask(full, prob, d.mask, cut, readable) & ~exclude
         traced_line = unet
         scale = from_rectangle(card.corners_px, card_mod.CARD_MM, "bank card, ISO/IEC 7810 ID-1, 85.60 x 53.98 mm",
                                long_first=card.long_first)
@@ -678,7 +815,10 @@ def run_measured(photo: Image.Image, model, device: str = "cpu", scene_model=Non
                 edge_lines.append(line_mask)
                 return replace(along, edge_line=True, width_max_mm=None)
             if along.found and wide.found and wide.width_max_mm is not None:
-                return replace(wide, **{k: getattr(along, k) for k in LINE_FIELDS})
+                out = replace(wide, **{k: getattr(along, k) for k in LINE_FIELDS})
+                a, b = along.face_edges_px, wide.face_edges_px  # D259: the faces from the line that shows more of them
+                out.face_edges_px = a if b is None or (a is not None and len(a) > len(b)) else b
+                return out
             from_area.append(along.found)
             return along
 
@@ -704,9 +844,11 @@ def run_measured(photo: Image.Image, model, device: str = "cpu", scene_model=Non
     elif d.statement == NO_CRACK and not seen_steel and not spall_only:
         r.measure_note = "Bank card found; there is no crack to measure."
 
+    if spall or steel:  # D265: the viewer shows them also when no crack is left to trace
+        r.photo = full
     if d.statement in (CRACK, UNSURE) and not edge_only:
         found = r.crack is not None and r.crack.found
-        m = None if found else pixel_line(full, prob, d.mask, cut)  # a tilted card spoils the mm, not the crack's place
+        m = None if found else pixel_line(full, prob, d.mask, cut, readable)  # a tilted card spoils the mm, not the crack's place
         r.photo, r.pixel_crack = full, m
         traced = r.crack if found else m
         _keep_for_link(r, full, r.crack.main_path_px if found else (None if m is None else m.main_path_px), d.mask,
@@ -922,7 +1064,24 @@ def element_dict(a: ElementAnswer) -> dict:
     key = matrix_element(a)
     return {"answer": a.element, "matrix_element": key, "name": ELEMENTS.get(key) if key else None,
             "could_be_column": a.could_be_column, "probability": round(a.probability, 3), "reason": a.reason,
-            "source": "element model, a suggestion"}
+            "source": "told by the team" if a.said else "element model, a suggestion", "said": a.said}
+
+
+def say_element(result: MeasuredResult, said: dict, wall: Wall | None = None) -> bool:
+    """D280: a test case without a photo of the whole element: the team says which element it is, and whether it runs up
+    or across in the close-up, so the crack's direction is read against it. Only for TEST cases; then the written rules
+    as always, with the position not known. False when nothing usable was said."""
+    element, runs = said.get("element"), said.get("runs")
+    if not result.test or result.element is not None or element not in ("column", "beam", "wall"):
+        return False
+    result.element = ElementAnswer(element, False, 1.0, "Told by the team: there is no photo of the whole element.", said=True)
+    shape = ((result.crack.to_dict().get("shape") if result.measured else None) or result.pixel_shape or {})
+    a = shape.get("angle_to_vertical_deg")
+    result.location = {"linked": False, "position": "unknown", "reason": "No photo of the whole element: position not known."}
+    if a is not None and runs in ("up", "across"):
+        result.location["crack_to_axis_deg"] = float(a) if runs == "up" else 90.0 - float(a)
+    auto_triage(result, wall)
+    return True
 
 
 def analyse_element(data: bytes, result: MeasuredResult, wall: Wall, model, device: str = "cpu",
@@ -1372,7 +1531,9 @@ def level_for(result: MeasuredResult, element: str | None, position: str, patter
                         red_flags=flags,  # D216; a sagging beam or ceiling after the photo is D2
                         answers=a, seismic=seismic_of(result) if hasattr(result, "place") else None,
                         wall_from_model=model_wall,
-                        finish_loss_only=bool(getattr(result, "finish_loss_only", False)))  # D235
+                        finish_loss_only=bool(getattr(result, "finish_loss_only", False)),  # D235
+                        small_loss=bool(getattr(result, "small_loss", False))  # D277; not when photo 2 shows more
+                        and not getattr(result, "spalling_element", None))
 
 
 def answer_signs(answers: dict | None) -> tuple[str, ...]:

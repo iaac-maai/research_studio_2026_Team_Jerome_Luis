@@ -103,6 +103,10 @@ def combine(parts: list[CrackMeasurement]) -> CrackMeasurement:
         out.profile_mm = np.concatenate([p.profile_mm for p in measured])
         out.profile_edges_px = (np.concatenate([p.profile_edges_px for p in measured])
                                 if all(p.profile_edges_px is not None for p in measured) else None)
+        more = [p for p in found if p.more_px is not None]  # D269: never narrower or wider than the sure widths
+        lo, hi = 1.001 * float(out.profile_mm.min()), 0.999 * float(out.width_max_mm)
+        out.more_px = np.vstack([p.more_px for p in more]) if more else None
+        out.more_mm = np.clip(np.concatenate([p.more_mm for p in more]), min(lo, hi), hi) if more else None
         out.width_median_mm = float(np.median(out.profile_mm))
         out.mm_per_px = float(np.median([p.mm_per_px for p in measured if p.mm_per_px]))
         out.width_source_grey = float(np.mean([p.width_source_grey or 0.0 for p in measured]))

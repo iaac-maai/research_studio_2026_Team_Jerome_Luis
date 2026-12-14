@@ -9,6 +9,8 @@ Jerome, 22 Nov: the app must read cracks the way an expert does. E. Corres Sojo'
 3. **Output per crack:** opening and sliding at each station, their medians and largest values, the share of sliding (sliding / opening), and a one-line reading: "mostly opening" (sliding under 0.3 x opening), "opening and sliding" (0.3 to 1), "mostly sliding" (over 1). Thresholds illustrative until calibrated. In mm with a bank card, else in pixels.
 4. **Shown only.** Nothing here changes a level (rule 5). One photo shows the displacement since the crack formed, not a movement over time.
 
+5. **Where the faces are read (D259).** Along the crack's main line, its direction smoothed over the crack's width, from the photo's own dark-to-light edges; the points next to side branches count too. Only for the movement: the width keeps its stricter points.
+
 ## In the app
 - Crack viewer: small arrows at the stations (across the crack: opening; along it: sliding); chips `OPENING` and `SLIDING`; the reading line.
 - Result: a "Based on" panel naming the method [48] and the thesis [46].

@@ -11,7 +11,7 @@ from pathlib import Path
 
 FILE = Path(__file__).resolve().parents[2] / "data" / "engineer_readings" / "matrix_edits.jsonl"
 KEYS = ("E", "M", "S", "C")
-SCALE = {"E": range(0, 4), "M": range(0, 4), "S": range(0, 4), "C": range(-1, 7)}  # C: change -1 to +4, context +2
+SCALE = {"E": range(0, 4), "M": range(0, 4), "S": range(0, 4), "C": range(-1, 4)}  # D278: C from -1 to +3
 
 
 def valid(points: dict) -> bool:
@@ -57,6 +57,10 @@ def active(file: Path | None = None) -> dict:
             row = json.loads(line)
         except json.JSONDecodeError:
             continue
+        if isinstance(row.get("points"), dict) and isinstance(row["points"].get("C"), int):  # kept before D278: C over +3 counts as +3
+            row["points"]["C"] = min(row["points"]["C"], SCALE["C"][-1])
+            if valid(row["points"]):
+                row["level"] = level(row["points"])
         if row.get("points") is None:
             out.pop(row.get("case"), None)
         elif valid(row.get("points")):

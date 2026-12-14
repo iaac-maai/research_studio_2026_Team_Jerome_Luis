@@ -105,3 +105,16 @@ def test_if_sam_fails_the_app_goes_on():
         raise RuntimeError("MPS out of memory")
     r = _through_the_app(broken)
     assert r.parts["on"] is None and "could not run" in r.parts["reason"] and r.triage is not None
+
+
+def test_the_part_the_crack_is_on_is_not_painted_over():  # D281
+    import numpy as np
+    from element.parts import COLOURS, preview
+    rgb = np.full((40, 40, 3), 100, np.uint8)
+    big, small, door = np.zeros((3, 40, 40), bool)
+    big[:, 5:35] = True
+    small[10:30, 8:30] = True  # the same column, outlined once more as a wall
+    door[12:16, 10:14] = True
+    img = np.asarray(preview(rgb, [("column", big, 0.9), ("wall", small, 0.8), ("window", door, 0.9)], None, "column"))
+    want = 0.45 * 100 + 0.55 * np.array(COLOURS["column"], float)
+    assert abs(img[25, 25] - want).max() < 2 and abs(img[14, 12] - want).max() > 20  # the window stays on top

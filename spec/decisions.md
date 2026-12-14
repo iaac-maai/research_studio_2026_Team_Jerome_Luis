@@ -836,3 +836,87 @@ Jerome wants to see the globe with many dots. `py src/app/simulate.py --places` 
 
 ## D255 (2026-12-13): the word is "expert"
 Jerome: "engineer" is too narrow a word for the person who checks a case. Every text people read now says "expert": the app, its six languages, the figures, the README, the specs and the docs. Kept: names of organisations, titles of sources, and names inside the code (files, functions, stored keys), which nobody reads on screen. The rules do not change. The translations are still to be checked by native speakers.
+
+## D256 (2026-12-13): smaller dots on the globe
+With about a hundred cases the dots covered each other. From the world view a dot is now 7 px wide (it was 18 with its border), with a smaller glow, and it grows to 16 px on the way down to the street. The area that takes the click is wider than the dot.
+
+## D257 (2026-12-13): the levels on the map, one or all
+Under the map, like a legend, in one row with the 2D / 3D switch and with the same look, the wall now has "All cases" (the normal view) and each level with its colour and number. A click shows only that level's dots. It hides dots on the map only; the lists and the cases stay as they are.
+
+## D258 (2026-12-14): the second field visit, sorted into cases
+The team's second visit gave 53 photos with a card, unsorted. They were paired by the time of each shot and checked by eye: a close-up, then the whole element a few seconds later; 27 cases (one column gives two: its foot and the crack at its top). They are in `data/field/visit2/` as `pair_11` to `pair_37`, local only, with the photos' records left out and the name on the bank card covered. `py src/app/simulate.py --visit visit2` sends them alone; the default run sends them with the other field photos.
+
+## D259 (2026-12-14): a rough wall no longer hides a crack, and its movement is read
+Jerome, on the second visit's cases: clear cracks had no measurement and no movement. Two causes.
+- The rule for the edge of fallen plaster (D233) looked at each point alone: two sides that differ in brightness or roughness made the point an edge, and a rough or patchy wall differs almost everywhere. Now a line is an edge only when most points are a step right at the line, or when the *same* side stays brighter along it (middle value of the signed difference 12 % or more, `SIDE_BRIGHT`). A line that curls back round a patch keeps the old rule. Read on every line of the 37 field pairs: cracks gave 0 to 11 %, edges of fallen plaster 12 to 86 %. Set on those same photos: illustrative until calibrated.
+- The movement was read only where the width was read, and the width leaves out every point near a side branch; the bumps of a rough crack look like branches. The two faces are now read along the crack's main line (`main_faces`), for the movement only, never for the width. When they cannot be read, the sentence gives the true reason.
+
+## D260 (2026-12-14): broken plaster on a column is never Category 2, and a very straight crack is not a corner
+Jerome, on a broken column the app called "only missing plaster", Category 2: "this is total disaster". D235 now holds for walls only. With no crack to measure, broken pieces on a column, beam or ceiling give Category 3; missing plaster there without broken pieces, or on an element the app is unsure of, gives Expert needed (rule 2: the photo cannot show whether the concrete under it is whole). Replaces D235 for these elements.
+The rule that takes a straight line across the photo for a wall corner (D51) threw away a real, very straight crack. `EDGE_WANDER_MAX` goes from 0.006 to 0.0032: real corners stray 0.0005 to 0.0025 of their length, that crack 0.0040.
+
+## D261 (2026-12-14): demo places for the field photos
+The field photos have their own list (`src/app/field_places.json`, GeoNames [158]): Spain, Italy, Lebanon and others around the Mediterranean. A pair keeps its place on every run. The places are a demo, never where a photo was taken.
+
+## D262 (2026-12-14): every demo case stands in a real building, with the whole survey filled
+Jerome: "never put a building in the middle of a road". A demo place was a city's centre and the map drew an invented square there. Now `src/app/fill_buildings.py` picks an ordinary building near each centre from the tiles the wall's map draws (`src/app/osm_tiles.py`, OpenStreetMap data [144]), puts the case in its middle, and fills the resident's drawing, answers and knock as on the phone. Outline, floors, street side, neighbours and surroundings are the map's; the rest is the team's assumption, calm on purpose. What carries the building stays "I don't know", except for the second visit, whose photos show it, so a made-up answer never lowers a wall. The map draws only a real outline; with none, it draws nothing. A filled survey can change a level, so these cases do not measure how good the app is; the checking set (D222) sends none. Replaces "no building and no answers" of D254. The file is local, never committed.
+
+## D263 (2026-12-14): small repairs on the wall
+A click anywhere on a card or a row opens the case; before, only its left end did. When the expert takes a crack away, the rings and numbers of the widest and narrowest point stay only if their crack is still there; otherwise they move to the cracks left, or go.
+
+## D264 (2026-12-14): a crack away from the steel is measured
+Jerome, on a column with a small steel bracket far from its cracks: "why no dimensions?". D107 switched off every width once steel was seen. Now only the steel and any line that touches it are left out; the other cracks get their width, length and movement. With many bars, or when every line touches the steel, nothing is measured, as before. The level does not change: exposed steel is Category 3 (D112).
+
+## D265 (2026-12-14): spalling is shown also when no crack is left to trace, with its size
+Jerome, on a column with peeled plaster: "where is the spalling?". The viewer got nothing when there was no crack line. It now draws the spalls and the other marks in every case, and with a bank card each spall has its size in mm, across and down.
+
+## D266 (2026-12-14): the bank card is found more steadily
+Jerome: "we need dimensions whenever there is a card". On a black card the light print near its side was read as its edge, and straight photos came out as tilted by 65 degrees; a bright window was once taken for the card. Now every good candidate is placed on the full photo several times, always on the outermost edge from the wall to the card, and the outline most of them end on wins. When that finds no card, or one too tilted, SAM 3.1 is asked for it and its outline must fit a card's shape. Checked by eye on the 37 field pairs: the outline is right on all 34 that show a card. `src/measure/card.py`.
+
+## D267 (2026-12-14): with a card, the crack model looks closer and only at the element
+The card tells how far away the photo was taken. From farther away the crack model now reads it up to twice as large, so a thin crack is as wide for the model as on a close-up (`closer_side`). Reading closer also marks more things that are not cracks, so SAM 3.1 outlines the column or wall the card lies on, a fence in front of it and its tiles (`src/quality/element_mask.py`): what is behind the element or behind the fence is left out, and so are lines that run in the joints. A crack that reaches the joints and goes on the same way is followed. Steel behind the element is not its steel. Without a card nothing changes. This can only be checked by eye so far: no reference drawing of these cracks exists.
+
+## D268 (2026-12-14): spalling on the element the card lies on
+With a card, SAM 3.1 is asked with more words, and written rules keep what is damage: an outline that holds the card, whole tiles or the full width of the element is the wall itself; an area nowhere 20 mm wide is a crack or a rim. It is looked for with or without a crack line. Shown as "possible", unverified, as before; the rules of D111 and D260 on what it means for the level stay.
+
+## D269 (2026-12-14): the colours run along the whole crack
+The width the level uses still comes only from the clean points. The other points of the crack now have their colour too, kept between the narrowest and the widest clean width, so an unsure point is never either of them.
+
+## D270 (2026-12-14): a crack beside paint is not an edge
+Adds to D259. On a painted wall the wall a few millimetres away differs from side to side. When hardly any point is a step right at the line, or neither side stays the brighter one, the line is a crack. One side a quarter brighter or more stays an edge. Set on the field photos: illustrative until calibrated.
+
+## D271 (2026-12-14): one demo case per country
+Jerome: "one case per country, use all the continents". Both lists of demo places now hold one city per country, 189 countries on six continents (GeoNames [158]), and the six cases of population C have their own. Dependent territories are left out; the list and the names follow GeoNames, no position is taken. Replaces the Mediterranean list of D261.
+
+## D272 (2026-12-14): the case card follows the expert's crack edits
+Jerome: when a crack is removed and the widest point moves to the cracks that are left, the card beside the photo must say the same. The widest point, the length and the sentence on the card now follow the edit at once, before "Done", and the case's row on the wall follows after it. The level is not recalculated: the card says with which width the app read it, and the expert picks theirs (D227). Taking a crack away never lowers a level by itself.
+
+## D273 (2026-12-14): an open case in pictures, with one place to correct it
+Jerome: too much text, not easy to correct, and the open case must look like the wall. The panel now reads from top to bottom: the name's bar and the case's category stay on screen; four tiles show the element, the crack type, the width on its scale and how sure the model is, each with a drawing and one value; short labels say what else counts, and the full reason unfolds under "Why?". Then "Your category": three cards with the wall's symbols, the app's answer marked; a changed category asks "What was wrong?" with five things to tap, or words. Under it four buttons, one open at a time: the risk matrix (one row per part, what the app read beside the points to tap, the sum on its band), the building, the heatmaps, the details. Changing the points moves the category, and a tapped category wins over them. The element label for training (D228) is asked when "Element" is tapped. Nothing that was shown is lost: the long texts are in "Details". The rules and the levels are unchanged. `src/app/case_panel.py`.
+
+## D274 (2026-12-14): one dark behind the open case
+Jerome: in dark mode the area behind the photo must be the same dark as the right side. The viewer has no background of its own now; it takes the page's. Light mode stays white.
+
+## D275 (2026-12-14): the element beside the crack
+Jerome: everything about the element belongs together, named "Element", without details, its pictures as large and clear as the heatmaps: the element matters as much as the crack. The open case's four buttons are now risk matrix, element, heatmaps, building. "Element" shows the whole element with the crack on it and its parts in colour side by side, and the knock's sound with one drawing and one word. The long numbers stay behind one small line at the end, "All the numbers".
+
+## D276 (2026-12-14): holes and peeling, also without a card
+Adds to D267 and D268. A column in the middle of a photo without a card is now read as the element too: lines behind it are no cracks, steel almost all beside it is not its steel, and its holes and peeled areas are outlined. An outline SAM 3.1 is less sure of counts when two words outline the same area; smaller holes count; the hand that holds the card does not. A patch beside a tilted card gets its size with "≈". Thresholds illustrative until calibrated, checked by eye on the field photos.
+
+## D277 (2026-12-14): a small patch of lost coat is Category 2
+Jerome, on a small peeled patch on a column: "this should be category 1 or 2 max". When there is no crack, no steel and no red flag, and a readable bank card shows that every patch is under 250 mm and all of them together under 300 cm², the answer is Category 2 with a new photo in a month, on any known element. Never Category 1: the concrete below is not seen. Larger losses, and patches without a readable card, follow D260 as before. Very short lines on the rim of a patch are its rim, not cracks. The limits are assumptions, illustrative until an expert confirms them.
+
+## D278 (2026-12-14): C runs from −1 to +3
+Jerome: with C up to +6 the context alone pushed many cases into Category 3. C, the change and the context together, now ends at +3, the same weight as the element, the mechanism or the severity; the total ends at 12. The app's score and the expert's points use the same scale; points kept before with C over +3 count as +3. This differs from the sheet v1.1, where the change part has no cap: the sheet is to be updated. Illustrative until calibrated.
+
+## D279 (2026-12-14): a near card is no whole building, and a pipe is no steel
+Photos of a damaged column taken from about a metre and a half were refused as "a whole building" although the bank card was found. A card at least 4 % as long as the photo means about 2 m of wall at most, so such a photo is read. An outline SAM 3.1 weakly calls a bar and clearly calls a pipe (0.3 surer, the same outline) is the pipe; where the two are close, the steel stays. Illustrative until calibrated. As before, a case sent without the photo of the whole element has no category and stays with the expert.
+
+## D280 (2026-12-14): no photo of the whole element: the team can say which one it is
+Jerome found a field case with another place's photo as its second photo. That photo is out, and the pairs were checked for doubles. A test case without a photo of the whole element can now carry what the team says: which element it is and whether it runs up or across in the close-up. The written rules then give the level as always; the card says "told by the team" instead of a model percentage, and the position stays not known. Only for test cases; a resident's photo without its second photo still goes to the expert.
+
+## D281 (2026-12-14): one case, one answer in every picture
+SAM 3.1 can outline the same column twice, as a column and as a wall or a beam. In the picture of the parts, the part the crack lies on is now painted over the others, so it has the colour of the answer. The Building tab names a crack type only when the rules call it clear, as the card does. Pictures and words only: no level changes.
+
+## D282 (2026-12-14): opening a case changes nothing
+Leaving the risk matrix for another tab saved the app's highest points as if the expert had tapped them, so a case could move to Category 3 by being looked at. Points are now kept only when one of them is different from what was shown. Lines written that way before are taken back.

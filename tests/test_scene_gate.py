@@ -79,7 +79,7 @@ def test_threshold_is_the_highest_that_keeps_close_up_retakes_under_target():
 
 def test_a_wide_view_never_reaches_the_crack_model():
     spy = Spy()
-    r = run_measured(_demo(1.0)[0], spy, scene_model=FakeScene("structure"), card_placed=True)
+    r = run_measured(_demo(1.0)[0], spy, scene_model=FakeScene("structure"))  # D279: a near card would show it is a wall
     assert r.statement == "Retake" and not spy.called and "go closer" in r.reason
     assert r.to_dict()["scene"]["ok"] is False
 

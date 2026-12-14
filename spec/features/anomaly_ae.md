@@ -54,6 +54,8 @@ The crack model often marks a spall as a very wide crack. Now:
 - on the element photo, no crack line is drawn inside a spalled area or on exposed steel.
 Evidence (76 real cases, 26 Nov): same answers as before (crack found 71), spalling found on 16 after the dark-gap rule (19 before it: 3 were open cracks), the false widths across spalls gone. Still "unverified": one reviewer.
 
+With a bank card in the photo (D268, 14 Dec; `spalling_sam.find_on`): spalling is looked for on the element the card lies on, also when a crack was read. Left out: an outline that holds the card, whole tiles or the element's full width (the wall itself), and an area nowhere 20 mm wide (a crack or a rim). Each spall carries its size in mm, and the viewer shows it also when there is no crack line (D265).
+
 ## Not changed (until evaluated)
 Shown only: the areas and the score do not raise the level or send a case to "Expert needed" yet. After the evaluation (rule 6) the team decides whether a high score sends the case to an expert and whether a confirmed rust stain feeds the risk matrix's "rust staining" raise. Never lowers anything.
 
@@ -64,3 +66,5 @@ Shown only: the areas and the score do not raise the level or send a case to "Ex
 
 ## Tests
 `tests/test_anomaly.py`: the area rules on drawn images (an orange patch is possible rust, a dark patch is dark, crack areas and the card are left out, specks are dropped); the heatmap's tiling covers the whole photo; the thresholds come from the held-out errors; the viewer receives the layers.
+
+Holes and peeling (D276, 14 Dec): the same without a card when a column stands in the middle of the photo. Two words on one outline (overlap 0.7 or more) are enough from a score of 0.42, only for areas under 6 % of the photo. Arms and hands are left out. Small patches only (D277, `core.small_loss`): at most 250 mm and 300 cm² in all, from a readable card, no crack and no steel: Category 2 (`triage/score.py`).

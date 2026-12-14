@@ -41,10 +41,12 @@ Every output carries a one-sentence reason. Never output "safe", a clearance or 
 - `src/quality/gate.py`: photo quality gate. `src/pilot/prepare.py`: strips photo metadata. `src/experiments/`: tests on real data. `src/viz/figures.py`: figures.
 - `src/segmentation/`: crack model (prepare, train, predict, decide, evaluate). `src/measure/`: bank-card detection, camera tilt, crack width and length in mm. `src/triage/dispatch.py` and `src/triage/pattern_rules.py`: visit rule and pattern suggestion. `src/app/`: the class demo app (phone page, live wall). `src/mcp_osm/`: the MCP server for building data (OpenStreetMap). Model weights live on GitHub Releases, never in git (D39).
 - `src/quality/scene.py`: scene check, close-up or not (D54).
+- `src/quality/element_mask.py`: with a bank card, the element it lies on, without the fence, the joints and what is behind (D267).
+- `src/app/fill_buildings.py`, `src/app/osm_tiles.py`: a real building and a filled survey for every demo place (D262); `src/app/field_places.json`, `demo_places.json`: one city per country (D271).
 - `src/element/predict.py`: the element model in the app (D52, D53); `src/triage/element_rule.py`: "doubt means column".
 - `src/element/photo2.py` and `src/element/spalling.py`: what the second photo adds (D61). `src/app/inbox.py`, `src/app/simulate.py`: simulated residents (D59).
 - `src/element/sizes.py`: typical element sizes for the test-only width estimate (D62). No 3D model of the crack and no Grasshopper or Rhino (removed, D204).
-- `src/app/crack_view.py`: the crack to explore, zoom, drag and loupe (D83); `src/app/theme.py`: the dark look (D82). `src/app/wall_look.py`: the expert wall's look (D252).
+- `src/app/crack_view.py`: the crack to explore, zoom, drag and loupe (D83); `src/app/theme.py`: the dark look (D82). `src/app/wall_look.py`: the expert wall's look (D252). `src/app/case_panel.py`: an open case in pictures (D273); `src/app/edits.py`: the card after the expert takes a crack away (D272).
 - `src/measure/cracks.py`: every crack in the photo, not only the longest (D88). `src/segmentation/sam_extend.py`: SAM 3.1 extends the crack the model found, never decides (D91). `src/anomaly/`: the autoencoder trained on sound concrete, its heatmap and the other defects (rust, dark patches), shown only (D89).
 - `src/measure/kinematics.py`: opening and sliding of each crack from its two faces (method of [48], as in [46], D99); `src/measure/growth.py`: growth since an earlier photo, only beyond the error; `src/app/engineer.py`: the "Read like an expert" panel. `src/segmentation/epfl.py`: the EPFL crack sets behind crack model v5 (D100); `src/segmentation/epfl_unet16.py`: the EPFL group's own model, tried, does a different job, not used in the app (D104).
 - `src/element/steel.py`: possible exposed steel on the close-up, from SAM 3.1 (D107); Category 3 (D112), and possible roots and pipes, shown only (D115).
@@ -63,3 +65,4 @@ Every output carries a one-sentence reason. Never output "safe", a clearance or 
 ## Commands
 - Setup: `pip install -r requirements.txt` (Python 3.10 or newer)
 - Tests: `pytest`
+- The final batch on the running wall: `py src/app/simulate.py --final` (the 36 field pairs, local photos only)

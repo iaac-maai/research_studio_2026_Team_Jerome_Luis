@@ -154,7 +154,9 @@ def preview(rgb: np.ndarray, things: list, crack: np.ndarray | None, on: str | N
     """The element photo, small, with each part's mask in its colour, the crack in red (no ring, D98)."""
     base = np.asarray(rgb[..., :3], np.float32)
     out = base.copy()
-    for p, m, _ in sorted(things, key=lambda f: -f[1].sum()):  # big first, so small parts stay visible on top
+    frame = ("column", "wall", "beam", "slab")  # D281: SAM 3.1 may outline the column once more as a wall or a beam:
+    for p, m, _ in sorted(things, key=lambda f: (2 if f[0] not in frame else 1 if f[0] == on else 0, -f[1].sum())):
+        # the rest of the frame first, then the part the crack is on, then doors and windows; big ones before small
         colour = np.array(COLOURS.get(p, (200, 200, 200)), np.float32)
         a = 0.55 if p == on else 0.35
         out[m] = (1 - a) * base[m] + a * colour

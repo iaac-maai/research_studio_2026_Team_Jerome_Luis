@@ -18,10 +18,10 @@ STYLE_URL = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json"
 MAPLIBRE = "https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl"
 
 CSS = """
-.slmap-root { position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: transparent; }
+.slmap-root { position: relative; width: 100%; background: transparent; }  /* not clipped: the legend hangs under the map */
 /* D252: flat and seen from far, the water is the page itself: the black sea is added to a dark page (screen) or, turned
    to its negative, taken from a light one (multiply), and the map thins out at its edges, so no picture frame shows */
-.slmap-root.blend, .slmap-root.blend .maplibregl-map { overflow: visible; background: none; }
+.slmap-root.blend, .slmap-root.blend .slmap, .slmap-root.blend .maplibregl-map { overflow: visible; background: none; }
 .slmap-root.blend .slmap { z-index: auto; }
 .slmap-root.blend .maplibregl-canvas { mix-blend-mode: screen;
   -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 12%, #000 84%, transparent);
@@ -38,9 +38,10 @@ CSS = """
   fill: none; stroke: rgba(255,255,255,.18); stroke-width: .18; animation: slturn 240s linear infinite; }
 .slmap-root.light .slrings { stroke: rgba(0,0,0,.3); }
 .slmap-root.space .slrings { opacity: 1; }
+.slmap-root .slsky { position: absolute; inset: 0; pointer-events: none; clip-path: inset(0 0 -48px 0); }  /* the rings stop at the page's line */
 .slmap-root .slstars { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s; z-index: 0; }
 .slmap-root.space .slstars { opacity: 1; }  /* D205: the cosmos in both modes */
-.slmap-root .slmap { z-index: 1; }
+.slmap-root .slmap { z-index: 1; border-radius: 14px; overflow: hidden; }
 @keyframes slturn { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .slmap-root .slrings { animation: none; } }
 .slmap-root .slmap { position: absolute; inset: 0; }
@@ -48,14 +49,23 @@ CSS = """
   background: #111418; color: #eef1f5; border: 1px solid rgba(255,255,255,.2); cursor: pointer;
   font: 600 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
 .slmap-root .slworld:hover { border-color: #fff; }
-.slmap-root .slproj { position: absolute; right: 12px; bottom: 12px; z-index: 3; display: flex; border-radius: 3px;
-  overflow: hidden; border: 1px solid rgba(255,255,255,.2); background: #111418; }
-.slmap-root .slproj button { padding: 7px 11px; border: 0; background: transparent; color: #9aa4b1; cursor: pointer;
-  font: 600 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; letter-spacing: .05em; }
-.slmap-root .slproj button[aria-pressed="true"] { background: #ffffff; color: #111213; }
-.slmap-root .pt { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; cursor: pointer;
-  box-shadow: 0 0 0 3px rgba(0,0,0,.35), 0 0 10px currentColor; }
-.slmap-root .pt::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; background: currentColor;
+/* D257: the map's legend, one row under it on the right, near the page's line, one look: the levels (one level's dots alone, or all), then 2D / 3D */
+.slmap-root .slbar { position: absolute; right: 0; bottom: -44px; z-index: 3; display: flex; gap: 8px; }
+.slmap-root .slbar > div { display: flex; border-radius: 3px; overflow: hidden; border: 1px solid rgba(255,255,255,.2); background: #111418; }
+.slmap-root .slbar > div[hidden] { display: none; }
+.slmap-root .slbar button { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border: 0; background: transparent;
+  color: #9aa4b1; cursor: pointer; white-space: nowrap;
+  font: 600 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+.slmap-root .slbar button:hover { color: #ffffff; }
+.slmap-root .slbar button[aria-pressed="true"] { background: #ffffff; color: #111213; }
+.slmap-root .slfilter i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.slmap-root .slfilter b { font-weight: 500; opacity: .75; }
+/* D256: small from far, so many cases in one area stay apart; they grow on the way down (--s, set by dots()) */
+.slmap-root .pt { width: var(--s, 7px); height: var(--s, 7px); box-sizing: border-box; border-radius: 50%;
+  border: calc(var(--s, 7px) * .13) solid #fff; cursor: pointer; box-shadow: 0 0 0 1px rgba(0,0,0,.45), 0 0 5px currentColor; }
+.slmap-root .pt::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; }  /* easier to hit than it looks */
+.slmap-root .pt:hover { z-index: 2; }
+.slmap-root .pt::after { content: ""; position: absolute; inset: calc(var(--s, 7px) * -.5); border-radius: 50%; background: currentColor;
   opacity: 0; pointer-events: none; animation: slglow 2.6s ease-in-out infinite; animation-delay: var(--d, 0s); }
 @keyframes slglow { 0%, 100% { opacity: 0; transform: scale(.55); } 50% { opacity: .38; transform: scale(1.25); } }
 @media (prefers-reduced-motion: reduce) { .slmap-root .pt::after { animation: none; } }
@@ -112,6 +122,25 @@ function sea(map, flat) {  // flat: the land in an even grey and the sea pure bl
   map.setPaintProperty('sl-earth', 'raster-brightness-max', flat ? 0.72 : 1);
   if (flat) ls.filter((l) => l.type === 'fill' && /water|ocean|sea/.test(l.id)).forEach((l) => map.moveLayer(l.id, to));
   else map.moveLayer('sl-earth', to);
+}
+const LEVELS = ['Category 3', 'Expert needed', 'Category 2', 'Category 1'];
+function filter(root) {  // D257: only hides dots on this map; nothing changes on the cases or in the lists
+  const box = root.querySelector('.slfilter'), P = root._pts || [], n = (l) => P.filter((p) => p.level === l).length;
+  if (root._level && !n(root._level)) root._level = null;  // its last case went away: all again
+  box.hidden = !P.length; box.textContent = '';
+  [null, ...LEVELS.filter(n)].forEach((l) => {
+    const b = document.createElement('button'), t = document.createElement('span'), c = document.createElement('b');
+    b.type = 'button'; b.setAttribute('aria-pressed', String((root._level || null) === l));
+    const i = document.createElement('i'); i.style.setProperty('--c', l ? P.find((p) => p.level === l).colour : 'currentColor');
+    t.textContent = l || 'All cases'; c.textContent = l ? n(l) : P.length; b.append(i, t, c);
+    b.onclick = () => { root._level = l; root._pop && root._pop.remove(); filter(root); };
+    box.appendChild(b);
+  });
+  (root._marks || []).forEach((m, i) => { m.getElement().style.display = !root._level || P[i].level === root._level ? '' : 'none'; });
+}
+function dots(root) {  // D256: 7 px from the world view, 16 px at street level
+  const z = root._map.getZoom(), k = Math.max(0, Math.min(1, (z - 3) / 9));
+  root.style.setProperty('--s', (7 + 9 * k).toFixed(1) + 'px');
 }
 function shade(root) {  // light from the top left over the globe, the night side bottom right: placed on the globe itself
   const m = root._map, el = root.querySelector('.slshade'); if (!m || !el) return;
@@ -173,11 +202,11 @@ function buildings3d(map) {
             'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0]}});
 }
 function light(root, p) {  // the case's own building, in cyan, as tall as its floors (3 m each; 1 when not told)
-  const m = 7, dy = m / 111320, dx = m / (111320 * Math.cos(p.lat * Math.PI / 180));
-  const ring = [[p.lon - dx, p.lat - dy], [p.lon + dx, p.lat - dy], [p.lon + dx, p.lat + dy], [p.lon - dx, p.lat + dy],
-                [p.lon - dx, p.lat - dy]];
+  if (!p.outline || p.outline.length < 3) return;  // D262: never an invented box: only the real building's own outline
+  const ky = 1 / 111320, kx = 1 / (111320 * Math.cos(p.lat * Math.PI / 180));
+  const ring = p.outline.concat([p.outline[0]]).map((q) => [p.lon + q[0] * 1.03 * kx, p.lat + q[1] * 1.03 * ky]);  // just over the grey one
   root._map.getSource('case-bld').setData({type: 'FeatureCollection', features: [{type: 'Feature',
-    geometry: {type: 'Polygon', coordinates: [ring]}, properties: {render_height: 3 * (p.floors || 1)}}]});
+    geometry: {type: 'Polygon', coordinates: [ring]}, properties: {render_height: 3.66 * (p.floors || 1) + 1}}]});
 }
 function focus(root, p) {  // click 1: down into the place, in 3D
   if (root._keep) root._keep('focus', p.number);  // D200: the wall marks its country under the map
@@ -226,7 +255,7 @@ function build(root, P) {
     // the globe does not always redraw by itself when its tiles arrive (a blank globe): ask for it
     const sh = document.createElement('div'); sh.className = 'slshade';
     map.getCanvasContainer().insertBefore(sh, map.getCanvas().nextSibling);
-    map.on('move', () => space(root)); map.on('load', () => space(root)); map.on('resize', () => space(root));
+    map.on('move', () => { space(root); dots(root); }); dots(root); map.on('load', () => space(root)); map.on('resize', () => space(root));
     map.on('sourcedata', (e) => { if (e.tile || e.isSourceLoaded) map.triggerRepaint(); });
     map.on('click', 'case-bld', () => { if (root._focus != null && root._send) root._send('picked', root._focus); });
     map.on('mouseenter', 'case-bld', () => { map.getCanvas().style.cursor = 'pointer'; });
@@ -258,6 +287,7 @@ function build(root, P) {
       if (root._focus === p.number) { if (root._send) root._send('picked', p.number); } else focus(root, p); };
     return new maplibregl.Marker({element: d, opacityWhenCovered: '0'}).setLngLat([p.lon, p.lat]).addTo(map);
   });
+  root._pts = P; filter(root);
 }
 export default function (component) {
   const { data, parentElement, setTriggerValue, setStateValue } = component;
@@ -267,9 +297,10 @@ export default function (component) {
     const style = document.createElement('style'); style.textContent = CSS;
     root = document.createElement('div'); root.className = 'slmap-root'; root.setAttribute('role', 'region');
     root.setAttribute('aria-label', 'Map of the shared places');
-    root.innerHTML = '<canvas class="slstars"></canvas>' + RINGS + '<div class="slmap"></div><button class="slworld" type="button" hidden>&larr; World</button>'
+    root.innerHTML = '<canvas class="slstars"></canvas><div class="slsky">' + RINGS + '</div><div class="slmap"></div><button class="slworld" type="button" hidden>&larr; World</button>'
+      + '<div class="slbar"><div class="slfilter" role="group" aria-label="Show on the map" hidden></div>'
       + '<div class="slproj" role="group" aria-label="Map view"><button type="button" data-p="2d" aria-pressed="false">2D</button>'
-      + '<button type="button" data-p="3d" aria-pressed="true">3D</button></div>';
+      + '<button type="button" data-p="3d" aria-pressed="true">3D</button></div></div>';
     root._flat = false;
     parentElement.appendChild(link); parentElement.appendChild(style); parentElement.appendChild(root);
   }
@@ -290,7 +321,8 @@ _component = None
 def points(raw: list[dict]) -> list[dict]:
     """number, lat, lon, colour (hex), tip (HTML, already escaped)."""
     return [{"number": int(p["number"]), "lat": float(p["lat"]), "lon": float(p["lon"]), "colour": str(p["colour"]),
-             "tip": str(p["tip"]), "floors": int(p.get("floors") or 0)} for p in raw]
+             "tip": str(p["tip"]), "floors": int(p.get("floors") or 0), "level": str(p.get("level") or ""),
+             "outline": [[float(x), float(y)] for x, y in p.get("outline") or []]} for p in raw]
 
 
 def show(raw: list[dict], key: str, height: int, open_item: int | None = None) -> tuple[int | None, int | None]:

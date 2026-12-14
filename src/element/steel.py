@@ -87,6 +87,17 @@ def decide(sam_out: list, min_score: float = MIN_SCORE) -> dict:
     return {"seen": True, "score": round(best[2], 2), "prompt": best[0], "mask": union}
 
 
+PIPE_OVERLAP, PIPE_LEAD = 0.8, 0.3  # D279: the same outline, and this much surer that it is a pipe
+
+
+def without_pipes(sam_out: list) -> list:
+    """D279: an outline SAM calls a bar weakly and a pipe clearly is the pipe. Where both are close, the bar stays
+    (rule 2: steel is never lost to a doubt)."""
+    pipes = [(m, s) for w, m, s in sam_out if w in CAUSES["pipe"] and s >= CAUSE_MIN_SCORE]
+    return [(w, m, s) for w, m, s in sam_out if w not in PROMPTS or not any(
+        q >= s + PIPE_LEAD and q_m.shape == m.shape and (m & q_m).sum() >= PIPE_OVERLAP * m.sum() for q_m, q in pipes)]
+
+
 def decide_causes(sam_out: list) -> list[dict]:
     """From SAM's answers [(prompt, mask, score)]: one entry per cause seen, {kind, score, mask}, best score first."""
     word_to = {w: k for k, ws in CAUSES.items() for w in ws}
@@ -129,7 +140,7 @@ def find(photo: Image.Image, keep_mask: bool = False) -> dict | None:
     k = min(1.0, SIDE / max(im.size))
     small = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.BILINEAR) if k < 1 else im
     sam_out = sam_segmenter(p, PROMPTS + [w for ws in CAUSES.values() for w in ws])(np.asarray(small))
-    out = decide(sam_out, MIN_SCORE if keep_mask else CLOSE_MIN_SCORE)
+    out = decide(without_pipes(sam_out), MIN_SCORE if keep_mask else CLOSE_MIN_SCORE)
     if not out["seen"] and not keep_mask:  # D137: the close-up only, and only when nothing clear was seen
         out = many(im, p) or out
     if out["seen"]:

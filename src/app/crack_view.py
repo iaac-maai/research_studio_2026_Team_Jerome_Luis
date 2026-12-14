@@ -115,11 +115,48 @@ def segments(path: np.ndarray, seg_px: float, to_ref, down, from_horizontal) -> 
     return out
 
 
+def defects_data(result, W: int, H: int) -> list:
+    """The spalls and other marks to outline. D265: with a bank card, a spall has its size in mm, across and down."""
+    an, card = getattr(result, "anomaly", None) or None, getattr(result, "card", None)
+    to_mm = None
+    if card is not None and getattr(card, "corners_px", None) is not None:  # D276: a tilted card still sizes a patch, "≈"
+        from measure.card import CARD_MM
+        from measure.reference import from_rectangle
+        to_mm = from_rectangle(card.corners_px, CARD_MM, "bank card", long_first=card.long_first).to_mm
+    out = []
+    for f in (an["defects"] if an else []):
+        d = {"kind": f["kind"], "label": f["label"], "c": f["centre"], "o": f["outline"]}
+        if to_mm is not None and f["kind"] == "spalling":
+            o = np.asarray(f["outline"], float) * (W, H)
+            x0, y0, x1, y1 = *o.min(axis=0), *o.max(axis=0)
+            m = to_mm(np.array([[x0, (y0 + y1) / 2], [x1, (y0 + y1) / 2], [(x0 + x1) / 2, y0], [(x0 + x1) / 2, y1]]))
+            d["about"] = getattr(card, "status", None) == "retake"
+            d["mm"] = [int(round(float(np.linalg.norm(m[1] - m[0])))), int(round(float(np.linalg.norm(m[3] - m[2]))))]
+        out.append(d)
+    return out
+
+
+def marks_only(result, size: tuple[int, int] | None = None) -> dict | None:
+    """D265: no crack line to measure, but spalling or steel on the photo: they are still drawn and named. None when
+    there is nothing to show."""
+    photo = getattr(result, "photo", None)
+    W, H = size or (photo.size if photo is not None else (None, None))
+    if not W:
+        return None
+    defects = defects_data(result, W, H)
+    if not defects:
+        return None
+    steel = getattr(result, "exposed_steel", None) or {}
+    return {"unit": "none", "line": [], "net": [], "cracks": [], "defects": defects, "kin": None, "shape": None,
+            "steel": bool(steel.get("seen")), "steelw": False, "spall": any(d["kind"] == "spalling" for d in defects),
+            "causes": [x["kind"] for x in steel.get("causes") or []], "aspect": round(H / W, 5)}
+
+
 def view_data(result, size: tuple[int, int] | None = None) -> dict | None:
     """The crack for the viewer, in the photo's own coordinates divided by its size (0 to 1). None: nothing to draw."""
     c, unit, k, est = _source(result)
     if c is None or c.profile_px is None or len(c.profile_px) < 3:
-        return None
+        return marks_only(result, size)
     photo = getattr(result, "photo", None)
     W, H = size or (photo.size if photo is not None else (None, None))
     if not W:
@@ -134,8 +171,15 @@ def view_data(result, size: tuple[int, int] | None = None) -> dict | None:
         wid = np.minimum(wid, w_max)
     edges = np.asarray(c.profile_edges_px, float) if c.profile_edges_px is not None else None
     from scipy.spatial import cKDTree
-    tree = cKDTree(prof)
+    more = getattr(c, "more_px", None)
+    all_px, all_w = prof, wid
+    if more is not None and len(more):  # D269: the colours run along the whole crack, also where a side is in shadow
+        all_px = np.vstack([prof, np.asarray(more, float)])
+        all_w = np.concatenate([wid, np.asarray(c.more_mm, float) * k])
+    tree = cKDTree(all_px)
     near_px = max(6.0, 3 * float(c.px_across or 2))
+    if unit == "mm" and est is None and c.mm_per_px:  # D269: at most 15 mm from a point where the width was read
+        near_px = max(near_px, 15.0 / float(c.mm_per_px))
     # mm per photo pixel along the crack (lengths of branches); None without a scale
     len_k = (float(c.mm_per_px) if unit == "mm" and est is None and c.mm_per_px else
              float(est["mm_per_px"]) if est else None)
@@ -146,7 +190,7 @@ def view_data(result, size: tuple[int, int] | None = None) -> dict | None:
     line = []
     for i in _pick(len(path), MAX_LINE):
         d, j = tree.query(path[i])
-        line.append(n(path[i]) + [None if d > near_px else round(float(wid[j]), 4)])
+        line.append(n(path[i]) + [None if d > near_px else round(float(all_w[j]), 4)])
 
     def point(j: int) -> dict:
         out = {"x": n(prof[j])[0], "y": n(prof[j])[1], "w": round(float(wid[j]), 4)}
@@ -162,7 +206,7 @@ def view_data(result, size: tuple[int, int] | None = None) -> dict | None:
     ref = reference(result)
     seg_px = max(MIN_SEGMENT_PX, SEGMENT_SHARE * max(W, H))
     parts = [p for p in (getattr(c, "cracks", None) or [c]) if p is not None]
-    cracks = crack_paths(parts, tree, wid, near_px, n, k if unit != "none" else None, len_k, seg_px, ref)
+    cracks = crack_paths(parts, tree, all_w, near_px, n, k if unit != "none" else None, len_k, seg_px, ref)
 
     wp = getattr(c, "widest_point_px", None)
     j_max = int(np.argmin(np.linalg.norm(prof - np.asarray(wp, float), axis=1))) if wp is not None else int(np.argmax(wid))
@@ -208,11 +252,12 @@ def view_data(result, size: tuple[int, int] | None = None) -> dict | None:
             "scale": scale_data(unit, est, c),
             "camera": None if card is None else camera_angle(card),
             "shape": sh, "ref": {"source": ref[3], "from_horizontal": ref[2]},
-            "defects": [{"kind": f["kind"], "label": f["label"], "c": f["centre"], "o": f["outline"]}
-                        for f in an["defects"]] if an else [],
+            "defects": defects_data(result, W, H),
             "kin": kin_data(getattr(result, "kinematics", None), W, H, unit, mm_per_px if est else None),
             # D107: possible exposed steel: the traced lines may follow it, so no width is shown as the crack's
             "steel": bool(steel.get("seen")),
+            # D264: their widths are off only when they may follow it, not when the measured cracks are away from it
+            "steelw": bool(steel.get("seen")) and not getattr(result, "steel_apart", False),
             # D111: spalling on the close-up: the crack is traced and measured only outside it
             "spall": bool(getattr(result, "spalling_close", None)),
             "causes": [x["kind"] for x in steel.get("causes") or []],  # D115: roots, pipe, shown first
@@ -648,8 +693,20 @@ function kinArrows() {  // at each point: a double arrow across the crack (openi
 function extreme(ci) { let mx = null, mn = null; const len = []; CR[ci].paths.forEach(function (P) { P.forEach(function (p) { if (p[2] == null) return;
   if (!mx || p[2] > mx.w) mx = {x: p[0], y: p[1], w: p[2]}; }); }); return mx; }
 function marksNow() { if (sel >= 0) { const m = extreme(sel); return m ? [["max", "Widest", m]] : []; }
-  return [["max", "Widest", C.widest], ["min", "Narrowest", C.narrowest]]; }
-function place() { const m = $("marks"); m.innerHTML = ""; if (!HAS || C.steel || U !== "mm" || !L.lines || edit) return;
+  const t = totals(); return [["max", "Widest", t.widest], ["min", "Narrowest", t.narrowest]]; }
+// D262: what the rings and the numbers say once the expert took cracks away: only the cracks that are left
+function totals() { if (!removed.size) return {widest: C.widest, narrowest: C.narrowest, length: C.length, left: CR.length};
+  let mx = null, mn = null, len = null, left = 0;
+  CR.forEach(function (cr, ci) { if (removed.has(ci)) return; left++;
+    const m = extreme(ci); if (m && (!mx || m.w > mx.w)) mx = m; if (cr.length != null && (len == null || cr.length > len)) len = cr.length;
+    cr.paths.forEach(function (P) { const e = Math.ceil(0.08 * P.length); P.slice(e, P.length - e).forEach(function (p) {  // away from the ends, as before
+      if (p[2] > 0 && (!mn || p[2] < mn.w)) mn = {x: p[0], y: p[1], w: p[2]}; }); }); });
+  // a ring stays where it is while the crack it sits on is still there
+  const stays = function (p) { return p && !removed.has(crackOf(p)); };
+  return {widest: stays(C.widest) && left ? C.widest : mx, narrowest: stays(C.narrowest) && left ? C.narrowest : mn, length: len, left: left}; }
+function crackOf(q) { let best = -1, bd = 1e9; CR.forEach(function (cr, ci) { cr.paths.forEach(function (P) { P.forEach(function (p) {
+  const d = Math.hypot((p[0] - q.x) * W, (p[1] - q.y) * H); if (d < bd) { bd = d; best = ci; } }); }); }); return best; }
+function place() { const m = $("marks"); m.innerHTML = ""; if (!HAS || C.steelw || U !== "mm" || !L.lines || edit) return;
   marksNow().forEach(function (d) { const p = d[2]; if (!p) return; const el = document.createElement("div"); el.className = "mk " + d[0];
     el.innerHTML = '<div class="ring"></div><div class="tag">' + d[1] + ' <b>' + fmt(p.w) + "</b></div>";
     el.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
@@ -671,7 +728,7 @@ function freeTags(m) { const els = Array.from(m.children), sb = stage.getBoundin
 function placeTags() { const box = $("dtags"); box.classList.toggle("off", !L.def);
   const mine = added.filter(function (a) { return a.kind === "spalling" && a.pts && a.pts.length >= 3; });
   if (box.childElementCount !== DF.length + mine.length) { box.innerHTML = ""; DF.forEach(function (d) { const el = document.createElement("div"); el.className = "df";
-    el.style.color = DCOL[d.kind] || "#fff"; el.textContent = DSHORT[d.kind] || d.kind; el.title = d.label + " (an expert decides)"; box.appendChild(el); });
+    el.style.color = DCOL[d.kind] || "#fff"; el.textContent = (DSHORT[d.kind] || d.kind) + (d.mm ? (d.about ? " ≈ " : " ") + d.mm[0] + " × " + d.mm[1] + " mm" : ""); el.title = d.label + " (an expert decides)"; box.appendChild(el); });
     mine.forEach(function () { const el = document.createElement("div"); el.className = "df add"; el.style.color = DCOL.spalling;
       el.textContent = "Spalling (added)"; el.title = "Drawn by the expert"; box.appendChild(el); }); }
   Array.prototype.forEach.call(box.children, function (el, i) {
@@ -722,7 +779,7 @@ function drawLens() { const r = R(), p = scr(lensAt.x, lensAt.y), touch = matchM
       '<line x1="' + (b[0] - dy * t) + '" y1="' + (b[1] + dx * t) + '" x2="' + (b[0] + dy * t) + '" y2="' + (b[1] - dx * t) + '"/></g>';
     g += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="' + wcol(n.w) + '" stroke-width="3"/>'; }
   lsvg.setAttribute("width", 2 * r); lsvg.setAttribute("height", 2 * r); lsvg.innerHTML = g;
-  const name = lensAt.kind === "widest" ? "Widest point · used by the level" : lensAt.kind === "narrowest" ? "Narrowest point · shown only" : (n ? "Width here" : "No crack under the loupe");
+  const name = lensAt.kind === "widest" ? (removed.size ? "Widest point of the cracks left" : "Widest point · used by the level") : lensAt.kind === "narrowest" ? "Narrowest point · shown only" : (n ? "Width here" : "No crack under the loupe");
   read.style.top = (2 * r + 10) + "px";
   const u = lensAt.kind === "widest" && !lensAt.at && C.widest.u ? ' <span class="small">± ' + num(C.widest.u) + "</span>" : "";
   read.innerHTML = '<div class="big ' + (lensAt.kind === "widest" ? "max" : lensAt.kind === "narrowest" ? "min" : "") + '">' + (n ? fmt(n.w) + u : "–") +
@@ -744,8 +801,8 @@ function scaleChip() { const sc = C.scale || {};
   if (U !== "mm") return chip("Scale", "none · add a bank card", "", "No bank card and no door in photo 2: the width is not shown. The colours still show where the crack is wider or thinner.");
   if (sc.measured) return chip("Scale", "bank card" + (sc.rel != null ? " · ± " + Math.round(sc.rel * 100) + " %" : ""), "opt", "Measured with the bank card next to the crack. ± is the widest width's error (one pixel and the card).");
   return chip("Scale", "≈ " + (sc.name || "estimate") + (sc.rel != null ? " · ± " + Math.round(sc.rel * 100) + " %" : ""), "", (sc.basis || "An estimate") + ". A bank card next to the crack measures it."); }
-function hud() { const tl = $("tl"); if (!HAS) { tl.innerHTML = chip("Crack", "no line to measure"); return; }
-  if (C.steel) { tl.innerHTML = chip("Widths", "not used: the lines may follow the steel", "", "The traced lines may follow the steel and the broken concrete, so their widths are not used and not shown.") + defectChips(); return; }
+function hud() { const tl = $("tl"); if (!HAS) { tl.innerHTML = chip("Crack", "no line to measure") + defectChips(); return; }
+  if (C.steelw) { tl.innerHTML = chip("Widths", "not used: the lines may follow the steel", "", "The traced lines may follow the steel and the broken concrete, so their widths are not used and not shown.") + defectChips(); return; }
   let h = "";
   if (sel >= 0) { const cr = CR[sel], m = extreme(sel), br = (cr.branches || []).slice().sort(function (a, b) { return a.n - b.n; });
     const main = br.slice().sort(function (a, b) { return (b.length || 0) - (a.length || 0); })[0];
@@ -757,15 +814,16 @@ function hud() { const tl = $("tl"); if (!HAS) { tl.innerHTML = chip("Crack", "n
   } else {
     // D111 (Jerome): spalling on the close-up: the crack is not traced or measured inside it
     if (C.spall) h += '<span class="chip" style="border-color:#ff5c7a" title="SAM 3.1 sees spalling: a piece of plaster or concrete has broken away. The crack is not traced or measured inside it. An expert should look."><span class="k" style="color:#ff5c7a">Spalling</span><span class="val">crack measured outside it</span></span>';
-    h += (U === "mm" ? chip("Widest", fmt(C.widest.w), "max", "", "cmax") + chip("Length", lenFmt(C.length)) : "") + scaleChip() +
+    const t = totals();  // D262
+    h += (!t.left ? chip("Crack", "taken away by the expert") : U === "mm" ? (t.widest ? chip("Widest", fmt(t.widest.w), "max", "", "cmax") : "") + (t.length != null ? chip("Length", lenFmt(t.length)) : "") : "") + scaleChip() +
       (MULTI ? chip("Cracks", String(CR.length - removed.size), "", "Click a crack to see only it: its colours, its widths and its branches.") : "") + defectChips();
-    if (!MULTI && C.shape) h += shapeRow(C.shape);
+    if (!MULTI && C.shape && t.left) h += shapeRow(C.shape);
   }
   if (L.kin) h += kinRow();
   if (L.grow && C.growth) h += '<span class="row"></span>' + chip("In " + L.grow + " days", "≈ " + num((C.growth.now_mm || 0) + C.growth.per_day_mm * L.grow) + " mm", "max",
     "If it kept growing at the rate measured between the two photos (" + num(C.growth.per_day_mm * 30) + " mm a month). An illustration, not a forecast.");
   tl.innerHTML = h;
-  if ($("cmax")) $("cmax").onclick = function () { flyTo(C.widest, 8); openLens(C.widest.x, C.widest.y, "widest"); };
+  if ($("cmax")) $("cmax").onclick = function () { const w = totals().widest; flyTo(w, 8); openLens(w.x, w.y, "widest", w === C.widest ? null : w); };
   if ($("call")) $("call").onclick = function () { sel = -1; closeLens(); redraw(); };
   if ($("csel")) $("csel").onclick = function () { const m = extreme(sel); if (m) flyTo(m, 4); }; }
 function shapeRow(sh) {
@@ -776,7 +834,7 @@ function shapeRow(sh) {
     sm("Cells", String(sh.loops), "Closed cells: areas fully enclosed by crack lines, like the cells of a net. From 2 the rules read a network of surface cracks (map cracking).") +
     sm("Branches", f(sh.branches, 1) + "×", "Length of all branches divided by the main crack's length. 1.0× = no side branches."); }
 function kinRow() {  // how the crack moved (D99): the opening, sliding and the reading
-  const k = KIN.filter(function (x, ci) { return x && (sel < 0 || ci === sel); })[0]; if (!k) return "";
+  const k = KIN.filter(function (x, ci) { return x && !removed.has(ci) && (sel < 0 || ci === sel); })[0]; if (!k) return "";
   const f = function (x) { if (x == null || k.unit !== "mm") return null; return (k.approx ? "≈ " : "") + num(x) + " mm"; };
   const tip = "Read from the crack's two faces: they were one surface, so the bumps of one face match the hollows of the other. " +
     "Moving one face back onto the other gives how the crack moved: across it (opening, cyan) and along it (sliding, amber). One photo: the movement since the crack formed. Shown only; an expert reads it.";
@@ -789,7 +847,7 @@ function defectChips() { const n = {}; DF.forEach(function (d) { n[d.kind] = (n[
 
 // ---- D118: the legend, always relative to the crack shown ----
 function legend() { const el = $("legend");
-  if (!HAS || !L.lines || C.steel || edit) { el.style.display = "none"; return; } el.style.display = "block";
+  if (!HAS || !L.lines || C.steelw || edit) { el.style.display = "none"; return; } el.style.display = "block";
   if (L.mode === "angle") { let st = ""; for (let i = 0; i <= 6; i++) st += acol(i * 15) + (i < 6 ? "," : "");
     el.innerHTML = '<div class="cap">Angle of each segment, ' + AREF + '</div><div class="bar" style="background:linear-gradient(90deg,' + st + ')"></div>' +
       '<div class="ticks"><span>0°</span><span>45°</span><span>90°</span></div><div class="sub">Read against ' + (REF.source || "the photo") + ".</div>"; return; }
@@ -868,7 +926,7 @@ function lanes() { const out = [], ANG = L.mode === "angle";
     l.v = l.P.map(function (q, i) { if (!ANG) return q[2]; for (let k = 0; k < l.segs.length; k++) if (i >= l.segs[k][0] && i <= l.segs[k][1]) return l.segs[k][2]; return null; }); });
   return out; }
 function spark() { const el = $("spark"), ANG = L.mode === "angle";
-  const LN = !HAS || C.steel ? [] : lanes();
+  const LN = !HAS || C.steelw ? [] : lanes();
   if (!LN.length) { el.style.visibility = "hidden"; return; } el.style.visibility = "visible";
   let wm = ANG ? 90 : 1e-6; if (!ANG) LN.forEach(function (l) { l.v.forEach(function (w) { if (w != null && w > wm) wm = w; }); });
   const Y = function (w) { return 38 - 34 * (w / wm); }, Yc = function (w) { return Math.max(0, Math.min(40, Y(w))); }, UN = !ANG && U === "mm" ? (C.unc || 0) : 0;

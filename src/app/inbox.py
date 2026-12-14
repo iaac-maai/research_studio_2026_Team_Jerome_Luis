@@ -16,7 +16,7 @@ import threading
 import time
 from pathlib import Path
 
-from app.core import PhotoRejected, analyse, analyse_element
+from app.core import PhotoRejected, analyse, analyse_element, say_element
 
 INBOX = Path(__file__).resolve().parents[2] / "data" / "inbox"
 POLL_S = 1.0
@@ -45,6 +45,9 @@ def process_case(case: Path, wall, model, device, gpu, element_model, scene_mode
                 info.update(element=a.element, level=(r.triage or {}).get("level"))
             except PhotoRejected as e:
                 info["element_refused"] = str(e)
+        elif isinstance(meta.get("element_said"), dict):  # D280
+            if say_element(r, meta["element_said"], wall):
+                info.update(element=r.element.element, level=(r.triage or {}).get("level"))
     except (OSError, ValueError, PhotoRejected) as e:
         info["error"] = f"{type(e).__name__}: {e}"
     done = case.parent / "done"

@@ -170,9 +170,12 @@ footer, .stApp footer, [data-testid="stFooter"], [class*="viewerBadge"], a[href*
 .stApp .st-key-gh-cards { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
                           gap: 16px !important; }
 .stApp [class*="st-key-card-"] { position: relative; gap: 0 !important; }
-.stApp [class*="st-key-open-item-"] { position: absolute !important; inset: 0; z-index: 2; margin: 0 !important; }
-.stApp [class*="st-key-open-item-"] .stButton, .stApp [class*="st-key-open-item-"] button {
-    width: 100% !important; height: 100% !important; opacity: 0; cursor: pointer; }
+/* D263: the button is as wide as its card or row, whatever width Streamlit gives it: a click anywhere opens the case */
+.stApp [class*="st-key-open-item-"] { position: absolute !important; inset: 0; z-index: 61; margin: 0 !important;
+    width: 100% !important; max-width: none !important; height: 100% !important; }
+.stApp [class*="st-key-open-item-"] *:has(button), .stApp [class*="st-key-open-item-"] button {
+    display: block; width: 100% !important; max-width: none !important; height: 100% !important; cursor: pointer; }
+.stApp [class*="st-key-open-item-"] button { opacity: 0; }
 .stApp .wall-photo { position: relative; display: block; border: 1px solid var(--gh-border); border-radius: 16px;
                      overflow: hidden; background: var(--gh-canvas); color: var(--gh-fg);
                      transition: transform .25s cubic-bezier(.2, .8, .2, 1), border-color .25s ease, box-shadow .25s ease; }
@@ -422,43 +425,54 @@ def building_case(entry) -> None:
 
 @st.fragment
 def case_tabs(entry, number: int) -> None:
-    """D161, D252: one case in rows that unfold: how the app scored it first (open), then the crack, the building (when
-    drawn), the heatmaps and the expert's own reading. A row is drawn only while it is open."""
-    heat = _views_html(entry) + _steps_html(entry)  # D195: shown large, in their own row
+    """D273, D275: under the category, four buttons with a symbol: the risk matrix (open), the element, the heatmaps and
+    the building. One is open at a time, and only that one is drawn; every number is behind one small line at the end."""
+    from app import case_panel
+    heat = _views_html(entry) + _steps_html(entry)  # D195: shown large
 
-    def crack() -> None:
+    def more() -> None:
         from app.engineer_reading import app_side_html
         from triage.crack_types import gallery_html
-        st.markdown(tech_line(entry.stats), unsafe_allow_html=True)  # D155: every number in one line
-        st.markdown(app_side_html(entry), unsafe_allow_html=True)  # D164, D165, D167: the element first
-        knock_sound(entry)
-        st.markdown(_window_html(entry), unsafe_allow_html=True)
-        with st.expander("Crack types and how they fail"):  # D167, this case's type first
+        st.markdown(tech_line(_edited(entry, live=True)), unsafe_allow_html=True)  # D155: every number in one line
+        with st.expander("How the app read it", icon=":material/psychology:"):
+            st.markdown(app_side_html(entry), unsafe_allow_html=True)  # D164, D165, D167: the element first
+        with st.expander("Every number, the place and the answers", icon=":material/list_alt:"):
+            st.markdown(_window_html(entry), unsafe_allow_html=True)
+        with st.expander("Crack types and how they fail", icon=":material/timeline:"):  # D167, this case's type first
             st.markdown(gallery_html((entry.stats.get("triage") or {}).get("pattern")), unsafe_allow_html=True)
+        with st.expander("Your own reading" + (" ✓" if _rated(entry) else ""), icon=":material/edit_note:"):
+            reading_form(entry)
 
-    rows = [("matrix", "Risk matrix", lambda: matrix_tab(entry)), ("crack", "The crack, measured and explained", crack)]
+    def element() -> None:
+        crack_on = ((entry.stats.get("photo2") or {}).get("crack_on_element") or {}).get("found")
+        clean = getattr(entry, "photo2_clean", None)
+        st.markdown(case_panel.element(entry.stats, entry.photo2 if crack_on or not clean else clean, entry.parts_img,
+                                       bool(crack_on)), unsafe_allow_html=True)
+        knock_sound(entry)
+
+    draw = {"matrix": lambda: matrix_tab(entry), "element": element, "more": more}
     if getattr(entry, "building", None):
-        rows.append(("building", "The building", lambda: building_case(entry)))
+        draw["building"] = lambda: building_case(entry)
     if heat:
-        rows.append(("heat", "Heatmaps", lambda: st.markdown(f'<div class="sl-heat">{heat}</div>', unsafe_allow_html=True)))
-    rows.append(("reading", "Your reading ✓" if _rated(entry) else "Your reading", lambda: reading_form(entry)))
-    opened = st.session_state.setdefault(f"acc_{number}", {"matrix"})
-    with st.container(key="b-acc"):
-        for k, name, draw in rows:
-            on = k in opened
-            with st.container(key=f"acc-row-{k}"):
-                with st.container(key=f"acc-btn-{k}-{'on' if on else 'off'}-{number}"):
-                    st.button(name, key=f"acc_{k}_{number}", width="stretch", on_click=st.session_state.__setitem__,
-                              args=(f"acc_{number}", opened ^ {k}))
-                if on:
-                    with st.container(key=f"acc-body-{k}"):
-                        draw()
+        draw["heat"] = lambda: st.markdown(f'<div class="sl-heat">{heat}</div>', unsafe_allow_html=True)
+    key = f"cc_tab_{number}"
+    opened = st.session_state.get(key) if st.session_state.get(key) in draw else "matrix"
+    with st.container(key=f"cc-tabs-{number}"):
+        for k, name, icon in case_panel.TABS:
+            if k in draw:
+                with st.container(key=f"cc-tab-{k}{'-on' if k == opened else ''}-{number}"):
+                    st.button(name, key=f"cct_{k}_{number}", icon=icon, width="stretch",
+                              on_click=st.session_state.__setitem__, args=(key, k))
+    draw[opened]()
+    if opened != "more":  # D275: no long text in the four; the numbers stay one tap away
+        st.button("All the numbers", key=f"cct_more_{number}", type="tertiary",
+                  on_click=st.session_state.__setitem__, args=(key, "more"))
 
 
 def matrix_tab(entry) -> None:
     """D231: the matrix the app used, as a picture, and the expert's own points. Changing one point makes his
     level, by the written rule (triage.score.level_of), the case's main level; the app's stays beside it."""
-    from app import matrix_edit, matrix_view
+    from app import case_panel, matrix_edit, matrix_view
     t = entry.stats.get("triage") or {}
     sc, case, n = t.get("score") or {}, _case_of(entry), entry.number
     row = _matrix_edits().get(case)
@@ -472,17 +486,22 @@ def matrix_tab(entry) -> None:
         pts = {k: st.session_state.get(keys[k]) for k in matrix_edit.KEYS}
         if any(v is None for v in pts.values()):
             return
+        now = _matrix_edits().get(case)
+        if pts == (now["points"] if now else {k: app_value(k) for k in matrix_edit.KEYS}):
+            return  # D282: leaving the tab calls this too; nothing was tapped, so nothing is the expert's
         same = all(sc.get(k) and sc[k][0] == sc[k][1] == pts[k] for k in matrix_edit.KEYS)
         if same:
             matrix_edit.undo(case, n)
         else:
             matrix_edit.save(case, n, pts, t.get("level"))
         st.session_state.pop("_matrix_now", None)
+        st.session_state.pop(f"cc_pick_{n}", None)  # D273: the category follows the points again
         st.session_state["_mx_changed"] = True  # D252: the row redraws alone; the title above must follow
 
     def back():
         matrix_edit.undo(case, n)
         st.session_state.pop("_matrix_now", None)
+        st.session_state.pop(f"cc_pick_{n}", None)
         for k in keys.values():
             st.session_state.pop(k, None)
         st.session_state["_mx_changed"] = True
@@ -491,16 +510,18 @@ def matrix_tab(entry) -> None:
         st.rerun(scope="app")
 
     pts = row["points"] if row else None
-    picture = st.empty()
-    with st.container(key=f"mx-edit-{n}", horizontal=True, gap="medium"):
+    d = _edited(entry, live=True)
+    with st.container(key="cc-matrix"):  # D273: one row per part: what the app read, and its points to tap
         for k, name in matrix_view.PARTS:
             if keys[k] not in st.session_state:
                 st.session_state[keys[k]] = pts[k] if pts else app_value(k)
-            st.segmented_control(f"{k} · {name}", list(matrix_edit.SCALE[k]), key=keys[k], on_change=changed,
-                                 format_func=lambda v, k=k: f"+{v}" if k == "C" and v > 0 else str(v))
-    row = _matrix_edits().get(case)
-    picture.markdown(matrix_view.html(entry.stats, row["points"] if row else None, with_css=False),
-                     unsafe_allow_html=True)
+            with st.container(key=f"cc-row-{k}-{n}", horizontal=True):
+                st.markdown(case_panel.part(k, d, pts[k] if pts else None), unsafe_allow_html=True)
+                st.segmented_control(f"{k} · {name}", list(matrix_edit.SCALE[k]), key=keys[k], on_change=changed,
+                                     label_visibility="collapsed", width="content",
+                                     format_func=lambda v, k=k: f"+{v}" if k == "C" and v > 0 else str(v))
+        row = _matrix_edits().get(case)
+        st.markdown(case_panel.total(entry.stats, row["points"] if row else None), unsafe_allow_html=True)
     if row:
         st.button("Back to the app's points", key=f"mx_back_{n}", icon=":material/undo:", on_click=back)
 
@@ -518,11 +539,10 @@ def knock_sound(entry) -> None:
         return
     from app.questions import knock_guess
     g = knock_guess(entry.stats.get("tap"))
-    st.markdown('<p class="gh-h">The knock · demo sound made by the team</p>'
-                + (f'<p class="d-line"><b>{g["words"]}</b> · {g["why"]}</p>' if g else ""), unsafe_allow_html=True)
-    st.audio(wav, format="audio/wav")
-    st.markdown('<p class="d-note">Guess by written rule, illustrative until calibrated; shown only, it does not change '
-                'the level.</p>', unsafe_allow_html=True)
+    from app import case_panel
+    with st.container(key=f"cc-knock-{entry.number}"):  # D275: with the element, one drawing and one word
+        st.markdown(case_panel.sound(g), unsafe_allow_html=True)
+        st.audio(wav, format="audio/wav")
 
 
 def _building_line(entry) -> str:
@@ -1312,7 +1332,55 @@ def _width_words(d: dict) -> str:
     c, e = d.get("crack") or {}, (d.get("scale_estimate") or {}).get("crack") or {}
     if d.get("measured") and c.get("width_max_mm") is not None:
         return f'{c["width_max_mm"]:.2f} mm'
-    return f'≈ {e["width_max_mm"]:.2f} mm' if e.get("width_max_mm") is not None else "not measured"
+    if e.get("width_max_mm") is not None:
+        return f'≈ {e["width_max_mm"]:.2f} mm'
+    return "no crack left" if (d.get("edited") or {}).get("left") == 0 else "not measured"
+
+
+def _edited(entry, live: bool = False) -> dict:
+    """D272: the case's facts after the expert's crack edits: the widest point and the length of the cracks left, also
+    before "Done" (live: the opened case). The level stays: only the expert changes it (D227)."""
+    import re
+
+    from app import edits
+    d = entry.stats
+    mine = [c for c in d.get("corrections") or [] if c.get("by") == "engineer"]
+    edit = ((st.session_state.get("corr_draft") or {}).get(entry.number) if live else None) or (mine[-1] if mine else None)
+    if edit is None and live and entry.zoom:
+        edit = recall(entry.zoom, (entry.marks or {}).get("cracks") or [])
+    now = edits.left_after(entry.marks, (edit or {}).get("removed"))
+    if now is None or now["unit"] != "mm":
+        return d
+    est = not d.get("measured") and ((d.get("scale_estimate") or {}).get("crack") or {}).get("width_max_mm") is not None
+    if not d.get("measured") and not est:
+        return d
+    was = d["scale_estimate"]["crack"]["width_max_mm"] if est else (d.get("crack") or {}).get("width_max_mm")
+    n = f'{now["removed"]} crack{"" if now["removed"] == 1 else "s"} taken away'
+    new = {"width_max_mm": now["width"]}
+    if now["length"] is not None:
+        new["length_main_mm"] = now["length"]
+    out = {**d, "edited": {**now, "was": was}}
+    if est:
+        out["scale_estimate"] = {**d["scale_estimate"], "crack": {**d["scale_estimate"]["crack"], **new}}
+    else:
+        out["crack"] = {**d["crack"], **new}
+    said = (f'Widest {now["width"]:.2f} mm' + ("" if now["length"] is None else f', length {now["length"]:.0f} mm')
+            if now["width"] is not None else "No measured crack left")
+    tail = f'{said} after your edits ({n}). The app\'s level was read with {was:.2f} mm: pick yours.' if was else f"{said} ({n})."
+    out["reason"] = re.sub(r"Widest [^.]*\.\d+ ± .*$", "", str(d.get("reason") or ""), flags=re.S).strip() + " " + tail
+    return out
+
+
+def _outline_at(e, p: dict) -> list:
+    """D262: the case's real building around its point on the map, in metres; [] when no building was chosen, and then
+    none is drawn."""
+    import math
+    b = getattr(e, "building", None) or {}
+    if not b.get("outline") or b.get("lat") is None or b.get("lon") is None:
+        return []
+    dx = (b["lon"] - p["lon"]) * 111_320 * math.cos(math.radians(p["lat"]))
+    dy = (b["lat"] - p["lat"]) * 111_320
+    return [[round(x + dx, 2), round(y + dy, 2)] for x, y in b["outline"]] if math.hypot(dx, dy) < 300 else []
 
 
 def _steel_seen(d: dict) -> bool:
@@ -1418,7 +1486,7 @@ def matrix_pop(e) -> None:
 def _wo_row(e, days: float, level: str = "Category 3", why: str = "") -> str:
     """One case as a wide card (D252): photo; number, what it is and why; then the facts an expert looks for first."""
     import time as _t
-    d = e.stats
+    d = _edited(e)
     t, band, limit = d.get("triage") or {}, age_band(days, level), bands_for(level)[0][3]
     position = (t.get("position_name") or "not known").split(" (")[0]
     got = _t.strftime("%d %b %H:%M", _t.localtime(d["received_at"])) if d.get("received_at") else "time not known"
@@ -1549,21 +1617,19 @@ def _img(data: bytes, alt: str) -> str:
 
 
 def _head_html(entry) -> str:
-    """The level as the title with the case's number above, the reason, and the first facts (D78, D252)."""
+    """D273: the case's number and its category, pinned at the top; the app's answer stays beside the expert's own."""
+    from app import case_panel
     d = entry.stats
-    t = d.get("triage") or {}
-    level = t.get("level")
-    group = risk_group(d) or (level or entry.statement)
-    mine = engineer_level(entry)  # D231: his level from the matrix is the title; the app's stays, smaller
-    facts = [("What", _case_title(d)), ("Widest point", _width_words(d)),
-             ("Position", (t.get("position_name") or "not known").split(" (")[0])]
-    if _steel_seen(d):
-        facts.insert(0, ("Exposed steel", "seen"))
-    return (f'<p class="b-eye">Case {entry.number:03d}</p><p class="d-title">{mine or group}</p>'
-            + (f'<p class="app-said big">the app decided {group} · yours from the risk matrix</p>' if mine else "")
-            + f'<div class="d-meta">{"" if level else label(WAITING_SHORT, "done")}'
-            f'{label("TEST", "demo") if d.get("test") else ""}<p>{d.get("reason", "")}</p></div>'
-            '<div class="b-facts">' + "".join(f"<div><span>{k}</span><b>{v}</b></div>" for k, v in facts) + "</div>")
+    group = risk_group(d) or (d.get("triage") or {}).get("level") or entry.statement
+    mine = (_confirmed().get(_case_of(entry)) or {}).get("level") or engineer_level(entry)
+    return case_panel.head(entry.number, mine or group, group, bool(mine) and mine != group, d)
+
+
+def _read_html(entry) -> str:
+    """D273: what the app read, in four pictures, and what else counts in short labels."""
+    from app import case_panel
+    d = _edited(entry, live=True)  # D272
+    return case_panel.tiles(d) + case_panel.signs(d)
 
 
 def _views_html(entry) -> str:
@@ -1658,7 +1724,8 @@ def result_page(number: int) -> None:
     entry = shared()[3].get(number)
     st.markdown(wall_css(), unsafe_allow_html=True)  # the same design as the wall
     _mode_watcher()(key="sl_mode")
-    st.markdown(f"<style>{REVEAL_CSS}</style>", unsafe_allow_html=True)
+    from app import case_panel, matrix_view
+    st.markdown(f"<style>{REVEAL_CSS}{matrix_view.CSS}{case_panel.css()}</style>", unsafe_allow_html=True)
     _reveal()(key="sl_reveal")
     st.markdown(WALL_HEAD_STYLE, unsafe_allow_html=True)  # D195: the same name at the top as on the wall
     wall_head()
@@ -1673,6 +1740,7 @@ def result_page(number: int) -> None:
     with left:
         entry_viewer(entry, 640)
     with right:
+        st.markdown(_read_html(entry), unsafe_allow_html=True)  # D273
         confirm_panel(entry, overlay=False)  # D227
         case_tabs(entry, number)
 
@@ -1726,34 +1794,40 @@ def confirm_panel(entry, overlay: bool) -> None:
                 confirm.undo(case, entry.number)
                 leave("Back in To review.")
             return
-        must = app_level in ("Category 3", "Expert needed")
-        if must:
-            st.markdown('<p class="b-eye">We need your call on this one</p>', unsafe_allow_html=True)
-        opts = list(confirm.LEVELS)
-        from app import matrix_edit
+        from app import case_panel, matrix_edit
         mx = _matrix_edits().get(case)  # D231: his level from the matrix is the one he confirms, unless he picks another
-        start = mx["level"] if mx else app_level
-        go = st.container(key=f"conf-go-{entry.number}")  # D252: the black button first; correcting unfolds under it
-        with st.container(key=f"conf-more-{entry.number}"), st.expander("Not right? Correct it", expanded=bool(mx) or start not in opts):
-            level = st.radio("Your level", opts, index=opts.index(start) if start in opts else None,
-                             horizontal=True, key=f"conf_level_{entry.number}")
-            why = st.text_input("Why, in one sentence", key=f"conf_why_{entry.number}",
-                                value=matrix_edit.changes(mx, (entry.stats.get("triage") or {}).get("score")) if mx else "",
-                                placeholder="Needed when your level differs from the app's")
+        picked = st.session_state.get(f"cc_pick_{entry.number}")
+        level = picked or (mx or {}).get("level") or (app_level if app_level in confirm.LEVELS else None)
+        st.markdown('<p class="cc-ask">Your category</p>', unsafe_allow_html=True)
+        with st.container(key=f"cc-cats-{entry.number}"):
+            for name in reversed(confirm.LEVELS):
+                state_ = ("-on" if name == level else "") + ("-app" if name == app_level else "")
+                with st.container(key=f"cc-cat-{name[-1]}{state_}-{entry.number}"):
+                    st.button(name, key=f"cc_cat_{name[-1]}_{entry.number}", width="stretch",
+                              on_click=st.session_state.__setitem__, args=(f"cc_pick_{entry.number}", name))
+        why, element = "", None
+        if level is not None and level != app_level:  # rule: a changed level carries its reason
             from element import labels
-            element = st.radio("Which element is it? (teaches the element model)", list(labels.CHOICES),
-                               index=None, horizontal=True, key=f"conf_element_{entry.number}")
-            draft = (st.session_state.get("corr_draft") or {}).get(entry.number)
-            if draft:
-                st.caption(f"Your crack edits ({len(draft.get('removed') or [])} removed, "
-                           f"{len(draft.get('added') or [])} drawn) are saved with it, and the crack model learns.")
-        label = f"Confirm {level}" if level == app_level else f"Correct to {level}" if level else "Pick your level"
-        if go.button(label, key=f"conf_go_{entry.number}", type="primary", disabled=level is None):
+            own = matrix_edit.changes(mx, (entry.stats.get("triage") or {}).get("score")) if mx and mx["level"] == level else ""
+            wrong = st.pills("What was wrong?", list(case_panel.WRONG), selection_mode="multi", key=f"cc_wrong_{entry.number}",
+                             format_func=lambda k: f"{case_panel.WRONG[k]} {k}")
+            if "Element" in wrong:
+                element = st.pills("Which element is it?", list(labels.CHOICES), key=f"conf_element_{entry.number}")
+            said = st.text_input("Or in your words", key=f"conf_why_{entry.number}", label_visibility="collapsed",
+                                 placeholder="Or in your words")
+            why = "; ".join(x for x in (", ".join(wrong) and "Wrong: " + ", ".join(wrong), said.strip(), own) if x)
+        draft = (st.session_state.get("corr_draft") or {}).get(entry.number)
+        if draft:
+            st.caption(f":material/draw: {len(draft.get('removed') or [])} cracks removed, {len(draft.get('added') or [])} "
+                       "drawn: saved with it, and the crack model learns.")
+        words = "Pick a category" if level is None else f"Confirm {level}" if level == app_level else f"Correct to {level}"
+        if st.button(words, key=f"conf_go_{entry.number}", type="primary", disabled=level is None, width="stretch"):
             err = confirm.problem(app_level, level, why)
             if err:
-                st.error(err)
+                st.error("Tap what was wrong, or write it.")
             else:
                 confirm.save(case, entry.number, app_level, level, why, element=element)
+                st.session_state.pop(f"cc_pick_{entry.number}", None)
                 leave(f"Confirmed: {level}. It is now in Confirmed." + _teach(entry, case, element))
 
 
@@ -1779,6 +1853,7 @@ def result_overlay(number: int) -> None:
                 st.button("✕", key="sl-close", on_click=close_result, help="Back to the wall")
                 with st.container(key="sl-casehead"):  # D195: pinned at the top of the panel, with the tab names
                     st.markdown(_head_html(entry), unsafe_allow_html=True)
+                st.markdown(_read_html(entry), unsafe_allow_html=True)  # D273
                 confirm_panel(entry, overlay=True)  # D227
                 case_tabs(entry, number)
 
@@ -1904,7 +1979,8 @@ def wall_page() -> None:
     _mode_watcher()(key="sl_mode")  # light or dark, as chosen in the menu
     st.markdown(f"<style>{REVEAL_CSS}</style>", unsafe_allow_html=True)
     from app import matrix_view
-    st.markdown(f"<style>{matrix_view.CSS}</style>", unsafe_allow_html=True)  # D231: the risk matrix's picture
+    from app import case_panel
+    st.markdown(f"<style>{matrix_view.CSS}{case_panel.css()}</style>", unsafe_allow_html=True)  # D231, D273
     _reveal()(key="sl_reveal")
     wall_head()  # with To review and Confirmed on its line (D227)
     wall_map()  # D192: the map first, open, right under the name; then the queue
@@ -1971,6 +2047,7 @@ def wall_map() -> None:
             pts.append({"number": e.number, "lat": p["lat"], "lon": p["lon"], "level": g,
                         "floors": floors if isinstance(floors, int) and 0 < floors < 100 else 0,
                         "when": e.stats.get("taken_at") or "time not in the photo",
+                        "outline": _outline_at(e, p),
                         "source": {"photo": "the photo's record", "demo": "the team: a demo place"}.get(
                             p.get("source"), "the sender's phone"), "colour": MAP_COLOURS[g],
                         "where": _demo_words(e) or f'{p["lat"]:.4f}, {p["lon"]:.4f}'})

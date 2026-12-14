@@ -23,6 +23,7 @@ class ElementAnswer:
     probability: float  # of the answer's class; of the column when could_be_column
     reason: str
     leans: str | None = None  # unsure: the class the model leans to (D226)
+    said: bool = False  # told by the team, no photo of the whole element (D280)
 
 
 def element_answer(probs: dict[str, float], column_doubt: float = COLUMN_DOUBT_DEFAULT,

@@ -635,3 +635,10 @@ def test_the_camera_takes_photos_from_the_gallery_and_checks_the_card():  # D243
     assert "function cardIn(img, metres, cv)" in cam and "r >= .72 && r <= 1.4" in cam
     assert "if (!checks[i].ok) { why(" in cam  # not sent: a reason and a retake
     assert "Retake with the camera" in cam and "The card is too small in this photo" in cam and "No bank card found" in cam
+
+
+def test_the_building_names_a_crack_type_only_when_the_card_does():  # D281
+    from app import building_view
+    d = {"triage": {"element_name": "column", "pattern_name": None},
+         "pattern_suggestion": {"pattern_name": "crack along a bar", "clear": False}}
+    assert building_view.crack_words(d)["type"] is None

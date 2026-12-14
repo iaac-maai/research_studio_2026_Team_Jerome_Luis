@@ -207,7 +207,7 @@ def crack_words(d: dict) -> dict:
     """The photos' own answer for the last step: element, type, width."""
     t, e, s, c = d.get("triage") or {}, d.get("element") or {}, d.get("pattern_suggestion") or {}, d.get("crack") or {}
     return {"element": (t.get("element_name") or e.get("name") or "").capitalize() or None,
-            "type": t.get("pattern_name") or s.get("pattern_name"),
+            "type": t.get("pattern_name") or (s.get("pattern_name") if s.get("clear", True) else None),  # D281: as on the card
             "width": f'{c["width_max_mm"]:.2f} mm' if d.get("measured") and c.get("width_max_mm") is not None else None}
 
 

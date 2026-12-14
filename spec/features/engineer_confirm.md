@@ -42,6 +42,15 @@ written rules (D222).
 - Retake and "Expert needed" are not his choices here: he is the expert, and a photo that cannot be read stays a Retake.
 - Nothing about the resident changes yet (see Next).
 
+## How it looks (D273, 14 Dec 2026)
+The open case in the wall's own style: the bar with the name and the case's category stay on screen; four tiles with a
+drawing each (element, crack type, width on its scale, how sure the model is); "Your category" as three cards, the
+app's answer marked; a changed category asks "What was wrong?" with five things to tap or words (one of the two is
+needed); then one of four at a time: risk matrix, building, heatmaps, details. The matrix has one row per part with the
+points to tap; changing them moves the category. D272: when the expert takes a crack away, the widest point on the card
+follows, also before "Done"; the level does not. `src/app/case_panel.py`, `src/app/edits.py`; tests
+`tests/test_case_panel.py`, `tests/test_edited_card.py`.
+
 ## Next (not built)
 - The resident's page says "An expert confirmed: Category N".
 - The confirmed levels feed the checking set (`src/experiments/fair_levels.py`) as expert levels.
@@ -51,3 +60,5 @@ written rules (D222).
 ## Tests
 `tests/test_confirm.py`: save, newest wins, undo, a changed level needs a sentence, only Category 1 to 3 accepted,
 the two views split the wall's entries.
+
+Element (D275, 14 Dec): its own button beside the risk matrix, the heatmaps and the building: the whole element and its parts side by side, large, and the knock's sound. "All the numbers" is one small line at the end.

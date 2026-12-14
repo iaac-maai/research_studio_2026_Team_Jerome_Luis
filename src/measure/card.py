@@ -36,6 +36,10 @@ LINE_CANNY = ((8, 24), (15, 45), (30, 90))
 LINE_MAX = 30
 MIN_EDGE_SCORE, EDGE_SCORE_SLACK = 0.6, 0.25  # illustrative
 MIN_SIDE_CONTRAST = 8.0  # grey levels: a card must stand out from the wall on all four sides (D56; illustrative)
+REFINE_PX = (2.0, 3.0, 4.5)  # on the small copy: how far from a candidate's side its edge is looked for (D266)
+OUTER_EDGE = 0.5  # the outermost edge at least this share of the strongest one is the card's, not print on it (D266)
+MAX_TRIED = 16  # candidates placed on the full photo
+AGREE = 0.012  # corners closer than this share of the card's diagonal: the same outline found again (D266)
 BORDER_FRAC = 0.005  # share of the long side: a candidate closer to the photo's edge is rejected
 LINE_MIN_SIDE, LINE_MIN_MEAN = 0.45, 0.7
 
@@ -102,7 +106,7 @@ def _quads(rgb_small) -> list[np.ndarray]:
     grey = cv2.cvtColor(rgb_small, cv2.COLOR_RGB2GRAY)
     sat = cv2.cvtColor(rgb_small, cv2.COLOR_RGB2HSV)[..., 1]
     maps = []
-    for ch in (grey, sat):
+    for ch in (grey, sat, rgb_small.max(axis=2)):  # the brightest colour: a black card on dark blue paint (D266)
         b = cv2.GaussianBlur(ch, (5, 5), 0)
         for lo, hi in ((20, 60), (40, 120), (80, 200)):
             maps.append(cv2.dilate(cv2.Canny(b, lo, hi), np.ones((3, 3), np.uint8)))
@@ -207,9 +211,15 @@ def _line_quads(rgb_small) -> list[tuple[float, np.ndarray]]:
     return out
 
 
-def refine_corners(grey: np.ndarray, quad: np.ndarray, search_px: float) -> np.ndarray:
-    """Sub-pixel corners: the strongest edge across each side, a line per side, corners where lines cross."""
-    g = ndimage.gaussian_filter(grey.astype(float), 1.0)
+def refine_corners(grey: np.ndarray, quad: np.ndarray, search_px: float, outer: int = 0) -> np.ndarray:
+    """Sub-pixel corners: the strongest edge across each side, a line per side, corners where lines cross.
+    outer (D266): +1 for a card lighter than the wall, -1 for a darker one: the outermost clear edge of that direction
+    is taken, so light print along a side of a dark card is not read as its edge."""
+    pad = int(search_px) + 8  # only the part around the card is read
+    q0 = np.maximum(np.floor(np.min(quad, axis=0)).astype(int) - pad, 0)
+    q1 = np.ceil(np.max(quad, axis=0)).astype(int) + pad + 1
+    whole, quad = quad, quad - q0
+    g = ndimage.gaussian_filter(grey[q0[1]:q1[1], q0[0]:q1[0]].astype(float), 1.0)
     lines = []
     offs = np.arange(-search_px, search_px + 1e-9, 0.5)
     for i in range(4):
@@ -219,12 +229,24 @@ def refine_corners(grey: np.ndarray, quad: np.ndarray, search_px: float) -> np.n
         base = a + np.linspace(0.15, 0.85, 60)[:, None] * (b - a)
         P = base[:, None, :] + offs[None, :, None] * n
         prof = ndimage.map_coordinates(g, [P[..., 1], P[..., 0]], order=1, mode="nearest")
-        grad = np.abs(np.gradient(prof, axis=1))
-        k = np.clip(np.argmax(grad, axis=1), 1, len(offs) - 2)
+        grad = np.gradient(prof, axis=1)
+        if outer:  # n points into the card when the corners run clockwise on screen (order_corners)
+            grad = np.maximum(grad * outer, 0.0)
+            k = np.argmax(grad >= OUTER_EDGE * grad.max(axis=1, keepdims=True), axis=1)
+            for _ in range(len(offs)):  # climb from where the edge starts to its steepest point
+                up = np.minimum(k + 1, len(offs) - 1)
+                go = grad[np.arange(len(k)), up] > grad[np.arange(len(k)), k]
+                if not go.any():
+                    break
+                k = np.where(go, up, k)
+            k = np.clip(k, 1, len(offs) - 2)
+        else:
+            grad = np.abs(grad)
+            k = np.clip(np.argmax(grad, axis=1), 1, len(offs) - 2)
         r = np.arange(len(k))
         y0, y1, y2 = grad[r, k - 1], grad[r, k], grad[r, k + 1]
         den = y0 - 2 * y1 + y2
-        sub = np.where(np.abs(den) > 1e-9, 0.5 * (y0 - y2) / den, 0.0)
+        sub = np.where(np.abs(den) > 1e-9, 0.5 * (y0 - y2) / np.where(np.abs(den) > 1e-9, den, 1.0), 0.0)
         pts = base + ((offs[k] + np.clip(sub, -0.5, 0.5) * 0.5)[:, None]) * n
         strong = y1 >= 0.3 * np.median(y1)  # drop samples with no clear edge (a finger, a shadow)
         vx, vy, x0, y0_ = cv2.fitLine(pts[strong].astype(np.float32), cv2.DIST_HUBER, 0, 0.01, 0.01).ravel()
@@ -234,11 +256,11 @@ def refine_corners(grey: np.ndarray, quad: np.ndarray, search_px: float) -> np.n
         (p1, d1), (p2, d2) = lines[i - 1], lines[i]
         A = np.array([d1, -d2]).T
         if abs(np.linalg.det(A)) < 1e-9:
-            return quad
+            return whole
         s = np.linalg.solve(A, p2 - p1)
         out.append(p1 + s[0] * d1)
     out = np.array(out)
-    return out if np.linalg.norm(out - quad, axis=1).max() <= 2 * search_px + 2 else quad
+    return out + q0 if np.linalg.norm(out - quad, axis=1).max() <= 2 * search_px + 2 else whole
 
 
 def tilt_hint(corners_px) -> str:
@@ -300,10 +322,10 @@ def _inside(inner, outer) -> bool:
     return all(cv2.pointPolygonTest(poly, (float(x), float(y)), True) >= -tol for x, y in np.asarray(inner))
 
 
-def _side_contrast(grey_small, q, d: float = 4.0) -> float:
+def _side_contrast(grey_small, q, d: float = 4.0, signed: bool = False) -> float:
     """A card is one object: along all four sides the inside differs from the outside the same way (lighter or
     darker), just outside and 3 times farther out. Returns the weakest side's contrast in grey levels when all four
-    agree, else 0. A shape over print or over a crack has the same surface on both sides of at least one side."""
+    agree, else 0 (signed: below 0 for a card darker than the wall). A shape over print or over a crack has the same surface on both sides of at least one side."""
     c = q.mean(axis=0)
     diffs = []
     for k in range(4):
@@ -321,7 +343,7 @@ def _side_contrast(grey_small, q, d: float = 4.0) -> float:
         diffs.append(min(a1, a2, key=abs) if a1 * a2 > 0 else 0.0)
     if min(diffs) > 0:
         return min(diffs)
-    return -max(diffs) if max(diffs) < 0 else 0.0
+    return (max(diffs) if signed else -max(diffs)) if max(diffs) < 0 else 0.0
 
 
 def _edge_score(edges, q) -> float:
@@ -339,6 +361,10 @@ def detect_card(rgb: np.ndarray) -> CardDetection | None:
     small = np.ascontiguousarray(small, dtype=np.uint8)
     edges = _edge_map(small)
     grey_small = cv2.GaussianBlur(cv2.cvtColor(small, cv2.COLOR_RGB2GRAY), (5, 5), 0).astype(float)
+    value_small = cv2.GaussianBlur(small.max(axis=2), (5, 5), 0).astype(float)
+
+    def contrast(q):  # D266: in grey or in the brightest colour (a black card on dark blue paint)
+        return max((_side_contrast(g, q, signed=True) for g in (grey_small, value_small)), key=abs)
 
     def candidates(quads):
         out = []
@@ -349,7 +375,7 @@ def detect_card(rgb: np.ndarray) -> CardDetection | None:
             pose = card_pose(full, rgb.shape)
             if pose and pose[0] <= MAX_REPROJECTION and pose[1] <= MAX_TILT_DEG:
                 area = cv2.contourArea(q.astype(np.float32)) / (small.shape[0] * small.shape[1])
-                out.append((_edge_score(edges, q), area, full, _side_contrast(grey_small, q)))
+                out.append((_edge_score(edges, q), area, full, contrast(q)))
         return out
 
     # both searches every time: closed outlines, and straight edge pieces (a light card on a light wall, a finger
@@ -360,20 +386,42 @@ def detect_card(rgb: np.ndarray) -> CardDetection | None:
     # inside differs from outside on all four sides, always (D56): lines that only outline a card shape (texture, a
     # crack, a frame) are never a card; before 11 Nov the shapes without it were used when none had it. Checked first
     # (D67): such an outline around the card must not hide the card below as "print on it"
-    accepted = [a for a in accepted if a[3] >= MIN_SIDE_CONTRAST]
+    accepted = [a for a in accepted if abs(a[3]) >= MIN_SIDE_CONTRAST]
     # a shape lying wholly inside another card-shaped one is print on the card (a letter, a logo box), not the card
     outer = [a for a in accepted if not any(b is not a and b[1] > 1.5 * a[1] and _inside(a[2], b[2]) for b in accepted)]
     if not outer:
         return None
     best = max(a[0] for a in outer)  # of the shapes that lie well on edges, the largest
     good = [a for a in outer if a[0] >= max(MIN_EDGE_SCORE, best - EDGE_SCORE_SLACK)]
-    coarse = max(good, key=lambda a: (a[1], a[0]))[2] if good else max(outer, key=lambda a: a[0])[2]
-    grey = cv2.cvtColor(np.ascontiguousarray(rgb, dtype=np.uint8), cv2.COLOR_RGB2GRAY)
-    fine = refine_corners(grey, coarse, search_px=max(4.0, 3.0 / f + 2))
-    det = from_corners(fine, rgb.shape)
-    if det is None or det.reprojection > MAX_REPROJECTION:
-        det = from_corners(coarse, rgb.shape)
-    return det
+    return _best_outline(rgb, sorted(good, key=lambda a: -a[0])[:MAX_TRIED] or [max(outer, key=lambda a: a[0])], f)
+
+
+def _best_outline(rgb, good, f) -> CardDetection | None:
+    """D266: every good candidate is placed on the full photo with a few search distances; the outline most of them
+    end on is the card. One slip onto print or a shadow (a straight photo read as tilted by 65 degrees) is outvoted."""
+    full = cv2.GaussianBlur(np.ascontiguousarray(rgb, dtype=np.uint8), (3, 3), 0)
+    grey, value = cv2.cvtColor(full, cv2.COLOR_RGB2GRAY), full.max(axis=2)
+    dets, seen = [], set()
+    for _, area, q, con in good:
+        key = tuple(np.round(q).astype(int).ravel())
+        if key in seen:
+            continue
+        seen.add(key)
+        for px in REFINE_PX:
+            for img in (grey, value):
+                d = from_corners(refine_corners(img, q, max(3.0, px / f), 1 if con > 0 else -1), rgb.shape)
+                if d is not None and d.reprojection <= MAX_REPROJECTION and d.tilt_deg <= MAX_TILT_DEG:
+                    dets.append((d, area))
+    if not dets:
+        return from_corners(max(good, key=lambda a: (a[1], a[0]))[2], rgb.shape)
+    Q = np.array([d.corners_px for d, _ in dets])
+    diag = np.linalg.norm(Q[:, 2] - Q[:, 0], axis=1)
+    away = np.linalg.norm(Q[:, None] - Q[None], axis=3).max(axis=2) / np.minimum(diag[:, None], diag[None])
+    votes = (away <= AGREE).sum(axis=1)
+    top = np.flatnonzero(votes == votes.max())
+    k = min(top, key=lambda i: (-dets[i][1], dets[i][0].reprojection))
+    mid = from_corners(np.median(Q[away[k] <= AGREE], axis=0), rgb.shape)  # the middle of the outlines that agree
+    return mid if mid is not None and mid.reprojection <= MAX_REPROJECTION else dets[k][0]
 
 
 FAR_MAX_REPROJECTION = 0.05  # a card of a few dozen pixels fits less exactly; its look is checked too (D67)
@@ -422,3 +470,94 @@ def find_card_near(rgb: np.ndarray, box: tuple[float, float, float, float]) -> n
     grey_full = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
     side = float(np.linalg.norm(best[1][1] - best[1][0]))
     return order_corners(refine_corners(grey_full, best[1], max(2.0, 0.05 * side)))
+
+
+SAM_WORDS = ("black card", "credit card", "bank card")  # D266: what SAM 3.1 is asked for when the outline search fails
+SAM_MIN_SCORE = 0.5
+SAM_FIT = 0.035  # corner error / card diagonal: SAM's outline is a pixel or two looser than the edge search
+
+
+def quad_of(mask: np.ndarray) -> np.ndarray | None:
+    """The four corners of a card's mask: a line along the middle of each side (the card's corners are round)."""
+    cs, _ = cv2.findContours(mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    if not cs:
+        return None
+    c = max(cs, key=cv2.contourArea)
+    hull = cv2.convexHull(c)
+    if cv2.contourArea(hull) < 100 or cv2.contourArea(c) < 0.9 * cv2.contourArea(hull):
+        return None
+    box = order_corners(cv2.boxPoints(cv2.minAreaRect(hull)))
+    if cv2.contourArea(hull) < 0.85 * cv2.contourArea(box.astype(np.float32)):
+        return None
+    pts, lines = c.reshape(-1, 2).astype(float), []
+    for i in range(4):
+        a, b = box[i], box[(i + 1) % 4]
+        size = np.linalg.norm(b - a)
+        u = (b - a) / max(size, 1e-9)
+        along, across = (pts - a) @ u, np.abs((pts - a) @ np.array([-u[1], u[0]]))
+        near = pts[(along > 0.15 * size) & (along < 0.85 * size) & (across < 0.15 * size)]
+        if len(near) < 5:
+            return None
+        vx, vy, x0, y0 = cv2.fitLine(near.astype(np.float32), cv2.DIST_HUBER, 0, 0.01, 0.01).ravel()
+        lines.append((np.array([x0, y0], float), np.array([vx, vy], float)))
+    out = []
+    for i in range(4):
+        (p1, d1), (p2, d2) = lines[i - 1], lines[i]
+        A = np.array([d1, -d2]).T
+        if abs(np.linalg.det(A)) < 1e-6:
+            return None
+        out.append(p1 + np.linalg.solve(A, p2 - p1)[0] * d1)
+    return np.array(out)
+
+
+def _sam_card(segment, rgb: np.ndarray) -> np.ndarray | None:
+    best = None
+    for word, m, s in segment(rgb):
+        if word in SAM_WORDS and s >= SAM_MIN_SCORE and (best is None or s > best[0]) and m.mean() < 0.8:
+            q = quad_of(m)
+            if q is not None:
+                best = (s, q)
+    return None if best is None else best[1]
+
+
+def detect_card_sam(rgb: np.ndarray, segment=None) -> CardDetection | None:
+    """D266: the card from SAM 3.1's outline, where a side of the card has no clear edge (black on dark paint). Looked
+    for twice: on the whole photo, then close up around it. Accepted only when the outline fits a card's shape."""
+    if segment is None:
+        try:
+            from element.parts import sam_segmenter, shared_predictor
+            p = shared_predictor()
+            if p is None:
+                return None
+            segment = sam_segmenter(p, list(SAM_WORDS))
+        except Exception:  # noqa: BLE001  never stops the answer
+            return None
+    h, w = rgb.shape[:2]
+    x0, y0, x1, y1 = 0, 0, w, h
+    found = None
+    for _ in range(2):
+        part = np.ascontiguousarray(rgb[y0:y1, x0:x1], dtype=np.uint8)
+        f = min(1.0, 1024 / max(part.shape[:2]))
+        small = cv2.resize(part, (round(part.shape[1] * f), round(part.shape[0] * f)), interpolation=cv2.INTER_AREA)
+        q = _sam_card(segment, small)
+        if q is None:
+            break
+        found = (q + 0.5) / f + (x0, y0)
+        c, half = found.mean(axis=0), 0.9 * float(np.linalg.norm(found[2] - found[0]))
+        x0, y0 = int(max(0, c[0] - half)), int(max(0, c[1] - half))
+        x1, y1 = int(min(w, c[0] + half)), int(min(h, c[1] + half))
+    if found is None:
+        return None
+    det = from_corners(found, rgb.shape)
+    return det if det is not None and det.reprojection <= SAM_FIT and det.tilt_deg <= MAX_TILT_DEG else None
+
+
+def find_card(rgb: np.ndarray) -> CardDetection | None:
+    """The card by its edges; where that finds none, or one too tilted to measure, by SAM's outline (D266)."""
+    det = detect_card(rgb)
+    if det is not None and det.status != "retake":
+        return det
+    other = detect_card_sam(rgb)
+    if other is None:
+        return det
+    return other if det is None or other.tilt_deg < det.tilt_deg else det

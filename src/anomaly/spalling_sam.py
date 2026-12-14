@@ -205,3 +205,125 @@ def find(photo: Image.Image, crack: np.ndarray | None = None, exclude: np.ndarra
                     "score": round(f["score"], 2), "delta_e": f["delta_e"],
                     "elongation": f["elongation"], "darker": f["darker"]})
     return out
+
+
+# D268, a photo of a whole piece of element with a bank card: the damage is all over it, and the wall between two patches
+# is no plain background to compare colours with. The outlines themselves tell (illustrative until calibrated; checked
+# by eye on 27 field photos, 14 Dec 2026):
+ON_WORDS = ["missing plaster", "broken plaster", "damaged plaster", "peeling paint", "broken edge", "crumbling wall",
+            "broken bricks"]
+ON_MIN_SHARE = 0.0006  # of the photo (D276: small holes too)
+ON_AGREE_SCORE, ON_AGREE_WORDS, ON_AGREE_IOU = 0.42, 2, 0.7  # D276: SAM less sure, but two words give the same outline
+ON_HAND = ["arm", "hand", "person"]  # the hand that holds the card is no damage
+ON_NO_CARD_SHARE = 0.008  # of the long side: ON_PATCH_MM without a card
+ON_MAX_SHARE = 0.35
+ON_FACE_SHARE = 0.06  # an outline this large that holds a smaller damage is the face of the element, not a patch
+ON_INNER_SHARE = 0.0015  # of the photo: a smaller hole inside an outline says nothing about it
+ON_PATCH_MM = 8.0  # what is nowhere twice this wide is a crack, a groove or a rim, not a patch
+ON_TILE_SHARE = 0.006  # of the photo: smaller bricks are seen through a hole, larger tiles are the element's cladding
+ON_FACE_TILES = 4  # an outline holding this many whole tiles is a tiled face
+ON_FACE_WIDE, ON_FACE_SOLID = 0.85, 0.85  # share of the element's width it covers; area / area of its convex hull
+ON_LABEL = "Possible spalling or missing plaster (SAM 3.1 on the element, unverified)"
+
+
+def _is_face(m: np.ndarray, outside: np.ndarray | None) -> bool:
+    """A compact outline from one side of the element to the other is a face or a band of it, not a patch; nor is a
+    compact strip from the top of the photo to its bottom (D276)."""
+    if m.any(axis=1).mean() >= 0.95 and solidity(m) >= ON_FACE_SOLID:
+        return True
+    if outside is None or not outside.any():
+        return False
+    rows = np.flatnonzero(m.any(axis=1))
+    wide = (m[rows] & ~outside[rows]).sum(axis=1) / np.maximum((~outside[rows]).sum(axis=1), 1)
+    return float(np.median(wide)) >= ON_FACE_WIDE and solidity(m) >= ON_FACE_SOLID
+
+
+def _agreed(sam_out: list, shape: tuple[int, int]) -> list:
+    """D276: the outlines SAM is sure of, and the weaker ones that two different words outline the same way."""
+    all_on = [(w, m, s) for w, m, s in sam_out if w in ON_WORDS and m.shape == shape and s >= ON_AGREE_SCORE and m.any()]
+    out = []
+    for w, m, s in all_on:
+        same = {w} | {v for v, o, _ in all_on if v != w and (m & o).sum() >= ON_AGREE_IOU * (m | o).sum()}
+        if s >= MIN_SCORE or (len(same) >= ON_AGREE_WORDS and m.mean() < ON_FACE_SHARE):  # a large weak one is a face
+            out.append(m)
+    return out
+
+
+def patches_on(sam_out: list, shape: tuple[int, int], card_px: np.ndarray | None, outside: np.ndarray | None = None,
+               tiles: list | None = None) -> np.ndarray:
+    """The damaged areas of the element as one mask. card_px: the card's corners at this size: it lies on whole wall, so
+    an outline that is mostly around it is the wall; its size gives the millimetres; None without a card (D276). outside: what is not the element."""
+    h, w = shape
+    around, r = None, max(1, round(ON_NO_CARD_SHARE * max(shape)))
+    if card_px is not None:
+        q = np.asarray(card_px, float)
+        diag = float(np.linalg.norm(q[2] - q[0]))
+        r = max(1, round(ON_PATCH_MM * diag / 101.2))  # a card's diagonal is 101.2 mm
+        ys, xs = np.mgrid[:h, :w]
+        around = np.hypot(xs - q[:, 0].mean(), ys - q[:, 1].mean()) <= 0.8 * diag
+    hands = [m for word, m, s in sam_out if word in ON_HAND and s >= MIN_SCORE and m.shape == shape]
+    hand = ndimage.binary_dilation(np.logical_or.reduce(hands), iterations=3) if hands else None
+    tiles = [t for t in tiles or [] if t.mean() >= ON_TILE_SHARE]
+    seen = []
+    for m in _agreed(sam_out, shape):
+        m = ndimage.binary_fill_holes(m)
+        if outside is not None:
+            if (m & outside).sum() > 0.5 * m.sum():
+                continue
+            m &= ~outside
+        if hand is not None:
+            if (m & hand).sum() > 0.5 * m.sum():
+                continue
+            m = m & ~hand
+        if not ON_MIN_SHARE <= m.mean() <= ON_MAX_SHARE or (around is not None and m[around].mean() > 0.4):
+            continue
+        if sum((m & t).sum() > 0.8 * t.sum() for t in tiles) >= ON_FACE_TILES or _is_face(m, outside):
+            continue
+        seen.append(m)
+    out = np.zeros(shape, bool)
+    sure = [(w, m) for w, m, s in sam_out if w in ON_WORDS and s >= MIN_SCORE and m.shape == shape]
+    body = float(shape[0] * shape[1] if outside is None else (~outside).sum())
+
+    def patch(m):  # three words on one outline that leaves most of the element out: a patch, whatever lies in it
+        return (outside is not None and m.sum() <= 0.5 * body
+                and len({w for w, o in sure if (m & o).sum() >= ON_AGREE_IOU * (m | o).sum()}) >= 3)
+    for m in seen:
+        if not patch(m) and m.mean() >= ON_FACE_SHARE and any(o is not m and o.mean() >= ON_INNER_SHARE and o.sum() < 0.6 * m.sum() and (o & m).sum() > 0.6 * o.sum()
+                                             for o in seen):
+            continue
+        out |= m
+    core = ndimage.binary_erosion(np.pad(out, r, mode="edge"), iterations=r)  # a patch may run out of the photo
+    return (ndimage.binary_dilation(core, iterations=r) & np.pad(out, r))[r:-r, r:-r]
+
+
+def find_on(photo: Image.Image, card_px: np.ndarray | None, readable=None) -> list | None:
+    """Like find(), on the element the card lies on (quality/element_mask.py), card_px its corners on the photo; None when SAM 3.1 is not there."""
+    from element.parts import sam_segmenter, shared_predictor
+    p = shared_predictor()
+    if p is None:
+        return None
+    im = photo.convert("RGB")
+    im.thumbnail((SIDE, SIDE))
+    w, h = im.size
+    outside = None if readable is None else np.asarray(
+        Image.fromarray(readable.outside().astype(np.uint8) * 255).resize((w, h), Image.NEAREST)) > 0
+    tiles = [] if readable is None else [np.asarray(Image.fromarray(t.astype(np.uint8) * 255).resize((w, h))) > 127
+                                         for t in readable.tiles]
+    m = patches_on(sam_segmenter(p, [*ON_WORDS, *ON_HAND])(np.asarray(im)), (h, w),
+                   None if card_px is None else np.asarray(card_px, float) * w / photo.width, outside, tiles)
+    labels, n = ndimage.label(m)
+    out = []
+    for i in range(1, n + 1):
+        a = labels == i
+        if a.mean() < ON_MIN_SHARE:
+            continue
+        cs, _ = cv2.findContours(a.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        c = cv2.approxPolyDP(max(cs, key=cv2.contourArea), 1.5, True).reshape(-1, 2)
+        if len(c) < 3:
+            continue
+        ys, xs = np.nonzero(a)
+        out.append({"kind": "spalling", "label": ON_LABEL, "share": round(float(a.mean()), 4),
+                    "centre": [round(float(xs.mean()) / w, 5), round(float(ys.mean()) / h, 5)],
+                    "outline": [[round(float(u) / w, 5), round(float(v) / h, 5)] for u, v in c],
+                    "score": None, "delta_e": None, "elongation": None, "darker": None})
+    return sorted(out, key=lambda d: -d["share"])
