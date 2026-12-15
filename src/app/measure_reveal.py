@@ -15,16 +15,16 @@ HEIGHT = 380  # px of the frame on the phone page
 
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{margin:0;height:100%;background:transparent;font:600 15px -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
-#f{position:relative;height:100%;border-radius:20px;overflow:hidden;background:#050607}
+#f{position:relative;height:100%;border-radius:12px;overflow:hidden;background:#050607}
 canvas{position:absolute;inset:0;width:100%;height:100%}
-#tag{position:absolute;left:12px;bottom:12px;display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:999px;
+#tag{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 80px);box-sizing:border-box;display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:4px;
  background:rgba(8,10,13,.82);color:#eef1f5;border:1px solid rgba(255,255,255,.14);opacity:0;transition:opacity .3s ease}
-#tag b{font-size:22px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#fff}
+#tag b{font-size:clamp(15px,5vw,22px);white-space:nowrap;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#fff}
 #tag small{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#22d3ee}
-#again{position:absolute;right:12px;bottom:12px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);
- background:rgba(8,10,13,.82);color:#eef1f5;font:inherit;font-size:13px;cursor:pointer;opacity:0;transition:opacity .3s ease}
+#again{position:absolute;right:12px;bottom:12px;min-height:40px;padding:0 14px;border-radius:4px;border:1px solid rgba(255,255,255,.2);
+ background:rgba(8,10,13,.82);color:#eef1f5;font:inherit;font-size:20px;min-width:44px;cursor:pointer;opacity:0;transition:opacity .3s ease}
 </style></head><body><div id="f" role="img" aria-label="__ALT__"><canvas id="c"></canvas>
-<div id="tag"><small id="st">Scanning</small><b id="w"></b></div><button id="again" type="button">Replay</button></div>
+<div id="tag"><small id="st">Scanning</small><b id="w"></b></div><button id="again" type="button" aria-label="__AGAIN__" title="__AGAIN__">↻</button></div>
 <script>
 const D = __DATA__;
 const cv = document.getElementById('c'), g = cv.getContext('2d'), img = new Image();
@@ -102,7 +102,7 @@ def payload(photo_jpeg: bytes, lines: list, card: list | None, width_mm: float |
 def page_html(data: dict) -> str:
     alt = "Your photo: the crack traced" + (f", {data['words']}" if data.get("words") else "")
     js = json.dumps(data).replace("</", "<\\/")  # nothing in the data can close the script
-    return PAGE.replace("__ALT__", html.escape(alt, quote=True)).replace("__DATA__", js)
+    return PAGE.replace("__AGAIN__", html.escape(data.get("again") or "Replay", quote=True)).replace("__ALT__", html.escape(alt, quote=True)).replace("__DATA__", js)
 
 
 def from_result(result) -> dict | None:

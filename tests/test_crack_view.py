@@ -237,3 +237,9 @@ def test_d298_the_movement_arrows_have_a_size_on_screen():
     assert "const px = 1 / Math.max(s0, 1e-6)" in js and "KIN_MIN_PX * px" in js
     assert '"#0b1014", 7' in js and "c, 3.5, 1" in js
     assert "const KIN_MIN_PX = 14;" in PAGE
+
+
+def test_the_width_along_the_cracks_is_only_on_the_experts_wall():  # Luis, 14 Dec 2026
+    from app import crack_view
+    body = crack_view.PAGE.split("function spark()")[1].split("\n", 2)[1]
+    assert 'if (!ENG) { el.style.display = "none"; return; }' in body  # the resident's viewer has engineer=False

@@ -17,7 +17,7 @@ def test_an_unusable_photo_stays_a_retake_even_with_steel():
 
 
 def test_without_steel_the_matrix_is_as_before():
-    assert assess("none", "unknown", float("nan"), 0.9, True).level == "Expert needed"
+    assert assess("none", "unknown", float("nan"), 0.9, True).level == "Not sure yet"
 
 
 def test_steel_on_either_photo_counts():

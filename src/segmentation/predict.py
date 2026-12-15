@@ -27,7 +27,7 @@ RED = np.array([255, 45, 149], np.float32)  # D161: magenta, as the measuring mo
 
 @dataclass
 class Result:
-    statement: str  # Retake, Crack found, No crack found or Expert needed
+    statement: str  # Retake, Crack found, No crack found or Not sure yet
     reason: str
     confidence: float | None
     overlay: Image.Image

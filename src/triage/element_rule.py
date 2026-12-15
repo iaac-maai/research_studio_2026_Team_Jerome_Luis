@@ -19,7 +19,7 @@ COLUMN_WRONG_TARGET = 0.05  # at most this share of columns confidently called s
 @dataclass
 class ElementAnswer:
     element: str  # a class name, or "unsure"
-    could_be_column: bool  # unsure because a column is possible: a person decides, or Expert needed
+    could_be_column: bool  # unsure because a column is possible: a person decides, or Not sure yet
     probability: float  # of the answer's class; of the column when could_be_column
     reason: str
     leans: str | None = None  # unsure: the class the model leans to (D226)

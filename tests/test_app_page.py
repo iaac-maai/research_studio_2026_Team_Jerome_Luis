@@ -73,8 +73,8 @@ def test_wall_sorts_by_risk_and_shows_photos_only_when_a_tab_is_clicked(page, mo
     """D78: tabs by risk, highest first; no Crack found / No crack found / Retake tabs."""
     from app.core import Wall
     fake = _entries([("Crack found", "Category 3")] * 2 + [("Crack found", "Category 2")] * 3
-                    + [("Crack found", "Category 1")] + [("Crack found", "Expert needed")]
-                    + [("Crack found", None), ("Expert needed", None)]  # no level yet, or unsure: Expert needed
+                    + [("Crack found", "Category 1")] + [("Crack found", "Not sure yet")]
+                    + [("Crack found", None), ("Not sure yet", None)]  # no level yet, or unsure: Not sure yet
                     + [("Retake", None), ("No crack found", None), ("Crack found", "Retake")])  # not on the tabs
     monkeypatch.setattr(Wall, "entries", lambda self: fake)
     monkeypatch.setattr("app.confirm.FILE", tmp_path / "confirmed.jsonl")  # D227: no confirmed case
@@ -89,14 +89,14 @@ def test_wall_sorts_by_risk_and_shows_photos_only_when_a_tab_is_clicked(page, mo
     assert _photos(at) == 0  # no photo until a tab is clicked
     at.button(key="open_Category 3").click().run()
     assert _photos(at) == 0 and _rows(at) == 2  # Category 3 opened: wide rows by waiting time (D130)
-    at.button(key="open_Expert needed").click().run()
-    assert _rows(at) == 3 and _photos(at) == 0  # Expert needed replaces it, with the two still waiting for photo 2
+    at.button(key="open_Not sure yet").click().run()
+    assert _rows(at) == 3 and _photos(at) == 0  # Not sure yet replaces it, with the two still waiting for photo 2
     assert sum(m.value.count("Waiting for photo 2") for m in at.markdown) == 2
     at.button(key="view_Cards").click().run()  # D141: the same three as cards
     assert _photos(at) == 3 and _rows(at) == 0
     assert at.session_state["wall_view"] == "Cards"
     assert sum(m.value.count("Waiting for photo 2") for m in at.markdown) == 2
-    at.button(key="open_Expert needed").click().run()
+    at.button(key="open_Not sure yet").click().run()
     assert _photos(at) == 0  # a second click closes it
     at.button(key="open_Category 3").click().run()
     assert _photos(at) == 2 and _rows(at) == 0  # the choice holds in every tab
@@ -105,8 +105,8 @@ def test_wall_sorts_by_risk_and_shows_photos_only_when_a_tab_is_clicked(page, mo
 def test_risk_group_never_puts_doubt_in_a_lower_tab():
     from app.core import risk_group
     assert risk_group({"statement": "Crack found", "triage": {"level": "Category 1"}}) == "Category 1"
-    assert risk_group({"statement": "Crack found", "triage": None}) == "Expert needed"  # no level yet (rule 2)
-    assert risk_group({"statement": "Expert needed"}) == "Expert needed"
+    assert risk_group({"statement": "Crack found", "triage": None}) == "Not sure yet"  # no level yet (rule 2)
+    assert risk_group({"statement": "Not sure yet"}) == "Not sure yet"
     assert risk_group({"statement": "Retake"}) is None and risk_group({"statement": "No crack found"}) is None
     assert risk_group({"statement": "Crack found", "triage": {"level": "Retake"}}) is None
 
@@ -127,7 +127,7 @@ def test_a_card_opens_its_result_over_the_wall_on_the_same_page(page, monkeypatc
     from app.core import Wall, WallEntry
     buf = io.BytesIO()
     Image.new("RGB", (40, 30), "grey").save(buf, "JPEG")
-    fake = _entries([("Crack found", None)] * 2)  # no level yet: on the Expert needed tab
+    fake = _entries([("Crack found", None)] * 2)  # no level yet: on the Not sure yet tab
     monkeypatch.setattr(Wall, "entries", lambda self: fake)
     monkeypatch.setattr(Wall, "get", lambda self, n: next((e for e in fake if e.number == n), None))
     monkeypatch.setattr("app.confirm.FILE", tmp_path / "confirmed.jsonl")
@@ -135,7 +135,7 @@ def test_a_card_opens_its_result_over_the_wall_on_the_same_page(page, monkeypatc
     monkeypatch.setattr("app.result_blocks.viewer", lambda html, key, height: shown.append(key))
     page.query_params["wall"] = "right-key"
     at = page.run()
-    at.button(key="open_Expert needed").click().run()
+    at.button(key="open_Not sure yet").click().run()
     assert not shown
     at.button(key="open-item-2").click().run()
     assert not at.exception and at.session_state["item"] == 2
@@ -166,7 +166,7 @@ def test_the_wall_keeps_the_photo_without_the_statement_band():
 def test_phone_page_shows_a_sketch_on_each_tip_and_no_loop_tag(page):
     at = page.run()
     text = " ".join(m.value for m in at.markdown)
-    tips = text[text.index('<div class="tips">'):]
+    tips = text[text.index('<div class="tips"'):]
     tips = tips[:tips.index('<p class="note">')]
     assert tips.count("<svg") == 3 and tips.count("</svg>") == 3  # one line sketch per tip (D84)
     assert "Human in the loop" not in text  # the tag is gone from the header (D84)

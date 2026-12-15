@@ -47,12 +47,12 @@ def test_the_crack_is_magenta_not_the_category_3_red():  # D161
 
 
 def test_the_step_strip():  # D161
-    strip = _fn("step_strip", CRACK="Crack found", UNSURE="Expert needed")
+    strip = _fn("step_strip", CRACK="Crack found", UNSURE="Not sure yet")
 
     class R:
         statement, answers, element, triage = "Crack found", {}, None, None
     html = strip(R())
-    assert html.count("<li") == 3 and 'class="now"' in html and "Crack photo" in html
+    assert html.count("<li") == 3 and 'class="now"' in html and "Photo 1" in html
     R.statement = "Retake"
     assert strip(R()).count("<li") == 1
 
@@ -78,7 +78,7 @@ def test_the_tab_icon():
 
 
 def test_the_category_waits_for_photo_2_unless_it_cannot_wait():  # D218
-    waits = _fn("verdict_waits", CRACK="Crack found", UNSURE="Expert needed")
+    waits = _fn("verdict_waits", CRACK="Crack found", UNSURE="Not sure yet")
 
     class R:
         statement, triage, element = "Crack found", None, None

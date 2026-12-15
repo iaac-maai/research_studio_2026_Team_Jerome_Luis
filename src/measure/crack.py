@@ -410,7 +410,7 @@ class CrackMeasurement:
     cracks: list | None = field(default=None, repr=False)
 
     def matrix_input(self) -> dict | None:
-        """Inputs for triage.matrix.assess(); None when the width cannot be trusted (then Expert needed, D3)."""
+        """Inputs for triage.matrix.assess(); None when the width cannot be trusted (then Not sure yet, D3)."""
         if not self.found or self.width_max_mm is None or self.px_across is None or self.px_across < MIN_PX_ACROSS:
             return None
         return {"width_mm": round(self.width_max_mm, 3), "width_uncertainty_mm": round(self.width_uncertainty_mm, 3)}

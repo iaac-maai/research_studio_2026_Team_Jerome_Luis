@@ -123,7 +123,7 @@ function sea(map, flat) {  // flat: the land in an even grey and the sea pure bl
   if (flat) ls.filter((l) => l.type === 'fill' && /water|ocean|sea/.test(l.id)).forEach((l) => map.moveLayer(l.id, to));
   else map.moveLayer('sl-earth', to);
 }
-const LEVELS = ['Category 3', 'Expert needed', 'Category 2', 'Category 1'];
+const LEVELS = ['Category 3', 'Not sure yet', 'Category 2', 'Category 1'];
 function filter(root) {  // D257: only hides dots on this map; nothing changes on the cases or in the lists
   const box = root.querySelector('.slfilter'), P = root._pts || [], n = (l) => P.filter((p) => p.level === l).length;
   if (root._level && !n(root._level)) root._level = null;  // its last case went away: all again

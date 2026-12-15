@@ -160,7 +160,7 @@ def html(d: dict, mine: dict | None = None, with_css: bool = True) -> str:
     what raised C). mine: the expert's points {E, M, S, C}, lit in blue, or None."""
     from triage import score as rules
     t = d.get("triage") or {}
-    sc, level = t.get("score") or None, t.get("level") or "Expert needed"
+    sc, level = t.get("score") or None, t.get("level") or "Not sure yet"
     stop = gate_of(t)
     app_colour = CATEGORY_HEX.get(level, "#8b949e")
     cols, ops = [], {"E": "+", "M": "+", "S": "+", "C": "="}
@@ -265,7 +265,7 @@ def proof_html(d: dict) -> str:
     if sc.get("C_change") or sc.get("C_context"):
         cc, cx = sc.get("C_change") or [0, 0], sc.get("C_context") or [0, 0]
         c_in += (f'<div class="mx-chips"><span>change {cc[0]}' + (f"–{cc[1]}" if cc[0] != cc[1] else "")
-                 + f'</span><span>context {cx[0]}' + (f"–{cx[1]}" if cx[0] != cx[1] else "") + " (max +2)</span></div>")
+                 + f'</span><span>context {cx[0]}' + (f"–{cx[1]}" if cx[0] != cx[1] else "") + " (max +3)</span></div>")
     conf = t.get("confidence")
     meter = (f'<div class="mx-meter">model sure <span class="m"><i style="width:{min(conf, 1) * 100:.0f}%"></i>'
              f'<u style="left:{CONFIDENCE_THRESHOLD * 100:.0f}%"></u></span>{_pct(conf)}</div>'

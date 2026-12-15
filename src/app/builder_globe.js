@@ -7,6 +7,11 @@ const GL_STYLE = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.js
 const GL_EARTH = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/'
   + 'GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg';
 const GL_BUILDINGS = 'https://tiles.openfreemap.org/planet';
+// Luis, 15 Dec 2026: a phone (touch, small screen) draws the maps at most at twice its points, not three times, and
+// keeps less of Google's 3D in memory (builder_stage.js): a phone's browser closes a page that takes too much
+const GL_PHONE = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 820;
+const GL_RATIO = Math.min(window.devicePixelRatio || 1, GL_PHONE ? 2 : 3);
+const GL_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 // the light the crack opens into (builder_intro.js): the globe's page has its colour, so the one becomes the other
 const GS_LIGHT = 'radial-gradient(circle at 50% 48%,#ffffff 0%,#f1fcfe 38%,#dcf3f7 78%,#cbe9ef 100%)';
 
@@ -38,18 +43,22 @@ const GS_CSS = `
 .bb.globing > .gs .gsaddr{box-shadow:0 0 0 1px rgba(0,0,0,.18),0 14px 40px rgba(5,60,75,.2)}
 .bb.globing > .gs .gsmsg{color:#24353d}
 .bb.globing > .gs.down .gsmsg{background:rgba(255,255,255,.85)}
+/* Luis, 15 Dec 2026: on a phone the line under the buttons sat behind the browser's bar, so a refused location looked
+   like a dead button: what the page says now stands above the button, on a card, readable */
+.bb.globing > .gs:not(.down) .gsmsg:not(:empty){order:-1;max-width:330px;margin:0 16px 4px;padding:11px 15px;border-radius:14px;background:rgba(255,255,255,.94);
+  color:#0b1418;font:500 14px/1.4 "Inter Wall",-apple-system,sans-serif;letter-spacing:0;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(5,60,75,.18)}
 .bb.globing > .gs .maplibregl-ctrl-attrib{background:rgba(255,255,255,.7)!important;color:#47575f}
 .bb.globing > .gs .maplibregl-ctrl-attrib a{color:#0597ae}
 .bb.globing > .gs .sllang > button{background:rgba(255,255,255,.75);color:#0b1418;border-color:rgba(0,0,0,.25)}
 @media (max-width:560px){.bb .gs .gstitle{font-size:27px}.gs .gsact{bottom:34px}}
 /* made under the crack's film (builder_intro.js) and shown as its light fades: the globe grows out of the light */
-.gs .gshead,.bb .gs .gstitle,.gs .gsact{transition:opacity 1s ease .7s}
+.gs .gshead{transition:opacity 1s ease .4s}.bb .gs .gstitle,.gs .gsact{transition:opacity 1s ease 1.3s}  /* D256: they come up while the wall dissolves */
 .gs.waiting .gshead,.bb .gs.waiting .gstitle,.gs.waiting .gsact,.gs.waiting .gsrings{opacity:0}
 .gs .gsmap,.gs .gsstars{position:absolute;inset:0}
 .gs .gsstars{pointer-events:none}
-.gs .gsrings{position:absolute;left:50%;top:50%;width:var(--gd,520px);height:var(--gd,520px);transform:translate(-50%,-50%);
+.gs .gsrings{position:absolute;left:50%;top:var(--gy,50%);width:var(--gd,520px);height:var(--gd,520px);transform:translate(-50%,-50%);
   pointer-events:none;fill:none;stroke:rgba(255,255,255,.18);stroke-width:.18;animation:gsturn 240s linear infinite;transition:opacity .8s}
-.gs .gsload{position:absolute;left:50%;top:50%;width:calc(var(--gd,520px) * .64);height:calc(var(--gd,520px) * .64);
+.gs .gsload{position:absolute;left:50%;top:var(--gy,50%);width:calc(var(--gd,520px) * .64);height:calc(var(--gd,520px) * .64);
   transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity .5s}
 .gs .gsload circle{fill:none;stroke-linecap:round}
 .gs .gsload .arc{stroke:#22d3ee;stroke-width:1.6;stroke-dasharray:60 254;filter:drop-shadow(0 0 4px #22d3ee);
@@ -140,10 +149,11 @@ function gsColours(map) {  // as the wall (D199): the Earth in grey far out, the
 
 // el: the builder's card; h: {place(lat, lon, acc), find(text), skip(), adopt(box, map)}. o.hidden: made under the
 // crack's film and shown by reveal(), the globe growing out of the light
+/*LOGO*/
 function globeStart(el, h, o = {}) {
   const box = document.createElement('div'); box.className = 'gs'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Start: share your location');
   box.innerHTML = `<canvas class="gsstars"></canvas>${GS_RINGS}<div class="gsmap"></div>${GS_LOAD}
-    <div class="gshead"><span>Second Look</span><span class="gsr"><span>Step 1 · your place</span></span></div>
+    <div class="gshead"><span class="gslogo">${typeof SL_LOGO === 'object' ? SL_LOGO.html : 'Second Look'}</span><span class="gsr"><span>Step 1 · your place</span></span></div>
     <h2 class="gstitle">Every crack<br>has a place. <em>Start with yours.</em></h2>
     <div class="gsact"><button class="gsgo" type="button">Share my location<span class="ar">${GS_ARROW}${GS_ARROW}</span></button>
       <form class="gsaddr" hidden><input type="text" enterkeyhint="search" aria-label="Street and city" placeholder="Street and city" maxlength="200" autocomplete="street-address"><button type="submit" aria-label="Find">${GS_ARROW}</button></form>
@@ -158,25 +168,60 @@ function globeStart(el, h, o = {}) {
   box.querySelector('.gsstars').dataset.ink = '8,46,58';
   requestAnimationFrame(() => gsStars(box.querySelector('.gsstars')));
   // the globe fills the page: about .62 of its long side, at most 1.3 times its short side (it may pass the edges of a phone)
-  const diam = () => { const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight; return Math.max(240, Math.min(Math.max(w, h) * .62, Math.min(w, h) * 1.3)); };
-  const size = () => { box.style.setProperty('--gd', diam() * 1.22 + 'px'); };
-  size(); new ResizeObserver(size).observe(box);
+  // Luis, 15 Dec 2026: the globe stands in the free space between the title and the buttons, never behind the words
+  // (a long title, as in German, or a message over the buttons, ran over it on a phone); a little out of the sides is fine
+  const gap = () => {
+    const b = box.getBoundingClientRect(), t = box.querySelector('.gstitle').getBoundingClientRect(), a = box.querySelector('.gsact').getBoundingClientRect();
+    if (!b.height || !t.height || !a.height) return null;
+    const top = t.bottom - b.top + 14, bot = a.top - b.top - 14;
+    return bot - top > 120 ? {top, bot} : null;
+  };
+  const diam = () => {
+    const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight, d = Math.max(240, Math.min(Math.max(w, h) * .62, Math.min(w, h) * 1.3)), g = gap();
+    return g ? Math.max(160, Math.min(d, g.bot - g.top)) : d;
+  };
+  const place = () => {  // the globe's middle in the gap: the map's padding moves its centre, the rings follow
+    const h = box.clientHeight || innerHeight, g = gap(), y = g ? (g.top + g.bot) / 2 : h / 2;
+    box.style.setProperty('--gy', y + 'px');
+    if (map && !box.classList.contains('down')) map.setPadding(y < h / 2 ? {top: 0, bottom: h - 2 * y, left: 0, right: 0} : {top: 2 * y - h, bottom: 0, left: 0, right: 0});
+  };
+  const size = () => {
+    const was = box.style.getPropertyValue('--gd'); box.style.setProperty('--gd', diam() * 1.22 + 'px'); place();
+    if (map && was && was !== box.style.getPropertyValue('--gd') && !box.classList.contains('down') && !map.isMoving()) map.jumpTo({zoom: worldZ()});
+  };
+  size(); new ResizeObserver(size).observe(box); new ResizeObserver(size).observe(box.querySelector('.gsact'));
   const worldZ = () => Math.log2(diam() * Math.PI / 512), smallZ = () => worldZ() - 3.4;  // out of the crack's light: small, then large
   const finish = (f) => { if (dead) return; dead = true; el.classList.remove('globing'); box.remove(); if (map) map.remove(); f(); };
   // D229: landed at the place, the globe's box and map stay and become the scene of the building (builder_stage.js)
   let pinM = null;
+  // Luis, 15 Dec 2026: no jump at the landing: the box glides from the full screen to its place under the logo's bar
+  // (FLIP: where it was, where it is now, then eased from the one to the other); its head and words fade out
+  const glide = (r0) => requestAnimationFrame(() => {
+    const r1 = box.getBoundingClientRect(); if (!calm || !r1.width || !r1.height) return;
+    const sx = r0.width / r1.width, sy = r0.height / r1.height, dx = r0.left - r1.left, dy = r0.top - r1.top;
+    if (Math.abs(dx) + Math.abs(dy) < 1 && Math.abs(sx - 1) + Math.abs(sy - 1) < .01) return;
+    box.style.transformOrigin = '0 0'; box.style.transition = 'none'; box.style.transform = `translate(${dx}px,${dy}px) scale(${sx},${sy})`;
+    void box.offsetWidth;
+    box.style.transition = 'transform 900ms cubic-bezier(.22,.7,.2,1)'; box.style.transform = '';
+    setTimeout(() => { box.style.transition = ''; box.style.transformOrigin = ''; }, 950);
+  });
   const give = (f) => {
     if (dead) return; if (!map || !h.adopt) { finish(f); return; }
-    dead = true; box.classList.remove('seeking'); if (pinM) pinM.remove(); h.adopt(box, map); el.classList.remove('globing'); f();
+    const r0 = box.getBoundingClientRect();
+    dead = true; box.classList.remove('seeking'); box.classList.add('landing'); setTimeout(() => box.classList.remove('landing'), 1000);
+    if (pinM) pinM.remove(); h.adopt(box, map); el.classList.remove('globing'); f(); glide(r0);
   };
   glLoad().then(() => {
     if (dead) return;
     const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = GL_LIB + '.css'; box.prepend(link);
+    // Luis, 15 Dec 2026: a phone keeps fewer map tiles and parses them in two background threads, not three
+    if (GL_PHONE && !window.__slWorkers) { window.__slWorkers = 1; try { maplibregl.setWorkerCount(2); } catch (e) {} }
     map = new maplibregl.Map({container: mapEl, style: GL_STYLE, center: [10, 24], zoom: shown ? worldZ() : smallZ(), maxZoom: 19, maxPitch: 70,
-      renderWorldCopies: false, attributionControl: false, interactive: true});
+      renderWorldCopies: false, attributionControl: false, interactive: true, pixelRatio: GL_RATIO,
+      ...(GL_PHONE ? {maxTileCacheSize: 32, maxTileCacheZoomLevels: 3} : {})});
     map.addControl(new maplibregl.AttributionControl({compact: true}), 'bottom-right');
     map.on('style.load', () => {
-      map.setProjection({type: 'globe'}); gsColours(map);
+      map.setProjection({type: 'globe'}); gsColours(map); place();
       if (box.classList.contains('down')) return;  // never into the flight to the place
       if (!shown) map.jumpTo({zoom: smallZ()}); else if (!map.isMoving()) map.easeTo({zoom: worldZ(), duration: calm ? 1400 : 0});
     });
@@ -197,42 +242,58 @@ function globeStart(el, h, o = {}) {
   const fly = (lat, lon, then) => {
     box.classList.remove('seeking'); box.classList.add('down');
     if (!map) { then(); return; }
+    map.setPadding({top: 0, bottom: 0, left: 0, right: 0});  // the flight down to the middle of the screen again
     const pin = document.createElement('div'); pin.className = 'gspin';
     if (pinM) pinM.remove(); pinM = new maplibregl.Marker({element: pin}).setLngLat([lon, lat]).addTo(map);
-    const at = {center: [lon, lat], zoom: 17.4, pitch: 58, bearing: -24}, dur = calm ? 6500 : 0;
+    if (h.prime) try { h.prime(map, lat, lon); } catch (e) { console.warn('prime:', e); }  // Luis, 15 Dec 2026: Google's 3D comes in on the way down
+    // it lands where the first question's view is (builder_stage.js frameOf 'pick': about 70 m across, from 52°), so the
+    // scene that takes the map over needs no second move
+    const phone = innerWidth <= 820, W = box.clientWidth || innerWidth, H = box.clientHeight || innerHeight, px = phone ? Math.min(W, H * .62) : Math.min(W * .6, H - 70);
+    const z = Math.max(16, Math.min(19.5, Math.log2(78271.5 * Math.cos(lat * Math.PI / 180) * px / 70)));
+    const at = {center: [lon, lat], zoom: z, pitch: 52, bearing: -24}, dur = calm ? 6500 : 0;
     let over = false, t = 0;
     const end = () => {
       if (over || dead) return; over = true; clearTimeout(t); map.off('moveend', end);
       if (map.getZoom() < 16) map.jumpTo(at);
       msg.textContent = 'Finding your building…'; box.querySelector('.gsact').style.opacity = 1; then();
     };
-    if (!dur) map.once('moveend', end);  // without motion the move ends at once, inside flyTo
-    map.flyTo(Object.assign({duration: dur, curve: 1.5, essential: true}, at));
-    if (dur) map.once('moveend', end);
-    t = setTimeout(end, dur + 2500);
+    if (!dur) { map.once('moveend', end); map.flyTo(Object.assign({duration: 0, essential: true}, at)); t = setTimeout(end, 2500); return; }  // without motion the move ends at once, inside flyTo
+    // Luis, 15 Dec 2026: in two moves: the flight to just above the roofs, still moving at its end, then a slow last
+    // descent (2.4 s) while Google's 3D dissolves in (builder_stage.js prime), so the landing is no switch
+    const mid = Object.assign({}, at, {zoom: at.zoom - 1.6, pitch: 40, bearing: -10}), D1 = dur - 1800, D2 = 2400;
+    map.flyTo(Object.assign({duration: D1, curve: 1.5, essential: true, easing: (x) => .5 * x + .5 * x * x * (3 - 2 * x)}, mid));
+    map.once('moveend', () => { if (over || dead) return; map.easeTo(Object.assign({duration: D2, essential: true, easing: (x) => 1 - Math.pow(1 - x, 3)}, at)); map.once('moveend', end); });
+    t = setTimeout(end, D1 + D2 + 2500);
   };
+  // Luis, 15 Dec 2026: when the phone gives no place, the address field opens at once and the words say what to do
+  const toAddress = (say) => { typing(true, false); msg.textContent = say; };
   box.querySelector('.gsgo').onclick = () => {
     if (seeking) return;
-    if (!navigator.geolocation) { msg.textContent = 'This phone does not give its place here. Write the address.'; return; }
+    if (!navigator.geolocation) { if (h.diag) h.diag('geo', {no: 'api'}); toAddress('This phone does not give its place here. Write the address.'); return; }
     // browsers give the place only on a secure link (a secure link, or localhost on this computer): say so plainly
-    if (!window.isSecureContext) { msg.textContent = 'This link cannot ask for your place (it is not a secure link). Write the address, or skip.'; return; }
+    if (!window.isSecureContext) { if (h.diag) h.diag('geo', {no: 'insecure'}); toAddress('This link cannot ask for your place (it is not a secure link). Write the address, or skip.'); return; }
     seeking = true; box.classList.add('seeking'); msg.textContent = 'Looking for your place…';
     // first the precise place (GPS); indoors that often fails or takes too long: then the network's place, coarser
     const locate = (high) => navigator.geolocation.getCurrentPosition((p) => {
       seeking = false; msg.textContent = ''; const la = p.coords.latitude, lo = p.coords.longitude, acc = Math.round(p.coords.accuracy);
+      if (h.diag) h.diag('geo', {ok: true, acc});
       fly(la, lo, () => h.place(la, lo, acc));
     }, (e) => {
       if (e.code !== 1 && high) { msg.textContent = 'Still looking…'; locate(false); return; }
       seeking = false; box.classList.remove('seeking');
-      msg.textContent = e.code === 1 ? "The phone did not allow it. Allow the location for this browser in the phone's settings, or write the address." : 'The phone did not find its place. Write the address, or skip.';
+      if (h.diag) h.diag('geo', {code: e.code, message: String(e.message || '').slice(0, 120)});
+      toAddress(e.code !== 1 ? 'The phone did not find its place. Write the address, or skip.'
+        : GL_IOS ? 'Location is off for this page. On the iPhone: Settings › Privacy & Security › Location Services › Safari Websites › While Using the App. Or write the address.'
+        : "The phone did not allow it. Allow the location for this browser in the phone's settings, or write the address.");
     }, high ? {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000} : {enableHighAccuracy: false, timeout: 20000, maximumAge: 600000});
     locate(true);
   };
   const form = box.querySelector('.gsaddr'), input = form.querySelector('input'), typeBtn = box.querySelector('.gsalt [data-k=type]');
-  typeBtn.onclick = () => {  // the address on the globe itself; the button goes back to the location
-    const on = !box.classList.contains('typing'); box.classList.toggle('typing', on); form.hidden = !on;
-    typeBtn.textContent = on ? 'Use my location' : 'Write the address'; msg.textContent = ''; if (on) input.focus();
-  };
+  function typing(on, focus = true) {  // the address on the globe itself; the button goes back to the location
+    box.classList.toggle('typing', on); form.hidden = !on;
+    typeBtn.textContent = on ? 'Use my location' : 'Write the address'; msg.textContent = ''; if (on && focus) input.focus();
+  }
+  typeBtn.onclick = () => typing(!box.classList.contains('typing'));
   // D244: on a phone the keyboard covers the bottom of the screen: the field and its words move up above it
   const vv = window.visualViewport, lift = () => { const k = vv ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0; box.style.setProperty('--kb', (k > 80 ? k - 24 : 0) + 'px'); };
   if (vv) { vv.addEventListener('resize', lift); vv.addEventListener('scroll', lift); }
@@ -249,11 +310,11 @@ function globeStart(el, h, o = {}) {
     land: (lat, lon, then) => {  // the map found it: fly there (unless already down), then the questions
       seeking = false;
       if (box.classList.contains('down') || !map) { give(then); return; }
-      fly(lat, lon, () => setTimeout(() => give(then), 500));
+      fly(lat, lon, () => give(then));  // at once: the questions come with the building, no pause
     },
     reveal: () => {  // the crack's light fades: the globe grows out of it, then the words come
       if (shown) return; shown = true; box.classList.remove('waiting');
-      if (map && !box.classList.contains('down')) map.easeTo({zoom: worldZ(), duration: calm ? 2200 : 0, easing: (t) => 1 - Math.pow(1 - t, 3)});
+      if (map && !box.classList.contains('down')) map.easeTo({zoom: worldZ(), duration: calm ? 1900 : 0, easing: (t) => 1 - Math.pow(1 - t, 3)});  // D254: short and smooth
     },
   };
 }

@@ -44,5 +44,5 @@ def test_the_dots_are_small_from_far_and_grow_on_the_way_down():  # D256
 
 def test_the_map_shows_one_level_or_all_cases():  # D257
     js = world_map._JS
-    assert "'All cases'" in js and "'Expert needed'" in js and "filter(root)" in js
+    assert "'All cases'" in js and "'Not sure yet'" in js and "filter(root)" in js
     assert world_map.points([{"number": 1, "lat": 0, "lon": 0, "colour": "#fff", "tip": "", "level": "Category 3"}])[0]["level"] == "Category 3"

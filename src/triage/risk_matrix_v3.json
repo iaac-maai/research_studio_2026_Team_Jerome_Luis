@@ -241,7 +241,7 @@
   "Category 1": "Routine monitoring: photograph the same crack again in 6 months.",
   "Category 2": "Low-cost advice; photograph the same crack again in 1 month. If it has grown, it goes to an expert.",
   "Category 3": "An expert must confirm; the case is sent now.",
-  "Expert needed": "An expert decides; the case is sent now.",
+  "Not sure yet": "An expert decides; the case is sent now.",
   "Retake": "Retake the photo following the protocol."
  },
  "element_roles": {

@@ -28,9 +28,9 @@ def test_nothing_on_the_screen_says_the_old_name():
 
 
 def test_the_rules_still_send_it_to_an_expert():
-    assert OLD in NEEDS_ENGINEER and OLD in verdict.CONFIRM
+    assert "Not sure yet" in NEEDS_ENGINEER and "Not sure yet" in verdict.CONFIRM  # D300: the level is now named "Not sure yet" in the rules too
     words = _seen(verdict.card_html(OLD, OLD))
-    assert "An expert will check it" in words and "An expert must confirm this result." in words
+    assert "An expert will look at it" in words and "An expert must confirm this result." in words
 
 
 def test_the_map_filter_says_the_new_name():

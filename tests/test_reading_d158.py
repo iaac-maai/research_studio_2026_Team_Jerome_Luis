@@ -25,11 +25,11 @@ def test_readings_save_newest_wins_and_export(tmp_path):
     f = tmp_path / "r.jsonl"
     save("abc", 3, "Category 2", {"use_now": "Low"}, file=f)
     save("abc", 3, "Category 2", {"use_now": "High", "next_quake": "High"}, "shear in a column", file=f)
-    save("def", 4, "Expert needed", {}, file=f)
+    save("def", 4, "Not sure yet", {}, file=f)
     rows = latest(f)
     assert rows["abc"]["use_now"] == "High" and rows["abc"]["note"] == "shear in a column" and len(rows) == 2
     table = list(csv.DictReader(io.StringIO(to_csv(rows))))
-    assert {r["app_level"] for r in table} == {"Category 2", "Expert needed"} and "next_quake" in table[0]
+    assert {r["app_level"] for r in table} == {"Category 2", "Not sure yet"} and "next_quake" in table[0]
 
 
 def test_the_same_photo_keeps_its_id():
@@ -76,7 +76,7 @@ def test_the_code_lookup_needs_a_shared_place():
 def test_the_drawing_asks_every_new_question():
     js = builder.source()
     for words in ("Who built it?", "How many people sleep or work here?",
-                  "Are the other walls and columns OK?"):  # D184, D186, D189, D294: deleted or reworded
+                  "Are there more cracks? Where? Tap all"):  # D184, D186, D189, D300: deleted or reworded
         assert words in js, words
     assert "How strong was the earthquake" not in js and "const SHAKES = " not in js  # D219: from the place and date
     for name in ("KINDS", "PACES", "PEOPLE", "BUILDERS", "CORES", "MADE", "OTHERS"):

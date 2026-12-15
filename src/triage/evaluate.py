@@ -3,8 +3,8 @@
 from collections import Counter
 
 TRUTH = ["Category 1", "Category 2", "Category 3"]
-OUTPUTS = ["Category 1", "Category 2", "Category 3", "Expert needed", "Retake"]
-FLAGGED = {"Category 3", "Expert needed"}
+OUTPUTS = ["Category 1", "Category 2", "Category 3", "Not sure yet", "Retake"]
+FLAGGED = {"Category 3", "Not sure yet"}
 
 
 def confusion(truth: list[str], predicted: list[str]) -> dict[str, dict[str, int]]:
@@ -19,7 +19,7 @@ def confusion(truth: list[str], predicted: list[str]) -> dict[str, dict[str, int
 
 
 def safety_table(truth: list[str], predicted: list[str]) -> dict[str, int]:
-    """Table 1: positive is expert Category 3, flagged is Category 3 or Expert needed. Retakes are counted apart."""
+    """Table 1: positive is expert Category 3, flagged is Category 3 or Not sure yet. Retakes are counted apart."""
     table = confusion(truth, predicted)
     high = table["Category 3"]
     others = [table["Category 1"], table["Category 2"]]

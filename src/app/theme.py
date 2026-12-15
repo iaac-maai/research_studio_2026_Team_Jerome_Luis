@@ -20,7 +20,7 @@ TOKENS = {"fg": "#eef1f5", "muted": "#8b95a3", "canvas": "rgba(18, 21, 26, 0.88)
           "page": "#0a0c0f"}
 
 # One colour per answer. Never green: green reads as "safe", which the tool never says (rule 1).
-TONES = {"Retake": "muted", "Expert needed": "done", "Category 1": "info", "Category 2": "attention",
+TONES = {"Retake": "muted", "Not sure yet": "done", "Category 1": "info", "Category 2": "attention",
          "Category 3": "danger", "Crack found": "done", "No crack found": "muted"}  # D155: a crack without a level is a referral (rule 2), not red
 LEVEL_KINDS = ("info", "accent", "attention", "severe", "danger", "done")
 
@@ -49,8 +49,8 @@ def label(text: str, kind: str | None = None) -> str:
 
 # D155: a sign for each answer, so a level is never told by its colour alone (colour-blind readers, projectors)
 # one colour per category, the same on the tabs, the legend and the map (never green: it reads as "safe")
-CATEGORY_HEX = {"Category 3": "#f85149", "Expert needed": "#b180d7", "Category 2": "#e5a50a", "Category 1": "#86c5ff"}
-ICONS = {"Category 3": "▲", "Expert needed": "?", "Category 2": "◆", "Category 1": "●", "Retake": "↺",
+CATEGORY_HEX = {"Category 3": "#f85149", "Not sure yet": "#b180d7", "Category 2": "#e5a50a", "Category 1": "#86c5ff"}
+ICONS = {"Category 3": "▲", "Not sure yet": "?", "Category 2": "◆", "Category 1": "●", "Retake": "↺",
          "Crack found": "◌", "No crack found": "○"}
 
 
@@ -200,7 +200,37 @@ html, body {{ background: var(--gh-page); }}
 .stApp .verdict-type svg {{ flex: none; width: 84px; height: 63px; }}
 .stApp .verdict-type p {{ margin: 0 !important; font-size: 14px !important; line-height: 1.4 !important; color: var(--gh-fg) !important; }}
 .stApp .verdict-type--brittle p {{ color: var(--gh-fg) !important; }}
-@media (max-width: 480px) {{ .stApp .verdict-head {{ font-size: 26px; }} .stApp .verdict-risks {{ grid-template-columns: 1fr; }} }}
+/* Luis, 14 Dec 2026: the answer in pictures: the three categories as one bar, the width on a scale, the risks as bars */
+.stApp .vscale {{ position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 4px 0 14px; }}
+.stApp .vs-c {{ display: flex; align-items: baseline; gap: 6px; padding: 8px 10px; border-radius: 10px; opacity: .32;
+    background: color-mix(in srgb, var(--c) 22%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }}
+.stApp .vs-c b {{ font-size: 18px; color: var(--c); }} .stApp .vs-c i {{ font-style: normal; font-size: 13px; font-weight: 600; color: var(--gh-fg); }}
+.stApp .vs-c.on {{ opacity: 1; background: var(--c); box-shadow: 0 6px 18px color-mix(in srgb, var(--c) 40%, transparent); }}
+.stApp .vs-c.on b, .stApp .vs-c.on i {{ color: #fff; }}
+.stApp .vs-1 {{ --c: #22a6c8; }} .stApp .vs-2 {{ --c: #f59e0b; }} .stApp .vs-3 {{ --c: #ef4444; }}
+.stApp .vs-unsure .vs-c {{ opacity: .22; }}
+.stApp .vs-q {{ position: absolute; inset: 0; display: grid; place-items: center; border-radius: 10px; border: 2px dashed var(--v);
+    font-size: 14px; font-weight: 700; color: var(--gh-fg); background: color-mix(in srgb, var(--gh-solid) 70%, transparent); }}
+.stApp .vgauge {{ display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 4px 10px; margin: 0 0 18px; }}
+.stApp .vg-lab {{ font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--gh-muted); }}
+.stApp .vg-bar {{ position: relative; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #22a6c8, #f59e0b 60%, #ef4444); }}
+.stApp .vg-bar i {{ position: absolute; top: 8px; width: 1px; height: 5px; background: var(--gh-muted); }}
+.stApp .vg-bar i em {{ position: absolute; top: 5px; left: 0; transform: translateX(-50%); font-size: 10.5px; font-style: normal; color: var(--gh-muted); }}
+.stApp .vg-bar b {{ position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #fff;
+    border: 3px solid var(--gh-fg); box-shadow: 0 2px 6px rgba(0,0,0,.25); }}
+.stApp .vgauge.est .vg-bar b {{ border-style: dashed; }}
+.stApp .vg-val {{ font-size: 18px; font-weight: 800; color: var(--gh-fg); }} .stApp .vg-mm {{ font-size: 12px; color: var(--gh-muted); }}
+.stApp .vr-bars {{ display: flex; gap: 3px; margin: 6px 0 4px; }}
+.stApp .vr-bars i {{ flex: 1; height: 8px; border-radius: 3px; background: color-mix(in srgb, var(--gh-fg) 12%, transparent); }}
+.stApp .vr-bars i.on {{ background: var(--r, var(--gh-muted)); }}
+.stApp .verdict-risk--not-known .vr-bars i {{ background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--gh-fg) 14%, transparent) 0 4px, transparent 4px 8px); }}
+/* the element, the crack's type and its place: three pictures (classification) */
+.stApp .ph-tiles {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin: 6px 0 10px; }}
+.stApp .ph-tile {{ display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border-radius: 14px;
+    background: var(--gh-solid); border: 1px solid var(--gh-border); text-align: center; }}
+.stApp .ph-tile svg {{ width: 52px; height: 52px; }} .stApp .ph-tile span {{ font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--gh-muted); }}
+.stApp .ph-tile b {{ font-size: 15px; color: var(--gh-fg); line-height: 1.2; }} .stApp .ph-tile.red b {{ color: #ef4444; }}
+@media (max-width: 480px) {{ .stApp .verdict-head {{ font-size: 26px; }} }}
 """ + "".join(
     f".Label--{k} {{ color: var(--gh-{k}); border-color: rgba({_hex_rgb(TOKENS[k])}, .45); "
     f"background: rgba({_hex_rgb(TOKENS[k])}, .10); }} "
@@ -514,7 +544,7 @@ LIGHT_CONCRETE = _light_concrete()
 
 # ---- The expert wall in the phone page's design (review 26 Nov 2026), in VS Code's own colours --------------------
 # Dark Modern and Light Modern, VS Code's default themes: their backgrounds, text, borders and blue accent. The levels
-# keep their own colours (Category 3 red, Expert needed violet, Category 2 amber, Category 1 blue), never green.
+# keep their own colours (Category 3 red, Not sure yet violet, Category 2 amber, Category 1 blue), never green.
 VSCODE_DARK = {"fg": "#cccccc", "muted": "#9d9d9d", "canvas": "rgba(31, 31, 31, 0.92)", "solid": "#1f1f1f",
                "subtle": "rgba(255, 255, 255, 0.04)", "border": "#2b2b2b", "border-strong": "#3c3c3c",
                "accent": ACCENT_DARK, "info": "#86c5ff", "attention": "#e5a50a", "severe": "#d18616",

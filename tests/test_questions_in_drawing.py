@@ -50,7 +50,7 @@ def test_the_block_after_the_photo_hides_when_the_drawing_answered_all():
     import inspect
     from app import result_blocks
     src = inspect.getsource(result_blocks.ask)
-    assert "drawn_keys" in src and "already answered in your drawing" in src
+    assert "drawn_keys" in src and "already answered in your drawing" not in src  # Luis, 12 Dec 2026: not shown
     assert len(questions.QUESTIONS) == 14  # D219: + offset (C5), cracking sounds (C10)
 
 

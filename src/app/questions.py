@@ -67,6 +67,30 @@ def next_question(answers: dict) -> dict | None:
     return next((q for q in ASKED if q["key"] not in answers), None)
 
 
+# UX round (14 Dec 2026): the yes-or-no questions on one screen, "tap all that apply"; short words for the taps
+# Luis, 15 Dec 2026: shorter still, each readable at a glance on a phone
+TAP_WORDS = {"near_opening": "Starts at a window or door", "near_joint": "Where wall meets floor, ceiling or column",
+             "sticking": "Doors or windows nearby stick", "sounds": "I heard cracking",
+             "water": "Damp or dripping there", "changed": "It grew longer or wider"}
+
+
+def yes_no(q: dict) -> bool:
+    return [v for v, _ in q["options"]] == ["yes", "no"]
+
+
+def taps_left(answers: dict) -> list[dict]:
+    """The yes-or-no questions still open, in order: asked together on one screen."""
+    return [q for q in ASKED if yes_no(q) and q["key"] not in answers]
+
+
+def apply_taps(answers: dict, keys: list[str], tapped, dont_know: bool = False) -> None:
+    """One screen's answer: a tapped line is "yes", one not tapped "no" (the resident saw the list); "I don't know"
+    for all of them is kept as such. A "no" never lowers a level (rule 2): only signs raise."""
+    tapped = set(tapped or ())
+    for k in keys:
+        answers[k] = DONT_KNOW if dont_know else "yes" if k in tapped else "no"
+
+
 def words(answers: dict) -> list[tuple[str, str]]:
     """(question, answer in words) for every answer given, in the questions' order."""
     out = []
@@ -143,7 +167,7 @@ def knock_guess(t: dict | None) -> dict | None:
     p, r = float(t["pitch_hz"]), float(t["ring_ms"])
     why = f"pitch {p:.0f} Hz, rings {r:.0f} ms"
     if p < HOLLOW_PITCH_HZ and r > HOLLOW_RING_MS:
-        return {"guess": "hollow", "words": "Sounds hollow: the plaster or render may be loose from the wall", "why": why}
+        return {"guess": "hollow", "words": "Sounds hollow: the plaster may be loose from the wall", "why": why}
     if p > SOLID_PITCH_HZ and r < SOLID_RING_MS:
         return {"guess": "solid", "words": "Sounds solid: dense material right behind the surface", "why": why}
     return {"guess": "not clear", "words": "Not clear from this knock", "why": why}

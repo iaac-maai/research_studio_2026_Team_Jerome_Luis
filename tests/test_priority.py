@@ -37,9 +37,9 @@ def test_category_2_watches_the_ones_that_may_tip_into_category_3():
 
 
 def test_expert_needed_and_category_1():
-    assert priority("Expert needed", case("Expert needed", could_be_column=True), 0)[0] == "first"
-    assert priority("Expert needed", case("Expert needed", width=1.5), 0)[0] == "first"
-    assert priority("Expert needed", case("Expert needed"), 0)[0] == "standard"
+    assert priority("Not sure yet", case("Not sure yet", could_be_column=True), 0)[0] == "first"
+    assert priority("Not sure yet", case("Not sure yet", width=1.5), 0)[0] == "first"
+    assert priority("Not sure yet", case("Not sure yet"), 0)[0] == "standard"
     assert priority("Category 1", case("Category 1"), 0)[0] == "routine"
     assert priority("Category 1", case("Category 1"), 200)[0] == "due"
 

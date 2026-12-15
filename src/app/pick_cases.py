@@ -77,7 +77,7 @@ def main(argv=None) -> None:
             full = ImageOps.exif_transpose(im).convert("RGB")
         box = crop_box(on.bbox_px, on.size_px, full.size)
         r = run_measured(full.crop(box), crack_m, dev, sc_m)  # photo 1 through the app's own checks
-        if r.statement not in ("Crack found", "Expert needed"):
+        if r.statement not in ("Crack found", "Not sure yet"):
             continue
         picks.append({"photo": str(p.resolve().relative_to(ROOT)).replace("\\", "/"), "crop": box, "element": a.element,
                       "extent": round(on.extent, 2), "photo1_statement": r.statement})

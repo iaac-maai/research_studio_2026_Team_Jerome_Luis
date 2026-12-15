@@ -100,4 +100,4 @@ def test_a_broken_edge_is_not_read_as_a_network():
 
 def test_suggestion_never_carries_a_level():
     d = suggest(shape(45), "column").to_dict()
-    assert not any(k in str(d) for k in ("Category", "Retake", "Expert needed", "safe"))
+    assert not any(k in str(d) for k in ("Category", "Retake", "Not sure yet", "safe"))

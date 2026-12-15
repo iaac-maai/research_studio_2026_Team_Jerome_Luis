@@ -66,7 +66,7 @@ def ring(p: float | None) -> str:
     from triage.matrix import CONFIDENCE_THRESHOLD
     if p is None:
         return '<span class="cc-q">?</span>'
-    c = "var(--gh-accent)" if p >= CONFIDENCE_THRESHOLD else CATEGORY_HEX["Expert needed"]
+    c = "var(--gh-accent)" if p >= CONFIDENCE_THRESHOLD else CATEGORY_HEX["Not sure yet"]
     n = 2 * 3.1416 * 26
     return (f'<svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke-width="6"><circle cx="32" cy="32" r="26" '
             f'stroke="var(--gh-border)"/><circle cx="32" cy="32" r="26" stroke="{c}" stroke-linecap="round" '
@@ -78,7 +78,7 @@ def head(number: int, shown: str, app_level: str, mine: bool, d: dict) -> str:
     test = " · test" if d.get("test") else ""
     return (f'<p class="b-eye">Case {number:03d}{test}</p><p class="d-title">{symbol(shown)}{escape(said(shown))}</p>'
             + (f'<p class="cc-app">The app said {symbol(app_level)} {escape(said(app_level))}</p>' if mine else
-               '<p class="cc-app">The app is not sure, so an expert must check it.</p>' if shown == "Expert needed" else ""))
+               '<p class="cc-app">The app is not sure, so an expert must check it.</p>' if shown in ("Expert needed", "Not sure yet") else ""))
 
 
 def tiles(d: dict) -> str:
@@ -187,7 +187,7 @@ def total(d: dict, points: dict | None) -> str:
         rule, shown, rng = level != rules.category(s), str(s), [s, s]
     elif sc.get("total"):
         rng = sc["total"]
-        level = (d.get("triage") or {}).get("level") or "Expert needed"
+        level = (d.get("triage") or {}).get("level") or "Not sure yet"
         shown = str(rng[0]) if rng[0] == rng[1] else f"{rng[0]}–{rng[1]}"
         rule = rng[0] == rng[1] and level in rules.RISK_WORDS and level != rules.category(rng[0])
     else:

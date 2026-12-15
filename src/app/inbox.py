@@ -37,7 +37,7 @@ def process_case(case: Path, wall, model, device, gpu, element_model, scene_mode
             demo_answers(r, demo)  # D232: before photo 2, which gives the level
             show_demo(r, demo, wall, (case / "knock.wav").read_bytes() if (case / "knock.wav").exists() else None)
         info.update(number=r.wall_number, statement=r.statement, measured=r.measured)
-        if (case / "element.jpg").exists() and r.statement in ("Crack found", "Expert needed"):
+        if (case / "element.jpg").exists() and r.statement in ("Crack found", "Not sure yet"):
             try:
                 a = analyse_element((case / "element.jpg").read_bytes(), r, wall, element_model, device, gpu,
                                     scene_model, crack_model=model, spalling_model=spalling_model,

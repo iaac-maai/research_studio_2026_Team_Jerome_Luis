@@ -56,11 +56,11 @@ def test_two_people_merge_agree_and_disagree():
 
 def test_the_score_counts_over_under_and_missed_category_3():
     fair = {k: {"agree": True, "level": v} for k, v in
-            {"a": "Category 1", "b": "Category 2", "c": "Category 3", "d": "Category 3", "e": "Expert needed"}.items()}
+            {"a": "Category 1", "b": "Category 2", "c": "Category 3", "d": "Category 3", "e": "Not sure yet"}.items()}
     fair["x"] = {"agree": False, "level": None}
-    app = {"a": "Category 3", "b": "Category 2", "c": "Category 2", "d": None, "e": "Expert needed", "x": "Category 1"}
+    app = {"a": "Category 3", "b": "Category 2", "c": "Category 2", "d": None, "e": "Not sure yet", "x": "Category 1"}
     s = fl.score(app, fair)
     assert s["cases"] == 5 and s["rated"] == 4 and s["same"] == 2  # b and e; x left out (no agreement)
     assert s["over"] == 1 and s["under"] == 1 and s["missed_high"] == 1  # c: fair 3, app 2
-    assert s["none"] == 1 and s["confusion"]["Category 3"]["Expert needed"] == 1  # no level: sent to a person
+    assert s["none"] == 1 and s["confusion"]["Category 3"]["Not sure yet"] == 1  # no level: sent to a person
     assert fl.score(app, fair, ids=["b"])["same_share"] == 1.0

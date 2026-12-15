@@ -19,6 +19,7 @@ ONE = ("from", "ground", "soil", "use", "blocks", "age", "base", "upper", "roof"
        "floors_from")  # D172
 MANY = ("has", "past", "state", "alarm", "near", "others", "nearby", "since")  # nearby, since: D169; alarm: D216
 LEVELS = ("tall", "added")
+FLATS_BANDS = {"one": "1 home", "few": "2 to 5 homes", "some": "6 to 20 homes", "many": "more than 20 homes"}  # D255
 USE_WORDS = {"house": "House", "flats": "Flats", "mixed": "Shops and homes", "market": "Market", "mall": "Mall",
              "office": "Offices", "school": "School", "clinic": "Hospital, clinic", "prayer": "Place of prayer",
              "hall": "Big hall", "factory": "Factory", "parking": "Parking", "hotel": "Hotel", "storage": "Storage",
@@ -129,6 +130,7 @@ def for_engineers(b: dict | None, share_location: bool) -> dict | None:
     out["stairs"], out["spot"] = None, _spot(b.get("spot"), ("street", "touch"))
     out["posts"] = ([p for p in (_spot(x) for x in b["posts"][:80]) if p] if isinstance(b.get("posts"), list) else None)
     out["flats"], out["stairsn"] = _int(b.get("flats"), 1, 2000), None  # D174: numbers
+    out["flats_band"] = b.get("flatsBand") if b.get("flatsBand") in FLATS_BANDS else None  # D255: the picture chosen
     est = builder.household_people(b)  # D172: from the homes and the country's household size, only the estimate
     out["people_est"] = est["people"] if est else None
     order = ("few", "family", "many", "crowd")

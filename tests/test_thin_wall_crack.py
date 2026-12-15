@@ -20,7 +20,7 @@ def test_the_thin_wall_crack_is_category_2():
                                 {"width": math.nan}, {"width": 0.0}, {"conf": 0.79}, {"conf": math.nan}, {"element": "column"},
                                 {"element": "beam"}, {"element": "unknown"}, {"pattern": "unknown"}])
 def test_any_doubt_stays_with_an_engineer(kw):
-    assert level(**kw) == "Expert needed"
+    assert level(**kw) == "Not sure yet"
 
 
 def test_signs_and_steel_still_raise():

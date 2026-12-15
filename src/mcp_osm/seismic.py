@@ -28,8 +28,7 @@ TIMEOUT_S = 20
 CACHE_TTL_S = 3600
 
 # all illustrative until calibrated (spec/features/seismic_context.md)
-BANDS = ((0.08, "low"), (0.24, "moderate"), (0.40, "high"), (math.inf, "very high"))
-LOWER = {"low", "moderate"}  # D297 (Enrique): "not necessarily safe"  # PGA in g, upper ends
+BANDS = ((0.08, "low"), (0.24, "moderate"), (0.40, "high"), (math.inf, "very high"))  # PGA in g, upper ends
 RAISING_BANDS = {"high", "very high"}
 EVENT_MIN_MAG, EVENT_RADIUS_KM, EVENT_DAYS = 4.5, 300, 730
 STRONG = ((7.0, 200.0), (6.0, 80.0), (5.0, 30.0))  # (from magnitude, within km): strong near the place
@@ -214,9 +213,12 @@ def aftershocks(events: list[dict], when: datetime) -> dict:
 
 def history(events: list[dict]) -> dict:
     biggest = max(events, key=lambda e: (e["mag"], -e["km"]), default=None)
+    latest = max(events, key=lambda e: e["time"], default=None)  # Luis, 14 Dec 2026: the last one, for the resident
     return {"count": len(events), "since": HISTORY_FROM[:4], "min_mag": HISTORY_MIN_MAG, "radius_km": HISTORY_RADIUS_KM,
             "largest": None if biggest is None else {"mag": biggest["mag"], "km": biggest["km"],
                                                      "date": biggest["time"].strftime("%Y-%m-%d")},
+            "latest": None if latest is None else {"mag": latest["mag"], "km": latest["km"],
+                                                   "date": latest["time"].strftime("%Y-%m-%d")},
             "lower_bound": True}
 
 
@@ -285,6 +287,22 @@ def context(lat, lon, when, fetch=None, path: Path | None = None, now: datetime 
             "quakes": earthquakes_near(lat, lon, when, fetch, now)}
 
 
+def last_quake(ctx: dict | None) -> dict | None:
+    """Luis, 14 Dec 2026: the last earthquake near the place before the photo, for the resident's card: the latest of the
+    aftershocks window (M4+, 100 km, 30 days) and the history (M5+, 100 km, since 1900). {"mag", "km", "date"}, or
+    {"none": True, ...} when the catalogue answered and had none, or None when it was not asked or did not answer."""
+    q = (ctx or {}).get("quakes") or {}
+    if not (ctx or {}).get("found") or not q.get("found"):
+        return None
+    cands = [x for x in ((q.get("aftershocks") or {}).get("latest"), (q.get("history") or {}).get("latest")) if x]
+    if cands:
+        return max(cands, key=lambda e: e["date"])
+    h = q.get("history") or {}
+    if h.get("count") == 0:
+        return {"none": True, "min_mag": h.get("min_mag"), "radius_km": h.get("radius_km"), "since": h.get("since")}
+    return None
+
+
 def strong_event(ctx: dict | None) -> dict | None:
     """The strong earthquake near the place before the photo, if any (counts as 'an earthquake already hit it')."""
     e = ((((ctx or {}).get("quakes") or {}).get("event")) or {})
@@ -302,9 +320,8 @@ def words(ctx: dict | None) -> list[str]:
         return []
     out = []
     h = ctx.get("hazard") or {}
-    out.append(f'Hazard: {h["band"]}, PGA {h["pga_g"]:.2f} g on rock with a 10% chance in 50 years (GEM 2023) [148].'
-               + (f" A {h['band']} hazard is no guarantee: an earthquake can still happen here (D297)."
-                  if h["band"] in LOWER else "")
+    low = f' A {h["band"]} hazard is no guarantee: an earthquake can still happen here (Enrique, D297).' if h.get("band") in ("low", "moderate") else ''
+    out.append(f'Hazard: {h["band"]}, PGA {h["pga_g"]:.2f} g on rock with a 10% chance in 50 years (GEM 2023) [148].{low}'
                if h.get("found") else "Hazard: not known here (no value in the GEM map, or the grid is not installed).")
     q = ctx.get("quakes") or {}
     if not q.get("found"):

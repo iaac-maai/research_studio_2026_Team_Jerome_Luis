@@ -6,8 +6,7 @@
 const LANGS = (typeof I18N === 'object' && I18N.languages) || {en: 'English'};
 let LANG = (() => {
   try { const s = localStorage.getItem('sl-lang'); if (s && LANGS[s]) return s; } catch (e) {}
-  for (const l of navigator.languages || [navigator.language || 'en']) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGS[c]) return c; }
-  return 'en';
+  return 'en';  // Luis, 15 Dec 2026: English first (the video, the presentation); the button at the top changes it
 })();
 const tr = (s) => (s == null || LANG === 'en' ? s : ((I18N[LANG] || {})[s] ?? s));
 const trf = (s, v) => tr(s).replace(/\{(\w+)\}/g, (_, k) => (v[k] ?? ''));
@@ -68,12 +67,13 @@ const LANG_CSS = `
 .sllang li button:hover,.sllang li button:focus-visible{background:rgba(34,211,238,.14);color:#22d3ee}
 .sllang li button[aria-current="true"]::after{content:"●";color:#22d3ee}
 `;
-// the button: a globe and the language's code; a list of the languages in their own words (its CSS, LANG_CSS, is in
+// the button: the usual sign for language (the "translate" icon of Google's Material Icons, Apache 2.0, as on Google's
+// and Wikipedia's pages; Luis, 15 Dec 2026) and the language's code; a list of the languages in their own words (its CSS, LANG_CSS, is in
 // the builder's own styles: the page sits in a shadow root)
 function langButton() {
   const w = document.createElement('div'); w.className = 'sllang';
   const draw = () => {
-    w.innerHTML = `<button type="button" aria-haspopup="true" aria-expanded="false" aria-label="Language"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>${LANG.toUpperCase()}</button>`
+    w.innerHTML = `<button type="button" aria-haspopup="true" aria-expanded="false" aria-label="Language"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>${LANG.toUpperCase()}</button>`
       + `<ul hidden>${Object.entries(LANGS).map(([c, n]) => `<li><button type="button" lang="${c}" data-lang="${c}" aria-current="${c === LANG}">${n}</button></li>`).join('')}</ul>`;
     const b = w.firstElementChild, ul = w.querySelector('ul');
     b.onclick = (e) => { e.stopPropagation(); ul.hidden = !ul.hidden; b.setAttribute('aria-expanded', String(!ul.hidden)); };

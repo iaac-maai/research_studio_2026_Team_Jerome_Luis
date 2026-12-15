@@ -1,6 +1,5 @@
 """The building drawn by the resident (spec/features/building_builder.md). No network: the map is replaced."""
 
-import json
 import math
 import re
 from pathlib import Path
@@ -13,7 +12,7 @@ from app.questions import BY_KEY
 
 def test_answers_are_only_what_was_said_and_are_known_options():
     a = builder.answers({"level": 1, "floors": 5, "added_said": "yes"})
-    assert a.pop("building") == {"floors": 5, "added_said": "yes"}  # D165, D168: the facts the rules read
+    assert a.pop("building") == {"floors": 5, "added_said": "yes", "level": 1}  # D165, D168, D285: the facts the rules read
     assert a == {"floor": "middle", "floors_above": "3+", "added_floors": "yes"}
     for k, v in a.items():
         assert v in dict(BY_KEY[k]["options"])
@@ -139,10 +138,10 @@ def test_photos_replace_drawings_only_with_a_credit(tmp_path, monkeypatch):
 def test_the_short_path_of_3_december():
     js = builder.source()
     short = re.search(r"const SHORT = new Set\(\[([^\]]*)\]\)", js).group(1)
-    assert [k.strip(" '") for k in short.split(",")] == ["where", "pick", "others", "alarm", "floors", "flats", "frame",
-                                                        "stairsn", "past", "state", "level", "end"]  # D294: others; D174: made out; D180: kind out; D216: alarm; D219: short, shaking out
+    assert [k.strip(" '") for k in short.split(",")] == ["where", "pick", "alarm", "floors", "flats", "frame", "stairsn",
+                                                        "past", "state", "level", "end"]  # D174: made out; D180: kind out; D216: alarm; D219: short, shaking out
     assert "Hit by a car or truck" not in js and "Where is the crack?" in js
-    assert "counter('How many flats or homes" in js  # D174: a number; D189: the stairs question deleted
+    assert "page('How many flats or homes are in the building?', set(FLATS" in js and "counter(" not in js  # D255: four pictures; D189: the stairs question deleted
 
 
 def test_every_frame_answer_has_a_credited_photo():  # D174
@@ -184,10 +183,13 @@ def test_the_people_and_stairs_reach_the_wall_as_numbers():  # D174
 
 def test_the_drawing_itself_calls_nobody():
     js = builder.source()[len(builder.three()):]  # our own code; Three.js is only used to draw (D211)
-    maps = [(builder.HERE / f).read_text(encoding="utf-8") for f in ("builder_globe.js", "builder_stage.js")]
+    import json
+    logo = f"const SL_LOGO = {json.dumps(builder.logo_mark())};"  # D253: the word mark, put in as text
+    maps = [(builder.HERE / f).read_text(encoding="utf-8").replace("/*LOGO*/", logo, 1) for f in ("builder_globe.js", "builder_stage.js")]
     assert "fetch(" not in js
     assert "http" not in js.replace(maps[0], "").replace(maps[1], "")  # D219, D229: only the maps load tiles
-    assert "Loader(" not in js  # none of Three.js's loaders, which would fetch
+    assert "Loader(" not in js.replace(maps[1], "")  # none of Three.js's loaders, which would fetch; only the stage's
+    # Google 3D tiles (Luis, 14 Dec 2026) load their Draco decoder, with the tiles
     assert js.count("I don't know") >= 1
 
 
@@ -240,8 +242,8 @@ def test_the_end_is_one_model_with_every_answer():  # D176, D229: the scene besi
     assert 'class="pp-facts"' in end and 'class="pp-sec"' in end and 'data-k="shoot"' in end  # the passport, then the camera
     for gone in ("'.c1'", "'.c2'", "'.c3'", "'.c4'", "class=\"chain\""):
         assert gone not in end, gone
-    for group in ("'Place'", "'The crack'", "'Homes'", "'Staircases'"):
-        assert group in end, group
+    # Luis, 15 Dec 2026: the answers are not listed again (the questions show them); only what the map adds unasked
+    assert "From the map, not asked" in end and "all.map(" not in end
 
 
 def test_every_question_is_asked_straight_away():  # D178
@@ -275,7 +277,7 @@ def test_the_map_floors_are_not_asked_and_the_open_floor_is_kept():  # D186
 def test_land_and_what_happened_are_merged():  # D188
     js = builder.source()
     assert "Is the building on a slope or a hill? What is the ground like?" in js
-    assert "What happened to the building? Tap all" in js and "added: ['Floors were built on top later'" in js
+    assert "What happened to the building? Tap all" in js and "added: ['Floors added on top'" in js
     assert "S.past.includes('added') ? {added_said: 'yes'}" in js
     flow = js.split("const FLOW = [")[1].split("];")[0]
     assert "['has']" not in flow and "['added'" not in flow
@@ -293,28 +295,15 @@ def test_the_cracks_place_feeds_the_written_rules():  # D189
 def test_d189_questions_deleted_and_more_cracks_first():
     js = builder.source()
     flow = js.split("const FLOW = [")[1].split("];")[0]
-    assert "[['where'], ['pick']]" in flow and "['Building', [['others']" in flow  # D294: the other walls and columns first
+    assert "[['where'], ['pick']]" in flow  # D239: 'others' moved to the crack's floor (outside to inside)
     for k in ("['near']", "['nearside'", "['stairsn']", "['part']", "['since']", "['posts'"):
         assert k not in flow, k
     for t in ("What is around the building? Tap all", "How many stairs does the building have?", "What is the crack on?",
               "Since you first saw the crack", "Tap each post you can see"):
         assert t not in js, t
-    assert "Are the other walls and columns OK?" in js  # D213: "where exactly" deleted; D294: reworded
+    assert "Are there more cracks? Where?" in js  # D213: "where exactly" deleted
     for k in ("col_end", "joint", "beam_mid", "beam_end", "slab", "wall_x", "opening", "wall_edge", "corner", "wall_mid"):
         assert f"  {k}: ['" in js, k
-
-
-def test_the_way_in_starts_at_the_crack_with_no_words():
-    """D230: the crack on the wall, full screen, no words; once a session, never with "reduce motion"."""
-    js = builder.source()
-    assert "function intro(" in js and "globe(true); if (!intro(el, () => GS && GS.reveal())) GS && GS.reveal();" in js  # the globe under it
-    assert "prefers-reduced-motion" in js.split("function intro(")[1][:400]
-    assert "sessionStorage.setItem(INTRO_KEY" in js
-    assert "box.innerHTML = '<canvas></canvas><div class=\"flash\"></div>' + INTRO_LOGO;" in js  # only the name on it
-    assert '<div class="ilogo" aria-hidden="true">' in js and "Second L${oo}k" in js
-    assert ".bb .intro{position:fixed;inset:0;" in js and "height:100dvh" in js  # the whole screen, top to bottom
-    for gone in ("Scroll or tap twice", ">SCROLL<", "Skip →", "Every crack<br>tells", "const DRONE ="):
-        assert gone not in js, gone
 
 
 def test_the_film_uses_the_logo_crack_and_bracket_and_the_app_cyan():
@@ -323,24 +312,6 @@ def test_the_film_uses_the_logo_crack_and_bracket_and_the_app_cyan():
     assert f"LOGO_FRAME = '{logo.FRAME}'" in js and f"LOGO_CRACK = '{logo.CRACK}'" in js
     assert "#ff4d00" not in js and "const CYAN = '#22d3ee'" in js
     assert "className = 'bb framed'" in js  # the questions sit inside the bracket
-
-
-def test_the_first_touch_scroll_or_key_opens_the_crack_into_the_globe():
-    """D230: it runs by itself; a touch, scroll or key makes it faster; the camera flies into the light; the globe comes
-    out of it."""
-    js = builder.source()
-    assert "[['pointerdown', box], ['wheel', window], ['touchstart', window], ['keydown', window]]" in js
-    assert "INTO = [CRACK_AT[0], CRACK_AT[1], HALL_D - .1]" in js and "const REST = [" in js
-    assert "if (!handed && ms >= T_WHITE) hand();" in js and "el.classList.remove('playing'); if (done) done();" in js
-
-
-def test_the_film_in_3d_carries_three_js_inside_and_keeps_a_fallback():
-    js = builder.source()  # D211
-    assert js.startswith("let THREE_ = null;\nfunction loadThree()") and "export{" not in js  # no module export left
-    assert "WebGLRenderer:" in js and "function film3d(" in js and "const G = film3d(box, cv)" in js
-    assert "const P = G ? [] : hallScene()" in js  # the canvas film when WebGL fails
-    assert "scramble(q.querySelector('h2'), 450)" in js and "prefers-reduced-motion" in js.split("function scramble(")[1][:200]
-    assert (builder.HERE / "vendor" / "three.LICENSE").read_text().startswith("The MIT License")
 
 
 def test_the_street_side_is_not_asked_the_map_gives_it():
@@ -353,7 +324,8 @@ def test_the_street_side_is_not_asked_the_map_gives_it():
 def test_inside_or_outside_replaces_the_room_and_where_exactly():
     """D213: the room and "where exactly is the crack" are not asked; inside or outside is, and reaches the answers."""
     js = builder.source()
-    assert "['side']" in js and "['room']" not in js and "['nearby']" not in js
+    assert "['side', (S) => typeof S.level !== 'number']" in js and "['room']" not in js and "['nearby']" not in js
+    assert "data-side=" in js  # UX round (14 Dec 2026): with the floor known, asked on the plan itself
     assert "Is the crack inside or outside?" in js and "const SIDES" in js
     for k in ("inside", "outside", "both"):
         assert builder.answers({"side": k})["side"] == k
@@ -367,7 +339,7 @@ def test_the_place_on_the_plan_follows_inside_or_outside():
     js = builder.source()
     assert "nearEdge(x, y, poly, only === 'outside' ? S.touch : [])" in js
     assert "if (only === 'inside' && !inBuilding)" in js
-    assert "Only the outside walls can be tapped." in js and "Only the inside of the building can be tapped." in js
+    assert "Inside, you said: tap inside the building." in js  # D255: the drawing says where; a wrong tap gets this message
 
 
 def test_the_sides_that_touch_are_not_asked_the_map_gives_them():
@@ -383,7 +355,7 @@ def test_the_way_in_is_the_globe_with_a_location_button():
     js = builder.source()
     assert "function globeStart(el, h, o = {})" in js and "Share my location" in js and "gsnudge" in js
     assert "class=\"gsload\"" in js and ".gs.seeking .gsload{opacity:1}" in js
-    assert "map.flyTo(Object.assign({duration: dur" in js and "setProjection({type: 'globe'})" in js
+    assert "map.flyTo(Object.assign({duration: D1, curve: 1.5" in js and "setProjection({type: 'globe'})" in js
     assert "GS = globeStart(el," in js and "const g = GS; GS = null; if (g) g.stop();" in js
     assert "prefers-reduced-motion" in js
 
@@ -399,7 +371,7 @@ def test_a_lean_is_asked_once():
     """D231: "It leans" left "How is it now?"; the red flag asks it; an older answer is read as before."""
     art = (builder.HERE / "builder_art.js").read_text(encoding="utf-8")
     states = art.split("const STATES = {")[1].split("\n};")[0]
-    assert "leans:" not in states and "sinks: ['It leans or sinks, or the ground cracks or slides'" in art
+    assert "leans:" not in states and "sinks: ['It leans, sinks or slides'" in art
     assert builder.answers({"state": ["leans"]})["red_flags"] == ["lean"]  # an older answer, read as before
     assert builder.answers({"alarm": ["sinks"]})["red_flags"] == ["sinks"]
 
@@ -412,7 +384,12 @@ def test_floors_can_be_taken_away_and_taps_work_on_a_phone():
     assert "function setFloors(up, down)" in js and "page('How many floors does the building have?', `${facade(S, 'floors')}" in js
     assert "page('Where is the crack? Tap its floor', `${facade(S, 'level')}" in js and "plus = mode === 'floors'," in js
     assert "box.addEventListener('touchend'" in js and "e.pointerType !== 'touch'" in js
-    assert "within(x, y, hull2(pts))" in js and "Raycaster" not in js.split("function stage3d(")[1]
+    tap = js.split("function stage3d(")[1].split("  function tap(")[1].split("\n  function ")[0]
+    assert "within(x, y, hull2(pts))" in tap  # our drawing is tapped on the screen
+    # Luis, 14 Dec 2026: in the choice, a tap on no drawn building gives its place on the ground
+    assert "intersectPlane(" in tap and "onTap({at:" in tap and "ctx0.mode === 'pick'" in tap
+    # Luis, 15 Dec 2026: over Google's 3D the tap is read on Google's buildings, then the map's outline that holds the point
+    assert "rc.intersectObject(tiles.group, true)" in tap and "within(px, py, bb.outline)" in tap and "onTap({pick: i})" in tap
 
 
 def test_the_page_speaks_five_languages_from_one_table():
@@ -465,7 +442,7 @@ def test_each_answer_is_drawn_numbered_and_says_what_changed():
     """D229, after FRAME FIT: labels with the question's number and a line to their place, the change in one line."""
     js = builder.source()
     assert "function stModel(T, S, ctx)" in js and "function stLayout(" in js
-    assert "STAGE.labels(labelItems(), hotK)" in js and "STAGE.say({n: noOf(k)" in js and "trf('Floors {a} → {b}', {a: f(b), b: f(S)})" in js
+    assert "STAGE.labels(labelItems(), hotK)" in js and "STAGE.say({k, n: noOf(k)" in js and "trf('Floors {a} → {b}', {a: f(b), b: f(S)})" in js
     model = js.split("function stModel(T, S, ctx) {")[1].split("\nfunction stLayout(")[0]
     assert "const crack = level === i" in model and "crack ? ST.red" in model  # the crack's floor in red
     for k in ("'level'", "'spot'", "'floors'", "'flats'", "'frame'", "'alarm'", "'state'", "'past'", "'ground'", "'others'"):
@@ -482,8 +459,8 @@ def test_the_phone_fills_the_screen_with_the_scene_under_the_logo():
     assert "top:var(--slbar,52px)" in phone and "height:calc(100dvh - var(--slbar,52px))" in phone and "width:100vw" in phone
     assert "pointer-events:none" in phone and "backdrop-filter:blur(16px)" in phone
     assert "[data-testid=\"stElementContainer\"]:has(.gh-header)" in js and "el.style.setProperty('--slbar'" in js
-    assert "h = open + h;" in js  # the open question first, the answers under it
-    assert "padding: {top: 0, bottom: cv, left: 0, right: 0}" in js and "cam.setViewOffset(w, h + cv, 0, cv, w, h)" in js
+    assert "h = open + (n ? `<details class=\"qall\"" in js  # the open question first, the answers under it, folded (15 Dec 2026)
+    assert "padding: {top: tp, bottom: cv, left: 0, right: 0}" in js and "cam.setViewOffset(w, h + cv, 0, cv, w, h)" in js  # tp: a little lower, under the buttons (15 Dec 2026)
     assert "z-index:70" not in js  # the scene no longer covers the logo
 
 
@@ -492,7 +469,7 @@ def test_landed_the_building_is_tapped_in_3d_at_once():
     with their floors, replace them when the server answers, and a building already chosen keeps its floors and year.
     The globe never falls back to the old question after a timeout."""
     js = builder.source()
-    assert "function stTileBuildings(map, lat, lon)" in js and "querySourceFeatures('gs-ofm', {sourceLayer: 'building'})" in js
+    assert "function stTileBuildings(map, lat, lon, far = 90)" in js and "querySourceFeatures('gs-ofm', {sourceLayer: 'building'})" in js
     assert "STAGE.tiles(lat, lon, (L) =>" in js and "function landed(lat, lon, from, acc)" in js
     assert "place: (lat, lon, acc) => landed(lat, lon, 'phone', acc)" in js and "25000); }," not in js
     assert "Finding the buildings around you…" in js and "pending.has(r.ticket)" in js
@@ -556,37 +533,17 @@ def test_every_answer_has_its_scene_in_3d():
             assert re.search(rf"^    {key}\(k\)", block, re.M) or f"P3_SCENES.{part}.{key} = [" in js, (part, key)
 
 
-def test_the_way_in_is_a_real_wall_with_a_real_crack_then_the_light_page():
-    js = builder.source()
-    assert "function crackShape()" in js and "function concreteCanvas(w, h, o = {})" in js and "function crackCanvases(size, px)" in js
-    assert "logoPoints(LOGO_CRACK)[0].map(onWall)" in js.split("function crackShape()")[1]  # the logo's line is its course
-    assert "panel:" in js and "stains:" in js  # formwork panels and joints, rain stains
-    assert "if (o.ties)" in js and "ties:" not in js.split("function film3d(")[1].split("const SZ")[0]  # no tie holes (the dots)
-
-
-def test_the_way_in_is_short_the_wall_shakes_and_the_crack_grows_but_never_opens():
-    """Round of 10 Dec: the name parts along its crack; the crack and the shaking start then and grow together, both at
-    their peak at once; the camera flies in while it glows; the globe within about four seconds; the wall never opens."""
-    js = builder.source()
-    line = "T_LOGO" + js.split("const T_LOGO")[1].split(";")[0]
-    t = {k: int(v) for k, v in re.findall(r"(T_\w+) = (\d+)", line)}
-    assert "T_SHAKE = T_LOGO" in line and "T_IN0 = T_GROWN" in line and "T_GLOW0 = T_GROWN" in line  # parts, grows, flies in glowing
-    assert t["T_LOGO"] <= 1000 and t["T_WHITE"] <= 4200 and t["T_GROWN"] < t["T_IN1"] <= t["T_WHITE"]
-    assert "const quake = ease(span(ms, T_SHAKE, T_GROWN)), grown = .04 + .96 * quake;" in js
-    assert "{grow: grown, split: 0," in js and "fast = true;" in js
-    # 10 Dec, later: the shaking subtle, slow and smooth; the phone pulses with it where the browser lets it
-    assert "(.0006 + .0085 * quake)" in js and "navigator.vibrate(" in js and '<input type="checkbox" switch' in js
-    assert "#f1fcfe 38%,#dcf3f7 78%" in js.split("INTRO_CSS")[1] and "const GS_LIGHT" in js  # the light becomes the page
-    assert ".bb.globing > .gs{position:fixed;inset:0;width:100vw" in js
-
-
 def test_the_crack_is_photographed_twice_from_the_drawing():
-    """A glowing camera on the last card: the phone's camera in the page with one card outline in blue (about 70 cm, then
-    about 5 m in a loupe); each photo sent at once; the answer only after both (second_look.py)."""
+    """A glowing camera on the last card: the phone's camera in the page with brackets around the card, blue when it fits
+    (about 70 cm, then the whole element, a loupe on a small card); each photo sent at once; the answer only after both."""
     js = builder.source()
     assert "builder_cam.js" in builder.FILES and "function camShoot(steps, send, done, quit)" in js
     assert "getUserMedia" in js and 'capture="environment"' in js and "CARD_MM = [85.6, 53.98]" in js
-    assert "metres: .7}" in js and "metres: 5}" in js and "function loupe(now)" in js and "function cardFit(src, sw, sh, cx, cy, wV, cv)" in js and "B.send('photo', {n, data, id" in js
+    assert "function loupe(now)" in js and "sendWhenOnline({n, data, id" in js
+    # Luis, 15 Dec 2026: the brackets find the card where it lies and close around it; the sizes where it fits come
+    # from the team's field photos (photo 1 close, photo 2 the whole element with a loupe)
+    assert "function cardFind(src, sw, sh, cv, sizes, near)" in js and "card: [.07, .11, .16]}" in js and "card: [.05, .10, .30], loupe: true}" in js
+    assert "metres: 5}" not in js and "about 5 m away" not in js
     assert "animation:slglow" in js and "d.cam && d.cam.done" in js
     app = (builder.HERE / "second_look.py").read_text(encoding="utf-8")
     assert "on_photo_change=lambda: None" in app and "def camera_photo(photo)" in app and "Photo 2 is on its way" in app
@@ -610,25 +567,16 @@ def test_the_location_flight_always_lands():
     """The flight to the phone's place counts as done also when cut short or without motion, and at the latest after
     its time; GPS first, then the network's place."""
     js = builder.source()
-    assert "if (!dur) map.once('moveend', end);" in js and "t = setTimeout(end, dur + 2500);" in js and "if (map.getZoom() < 16) map.jumpTo(at);" in js
+    assert "if (!dur) { map.once('moveend', end);" in js and "t = setTimeout(end, D1 + D2 + 2500);" in js and "if (map.getZoom() < 16) map.jumpTo(at);" in js
     assert "locate(false)" in js and "enableHighAccuracy: false" in js
-
-
-def test_d294_the_other_walls_and_columns_are_asked_first_on_every_path():
-    js = builder.source()
-    assert "'others'" in js.split("const SHORT = new Set([")[1].split("]);")[0]
-    assert "Are the other walls and columns OK? Tap where there are cracks too" in js
-    tr = json.loads((builder.HERE / "i18n.json").read_text(encoding="utf-8"))
-    assert "Are there more cracks? Where? Tap all" not in json.dumps(tr, ensure_ascii=False)
-    assert json.dumps(tr, ensure_ascii=False).count('"Are the other walls and columns OK? Tap where there are cracks too"') == 5
 
 
 def test_questions_go_from_outside_to_inside_and_the_camera_follows():  # D239
     js = builder.source()
     flow = js.split("const FLOW = [")[1].split("];")[0]
     order = [k for k in re.findall(r"\['(\w+)'", flow) if k[0].islower()]
-    assert order == ["where", "pick", "others", "age", "built", "floors", "upper", "flats", "past", "frame", "alarm",
-                     "level", "side", "spot", "end"], order  # D294: the other walls and columns first
+    assert order == ["where", "pick", "age", "built", "floors", "flats", "past", "frame", "alarm",
+                     "others", "level", "upper", "side", "spot", "end"], order
     stage = (builder.HERE / "builder_stage.js").read_text(encoding="utf-8")
     shots = stage.split("const SHOTS = {")[1].split("};")[0]
     for k in order[2:]:
@@ -639,12 +587,119 @@ def test_questions_go_from_outside_to_inside_and_the_camera_follows():  # D239
     assert "@keyframes qcup" in js  # the phone: the next question rises like a scroll
 
 
-def test_the_camera_takes_photos_from_the_gallery_and_checks_the_card():  # D243
+def test_the_camera_takes_photos_from_the_gallery_as_they_are():  # D243; Luis, 14 Dec 2026
+    """The card may lie anywhere in a gallery photo, a little closer or farther: the photo is sent, the server finds the
+    card. The brackets only guide the camera in the page; the shutter never asks first."""
     cam = (builder.HERE / "builder_cam.js").read_text(encoding="utf-8")
     assert 'class="galin" accept="image/*" multiple' in cam and 'class="gal"' in cam  # the gallery, right of the shutter
-    assert "function cardIn(img, metres, cv)" in cam and "r >= .72 && r <= 1.4" in cam
-    assert "if (!checks[i].ok) { why(" in cam  # not sent: a reason and a retake
-    assert "Retake with the camera" in cam and "The card is too small in this photo" in cam and "No bank card found" in cam
+    assert "function cardIn(" not in cam and "for (const f of fs) taken(await asIs(f));" in cam
+    assert "Take it anyway" not in cam and "!fits && !forced" not in cam
+
+
+def test_q9_is_drawn_the_room_is_seen_whole_and_the_landing_flows():
+    """Luis, 12 Dec 2026: what carries the building shows from outside (brick, stone, mud, board-marked concrete,
+    sheets; a concrete frame standing out of the wall); the x-ray only when there is a frame; the room seen whole from
+    above; the flight lands at the first question's view, the map's blocks kept until ours come; sharper pictures."""
+    js = builder.source()
+    assert "function stTex(T, kind)" in js and "const ST_SURF = {infill: 'brick', brick: 'brick', stone: 'stone', mud: 'mud', shear: 'board', wood: 'sheet'}" in js
+    assert "if (cut === 'xray' && !model.postC) cut = null;" in js
+    assert "pitch = 44; yaw = 0;" in js and "lifts ? {elevation: f.c[2]} : {}" in js
+    assert "zoom: z, pitch: 52, bearing: -24}" in js and "fly(lat, lon, () => give(then));" in js
+    assert "'fill-extrusion-opacity', blocksO()" in js and "el.classList.add('arrive')" in js
+    assert "R.setPixelRatio(GL_PHONE ? 1.5 : 2)" in js and "new T.PMREMGenerator(R)" in js
+
+
+def test_the_way_in_is_short_and_still_the_logo_before_a_crack_then_the_globe():
+    """D254 (Luis, 12 Dec 2026): a light concrete wall, the logo's crack drawn through it, the word mark in front; about
+    two seconds, then it fades while the globe grows; no shaking, no flash. D256: three seconds, then the name
+    glides to its place in the bar at the top left while the wall fades and the globe zooms in. Once a session; never with
+    "reduce motion"; a touch, scroll or key goes on at once."""
+    js = builder.source()
+    assert "function intro(" in js and "globe(true); if (!intro(el, () => GS && GS.reveal())) GS && GS.reveal();" in js
+    assert "prefers-reduced-motion" in js.split("function intro(")[1][:400] and "sessionStorage.setItem(INTRO_KEY" in js
+    assert ".bb .intro{position:fixed;inset:0;" in js and "height:100dvh" in js
+    t = {k: int(v) for k, v in re.findall(r"(T_\w+) = (\d+)", js.split("const T_CRACK")[0][-40:] + "T_CRACK" + js.split("const T_CRACK")[1].split(";")[0])}
+    assert t["T_HAND"] + max(t["T_FADE"], t["T_FLY"]) <= 4600  # short (D256: a second longer, the name flies to the bar)
+    assert "el.querySelector('.gs .gshead .gslogo .logo')" in js and "box.classList.add('gone')" in js  # the name lands where it stays
+    assert "concreteCanvas(1024, 1024" in js and 'class="icrack"' in js and "SL_LOGO.html" in js.split("function intro(")[1]
+    assert "[['pointerdown', box], ['wheel', window], ['touchstart', window], ['keydown', window]]" in js
+    for gone in ("function film3d(", "hallScene", "navigator.vibrate(", "T_SHAKE", "T_WHITE", "function crackShape("):
+        assert gone not in js, gone
+    assert "duration: calm ? 1900 : 0" in js  # the globe zooms in under the fading wall
+    assert js.startswith("let THREE_ = null;\nfunction loadThree()") and "export{" not in js
+    assert "scramble(q.querySelector('h2'), 450)" in js and "prefers-reduced-motion" in js.split("function scramble(")[1][:200]
+    assert (builder.HERE / "vendor" / "three.LICENSE").read_text().startswith("The MIT License")
+
+
+
+def test_another_crack_in_the_same_building_keeps_the_building():  # UX round, 14 Dec 2026
+    js = builder.source()
+    assert "data-k=\"another\"" in js and "function anotherCrack()" in js
+    body = js[js.index("function anotherCrack()"):js.index("function toAnswer()")]
+    for k in ("'level'", "'side'", "'spot'"):
+        assert k in body
+    for k in ("S.age", "S.frame", "S.floors", "S.alarm", "S.outline"):
+        assert k not in body  # the building's answers stay
+    app = (builder.HERE / "second_look.py").read_text(encoding="utf-8")
+    assert 'photo.get("reset") is True' in app
+
+
+def test_photos_wait_for_the_connection_and_the_time_left_is_shown():
+    js = builder.source()
+    assert "addEventListener('online'" in js and "navigator.onLine === false" in js
+    assert "function etaOf()" in js and "min left" not in js  # Luis, 14 Dec 2026: only "Question a of b"
+
+
+def test_the_way_in_grows_a_real_crack_when_a_photo_is_there(tmp_path, monkeypatch):  # Luis, 14 Dec 2026
+    import json as _j
+    js = builder.source()
+    assert "const INTRO_PHOTO = " in js and "/*INTRO*/" not in js and 'mask="url(#imk)"' in js
+    monkeypatch.setattr(builder, "INTRO_LOCAL", tmp_path)
+    monkeypatch.setattr(builder, "PHOTOS", tmp_path / "none")
+    assert builder.intro_photo() is None  # no photo: the drawn crack stays
+    for n in ("crack.jpg", "clean.jpg"):
+        (tmp_path / n).write_bytes(b"\xff\xd8x")
+    (tmp_path / "line.json").write_text(_j.dumps({"w": 6, "h": 10, "line": [[1, 0], [2, 10]], "spread": 3}))
+    p = builder.intro_photo()
+    assert p["crack"].startswith("data:image/jpeg;base64,") and p["line"] == [[1.0, 0.0], [2.0, 10.0]]
+    assert p["credit"] is None  # local only: no licence recorded, never shown as credited
+
+
+def test_google_3d_tiles_only_on_the_residents_page_and_shown_only():  # Luis, 14 Dec 2026
+    js = builder.source()
+    st = (builder.HERE / "builder_stage.js").read_text(encoding="utf-8")
+    assert "TilesRenderer:" in builder.three() and "GoogleCloudAuthPlugin:" in builder.three()
+    assert "function tilesStart()" in st and "if (paused || !gk ||" in st  # without a key the aerial photo and blocks stay
+    assert '<div class="stgoo">Google</div>' in st and "tiles.getAttributions(" in st  # Google's logo and credits
+    assert "tiles.group.visible = false" in st  # never shown floating before it stands on the ground
+    assert "STAGE.gkey(d.gkey)" in js
+    app = (builder.HERE / "second_look.py").read_text(encoding="utf-8")
+    assert app.count('"gkey": os.environ.get("GOOGLE_MAPS_API_KEY")') == 1  # the resident's page only
+    assert "gkey" not in (builder.HERE / "builder_case.js").read_text(encoding="utf-8")  # not the engineer's wall
+    assert (builder.HERE / "vendor" / "3d-tiles-renderer.LICENSE").read_text().find("Apache License") >= 0
+
+
+def test_over_googles_tiles_the_building_is_a_blue_veil_at_the_real_height():  # Luis, 14 Dec 2026
+    st = (builder.HERE / "builder_stage.js").read_text(encoding="utf-8")
+    assert "function roofOf(poly)" in st and "heights.set(" in st  # the roof's height read from the tiles, drawing only
+    assert "const real = ctx.real || null" in st and "depthTest: false" in st  # the floors' lines show through
+    assert "(real ? [] : S.around || [])" in st  # Google's own buildings stand in for the light blocks
+    assert "g.scale.set(kx, kx, k)" in st and "Math.min(2.4, H / zTop)" in st  # scaled to the real height, bounded
+    # the choice stays on the map's own shapes (Google's 3D only after it), every one of them can be tapped
+    assert "tilesNow(lat, lon, far)" in st
+    # of Google's 3D only the chosen building stays (its footprint cut in the shader); the others the map's shapes in grey
+    assert "if (!slIn && slD < slFade) discard;" in st and "cutTo3d(cp)" in st and "grey: cp ? greyOf(cp) : []" in st
+    assert "TilesFadePlugin" not in st
+    js = builder.source()
+    assert "function joinTiles(srv, tl)" in js and "STAGE.tilesNow(S.lat, S.lon, 400)" in js
+
+
+def test_a_tap_that_answers_goes_on_by_itself():  # Luis, 14 Dec 2026
+    js = builder.source()
+    assert "const soon = (f) =>" in js and "taps((f) => { setLevel(+f); show(); soon(on_); });" in js  # the floor
+    assert "if (S.step === 'spot' && S.spot && !msg) soon(on_);" in js  # the place on the plan
+    assert ">This floor</button>" not in js and ">Here</button>" not in js
+    assert 'data-n="${S[key].length}"' in js  # several answers: a button, with how many are ticked
 
 
 def test_the_building_names_a_crack_type_only_when_the_card_does():  # D281
@@ -652,3 +707,94 @@ def test_the_building_names_a_crack_type_only_when_the_card_does():  # D281
     d = {"triage": {"element_name": "column", "pattern_name": None},
          "pattern_suggestion": {"pattern_name": "crack along a bar", "clear": False}}
     assert building_view.crack_words(d)["type"] is None
+
+
+def test_googles_3d_comes_in_smoothly_and_the_others_go_only_after_a_tap():  # Luis, 14 Dec 2026 (the video)
+    st = (builder.HERE / "builder_stage.js").read_text(encoding="utf-8")
+    # Google's 3D dissolves in while the map's blocks fade out over the same time; their shapes stay, unseen, to tap
+    assert "if (slD > slShow) discard;" in st and "tween(CUT.slShow, 1, 1400)" in st
+    assert "'fill-extrusion-opacity-transition', {duration: calm ? 0 : 1400, delay: 0}" in st
+    # Luis, 15 Dec 2026: no grey blocks while Google's 3D is expected; it starts on the flight down, close in
+    assert "ours() || shown3d || (gk && T && T.TilesRenderer && !late) ? 0 : .88" in st
+    assert "prime(m, lat, lon)" in st and "map.getZoom() >= 12.5" in st
+    # no footprint (nothing chosen): all of Google's 3D shows; a choice: the others dissolve, the grey shapes fade in
+    assert "if (slN > 0) { bool inS = false;" in st and "tween(CUT.slFade, 1, 900)" in st and "greyMats.forEach" in st
+    # the camera: tiles or a height coming in never move it; in the choice only a tap does, never further out
+    assert "go(true); }  // no camera move" in st and "if (moved) {\n        go(true);" in st and "performance.now() - still > 4000) focus(focusK, false)" in st and "if (keep) return;" in st
+    assert "Math.max(z0, Math.min(22.8, map.getZoom()))" in st
+    # the street's height is kept when the tiles are anchored again (no frame at the ellipsoid's height)
+    assert "premultiply(new T.Matrix4().makeTranslation(0, 0, -gz))" in st and "gz += z;" in st
+    js = builder.source()
+    assert "chosen = firstOf(list); show(); } }); }" not in js and "list = joinTiles(srvL, L); chosen = -1;" in js  # nothing chosen before a tap
+
+
+def test_the_landing_glides_and_sent_is_a_green_tick():  # Luis, 15 Dec 2026
+    g = (builder.HERE / "builder_globe.js").read_text(encoding="utf-8")
+    assert "h.prime(map, lat, lon)" in g and "glide(r0)" in g and "box.classList.add('landing')" in g
+    js = builder.source()
+    assert "prime: (map, lat, lon) => STAGE.prime(map, lat, lon)" in js
+    assert 'class="okmark"' in js and "'Both photos sent')}" in js and "@keyframes okdraw" in js
+
+
+def test_the_phone_gets_googles_3d_its_location_and_a_report():  # Luis, 15 Dec 2026: the phone, opened from the QR
+    st = (builder.HERE / "builder_stage.js").read_text(encoding="utf-8")
+    g = (builder.HERE / "builder_globe.js").read_text(encoding="utf-8")
+    js = builder.source()
+    # the street's height only from fine tiles (at most 40 m error) and only a possible one: the coarse first tiles
+    # had lifted Google's 3D by 27 km, out of view, and the page showed the flat aerial photo
+    assert "tileErr.set(e.scene, e.tile ? e.tile.geometricError : 1e9)" in st and "return g <= 40;" in st
+    assert "if (h && fine(h.object)) hits.push(h.point.z);" in st and "if (gz + z < -600 || gz + z > 6000) return;" in st
+    # a phone: the maps at most at twice its points, less of Google's 3D kept, its detail from its sharp screen
+    assert "const GL_RATIO = Math.min(window.devicePixelRatio || 1, GL_PHONE ? 2 : 3);" in g and g.count("pixelRatio: GL_RATIO") == 1
+    assert st.count("pixelRatio: GL_RATIO") == 1 and "tiles.lruCache.maxBytesSize = .15 * 2 ** 30" in st and "k = GL_PHONE ? GL_RATIO : 1" in st
+    # the pictures wait on a phone until the building is chosen
+    assert "if (GL_PHONE && (S.step === 'where' || S.step === 'pick')) return;" in js
+    # no place from the phone: the address opens at once, the words stand above the button, the iPhone's way to allow it
+    assert "toAddress(e.code !== 1 ?" in g and "Safari Websites › While Using the App" in g and "order:-1" in g
+    # what goes wrong on a phone reaches the laptop: never the place or the answers
+    assert "function slDiag(kind, info)" in js and "DIAG.send = (v) => setTriggerValue('diag', v);" in js and "slDiag('closed'" in js
+    assert "h.diag('geo', {ok: true, acc})" in g and "diag: slDiag" in js and "la, lo" not in js[js.index("function slDiag"):js.index("function diagLive")]
+    sl = (builder.HERE / "second_look.py").read_text(encoding="utf-8")
+    assert "on_diag_change=lambda: None" in sl and 'phone_diag(getattr(out, "diag", None))' in sl
+    i18n = (builder.HERE / "i18n.json").read_text(encoding="utf-8")
+    assert i18n.count("Location is off for this page. On the iPhone") == 5  # es, fr, pt, de, ar
+
+
+def test_the_phone_round_of_15_december():  # Luis, 15 Dec 2026: the iPhone screenshot at question 3
+    js = (builder.HERE / "builder.js").read_text(encoding="utf-8")
+    st = (builder.HERE / "builder_stage.js").read_text(encoding="utf-8")
+    lang = (builder.HERE / "builder_lang.js").read_text(encoding="utf-8")
+    # how it goes up: only for a crack on the ground or the first floor, asked after the floor
+    assert "['floors'], ['flats'], ['past']]]" in js
+    assert "['level'], ['upper', (S) => S.floors > 1 && (S.level === 0 || S.level === 1)]" in js
+    # the progress bar under "Question 5 of 13", not at the top of the scene
+    assert '<div class="qbar" role="progressbar"' in js and ".bb .qbar{flex-basis:100%;order:4" in js
+    assert ".gs .stbar{display:none" in st
+    # the open question is see-through on the phone: the question's bar and the answers solid
+    assert ".bb.staged .qc.now{background:none" in js and ".bb.staged.lite{--solid:#fff}" in js
+    # the usual sign for language (Material Icons' translate)
+    assert 'M12.87 15.07l-2.54-2.51' in lang and "circle cx=\"12\" cy=\"12\" r=\"9\"" not in lang
+    # the whole building: the roof Google's tiles show counts, and the camera frames it again when it comes in
+    assert "const zT = Math.max(zK(S, n), (shown3d && real.h(S.outline)) || 0);" in st
+    assert "Math.abs(f.top - framedTop) > Math.max(2, framedTop * .15)" in st
+    assert "padding: {top: tp, bottom: cv" in st
+
+
+def test_the_resident_name_moves_as_on_the_wall():  # Luis, 15 Dec 2026
+    from app import wall_look
+    css = wall_look.resident()
+    assert ".gh-header .logo .oo-frame { animation: sl-frame 2.8s" in css and "@keyframes sl-crack" in css
+    assert ":is(:hover, :active) .oo-frame { animation: sl-frame-again" in css and "prefers-reduced-motion" in css
+
+
+def test_the_scene_and_the_live_camera_rest_while_photos_are_chosen():  # Luis, 15 Dec 2026: the phone lagged
+    js = (builder.HERE / "builder.js").read_text(encoding="utf-8")
+    st = (builder.HERE / "builder_stage.js").read_text(encoding="utf-8")
+    cam = (builder.HERE / "builder_cam.js").read_text(encoding="utf-8")
+    assert "STAGE.pause(true);" in js and js.count("STAGE.pause(false);") == 2
+    assert "scene.remove(tiles.group); tiles.dispose();" in st and "if (!ctx0.origin || paused) return;" in st
+    assert "if (paused || !gk ||" in st and "if (!paused && !map.isMoving()" in st
+    assert "stop(); gal.click();" in cam and "gal.addEventListener('cancel', () => live());" in cam
+    # a gallery photo goes as it is (a JPEG read, not drawn again); the scene comes back with the answer
+    assert "f.type === 'image/jpeg' && f.size <= 9.5e6" in cam and "r.readAsDataURL(f)" in cam
+    assert "photoState = 'done'; STAGE.pause(false);" in js

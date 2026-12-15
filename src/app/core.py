@@ -39,7 +39,7 @@ MAX_BYTES = 10 * 1024 * 1024
 WALL_SIZE = 200  # results kept in memory; raised from 40 so new test cases never push out older ones (D79)
 WALL_THUMB = 480
 WALL_LARGE = 1400  # px, long side of the copy shown on a result's own page (added in the copy)
-STATEMENTS = ("Crack found", "No crack found", "Expert needed", "Retake")
+STATEMENTS = ("Crack found", "No crack found", "Not sure yet", "Retake")
 NOT_A_SAFETY_CHECK = "This is not a safety check. An expert confirms every crack that matters."
 Image.MAX_IMAGE_PIXELS = 60_000_000
 
@@ -54,20 +54,20 @@ POSITIONS = {"unknown": "unknown", "joint": "end_zone", "end_zone": "end_zone", 
 POSITION_NAMES = {"unknown": "not known (counts as an end zone)", "joint": "at a beam-column joint",
                   "end_zone": "near a support or joint (end zone)", "middle": "in the middle of the element"}
 WAITING = "Category: send the photo of the whole element to get one."
-# The wall sorts by risk, highest first (D78). Expert needed sits by Category 3: both go to an expert (rule 4).
-RISK_TABS = ("Category 3", "Expert needed", "Category 2", "Category 1")
+# The wall sorts by risk, highest first (D78). Not sure yet sits by Category 3: both go to an expert (rule 4).
+RISK_TABS = ("Category 3", "Not sure yet", "Category 2", "Category 1")
 WAITING_SHORT = "Waiting for photo 2"
 
 
 def risk_group(stats: dict) -> str | None:
     """The wall tab a shared result belongs to (D78): its level from the written risk matrix. A crack without a
-    level yet (no photo of the element) or a model unsure is Expert needed: doubt goes to a person (rule 2), never to
+    level yet (no photo of the element) or a model unsure is Not sure yet: doubt goes to a person (rule 2), never to
     a lower tab. A retake, or a photo without a crack, has no risk level: not on the risk tabs."""
     level = (stats.get("triage") or {}).get("level")
     if level in RISK_TABS:
         return level
-    if level is None and stats.get("statement") in ("Crack found", "Expert needed"):
-        return "Expert needed"
+    if level is None and stats.get("statement") in ("Crack found", "Not sure yet"):
+        return "Not sure yet"
     return None
 AUTO_SOURCE = "automatic: element model, written type rules and the written risk matrix (D55)"
 WHITE, BLACK = (255, 255, 255), (11, 11, 11)
@@ -83,7 +83,7 @@ class PhotoRejected(Exception):
 
 @dataclass
 class MeasuredResult:
-    statement: str  # Retake, Crack found, No crack found or Expert needed: the original's statements only
+    statement: str  # Retake, Crack found, No crack found or Not sure yet: the original's statements only
     reason: str
     confidence: float | None
     overlay: Image.Image
@@ -538,7 +538,7 @@ def told(r: MeasuredResult) -> list[str]:
     """What the resident reads under "What to do now" (D121), the same list for the expert's wall (D142)."""
     from element.predict import matrix_element
     from triage.advice import advice
-    if r.statement not in ("Crack found", "Expert needed") and not flags_of(r.answers):  # D216: red flags always
+    if r.statement not in ("Crack found", "Not sure yet") and not flags_of(r.answers):  # D216: red flags always
         return []
     t = r.triage or {}
     el = t.get("element") or (matrix_element(r.element) if r.element is not None else None)
@@ -592,7 +592,7 @@ def red_flag_first(result: MeasuredResult, wall: Wall | None = None) -> LevelRes
 def steel_first(result: MeasuredResult, wall: Wall | None = None) -> LevelResult | None:
     """D112, D115: exposed steel on the close-up gives Category 3 at once, already before photo 2, whatever the crack
     looks like (the written rule in src/triage/matrix.py). None when no steel is seen."""
-    if not steel_seen(result) or result.statement not in ("Crack found", "Expert needed") or result.triage:
+    if not steel_seen(result) or result.statement not in ("Crack found", "Not sure yet") or result.triage:
         return None
     level = assess("none", "unknown", float("nan"), float("nan"), True, exposed_steel=True)  # D112
     result.triage = {"source": "written rule: exposed steel (D112)", "element": None, "element_name": None,
@@ -1528,11 +1528,23 @@ def _cut_lines(nets: list, cut: np.ndarray) -> list:
     return out
 
 
+def on_balcony(result) -> bool:
+    """D284 (Enrique, case C16): SAM 3.1 finds the crack on a balcony, or along its border, on photo 2 (D70)."""
+    p = getattr(result, "parts", None) or {}
+    return "balcony" in (p.get("on"), p.get("border_with"))
+
+
+def rust_seen(result) -> bool:
+    """D284: a rust stain among the other defects on the close photo (D89): corrosion, read by rule 4 of the matrix."""
+    an = getattr(result, "anomaly", None) or {}
+    return any(isinstance(d, dict) and d.get("kind") == "rust" for d in (an.get("defects") or []))
+
+
 def level_for(result: MeasuredResult, element: str | None, position: str, pattern: str | None,
               rust_stain: bool = False, confidence: float | None = None,
               wall_angle_deg: float | None = None) -> LevelResult:
     """The level for these inputs from the written score of the matrix v1.1 (rule 5, D219, src/triage/score.py). No
-    width (no bank card, or too few pixels) gives Expert needed; never a "safe" answer. confidence: the crack model's
+    width (no bank card, or too few pixels) gives Not sure yet; never a "safe" answer. confidence: the crack model's
     when not given. position and wall_angle_deg are kept for the expert's page; the score does not read them."""
     c = result.crack.matrix_input() if result.measured else None
     estimated = False
@@ -1552,14 +1564,15 @@ def level_for(result: MeasuredResult, element: str | None, position: str, patter
                         width_uncertainty_mm=c["width_uncertainty_mm"] if c else 0.0, width_estimated=estimated,
                         exposed_steel=steel_seen(result),  # D112: steel on either photo is Category 3
                         spalling=any(getattr(result, k, None) for k in ("spalling", "spalling_close", "spalling_element")),
-                        rust_stain=rust_stain,
+                        rust_stain=rust_stain or rust_seen(result),  # D284: the rust the autoencoder finds (D89)
                         growing=(result.growth or {}).get("grown") is True,  # D103: grown beyond the error
                         red_flags=flags,  # D216; a sagging beam or ceiling after the photo is D2
                         answers=a, seismic=seismic_of(result) if hasattr(result, "place") else None,
                         wall_from_model=model_wall,
                         finish_loss_only=bool(getattr(result, "finish_loss_only", False)),  # D235
-                        small_loss=bool(getattr(result, "small_loss", False))  # D277; not when photo 2 shows more
-                        and not getattr(result, "spalling_element", None))
+                        small_loss=bool(getattr(result, "small_loss", False)  # D277; not when photo 2 shows more
+                                        and not getattr(result, "spalling_element", None)),
+                        balcony=on_balcony(result))  # D284 (Enrique): a balcony carries only itself
 
 
 def answer_signs(answers: dict | None) -> tuple[str, ...]:
@@ -1578,19 +1591,23 @@ def where_on_element(result: MeasuredResult, element: str | None) -> tuple[str, 
     on = result.on_element
     if on is not None and getattr(on, "found", False):
         p = on.position("beam" if element == "beam" else element)
-        if p == "end_zone" or (p == "middle" and result.test):
-            return p, "read from the crack on the photo of the whole element" + (" (TEST case)" if p == "middle" else "")
+        # Luis, 15 Dec 2026: the crack found on photo 2 is enough; "middle" needs the element's own outline in it
+        # (SAM 3.1, frame_from_parts), not the whole photo taken for the element (else it stays counted as an end)
+        from element import photo2
+        outlined = getattr(on, "frame_source", photo2.WHOLE_PHOTO) != photo2.WHOLE_PHOTO
+        if p == "end_zone" or (p == "middle" and (result.test or outlined)):
+            return p, "read from the crack on the photo of the whole element" + (" (TEST case)" if p == "middle" and not outlined else "")
     return "unknown", loc.get("reason")
 
 
 def auto_triage(result: MeasuredResult, wall: Wall | None = None) -> LevelResult | None:
     """The level, given by itself once the element photo is in (D55): the model's element, the written rules' type
-    and the written risk matrix. Any doubt gives Expert needed, never a category: an element the model is unsure of,
+    and the written risk matrix. Any doubt gives Not sure yet, never a category: an element the model is unsure of,
     a type the rules call unclear, no width. The position comes from the two photos when they can be linked
     (D66); otherwise it is unknown and counts as an end zone (never lower).
     Stored on the result and on its wall entry; None before the element photo."""
     from element.predict import matrix_element
-    if result.element is None or result.statement not in ("Crack found", "Expert needed"):
+    if result.element is None or result.statement not in ("Crack found", "Not sure yet"):
         return None
     element = matrix_element(result.element)
     s = result.suggested_pattern()

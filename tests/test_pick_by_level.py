@@ -9,8 +9,8 @@ from app import pick_by_level, simulate
 
 
 def test_tally_counts_each_risk_tab_and_nothing_else():
-    picks = [{"level_tab": t} for t in ("Category 3", "Category 3", "Expert needed", "Category 1")]
-    assert pick_by_level.tally(picks) == {"Category 3": 2, "Expert needed": 1, "Category 2": 0, "Category 1": 1}
+    picks = [{"level_tab": t} for t in ("Category 3", "Category 3", "Not sure yet", "Category 1")]
+    assert pick_by_level.tally(picks) == {"Category 3": 2, "Not sure yet": 1, "Category 2": 0, "Category 1": 1}
 
 
 def test_the_simulator_sends_the_picked_cases_crop_and_whole(tmp_path):
