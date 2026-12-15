@@ -333,7 +333,9 @@ def crack_paths(parts, tree, wid, near_px: float, n, k: float | None, len_k: flo
     for ci, b in lines:
         idx = _pick(len(b), max(2, int(round(MAX_PATHS * len(b) / total))))
         d, j = tree.query(b[idx])
-        pts = [n(b[i]) + [None if dd > near_px else round(float(wid[jj]), 4)] for i, dd, jj in zip(idx, d, j)]
+        own = getattr(parts[ci], "width_max_mm", None)  # D292: never above this crack's own widest
+        cap = float(own) * k if own is not None and k is not None else float("inf")
+        pts = [n(b[i]) + [None if dd > near_px else round(min(float(wid[jj]), cap), 4)] for i, dd, jj in zip(idx, d, j)]
         out[ci]["paths"].append(pts)
         thin = b[idx]
         L = float(np.linalg.norm(np.diff(b, axis=0), axis=1).sum())
@@ -596,6 +598,7 @@ button.chip:disabled { opacity:.4; cursor:default; }
 .eng #stage.take { cursor:pointer; } .eng #stage.point { cursor:pointer; } .eng #mid.draw { box-shadow:inset 0 0 0 3px var(--acc); border-radius:6px; }
 #drawhere { position:absolute; left:50%; top:18px; transform:translateX(-50%); display:none; align-items:center; gap:10px; padding:11px 18px; border-radius:12px; background:var(--acc); color:var(--on); font-size:17px; font-weight:700; white-space:nowrap; pointer-events:none; box-shadow:0 8px 26px var(--shade); }
 #drawhere svg { width:24px; height:24px; }
+#panel { scrollbar-width:thin; scrollbar-color:var(--muted) transparent; } .bylen #dtags, .bylen #marks, .bylen .under [data-at] { display:none !important; } .eng .bn { font-size:14px; font-weight:600; padding:3px 9px; color:var(--fg); background:var(--glass); border-color:var(--edge); }
 .eng .df { color:var(--fg) !important; border:0; border-left:4px solid #ff5c7a; border-radius:6px; background:var(--glass); font-size:14px; padding:4px 9px; } .eng .mk, .eng .mk.max, .eng .mk.min { color:var(--acc); } .eng .mk .tag { font-size:15px; padding:6px 11px; border-radius:10px; display:flex; gap:7px; align-items:center; color:var(--fg); border-color:var(--acc); } .eng .mk .tag svg { width:17px; height:17px; color:var(--acc); }
 .eng .mk .ring { width:36px; height:36px; animation:none; } .eng .mk .tag { left:28px; } .eng .mk.left .tag { left:auto; right:28px; } .eng .max, .eng .min { color:var(--fg); }
 .eng .mk .tag b { color:var(--fg); } .eng #bar { border-color:var(--fg); box-shadow:none; } .eng #dtags { transition:opacity .2s; } .eng #dtags.dim { opacity:.15; }
@@ -720,7 +723,14 @@ function img(X, Y) { return [(X - tx) / (W * s), (Y - ty) / (H * s)]; }
 function flyTo(p, z) { const ns = clampS(Math.max(s, s0 * (z || 6))), sw = stage.clientWidth, sh = stage.clientHeight;
   go(ns, sw / 2 - p.x * W * ns, sh / 2.2 - p.y * H * ns, true); }
 
-function redraw() { WS = widthsOf(shown()); drawLines(); legend(); hud(); spark(); alertBar(); panel(); editbar(); apply(); }
+// D289: a crack's length, from the card; without a scale the photo's own units, for the colours only
+function pxlen(P) { let t = 0; for (let i = 1; i < P.length; i++) t += Math.hypot((P[i][0] - P[i - 1][0]) * W, (P[i][1] - P[i - 1][1]) * H); return t; }
+function clen(ci) { const c = CR[ci]; return c.length != null ? c.length : c.paths.reduce(function (t, P) { return Math.max(t, pxlen(P)); }, 0); }
+function lspan() { const a = []; CR.forEach(function (_, ci) { if (!hidden.has(ci) && !removed.has(ci)) a.push(clen(ci)); }); return a.length ? [Math.min.apply(null, a), Math.max.apply(null, a)] : [0, 1]; }
+function lcol(ci) { const m = lspan(); return grad(WSTOPS, m[1] > m[0] ? (clen(ci) - m[0]) / (m[1] - m[0]) : 1); }
+function ltext(ci) { const n = U === "mm" ? CR[ci].length : null; return n == null ? "no scale" : (APPROX ? "≈ " : "") + Math.round(n) + " mm"; }
+function redraw() { v.classList.toggle("bylen", L.mode === "length" && L.lines && HAS);  // the lengths alone: no width circles, no spalling labels
+  WS = widthsOf(shown()); drawLines(); legend(); hud(); spark(); alertBar(); panel(); editbar(); apply(); }
 
 function ln(x1, y1, x2, y2, c, w, o, dash) { return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) +
   '" stroke="' + c + '" stroke-width="' + w + '" vector-effect="non-scaling-stroke" stroke-linecap="round" opacity="' + o + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : "") + "/>"; }
@@ -737,7 +747,7 @@ function drawLines() { let out = "";
         let c, o = .95, sw = 3.2;
         if (gone) { c = "#9ca3af"; o = .5; }
         else if (!focus) { c = "#cbd5e1"; o = .28; sw = 2; }
-        else if (L.mode === "crack") c = PAL[ci % PAL.length];
+        else if (L.mode === "length") c = lcol(ci);
         else if (L.mode === "angle") { let ang = null; for (let k = 0; k < segs.length; k++) if (i - 1 >= segs[k][0] && i - 1 < segs[k][1]) { ang = segs[k][2]; break; }
           c = ang == null ? "#ffffff" : acol(ang); }
         else { c = w == null ? "#ffffff" : wcol(w); if (w == null) o = .35; }
@@ -802,11 +812,20 @@ function placeTags() { const box = $("dtags"); box.classList.toggle("off", !L.de
     const P = mine[i - DF.length].pts; let r = P[0]; P.forEach(function (q) { if (q[0] > r[0]) r = q; });
     let cy = 0; P.forEach(function (q) { cy += q[1]; }); const p = scr(r[0], cy / P.length);
     el.style.left = (p[0] + 10) + "px"; el.style.top = p[1] + "px"; });
+  // two labels never lie on each other: the lower one goes just under the upper one
+  const done = []; Array.prototype.filter.call(box.children, function (el) { return el.style.display !== "none"; }).map(function (el) { const r = el.getBoundingClientRect();
+    return {el: el, x: r.left, r: r.right, y: r.top, h: r.height}; }).sort(function (a, b) { return a.y - b.y; }).forEach(function (t) { let y = t.y;
+    done.forEach(function (o) { if (t.x < o.r + 2 && t.r > o.x - 2 && y < o.y + o.h + 3 && y + t.h > o.y - 3) y = o.y + o.h + 3; });
+    if (y !== t.y) t.el.style.top = (parseFloat(t.el.style.top) + y - t.y) + "px"; t.y = y; done.push(t); });
   // D117: the branches' numbers, counted from the crack's centre
   const bt = $("btags"), on = L.nums && L.lines; bt.classList.toggle("off", !on); bt.innerHTML = "";
   if (on) CR.forEach(function (cr, ci) { if (!live(ci)) return; (cr.branches || []).forEach(function (b) { if (!b.mid) return; const el = document.createElement("div"); el.className = "bn";
     el.textContent = (MULTI ? (ci + 1) + "." : "") + b.n + (b.angle != null ? " · " + Math.round(b.angle) + "°" : ""); const p = scr(b.mid[0], b.mid[1]);
-    el.style.left = p[0] + "px"; el.style.top = p[1] + "px"; bt.appendChild(el); }); }); }
+    el.style.left = p[0] + "px"; el.style.top = p[1] + "px"; bt.appendChild(el); }); });
+  // D289: coloured by length: each crack's length at its middle
+  if (L.mode === "length" && L.lines && HAS && U === "mm" && !on) { bt.classList.remove("off"); CR.forEach(function (cr, ci) { if (!live(ci) || cr.length == null) return;
+    const P = cr.paths.reduce(function (a, b) { return pxlen(b) > pxlen(a) ? b : a; }), m = P[P.length >> 1], el = document.createElement("div"); el.className = "bn";
+    el.textContent = (MULTI ? (ci + 1) + " · " : "") + ltext(ci); const p = scr(m[0], m[1]); el.style.left = p[0] + "px"; el.style.top = p[1] + "px"; bt.appendChild(el); }); } }
 
 function nearest(x, y, px) { if (!HAS) return null; let best = null, bd = 1e18;
   C.net.forEach(function (n) { const dx = (n[0] - x) * W * s, dy = (n[1] - y) * H * s, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = n; } });
@@ -913,12 +932,13 @@ function defectChips() { const n = {}; DF.forEach(function (d) { n[d.kind] = (n[
 
 // ---- D118: the legend, always relative to the crack shown ----
 function legend() { const el = $("legend");
-  if (!HAS || !L.lines || C.steelw || (edit && ENG) || (L.mode === "width" && U === "mm")) { el.style.display = "none"; return; } el.style.display = "block";
+  if (!HAS || !L.lines || C.steelw || (edit && ENG) || (L.mode === "width" && U === "mm") || (L.mode === "length" && ENG && U === "mm")) { el.style.display = "none"; return; } el.style.display = "block";
   if (L.mode === "angle") { let st = ""; for (let i = 0; i <= 6; i++) st += acol(i * 15) + (i < 6 ? "," : "");
     el.innerHTML = '<div class="cap">Angle of each segment, ' + AREF + '</div><div class="bar" style="background:linear-gradient(90deg,' + st + ')"></div>' +
       '<div class="ticks"><span>0°</span><span>45°</span><span>90°</span></div><div class="sub">Read against ' + (REF.source || "the photo") + ".</div>"; return; }
-  if (L.mode === "crack") { el.innerHTML = '<div class="cap">One colour per crack</div><div class="ticks" style="justify-content:flex-start;gap:10px;flex-wrap:wrap">' +
-      CR.map(function (_, i) { return removed.has(i) ? "" : '<span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + PAL[i % PAL.length] + '"></span> ' + (i + 1) + "</span>"; }).join("") + "</div>"; return; }
+  if (L.mode === "length") { let st = ""; for (let i = 0; i <= 4; i++) st += grad(WSTOPS, i / 4) + (i < 4 ? "," : "");
+    const m = lspan(), t = U === "mm" ? [Math.round(m[0]) + " mm", Math.round(m[1]) + " mm"] : ["shorter", "longer"];
+    el.innerHTML = '<div class="cap">Length of each crack</div><div class="bar" style="background:linear-gradient(90deg,' + st + ')"></div><div class="ticks"><span>' + t[0] + "</span><span>" + t[1] + "</span></div>"; return; }
   let st = ""; for (let i = 0; i <= 4; i++) st += grad(WSTOPS, i / 4) + (i < 4 ? "," : "");
   const t = U === "mm" ? [0, .5, 1].map(function (p) { return fmt(q(p)); }) : ["thinner", "", "wider"];
   el.innerHTML = '<div class="cap">Width' + (sel >= 0 ? " of crack " + (sel + 1) : MULTI ? " of the cracks shown" : "") + '</div><div class="bar" style="background:linear-gradient(90deg,' + st + ')"></div>' +
@@ -931,9 +951,9 @@ function panel() { const p = $("panel"); if (p.style.display !== "block") return
     '</span><input type="checkbox" role="switch" id="' + id + '"' + (on ? " checked" : "") + "></label>"; };
   const clock = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
   const mb = function (m, t) { return '<button class="chip sm' + (L.mode === m ? " on" : "") + '" data-mode="' + m + '"><span class="val">' + t + "</span></button>"; };
-  let h = "<h4>Colour the crack by</h4><div class=\"seg\">" + mb("width", "Width") + mb("angle", "Angle") + (MULTI ? mb("crack", "Crack") : "") + "</div>";
+  let h = "<h4>Colour the crack by</h4><div class=\"seg\">" + mb("width", "Width") + mb("angle", "Angle") + mb("length", "Length") + "</div>";
   if (HAS) { h += "<h4>Cracks</h4>" + box("l-lines", L.lines, "Crack lines", "The traced cracks, in the colours above");
-    if (MULTI) CR.forEach(function (cr, i) { if (removed.has(i)) return; h += box("l-c" + i, !hidden.has(i), '<span class="dot" style="background:' + PAL[i % PAL.length] + '"></span> Crack ' + (i + 1) + (U === "mm" && cr.max != null ? " · " + fmt(cr.max) : "")); });
+    if (MULTI) CR.forEach(function (cr, i) { if (removed.has(i)) return; h += box("l-c" + i, !hidden.has(i), '<span class="dot" style="background:' + PAL[i % PAL.length] + '"></span> Crack ' + (i + 1) + (L.mode === "length" ? (U === "mm" && cr.length != null ? " · " + ltext(i) : "") : U === "mm" && cr.max != null ? " · " + fmt(cr.max) : "")); });
     h += box("l-nums", L.nums, "Branch numbers", "Each branch numbered from the centre, with its angle"); }
   if (ENG && !MULTI && C.shape) h += '<h4>The crack\'s shape</h4><div class="facts">' + shapeRow(C.shape) + "</div>";
   h += "<h4>More</h4>";
@@ -989,8 +1009,7 @@ function editbar() { if (!ENG) return; const now = toolNow(), e = $("editbar"), 
     pickTool("look"); }; }
 
 // D134: every crack in the chart, side by side, each with its own number and colour; one scale for all, so they compare
-function lanes() { const out = [], ANG = L.mode === "angle";
-  const plen = function (P) { let t = 0; for (let i = 1; i < P.length; i++) t += Math.hypot((P[i][0] - P[i - 1][0]) * W, (P[i][1] - P[i - 1][1]) * H); return t; };
+function lanes() { const out = [], ANG = L.mode === "angle", LEN = L.mode === "length" && CR.length > 0, plen = pxlen;
   CR.forEach(function (cr, ci) { if (!live(ci)) return;
     cr.paths.map(function (P, bi) { const br = (cr.branches || [])[bi] || {}; return {ci: ci, P: P, segs: br.segs || [], len: plen(P)}; })
       .filter(function (l) { return l.P.length >= 2 && l.len > 0; }).sort(function (a, b) { return b.len - a.len; }).forEach(function (l) { out.push(l); }); });
@@ -1003,20 +1022,21 @@ function lanes() { const out = [], ANG = L.mode === "angle";
   const end = x || 1; out.forEach(function (l) { l.x0 *= 1000 / end; l.w *= 1000 / end;
     const cum = [0]; for (let i = 1; i < l.P.length; i++) cum.push(cum[i - 1] + Math.hypot((l.P[i][0] - l.P[i - 1][0]) * W, (l.P[i][1] - l.P[i - 1][1]) * H));
     l.X = function (i) { return l.x0 + l.w * cum[i] / (l.len || 1); };
-    l.v = l.P.map(function (q, i) { if (!ANG) return q[2]; for (let k = 0; k < l.segs.length; k++) if (i >= l.segs[k][0] && i <= l.segs[k][1]) return l.segs[k][2]; return null; }); });
+    l.v = l.P.map(function (q, i) { if (LEN) return clen(l.ci); if (!ANG) return q[2]; for (let k = 0; k < l.segs.length; k++) if (i >= l.segs[k][0] && i <= l.segs[k][1]) return l.segs[k][2]; return null; }); });
   return out; }
-function spark() { const el = $("spark"), ANG = L.mode === "angle";
+function spark() { const el = $("spark"), ANG = L.mode === "angle", LEN = L.mode === "length" && CR.length > 0;
   const LN = !HAS || C.steelw ? [] : lanes();
   if (!LN.length) { el.style.visibility = "hidden"; return; } el.style.visibility = "visible";
   let wm = ANG ? 90 : 1e-6; if (!ANG) LN.forEach(function (l) { l.v.forEach(function (w) { if (w != null && w > wm) wm = w; }); });
-  const Y = function (w) { return 38 - 34 * (w / wm); }, UN = !ANG && U === "mm" ? (C.unc || 0) : 0;
+  const Y = function (w) { return 38 - 34 * (w / wm); }, UN = !ANG && !LEN && U === "mm" ? (C.unc || 0) : 0;
   let bars = "", base = "";  // D285: filled with the colour the crack has on the photo at that point
-  LN.forEach(function (l) { l.v.forEach(function (w, i) { if (!i || w == null || l.v[i - 1] == null) return; const x0 = l.X(i - 1).toFixed(1), x1 = l.X(i).toFixed(1), c = ANG ? acol(w) : wcol(w);
+  LN.forEach(function (l) { l.v.forEach(function (w, i) { if (!i || w == null || l.v[i - 1] == null) return; const x0 = l.X(i - 1).toFixed(1), x1 = l.X(i).toFixed(1), c = ANG ? acol(w) : LEN ? lcol(l.ci) : wcol(w);
       bars += '<path d="M' + x0 + " 40L" + x0 + " " + Y(l.v[i - 1]).toFixed(1) + "L" + x1 + " " + Y(w).toFixed(1) + "L" + x1 + ' 40Z" fill="' + c + '" stroke="' + c + '" stroke-width="1" vector-effect="non-scaling-stroke"/>'; });
     base += '<line x1="' + l.x0.toFixed(1) + '" x2="' + (l.x0 + l.w).toFixed(1) + '" y1="40" y2="40" stroke="' + (MULTI ? PAL[l.ci % PAL.length] : "#8b95a3") + '" stroke-width="2.5" vector-effect="non-scaling-stroke"/>'; });
   const guides = ANG ? [0, 45, 90].map(function (a) { return '<line x1="0" x2="1000" y1="' + Y(a) + '" y2="' + Y(a) + '" stroke="#8b95a3" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="3 4" opacity=".5"/>'; }).join("") : "";
   const whom = sel >= 0 ? "crack " + (sel + 1) : MULTI ? "every crack" : "the crack";
   const what = ico("slide", "ic") + (ANG ? "Slide along " + (whom === "every crack" ? "the cracks" : whom) + " to read the angle <small>" + AREF + "</small>"
+    : LEN ? "The length of " + whom + (U !== "mm" ? " <small>no scale, no mm</small>" : "")
     : "Slide along " + (whom === "every crack" ? "the cracks" : whom) + " to read the width" + (U !== "mm" ? " <small>no scale, no mm</small>" : UN ? ' <small title="The error of every width, one pixel either way (' + fmt(UN) +
     '). Dust and worn crack edges make it larger: wipe the crack before the photo.">± ' + num(UN) + " mm</small>" : ""));
   // D285: under the graph, a button for all the cracks and one for each: press a number to see only that crack
@@ -1032,7 +1052,7 @@ function spark() { const el = $("spark"), ANG = L.mode === "angle";
   const show = function (q) { const sp = scr(q.p[0], q.p[1]), h = $("hov"), w = q.l.v[q.i];
     h.style.display = "block"; h.style.left = sp[0] + "px"; h.style.top = sp[1] + "px"; put(q); };
   const put = function (q) { const w = q.l.v[q.i]; $("knob").style.left = "clamp(15px, " + (q.l.X(q.i) / 10).toFixed(2) + "%, calc(100% - 15px))";
-    $("spv").textContent = [MULTI ? "crack " + (q.l.ci + 1) : "", ANG ? (w == null ? "–" : Math.round(w) + "° " + AREF) : U === "mm" ? fmt(w) : ""].filter(Boolean).join(" · "); };
+    $("spv").textContent = [MULTI ? "crack " + (q.l.ci + 1) : "", ANG ? (w == null ? "–" : Math.round(w) + "° " + AREF) : LEN ? ltext(q.l.ci) : U === "mm" ? fmt(w) : ""].filter(Boolean).join(" · "); };
   // the handle waits at the widest point, or where it was left
   let at = null, top = -1; LN.forEach(function (l) { l.v.forEach(function (w, i) { if (w != null && w > top) { top = w; at = {l: l, i: i, p: l.P[i]}; } }); });
   if (knobX !== null) { let bd = 1e9; LN.forEach(function (l) { l.P.forEach(function (_, i) { if (l.v[i] == null) return; const d = Math.abs(l.X(i) - knobX); if (d < bd) { bd = d; at = {l: l, i: i, p: l.P[i]}; } }); }); }

@@ -69,3 +69,28 @@ def test_the_viewer_gets_every_crack_with_its_own_paths():
     assert len(d["cracks"]) == 2 and all(cr["paths"] for cr in d["cracks"])
     assert max(cr["max"] for cr in d["cracks"]) == round(c.width_max_mm, 4)
     assert d["widest"]["x"] > 0.6  # the widest marker sits on the short, wide crack (x about 300 / 400)
+
+
+def test_a_small_mark_next_to_a_long_crack_is_not_listed_but_never_a_wider_one():
+    """D291: the widest point, so the level, must not fall."""
+    from measure.crack import CrackMeasurement
+    from measure.cracks import without_small
+
+    def c(length, width):
+        return CrackMeasurement(True, length_main_mm=length, width_max_mm=width)
+    long, mark, wide, second = c(500.0, 2.0), c(30.0, 1.0), c(30.0, 3.0), c(80.0, 1.0)
+    assert without_small([long, mark, wide, second]) == [long, wide, second]
+    assert without_small([long, c(25.0, None)]) == [long]
+    assert len(without_small([c(120.0, 1.0), mark])) == 2  # no long crack: everything stays
+
+
+def test_a_crack_never_shows_a_width_above_its_own_widest():
+    """D292: an unsure width on the thin crack was limited only by the photo's widest crack."""
+    _, c = _two_cracks()
+    thin, wide = sorted(c.cracks, key=lambda p: p.width_max_mm)
+    thin.more_px, thin.more_mm = np.array([[99.0, 200.0]]), np.array([50.0])
+    c = combine([thin, wide])
+    assert c.more_mm.max() <= 1.002 * thin.width_max_mm and c.width_max_mm == wide.width_max_mm
+    r = SimpleNamespace(crack=c, measured=True, pixel_crack=None, card=None, photo=Image.new("RGB", (400, 400)))
+    for cr in view_data(r)["cracks"]:
+        assert max(q[2] for p in cr["paths"] for q in p if q[2] is not None) <= 1.002 * cr["max"]

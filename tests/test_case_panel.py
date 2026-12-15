@@ -48,3 +48,8 @@ def test_the_element_has_its_own_pictures_and_sound():  # D275
     assert "The whole element" in case_panel.element({}, b"a", None, False) and "No photo" in case_panel.element({}, None, None)
     assert "Hollow" in case_panel.sound({"guess": "hollow"}) and "guess" in case_panel.sound(None)
     assert [t[1] for t in case_panel.TABS] == ["Risk matrix", "Element", "Heatmaps", "Building"]
+
+
+def test_the_app_s_old_width_is_shown_only_when_the_expert_s_change_moved_it():
+    assert "app read" not in case_panel.tiles({**D, "edited": {"left": 2, "was": 1.5}})
+    assert "app read 3.20 mm" in case_panel.tiles({**D, "edited": {"left": 2, "was": 3.2}})

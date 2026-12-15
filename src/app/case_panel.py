@@ -94,7 +94,8 @@ def tiles(d: dict) -> str:
         return f'<div class="cc-tile"><div class="pic">{pic}</div><b>{escape(value)}</b><span>{word}</span></div>'
     w_words = "No crack left" if gone else ("Not measured" if d.get("card") else "No card") if w is None else f'{"≈ " if est else ""}{w:.2f} mm'
     note = ""
-    if (d.get("edited") or {}).get("was"):
+    was = (d.get("edited") or {}).get("was")
+    if was and not (w is not None and f"{was:.2f}" == f"{w:.2f}"):  # only when the expert's change moved the width
         note = f'<span class="was">app read {d["edited"]["was"]:.2f} mm</span>'
     return ('<div class="cc-tiles">'
             + tile(e_svg, e_name, "Element" + (" · told by the team" if (d.get("element") or {}).get("said") else

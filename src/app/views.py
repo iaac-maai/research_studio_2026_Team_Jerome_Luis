@@ -16,6 +16,9 @@ XRAY_NOTE = "Enhanced view: contrast boosted and inverted. Not an X-ray: it cann
 WIDTH_MAP, CONF_MAP = "plasma", "magma"
 
 
+NEAR_MM = 15.0  # D269's limit: the colour of a width holds at most this far along the crack
+
+
 def _font(px):
     f = font_manager.findfont(font_manager.FontProperties(family="DejaVu Sans", weight="bold"))
     return ImageFont.truetype(f, max(10, int(px)))
@@ -50,27 +53,44 @@ def _bar(img: Image.Image, cmap: str, lo: float, hi: float, unit: str, ticks=(),
 
 
 def width_heatmap(work: Image.Image, scale: float, crack) -> Image.Image | None:
-    """The crack's pixels coloured by the width measured nearest to them (mm), on the dimmed photo."""
-    if crack is None or crack.profile_px is None or crack.mask is None or len(crack.profile_px) < 3:
+    """Every crack (D293, not only the longest) coloured by its own width nearest to each point (mm), on the dimmed
+    photo; where no width was read within NEAR_MM the line stays dark grey, never a guessed colour."""
+    if crack is None or crack.profile_px is None or len(crack.profile_px) < 3:
         return None
+    import cv2
     from scipy.spatial import cKDTree
 
     from triage.matrix import _DATA as MATRIX  # the width bands, for the marks on the bar
     W, H = work.size
-    m = np.asarray(Image.fromarray(crack.mask.astype(np.uint8) * 255).resize((W, H), Image.BILINEAR)) > 40
-    from scipy import ndimage
-    m = ndimage.binary_dilation(m, iterations=max(1, W // 300))  # drawn thicker than life, so its colour shows
-    if not m.any():
-        return None
-    ys, xs = np.nonzero(m)
-    _, k = cKDTree(np.asarray(crack.profile_px, float) * scale).query(np.column_stack([xs, ys]))
-    w = np.asarray(crack.profile_mm, float)[k]
+    thick = max(2, W // 150)  # drawn thicker than life, so its colour shows
     lo, hi = 0.0, max(0.2, float(np.ceil(np.max(crack.profile_mm) * 12)) / 10)
-    rgb = _dim(work)
-    rgb[ys, xs] = colormaps[WIDTH_MAP](np.clip((w - lo) / (hi - lo), 0, 1))[:, :3] * 255
+    rgb, drawn = _dim(work), False
+    for c in getattr(crack, "cracks", None) or [crack]:
+        m = np.zeros((H, W), np.uint8)
+        paths = c.branch_paths_px or ([c.main_path_px] if c.main_path_px is not None else [])
+        for path in paths:
+            cv2.polylines(m, [np.round(np.asarray(path, float) * scale).astype(np.int32).reshape(-1, 1, 2)], False, 1, thick)
+        if c.mask is not None:
+            own = np.asarray(Image.fromarray(c.mask.astype(np.uint8) * 255).resize((W, H), Image.BILINEAR)) > 40
+            m |= cv2.dilate(own.astype(np.uint8), np.ones((3, 3), np.uint8), iterations=max(1, W // 300))
+        ys, xs = np.nonzero(m)
+        if not len(ys):
+            continue
+        drawn = True
+        rgb[ys, xs] = 90
+        read = [(np.asarray(a, float), np.asarray(b, float)) for a, b in ((c.profile_px, c.profile_mm), (c.more_px, c.more_mm))
+                if a is not None and len(a)]
+        if not read or c.width_max_mm is None:
+            continue
+        d, k = cKDTree(np.vstack([a for a, _ in read]) * scale).query(np.column_stack([xs, ys]))
+        w = np.minimum(np.concatenate([b for _, b in read])[k], c.width_max_mm)
+        near = d <= max(2.0 * thick, NEAR_MM / float(c.mm_per_px or 1.0) * scale)
+        rgb[ys[near], xs[near]] = colormaps[WIDTH_MAP](np.clip((w[near] - lo) / (hi - lo), 0, 1))[:, :3] * 255
+    if not drawn:
+        return None
     ticks = [(b["upper_mm"], f"{b['upper_mm']:g}") for b in MATRIX["width_bands"] if b.get("upper_mm")]
     return _bar(Image.fromarray(rgb.astype(np.uint8)), WIDTH_MAP, lo, hi, "mm", ticks,
-                "WIDTH ALONG THE CRACK (bank card; line drawn thicker) · marks: matrix width bands")
+                "WIDTH OF EVERY CRACK · grey: not read · line drawn thicker")
 
 
 def confidence_heatmap(work: Image.Image, prob: np.ndarray) -> Image.Image:

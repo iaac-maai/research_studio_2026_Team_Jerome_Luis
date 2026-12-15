@@ -78,6 +78,9 @@ def suggest(shape: dict | None, element: str | None, *, at_joint: bool | None = 
     loops, coh, ratio = shape.get("n_loops") or 0, shape.get("coherence"), shape.get("branch_ratio")
     if loops >= MAP_MIN_LOOPS or (coh is not None and ratio is not None and coh < MAP_MAX_COHERENCE
                                   and ratio >= MAP_MIN_BRANCH_RATIO):
+        if shape.get("broken_edge"):  # D290: the loops and branches may come from the broken edge, not a network
+            return PatternSuggestion("surface_map", False, 3, "The crack's edges broke off: its branches there may not "
+                                                              "be a network of cracks, an expert reads it.")
         return PatternSuggestion("surface_map", True, 3,
                                  f"A network of cracks ({loops} closed cells, no main direction).")
     if element is None:

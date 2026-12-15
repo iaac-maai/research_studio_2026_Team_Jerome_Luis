@@ -26,7 +26,7 @@ Column: vertical. Beam: horizontal. Walls and slabs: no axis. The angle φ betwe
 |---|---|---|---|
 | 1 | No crack measured | none | no |
 | 2 | Exposed bar seen (spalling alone does not count, D223: it raises S in the score instead) | `spalling_exposed_bar` | yes |
-| 3 | A network: at least 2 closed loops, or coherence under 0.35 with all branches at least 1.8 x the main length | `surface_map` | yes |
+| 3 | A network: at least 2 closed loops, or coherence under 0.35 with all branches at least 1.8 x the main length | `surface_map` | yes; **no** when the crack goes through its own broken edge (D290) |
 | 4 | Element unknown | none | no |
 | 5 | At a beam-column joint, on a column or beam | `joint` | yes |
 | 6 | Straightness under 0.6 (too winding to read a direction) | none | no |

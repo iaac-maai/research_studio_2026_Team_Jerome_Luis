@@ -220,3 +220,11 @@ def test_the_tools_are_icons_with_words_and_one_line_says_what_to_do():  # D285
     assert PAGE.count('data-i="') == 5  # every view tool has its icon
     spark = PAGE[PAGE.index("function spark()"):PAGE.index("function scalebar()")]
     assert 'id="knob"' in spark and "wcol(w)" in spark  # a handle to slide, in the colours of the photo's crack
+
+
+def test_layers_colour_by_width_angle_or_length():
+    """D289: "Length" in place of "Crack"; the cracks have their own buttons under the graph."""
+    from pathlib import Path
+    src = (Path(__file__).resolve().parents[1] / "src/app/crack_view.py").read_text(encoding="utf-8")
+    assert 'mb("width", "Width") + mb("angle", "Angle") + mb("length", "Length")' in src
+    assert 'mb("crack"' not in src and 'L.mode === "crack"' not in src

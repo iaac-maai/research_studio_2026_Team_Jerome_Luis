@@ -19,6 +19,7 @@ from measure.crack import CrackMeasurement
 GAP_SHARE = 0.02  # of the photo's long side: closer pieces are one crack (illustrative until calibrated)
 MIN_EXTENT_SHARE = 0.02  # of the photo's long side: smaller pieces are specks, left out (illustrative)
 MAX_POINTS_PER_PIECE = 4000  # pixels per piece used to measure the distance between pieces
+SMALL_MM, SMALL_SHARE = 40.0, 0.1  # D291: shorter than both, next to a long crack: a mark, not listed (illustrative)
 EIGHT = np.ones((3, 3), dtype=bool)
 WIDTH_FIELDS = ("width_max_mm", "width_uncertainty_mm", "px_across", "widest_point_px", "widest_edges_px")
 
@@ -74,6 +75,15 @@ def group_pieces(mask: np.ndarray, gap_px: float, min_extent_px: float) -> list[
     return [masks[k] for k in np.argsort(size)[::-1]]
 
 
+def without_small(found: list[CrackMeasurement]) -> list[CrackMeasurement]:
+    """D291: next to a long crack, a piece under 40 mm and under a tenth of its length is mostly a scratch or the wall's
+    texture: left out. Never one that is wider than the long crack, so the widest point, and the level, stay."""
+    main = max(found, key=lambda p: p.length_main_mm or 0.0)
+    limit = min(SMALL_MM, SMALL_SHARE * (main.length_main_mm or 0.0))
+    return [p for p in found if p is main or (p.length_main_mm or 0.0) >= limit
+            or (p.width_max_mm or 0.0) > (main.width_max_mm or 0.0)]
+
+
 def combine(parts: list[CrackMeasurement]) -> CrackMeasurement:
     """One answer for the photo from each crack's own measurement: the widest point over all cracks (with that
     crack's uncertainty and pixels across), the main crack's length and shape, every crack kept for drawing."""
@@ -84,6 +94,7 @@ def combine(parts: list[CrackMeasurement]) -> CrackMeasurement:
             from measure.crack import EDGE_LINE_FLAG
             return CrackMeasurement(False, edge_line=True, flags=[EDGE_LINE_FLAG], n_cracks=0)
         return parts[0] if parts else CrackMeasurement(False, flags=["no crack found: width could not be measured"])
+    found = without_small(found)
     if len(found) == 1:
         return replace(found[0], n_cracks=1, cracks=[found[0]])
     main = max(found, key=lambda p: p.length_main_mm or 0.0)
@@ -100,13 +111,16 @@ def combine(parts: list[CrackMeasurement]) -> CrackMeasurement:
         for k in WIDTH_FIELDS:
             setattr(out, k, getattr(wide, k))
         out.profile_px = np.vstack([p.profile_px for p in measured])
-        out.profile_mm = np.concatenate([p.profile_mm for p in measured])
+        out.profile_mm = np.concatenate([np.minimum(p.profile_mm, p.width_max_mm) for p in measured])  # D292
         out.profile_edges_px = (np.concatenate([p.profile_edges_px for p in measured])
                                 if all(p.profile_edges_px is not None for p in measured) else None)
         more = [p for p in found if p.more_px is not None]  # D269: never narrower or wider than the sure widths
         lo, hi = 1.001 * float(out.profile_mm.min()), 0.999 * float(out.width_max_mm)
+
+        def own(p):  # D292: a crack never shows a width above its own widest
+            return np.asarray(p.more_mm, float) if p.width_max_mm is None else np.minimum(p.more_mm, p.width_max_mm)
         out.more_px = np.vstack([p.more_px for p in more]) if more else None
-        out.more_mm = np.clip(np.concatenate([p.more_mm for p in more]), min(lo, hi), hi) if more else None
+        out.more_mm = np.clip(np.concatenate([own(p) for p in more]), min(lo, hi), hi) if more else None
         out.width_median_mm = float(np.median(out.profile_mm))
         out.mm_per_px = float(np.median([p.mm_per_px for p in measured if p.mm_per_px]))
         out.width_source_grey = float(np.mean([p.width_source_grey or 0.0 for p in measured]))

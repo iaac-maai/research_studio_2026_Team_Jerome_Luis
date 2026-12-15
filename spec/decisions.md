@@ -951,3 +951,18 @@ Jerome, on a field photo: the long crack in the middle was marked as spalling, o
 - the photo says "Broken crack edge", a thin dotted line, not "Spalling?";
 - the rules still count it as broken-off material, so no level falls by the new name.
 Without a bank card, or when the element is not outlined, nothing changes. Numbers illustrative until calibrated; checked by eye on the team's field photos, where real falls of plaster stayed spalling. `src/anomaly/crack_edges.py`.
+
+## D289 (2026-12-14): colour the cracks by width, angle or length
+Jerome: in Layers, "Crack" (one colour per crack) repeated the numbered buttons under the width graph. It is now "Length": each crack in one colour from the shortest to the longest, its length in mm written on it, and the graph below as high as the crack is long. Without a scale only the colours, no number. Look only.
+
+## D290 (2026-12-14): a broken edge is not a network of cracks
+Found while checking the cases after D288: where a crack's edges broke off, its line makes small loops and branches, and one crack was read as "surface map cracking", the type with the fewest points. Now, when the crack goes through its own broken edge, a network is never a clear type: the type stays open and an expert reads it. A level can only stay or go up by this.
+
+## D291 (2026-12-14): small marks next to a long crack are not listed
+Checking the field photos closely: next to a long crack the model also marked scratches and the wall's texture, and its own confidence does not tell them from real hairlines. Now a piece shorter than 40 mm and shorter than a tenth of the longest crack is not listed, unless it is wider than that crack. The widest point, so the category, cannot fall. Only with a bank card (lengths in mm). The price: a real hairline that short, next to a long crack, is not listed either. Numbers illustrative until calibrated. `without_small` in `src/measure/cracks.py`.
+
+## D292 (2026-12-14): a crack never shows a width above its own widest
+Found on a field photo with several cracks: the slider read a wider value on one crack than that crack's own widest in the Layers list, because the less sure widths were limited by the widest crack of the photo. Each crack is now limited by its own widest, in the slider, the colours and the heat map. The photo's widest point, so the level, is unchanged. Also: "app read ..." beside the width appears only when the expert's change moved it, and the labels on the photo no longer lie on each other.
+
+## D293 (2026-12-15): the width heat map shows every crack
+Found while checking the field photos: the width heat map coloured only the longest crack, so the widest point could be missing from it. Now every crack is coloured by its own widths; a stretch where no width was read within 15 mm stays grey, never a guessed colour. Its title was cut off and is shorter now. Look only.

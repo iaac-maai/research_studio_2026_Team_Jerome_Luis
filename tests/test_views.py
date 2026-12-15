@@ -36,3 +36,12 @@ def test_the_wall_keeps_the_views():
     n = wall.add(r.statement, r.overlay, r.to_dict(), r.views)
     e = wall.get(n)
     assert set(e.views) == set(r.views) and all(v[:2] == b"\xff\xd8" for v in e.views.values())  # JPEGs
+
+
+def test_the_width_heatmap_colours_every_crack_not_only_the_longest():
+    """D293: a short wide crack far from the long one was left without colour."""
+    from test_all_cracks import _two_cracks
+    grey, c = _two_cracks()
+    img = np.asarray(views.width_heatmap(Image.fromarray(grey.astype(np.uint8)).convert("RGB"), 1.0, c), int)[:400]
+    colour = (img.max(axis=2) - img.min(axis=2)) > 40
+    assert colour[150:250, 290:310].any() and colour[20:380, 90:110].any()

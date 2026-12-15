@@ -26,3 +26,6 @@ Jerome, 21 Nov, on a team field photo: the crack viewer drew only part of the cr
 
 ## Tests
 `tests/test_all_cracks.py`: two far-apart lines are two cracks; two lines with a small gap are one crack; a speck is left out; the level's width is the widest over all cracks even when the widest is on a shorter crack, while the length and the angle are the main crack's; the viewer receives every crack with its own paths.
+
+## Small marks (D291)
+Next to a long crack, a piece shorter than 40 mm and shorter than a tenth of it is not listed, unless it is wider than the long crack: the widest point never falls. With a bank card only; illustrative until calibrated.

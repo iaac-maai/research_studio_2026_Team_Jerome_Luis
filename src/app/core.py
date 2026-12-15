@@ -122,6 +122,7 @@ class MeasuredResult:
     pixel_crack: CrackMeasurement | None = field(default=None, repr=False)  # the crack in pixels, no card (D83)
     kinematics: list | None = field(default=None, repr=False)  # opening and sliding per crack (D99), shown only
     growth: dict | None = None  # the change since an earlier photo of the same crack (D99), shown only
+    broken_edge: bool = False  # D290: the crack goes through a place where its own edges broke off
     small_loss: bool = False  # D277: no crack, only small patches of lost coat, in mm from the card
     steel_apart: bool = False  # D264: steel on the photo, but the measured cracks do not touch it
     exposed_steel: dict | None = None  # possible exposed steel on the close-up (D107); None: not checked
@@ -164,6 +165,8 @@ class MeasuredResult:
         angle, source = axis_angle(self.location, element)
         if angle is not None:  # the element's own edges (D66), else the room's true vertical (D69)
             shape = {**shape, "angle_to_vertical_deg": round(angle, 1), "angle_source": source}
+        if self.broken_edge and shape:
+            shape = {**shape, "broken_edge": True}  # D290: its loops and branches are not proof of a network
         return suggest(shape, element, at_joint=at_joint, exposed_steel=exposed_steel, rust_stain=rust_stain)
 
     def to_dict(self) -> dict:
@@ -797,6 +800,7 @@ def run_measured(photo: Image.Image, model, device: str = "cpu", scene_model=Non
     r.scene = scene
     r.exposed_steel = steel
     r.spalling_close = spall
+    r.broken_edge = lips is not None  # D290: spalled or not, the crack goes through its own broken edge
     if (seen_steel or spall_only) and d.statement == NO_CRACK:
         r.statement = UNSURE
     if spall_only and not seen_steel:
