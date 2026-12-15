@@ -228,3 +228,12 @@ def test_layers_colour_by_width_angle_or_length():
     src = (Path(__file__).resolve().parents[1] / "src/app/crack_view.py").read_text(encoding="utf-8")
     assert 'mb("width", "Width") + mb("angle", "Angle") + mb("length", "Length")' in src
     assert 'mb("crack"' not in src and 'L.mode === "crack"' not in src
+
+
+def test_d298_the_movement_arrows_have_a_size_on_screen():
+    """D298: on a large photo the arrows were a pixel or two; now at least 14 screen pixels, thick, on a dark edge."""
+    from app.crack_view import PAGE
+    js = PAGE[PAGE.index("function kinArrows()"):PAGE.index("// the widest and narrowest point")]
+    assert "const px = 1 / Math.max(s0, 1e-6)" in js and "KIN_MIN_PX * px" in js
+    assert '"#0b1014", 7' in js and "c, 3.5, 1" in js
+    assert "const KIN_MIN_PX = 14;" in PAGE

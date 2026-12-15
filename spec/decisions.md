@@ -978,3 +978,6 @@ Enrique, on A8: touching the next building and more than 5 floors is a problem, 
 
 ## D297 (2026-12-15): a low hazard is no guarantee
 Enrique, on B2: a low or moderate hazard is "not necessarily safe". The earthquake block for the expert now says, for a low or moderate hazard: "no guarantee: an earthquake can still happen here". A low hazard still lowers nothing. Not done yet from his notes, after the final: a crack only in the plaster (he rates these 1; this lowers levels, so it needs more cases), the building code and not only the year, "most of the walls or a few", short columns and "after an earthquake?".
+
+## D298 (2026-12-15): the movement arrows can be seen
+Jerome, on the video: the arrows of the movement (opening and sliding) were too small to see. They were drawn in the photo's own pixels, so on a large photo they were a pixel or two on the screen. Now each arrow is at least 14 screen pixels long when the whole photo is shown, grows when one zooms in, and is drawn thicker on a dark edge. Look only: the numbers of the movement do not change.

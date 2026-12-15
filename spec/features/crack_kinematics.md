@@ -12,7 +12,7 @@ Jerome, 22 Nov: the app must read cracks the way an expert does. E. Corres Sojo'
 5. **Where the faces are read (D259).** Along the crack's main line, its direction smoothed over the crack's width, from the photo's own dark-to-light edges; the points next to side branches count too. Only for the movement: the width keeps its stricter points.
 
 ## In the app
-- Crack viewer: small arrows at the stations (across the crack: opening; along it: sliding); chips `OPENING` and `SLIDING`; the reading line.
+- Crack viewer: arrows at the stations (across the crack: opening; along it: sliding), at least 14 screen pixels long at the whole photo, thick on a dark edge (D298); chips `OPENING` and `SLIDING`; the reading line.
 - Result: a "Based on" panel naming the method [48] and the thesis [46].
 
 ## Read like an expert (all shown only)

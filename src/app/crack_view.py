@@ -669,6 +669,7 @@ const PAL = ["#f472b6", "#38bdf8", "#fbbf24", "#a78bfa", "#fb923c", "#e879f9", "
 const CR = C.cracks || [], MULTI = CR.length > 1;
 const DF = C.defects || [], DCOL = {steel: "#ef4444", spalling: "#ff5c7a", rust: "#f97316", dark: "#94a3b8", other: "#e2e8f0", water: "#38bdf8", roots: "#a3e635", pipe: "#cbd5e1", crack_edge: "#fbbf24"},  // D288
   DSHORT = {steel: "Steel?", spalling: "Spalling?", rust: "Rust?", dark: "Dark patch", other: "Unusual", water: "Water?", roots: "Roots?", pipe: "Pipe?", crack_edge: "Broken crack edge"};
+const KIN_MIN_PX = 14;  // D298
 const KIN = C.kin || [], HASKIN = KIN.some(function (k) { return k && k.st && k.st.length; });
 const REF = C.ref || {}, FROMH = !!REF.from_horizontal, AREF = FROMH ? "from horizontal" : "from vertical";
 // D118: layers, all switchable; less on at first
@@ -763,12 +764,14 @@ function drawLines() { let out = "";
   if (L.kin) out += kinArrows();
   lines.innerHTML = '<g style="filter:drop-shadow(0 0 2px rgba(0,0,0,.9))">' + out + "</g>"; }
 function kinArrows() {  // at each point: a double arrow across the crack (opening, cyan), one along it (sliding, amber)
-  let g = ""; const l2 = function (x1, y1, x2, y2, c) { return ln(x1, y1, x2, y2, c, 2, 1); };
+  // D298: at least 14 screen pixels long at the whole photo, thick, on a dark edge, so they can be read on any photo
+  const px = 1 / Math.max(s0, 1e-6);
+  let g = ""; const l2 = function (x1, y1, x2, y2, c) { return ln(x1, y1, x2, y2, "#0b1014", 7, 0.85) + ln(x1, y1, x2, y2, c, 3.5, 1); };
   const head = function (x, y, ux, uy, h, c) { return l2(x, y, x - ux * h + uy * h * 0.6, y - uy * h - ux * h * 0.6, c) + l2(x, y, x - ux * h - uy * h * 0.6, y - uy * h + ux * h * 0.6, c); };
   KIN.forEach(function (k, ci) { if (!k || !k.st || (sel >= 0 && sel !== ci) || removed.has(ci) || hidden.has(ci)) return; k.st.forEach(function (p) {
-    const x = p[0] * W, y = p[1] * H, ox = p[2], oy = p[3], m = Math.hypot(ox, oy) || 1, ux = ox / m, uy = oy / m, Ln = Math.max(8, 1.4 * m), h = Ln * 0.35;
+    const x = p[0] * W, y = p[1] * H, ox = p[2], oy = p[3], m = Math.hypot(ox, oy) || 1, ux = ox / m, uy = oy / m, Ln = Math.max(KIN_MIN_PX * px, 2.2 * m), h = Math.max(6 * px, Ln * 0.38);
     g += l2(x - ux * Ln, y - uy * Ln, x + ux * Ln, y + uy * Ln, "#22d3ee") + head(x + ux * Ln, y + uy * Ln, ux, uy, h, "#22d3ee") + head(x - ux * Ln, y - uy * Ln, -ux, -uy, h, "#22d3ee");
-    if (p[4] != null) { const sm = Math.hypot(p[4], p[5]), S = Ln * Math.min(2, sm / m); if (S > 1.5) { const vx = p[4] / sm, vy = p[5] / sm;
+    if (p[4] != null) { const sm = Math.hypot(p[4], p[5]), S = Ln * Math.min(2, sm / m); if (S > 3 * px) { const vx = p[4] / sm, vy = p[5] / sm;
       g += l2(x - vx * S, y - vy * S, x + vx * S, y + vy * S, "#fbbf24") + head(x + vx * S, y + vy * S, vx, vy, Math.min(h, S * 0.6), "#fbbf24"); } } }); });
   return g; }
 
