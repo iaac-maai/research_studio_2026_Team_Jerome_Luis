@@ -45,7 +45,7 @@ def notes(d: dict) -> list[dict]:
                             "widths matched a crack microscope on a 50-year-old crack. Dust and worn crack edges make "
                             "it larger: wipe the crack before the photo.",
                     "source": "thesis"})
-    elif d.get("statement") in ("Crack found", "Expert needed"):
+    elif d.get("statement") in ("Crack found", "Not sure yet"):
         out.append({"title": "How sure the width is",
                     "text": ("The width is estimated from a door in photo 2: ≈ mm, with the error shown. A bank card "
                              "next to the crack measures it." if d.get("scale_estimate") else

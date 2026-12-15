@@ -25,7 +25,7 @@ BY_LEVEL = {
         "Do not sleep or sit right under or next to the cracked element until an expert has seen it.",
         "Do not remove walls, add floors or start building work on this part of the house.",
     ],
-    "Expert needed": [
+    "Not sure yet": [
         "Until the expert has looked, keep heavy things away from the cracked area and from the floor above it.",
         "Do not drill into or hang heavy things on the cracked element.",
     ],
@@ -57,11 +57,11 @@ def advice(level: str | None, *, steel: bool = False, causes: tuple[str, ...] = 
         out.append(f"{do[0].upper()}{do[1:]} now: {FLAGS[k][1]} ({FLAGS[k][0]}).")
     if steel:
         out += BY_SIGN["steel"]
-    if (level in ("Category 3", "Expert needed") or steel or a.get("sagging") == "yes") and not any(FLAGS[k][2].startswith("leave") for k in flags_of(a)):
+    if (level in ("Category 3", "Not sure yet") or steel or a.get("sagging") == "yes") and not any(FLAGS[k][2].startswith("leave") for k in flags_of(a)):
         out.append(LEAVE)
     if a.get("sagging") == "yes":
         out += BY_SIGN["sagging"]
-    out += BY_LEVEL.get(level or "", BY_LEVEL["Expert needed"] if level is None else [])
+    out += BY_LEVEL.get(level or "", BY_LEVEL["Not sure yet"] if level is None else [])
     if "water" in causes or a.get("water") == "yes":
         out += BY_SIGN["water"]
     if "pipe" in causes:

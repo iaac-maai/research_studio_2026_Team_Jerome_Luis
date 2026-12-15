@@ -1,4 +1,4 @@
-"""Pick real two-photo test cases for each risk tab of the wall (D79): up to 10 for Category 3, Expert needed,
+"""Pick real two-photo test cases for each risk tab of the wall (D79): up to 10 for Category 3, Not sure yet,
 Category 2 and Category 1, to see what the models and the written rules make of real photos today.
 
 Each candidate is cut from one high-resolution survey photo as in pick_cases.py (D63): photo 2 the whole photo of the
@@ -33,7 +33,7 @@ if str(ROOT / "src") not in sys.path:
 
 BY_LEVEL = ROOT / "data" / "inbox_cases" / "by_level.json"
 ELEMENTS = ("column", "beam", "wall")
-MIN_ELEMENT_P = 0.6  # looser than pick_cases.py (0.85): an unsure element is a real case too (it gives Expert needed)
+MIN_ELEMENT_P = 0.6  # looser than pick_cases.py (0.85): an unsure element is a real case too (it gives Not sure yet)
 MIN_EXTENT = 0.15  # the crack spans at least this share of the photo of the element
 
 
@@ -190,7 +190,7 @@ def main(argv=None) -> None:
             level = (entry.stats.get("triage") or {}).get("level") if entry is not None else None
             if tab is None or tally(picks)[tab] >= args.per_tab:
                 continue
-            if tab == "Expert needed" and level is None:
+            if tab == "Not sure yet" and level is None:
                 continue  # a level the rules gave, not a case still waiting for its photo 2
             picks.append({"photo": str(p.resolve().relative_to(ROOT)).replace("\\", "/"), "crop": box,
                           "element": a.element, "level": level, "level_tab": tab,

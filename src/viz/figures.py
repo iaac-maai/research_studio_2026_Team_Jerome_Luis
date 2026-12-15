@@ -26,7 +26,7 @@ SURFACE, INK, INK_2, MUTED, GRID = "#ffffff", "#111111", "#4d4d4d", "#8a8a8a", "
 BLUE, AQUA, VIOLET = "#333333", "#8c8c8c", "#5c5c5c"
 SEQ = {"covered": "#262626", "partial": "#7a7a7a", "planned": "#cfcfcf", "none": SURFACE}
 # Status colours are reserved for triage levels, always with a text label.
-LEVEL = {"Category 1": "#e6e6e6", "Category 2": "#a6a6a6", "Category 3": "#111111", "Expert needed": "#595959", "Retake": MUTED}
+LEVEL = {"Category 1": "#e6e6e6", "Category 2": "#a6a6a6", "Category 3": "#111111", "Not sure yet": "#595959", "Retake": MUTED}
 ON_FILL = {"Category 1": INK, "Category 2": INK}
 SLIDE_PX = 4800  # every figure is 16:9 and saved 4800 px wide (4800 x 2700), to drop straight into a slide  # dark text on the light fills, white elsewhere
 
@@ -247,7 +247,7 @@ HANDOFFS = [
     (40.8, "M", "W", "bars", "Readings", "material, element, width, pattern + confidence", False),
     (37.4, "F", "W", "pencil", "Pattern", "pattern picked from drawings while the model is unsure", False),
     (28.6, "W", "R", "document", "Result", "Category 1 or 2: level, reason, recheck date", False),
-    (25.2, "W", "E", "warning", "Escalate", "Category 3, Expert needed (any doubt), buildings P1 · P2", False),
+    (25.2, "W", "E", "warning", "Escalate", "Category 3, Not sure yet (any doubt), buildings P1 · P2", False),
     (16.4, "E", "R", "check", "Confirmed", "confirmed level, reason, next step · never 'safe'", False),
     (13.0, "E", "M", "layers", "Retrain", "corrections become labels → retraining", True),
     (8.4, "R", "M", "calendar", "Recheck", "recheck photo of the same crack ID → back to step 8", True),
@@ -464,7 +464,7 @@ def decisions_and_players():
         label(left + 2.4 + 0.8 + 3.3 + 0.8, ym, word, size=16, weight="bold", ha="left")
     # decisions: only on the written rules and the expert
     diamond(X["W"], 64.4, 10.0, 3.2, "DISPATCH RULE\nV1 · V2 · V3 · RETAKE")
-    diamond(X["W"], 32.8, 15.0, 3.8, "TRIAGE RULES + BUILDING SCORE\nRetake · Expert needed · Category 1 · Category 2 · Category 3\n"
+    diamond(X["W"], 32.8, 15.0, 3.8, "TRIAGE RULES + BUILDING SCORE\nRetake · Not sure yet · Category 1 · Category 2 · Category 3\n"
             "building priority P1 · P2 · P3")
     white_diamond(X["E"], 20.0, 9.5, 3.2, "CONFIRMS OR\nCORRECTS")
     label(X["E"] + 10.3, 20.0, "visits P1, P2\nbuildings", size=12, colour=FLOW_TEXT, ha="left")
@@ -933,7 +933,7 @@ def confusion_template():
         a1.text(c + 0.5, r + 0.66, meaning, ha="center", va="center", fontsize=9, color=ink)
     a1.set_xlim(0, 2)
     a1.set_ylim(2, 0)
-    a1.set_xticks([0.5, 1.5], ["Tool flags\n(Category 3 or Expert needed)", "Tool does not flag\n(Category 1 or Category 2)"])
+    a1.set_xticks([0.5, 1.5], ["Tool flags\n(Category 3 or Not sure yet)", "Tool does not flag\n(Category 1 or Category 2)"])
     a1.set_yticks([0.5, 1.5], ["Expert:\nCategory 3", "Expert:\nCategory 1 or 2"])
     a1.xaxis.tick_top()
     a1.set_title("Table 1: the safety question", loc="left", weight="bold", pad=44)
@@ -1463,8 +1463,8 @@ SIMPLE_ROWS = [  # (y, pill icon, pill word, capture, check (word, stop), model 
     (67, "house", "BUILDING", ("clipboard", "QUESTIONS"), ("ANSWERED?", None), ("FACADE\nMODEL (later)", None),
      ("bars", "BUILDING\nSCORE"), ("hardhat", "EXPERT")),
     (46, "column", "ELEMENT", ("camera", "ELEMENT\nPHOTO"), ("CARD +\nANGLE?", "RETAKE"),
-     ("MATERIAL +\nELEMENT", "EXPERT NEEDED"), ("rulebook", "ELEMENT\nRULES"), None),
-    (25, "crack", "CRACK", ("ruler", "CLOSE-UP"), ("SHARP?", "RETAKE"), ("U-NET +\nPATTERN", "EXPERT NEEDED"),
+     ("MATERIAL +\nELEMENT", "NOT SURE YET"), ("rulebook", "ELEMENT\nRULES"), None),
+    (25, "crack", "CRACK", ("ruler", "CLOSE-UP"), ("SHARP?", "RETAKE"), ("U-NET +\nPATTERN", "NOT SURE YET"),
      ("rulebook", "CATEGORY\n1 · 2 · 3"), ("person", "RESIDENT")),
 ]
 
@@ -1691,7 +1691,7 @@ def pipeline_story():
     arrow([(199, y2 - h2 / 2), (199, 40), (31, 40), (31, y3 + h3 / 2 + 0.6)], lw=2.6)
     card(31, y3, 46, h3, "model", "network", "MODELS PERCEIVE", "They find the crack, measure\nits width in mm and "
          "recognise\nits pattern, each with a\nconfidence.", "6")
-    stop(14, y3 - h3 / 2, "EXPERT NEEDED", "")
+    stop(14, y3 - h3 / 2, "NOT SURE YET", "")
     t.label(16.8, 5.2, "if a model is unsure: never \"fine\"", size=12, colour=FLOW_TEXT, ha="left")
     card(80, y3, 40, h3, "rule", "rulebook", "DECISION", "A written, auditable\nrisk matrix gives\nCategory 1, 2 or 3.",
          "7")

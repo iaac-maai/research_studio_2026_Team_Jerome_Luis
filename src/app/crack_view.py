@@ -607,6 +607,7 @@ photo.onload = function () { W = photo.naturalWidth; H = photo.naturalHeight; la
 const AREA = C.area || null;  // the detected area alone, see-through; the old annotated picture only as a fallback
 photo.src = PHOTO; if (AREA) mask.src = AREA; else if (MASK) mask.src = MASK;
 if (C.heat) $("heat").src = C.heat;
+const TW = C.words || {}, tw = function (x) { return TW[x] || x; };  // the resident's language (Luis, 15 Dec 2026)
 const ENG = C.engineer !== false;  // the expert's wall: corrections and the unusual-surface layer
 if (!ENG) $("tedit").style.display = "none";  // D133: also without a crack line, the expert draws the missed one
 ((C.corrected || {}).removed || []).forEach(function (i) { removed.add(i); });  // what was corrected before
@@ -692,8 +693,8 @@ function kinArrows() {  // at each point: a double arrow across the crack (openi
 // the widest and narrowest point: of the whole photo, or of the crack chosen
 function extreme(ci) { let mx = null, mn = null; const len = []; CR[ci].paths.forEach(function (P) { P.forEach(function (p) { if (p[2] == null) return;
   if (!mx || p[2] > mx.w) mx = {x: p[0], y: p[1], w: p[2]}; }); }); return mx; }
-function marksNow() { if (sel >= 0) { const m = extreme(sel); return m ? [["max", "Widest", m]] : []; }
-  const t = totals(); return [["max", "Widest", t.widest], ["min", "Narrowest", t.narrowest]]; }
+function marksNow() { if (sel >= 0) { const m = extreme(sel); return m ? [["max", tw("Widest"), m]] : []; }
+  const t = totals(); return [["max", tw("Widest"), t.widest], ["min", tw("Narrowest"), t.narrowest]]; }
 // D262: what the rings and the numbers say once the expert took cracks away: only the cracks that are left
 function totals() { if (!removed.size) return {widest: C.widest, narrowest: C.narrowest, length: C.length, left: CR.length};
   let mx = null, mn = null, len = null, left = 0;
@@ -796,7 +797,7 @@ function alertBar() { const a = $("alert"), CN = {water: "water or damp", roots:
   a.style.display = "flex"; $("tl").style.top = (a.offsetHeight + 20) + "px"; }
 
 function chip(k, val, cls, tip, id) { return (id ? '<button class="chip ' + (cls || "") + '" id="' + id + '"' : '<span class="chip ' + (cls || "") + '"') +
-  (tip ? ' title="' + tip + '"' : "") + '><span class="k">' + k + '</span><span class="val">' + val + (id ? "</span></button>" : "</span></span>"); }
+  (tip ? ' title="' + tip + '"' : "") + '><span class="k">' + tw(k) + '</span><span class="val">' + tw(val) + (id ? "</span></button>" : "</span></span>"); }
 function scaleChip() { const sc = C.scale || {};
   if (U !== "mm") return chip("Scale", "none · add a bank card", "", "No bank card and no door in photo 2: the width is not shown. The colours still show where the crack is wider or thinner.");
   if (sc.measured) return chip("Scale", "bank card" + (sc.rel != null ? " · ± " + Math.round(sc.rel * 100) + " %" : ""), "opt", "Measured with the bank card next to the crack. ± is the widest width's error (one pixel and the card).");
@@ -807,9 +808,9 @@ function hud() { const tl = $("tl"); if (!HAS) { tl.innerHTML = chip("Crack", "n
   if (sel >= 0) { const cr = CR[sel], m = extreme(sel), br = (cr.branches || []).slice().sort(function (a, b) { return a.n - b.n; });
     const main = br.slice().sort(function (a, b) { return (b.length || 0) - (a.length || 0); })[0];
     h += chip("Crack", (sel + 1) + " of " + CR.length, "", "", "csel") + chip("Widest", fmt(m ? m.w : cr.max), "max") + chip("Length", lenFmt(cr.length)) +
-      (main && main.angle != null ? chip("Angle", Math.round(main.angle) + "° " + AREF, "", "Of the longest branch, read against " + (REF.source || "the photo") + ".") : "") +
-      chip("Branches", String(br.length)) + '<button class="chip sm" id="call"><span class="k">Show all</span><span class="val">✕</span></button>';
-    if (br.length > 1) h += '<span class="row"></span>' + br.map(function (b) { return '<span class="chip sm" title="Branch ' + b.n + ', counted from the crack\'s centre"><span class="k">' + b.n +
+      (ENG && main && main.angle != null ? chip("Angle", Math.round(main.angle) + "° " + AREF, "", "Of the longest branch, read against " + (REF.source || "the photo") + ".") : "") +
+      (ENG ? chip("Branches", String(br.length)) : "") + '<button class="chip sm" id="call"><span class="k">' + tw("Show all") + '</span><span class="val">✕</span></button>';
+    if (ENG && br.length > 1) h += '<span class="row"></span>' + br.map(function (b) { return '<span class="chip sm" title="Branch ' + b.n + ', counted from the crack\'s centre"><span class="k">' + b.n +
       '</span><span class="val">' + (b.angle != null ? Math.round(b.angle) + "°" : "–") + (U === "mm" && b.length != null ? " · " + lenFmt(b.length) : "") + (U === "mm" && b.max != null ? " · " + fmt(b.max) : "") + "</span></span>"; }).join("");
   } else {
     // D111 (Jerome): spalling on the close-up: the crack is not traced or measured inside it
@@ -817,7 +818,7 @@ function hud() { const tl = $("tl"); if (!HAS) { tl.innerHTML = chip("Crack", "n
     const t = totals();  // D262
     h += (!t.left ? chip("Crack", "taken away by the expert") : U === "mm" ? (t.widest ? chip("Widest", fmt(t.widest.w), "max", "", "cmax") : "") + (t.length != null ? chip("Length", lenFmt(t.length)) : "") : "") + scaleChip() +
       (MULTI ? chip("Cracks", String(CR.length - removed.size), "", "Click a crack to see only it: its colours, its widths and its branches.") : "") + defectChips();
-    if (!MULTI && C.shape && t.left) h += shapeRow(C.shape);
+    if (!MULTI && C.shape && t.left && ENG) h += shapeRow(C.shape);  // angle, straightness, cells, branches: the expert's (Luis, 15 Dec 2026: the resident sees width and length)
   }
   if (L.kin) h += kinRow();
   if (L.grow && C.growth) h += '<span class="row"></span>' + chip("In " + L.grow + " days", "≈ " + num((C.growth.now_mm || 0) + C.growth.per_day_mm * L.grow) + " mm", "max",
@@ -855,7 +856,7 @@ function legend() { const el = $("legend");
       CR.map(function (_, i) { return removed.has(i) ? "" : '<span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + PAL[i % PAL.length] + '"></span> ' + (i + 1) + "</span>"; }).join("") + "</div>"; return; }
   let st = ""; for (let i = 0; i <= 4; i++) st += grad(WSTOPS, i / 4) + (i < 4 ? "," : "");
   const t = U === "mm" ? [0, .5, 1].map(function (p) { return fmt(q(p)); }) : ["thinner", "", "wider"];
-  el.innerHTML = '<div class="cap">Width' + (sel >= 0 ? " of crack " + (sel + 1) : MULTI ? " of the cracks shown" : "") + '</div><div class="bar" style="background:linear-gradient(90deg,' + st + ')"></div>' +
+  el.innerHTML = '<div class="cap">' + tw("Width") + (sel >= 0 ? " of crack " + (sel + 1) : MULTI ? " of the cracks shown" : "") + '</div><div class="bar" style="background:linear-gradient(90deg,' + st + ')"></div>' +
     '<div class="ticks"><span>' + t[0] + "</span><span>" + t[1] + "</span><span>" + t[2] + '</span></div><div class="sub">Colours stretched over this crack\'s own widths: each colour covers about the same share of it' + (U === "mm" ? "" : "; no scale, so no mm") + ".</div>"; }
 
 // ---- D118: the layers panel ----
@@ -926,6 +927,7 @@ function lanes() { const out = [], ANG = L.mode === "angle";
     l.v = l.P.map(function (q, i) { if (!ANG) return q[2]; for (let k = 0; k < l.segs.length; k++) if (i >= l.segs[k][0] && i <= l.segs[k][1]) return l.segs[k][2]; return null; }); });
   return out; }
 function spark() { const el = $("spark"), ANG = L.mode === "angle";
+  if (!ENG) { el.style.display = "none"; return; }  // the width along the cracks is the expert's (Luis, 14 Dec 2026)
   const LN = !HAS || C.steelw ? [] : lanes();
   if (!LN.length) { el.style.visibility = "hidden"; return; } el.style.visibility = "visible";
   let wm = ANG ? 90 : 1e-6; if (!ANG) LN.forEach(function (l) { l.v.forEach(function (w) { if (w != null && w > wm) wm = w; }); });
@@ -1034,7 +1036,7 @@ setTimeout(function () { $("hint").style.opacity = 0; }, 4500);
 
 
 def viewer_html(photo: bytes, data: dict | None, mask: bytes | None = None, engineer: bool = True,
-                corrected: dict | None = None) -> str:
+                corrected: dict | None = None, words: dict | None = None) -> str:
     """The viewer for one crack: the photo (JPEG), the crack's numbers (view_data) and, optionally, the model's red mask.
     engineer=False is the resident's phone (review 26 Nov 2026): no corrections and no unusual-surface layer; those
     are the expert's, on the wall. Only numbers go into the script; '</' is escaped so no text in the data can end
@@ -1042,5 +1044,7 @@ def viewer_html(photo: bytes, data: dict | None, mask: bytes | None = None, engi
     b64 = lambda b: "data:image/jpeg;base64," + base64.b64encode(b).decode()  # noqa: E731
     if data is not None or corrected or not engineer:
         data = {**(data or {}), "engineer": engineer, "corrected": corrected}
+    if words:
+        data = {**(data or {}), "words": words}  # the resident's language for the chips and labels
     return (PAGE.replace("__DATA__", json.dumps(data).replace("</", "<\\/"))
             .replace("__PHOTO__", b64(photo)).replace("__MASK__", b64(mask) if mask else ""))

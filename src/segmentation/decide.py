@@ -9,7 +9,7 @@ PIXEL_THRESHOLD = 0.5  # a pixel is crack above this probability (illustrative)
 LOW_THRESHOLD = 0.25  # D91: a fainter pixel is crack too when it touches a group above PIXEL_THRESHOLD (hysteresis, as in
 # edge detection): faint continuations of a crack are kept, faint spots on their own are not (illustrative)
 CRACK_PIXELS = 150  # largest crack group at least this big -> crack found (at 416 px; illustrative until calibrated)
-NO_CRACK_PIXELS = 50  # largest group below this -> no crack found; in between -> Expert needed (illustrative)
+NO_CRACK_PIXELS = 50  # largest group below this -> no crack found; in between -> Not sure yet (illustrative)
 
 # A straight line across the photo is a corner or an edge, not a crack (D51; all illustrative until calibrated)
 EDGE_BORDER = 0.03  # share of the long side: a group this close to a side of the photo reaches it
@@ -25,7 +25,7 @@ EDGE_WANDER_MAX = 0.0032  # centre line's stray / length: above it, a crack, not
 # A crack is a line: a thick, round patch is not counted as one (D54; illustrative until calibrated)
 BLOB_MAX_ELONGATION = 3.0  # length / width at or under this: a patch, not a line (a round patch is about 1)
 
-CRACK, NO_CRACK, UNSURE = "Crack found", "No crack found", "Expert needed"
+CRACK, NO_CRACK, UNSURE = "Crack found", "No crack found", "Not sure yet"
 REASONS = {
     CRACK: "The model marks a continuous crack line in the photo.",
     NO_CRACK: "The model marks no crack line; this is not a safety check.",
@@ -46,7 +46,7 @@ class Decision:
     mask: np.ndarray  # bool, the largest group and every group above NO_CRACK_PIXELS (ignored edges left out)
     edges_ignored: int = 0  # groups read as a corner or edge (D51)
     patches: int = 0  # groups too thick and round to be a crack (D54)
-    patch_only: bool = False  # Expert needed because only a large patch is marked (it could be spalling)
+    patch_only: bool = False  # Not sure yet because only a large patch is marked (it could be spalling)
 
     @property
     def reason(self) -> str:

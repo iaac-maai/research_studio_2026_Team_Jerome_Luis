@@ -1,14 +1,14 @@
 """D219: the crack assessment matrix v1.1 (Jerome Eid and Luis Wulf, Dec 2026) as the app's category:
 Score = E + M + S + C. E element importance, M mechanism, S severity (each 0 to 3), C the change modifiers
-and the context modifiers (at most +2 together), C from -1 to +3 in all (D278). 0 to 3 is Category 1, 4 to 5 Category 2, 6 or more Category 3;
+and the context modifiers (at most +3 together, D284), C from -1 to +3 in all (D278). 0 to 3 is Category 1, 4 to 5 Category 2, 6 or more Category 3;
 then the overrides; last, E, M or S at 0 keeps it out of Category 3 (D237); C at 0 does not (D248: it often means
 nothing is known about the building, and not knowing must never lower a level, rule 2). An answer the resident did not know is scored at its best and its worst: the same category is
-shown, different categories give U, "Expert needed". Red flags first: any one is Category 3.
+shown, different categories give U, "Not sure yet". Red flags first: any one is Category 3.
 
 Written rules (rule 5), merged from FEMA 306 [93], JBDPA [98], AeDES [100], ATC-20 [103], EMS-98 [119] and
 BRE Digest 251 [122]. Every point value and threshold is our proposal, illustrative until calibrated on expert-rated
 cases (rule 7). The gates stay before the score (rules 2 and 3): an unusable photo is Retake, an element the model is
-unsure of or a low model confidence is Expert needed, and a width estimated without a card never gives Category 1.
+unsure of or a low model confidence is Not sure yet, and a width estimated without a card never gives Category 1.
 Spec: spec/features/score_matrix.md."""
 
 from __future__ import annotations
@@ -22,9 +22,9 @@ from triage.matrix import (CONFIDENCE_THRESHOLD, ELEMENTS, MATERIAL_BANDS, MATER
 VERSION = "v1.1"
 DONT_KNOW = "dont_know"
 BANDS = ((0, 3, "Category 1"), (4, 5, "Category 2"), (6, None, "Category 3"))  # score -> category
-U = "Expert needed"
+U = "Not sure yet"  # D284: was "Not sure yet" (Luis, 15 Dec 2026); an expert still decides
 RISK_WORDS = {"Category 1": "Low", "Category 2": "Medium", "Category 3": "High"}
-CONTEXT_CAP = 2
+CONTEXT_CAP = 3  # D284 (Luis, 15 Dec 2026): the context gives at most +3 (was +2); D285: weighed, not added
 C_MIN, C_MAX = -1, 3  # D278 (Jerome): C counts at most as much as E, M or S, so the context alone never makes a Category 3
 # D235 (Jerome): missing paint or plaster with no crack is not critical: advice and a new photo, never Category 3.
 # After the red flags and exposed steel, which still give Category 3. Category 2, not 1: the photo cannot tell paint
@@ -93,7 +93,7 @@ class Range:
 
 @dataclass
 class ScoreResult:
-    level: str  # Category 1, 2, 3, Expert needed (U) or Retake
+    level: str  # Category 1, 2, 3, Not sure yet (U) or Retake
     reason: str  # one sentence
     engineer_review: bool
     next_step: str
@@ -132,6 +132,16 @@ def _valid(x) -> bool:
 
 # ---- the parts ------------------------------------------------------------------------------------------------------
 
+# D284 (Enrique, case C16): a balcony carries only itself: little risk for the building in the next earthquake, but it
+# may come away and fall. E 1 (as a parapet or cladding), and the answer says to keep off it and from under it.
+BALCONY_E = 1
+BALCONY_WORDS = "balcony"
+BALCONY_ADVICE = "A balcony: keep off it and do not stand under it until an expert has checked it."
+# D284 (Enrique, cases C3 and C12): a hairline along a joint of a wall (to the floor, the ceiling or a column), measured,
+# not diagonal: a crack in the finishing layer, E 0 (rule 3 of the overrides: at most Category 1)
+FINISH_JOINT_PATTERNS = {None, "surface_map", "flexural"}
+
+
 def element_points(element: str, frame: str | None, wall_from_model: bool) -> tuple[Range, str]:
     """E, and the element in words. A wall the model found is resolved by what carries the building (A3)."""
     if element == "load_bearing_wall" and wall_from_model:
@@ -157,12 +167,14 @@ def materials_for(element: str, frame: str | None, wall_from_model: bool) -> tup
     return ("masonry", "concrete")
 
 
-def mechanism_points(element: str, pattern: str | None, spalling: bool) -> Range:
+def mechanism_points(element: str, pattern: str | None, spalling: bool, near_opening: str | None = None) -> Range:
     """M. No pattern, or a pattern with no row for the element: "no match", best 0 and worst 3. D225: spalling on a
     column is never cosmetic, so M is at least 1 there (the spall's broken edge can also hide the crack's shape)."""
     m = _mechanism(element, pattern, spalling)
     if element == "column" and spalling:
         m = Range(max(m.lo, 1), max(m.hi, 1))
+    if element == "column" and near_opening == "yes":  # D284 (Enrique, C18, C26): a window beside it may make it a
+        m = Range(m.lo, 3)  # short column, where any crack is brittle (M 3): the worst case, the height decides
     return m
 
 
@@ -206,16 +218,15 @@ def _yes(v) -> Range:
     return Range.of(1) if v == "yes" else Range(0, 1) if v == DONT_KNOW else Range.of(0)
 
 
+MANY_OTHERS = {"floor", "floors", "outside"}  # "many on this floor", "on other floors too", "on outside walls too"
+
+
 def change_points(a: dict, growing: bool) -> tuple[Range, list[str]]:
-    """C, change part (no cap): more elements +1, bigger since the earthquake or growing +1, doors stick +1,
+    """C, change part (no cap): bigger since the earthquake or growing +1, doors stick +1,
     cracking sounds +1, there before the earthquake and unchanged -1."""
     b = a.get("building") or {}
     out, why = Range.of(0), []
-    others, dunno = b.get("others"), set(b.get("dunno") or ())
-    if isinstance(others, list) and others:
-        out, _ = out + Range.of(1), why.append("cracks on other elements or floors")
-    elif "others" in dunno:
-        out = out + Range(0, 1)
+    # D285: "more cracks?" is asked before the photos: it is weighed in the context (question_weights)
     quake, changed = a.get("earthquake"), a.get("changed")
     if changed == "yes":
         out, _ = out + Range.of(1), why.append("bigger since the earthquake" if quake == "yes" else "it grows")
@@ -243,6 +254,15 @@ SOFT_GROUND = {"wetland", "fill"}
 MANY_FLOORS, MANY_HOMES, BEFORE = 5, 20, 1980  # "> 5 floors", "> 20 homes", "built before 1980": proposal
 
 
+def code_year(country: str | None) -> tuple[int, str]:
+    """D284 (Enrique): the year of the country's seismic code (triage/seismic_codes.json), else 1980 (assumption)."""
+    import json
+    from pathlib import Path
+    t = json.loads((Path(__file__).with_name("seismic_codes.json")).read_text(encoding="utf-8"))
+    row = t["countries"].get((country or "").upper()) if isinstance(country, str) else None
+    return (row["year"], f"its seismic code ({row['year']})") if row else (t["default_year"], str(t["default_year"]))
+
+
 def _tri(yes: bool, maybe: bool = False) -> str:
     return "yes" if yes else "maybe" if maybe else "no"
 
@@ -255,15 +275,22 @@ def vulnerable_signs(a: dict) -> list[tuple[str, str]]:
     past_known = isinstance(past, list)
     past_maybe = not past_known and "past" in dunno
     year = b.get("year_map") if _valid(b.get("year_map")) else None
-    age = "yes" if year is not None and year < BEFORE else AGE_BEFORE_1980.get(b.get("age") or "", "no")
+    code, code_w = code_year(b.get("country"))
+    # the resident answers "before or after 1980": against another code year an answer on the wrong side is "maybe"
+    said = AGE_BEFORE_1980.get(b.get("age") or "", "no")
+    if code > BEFORE and said == "no":
+        said = "maybe"  # built after 1980, the code came later
+    elif code < BEFORE and said == "yes" and b.get("age") in ("old", "parents"):
+        said = "maybe"  # built before 1980, the code came earlier
+    age = ("yes" if year < code else "no") if year is not None else said
     if b.get("age") is None and "age" in dunno:
-        age = "yes"  # "built before 1980 / unknown"
+        age = "yes"  # "built before the code / unknown"
     added = (b.get("added_said") == "yes" or a.get("added_floors") == "yes" or (past_known and "added" in past))
     added_maybe = past_maybe or a.get("added_floors") == DONT_KNOW
     soft = b.get("base") in {"open", "shop"} or b.get("kind") == "open" or (past_known and "openfloor" in past)
     built = b.get("built")
     return [
-        ("built before 1980 or not known", age),
+        (f"built before {code_w} or not known", age),
         ("floors added", _tri(added, added_maybe)),
         ("ground floor opened up (soft storey)", _tri(soft, past_maybe)),
         ("built without an expert", _tri(built in NO_ENGINEER, built is None and "built" in dunno)),
@@ -308,22 +335,104 @@ def hazard(a: dict, seismic: dict | None) -> tuple[str, str]:
     return _tri(False, "ground" in set(b.get("dunno") or ())), ""
 
 
-def context_points(a: dict, seismic: dict | None, e: Range) -> tuple[Range, Range, list[str]]:
-    """C, context part (at most +2): (without hazard, with hazard, words). Vulnerable +1 once; two or more
-    vulnerabilities on a key element (E = 3) +1; many people +1; hazard +1 (next earthquake only)."""
-    vul = vulnerable_signs(a)
-    yes = [w for w, v in vul if v == "yes"]
-    maybe = [w for w, v in vul if v == "maybe"]
-    lo = (1 if yes else 0) + (1 if len(yes) >= 2 and e.lo == 3 else 0)
-    hi = (1 if yes or maybe else 0) + (1 if len(yes) + len(maybe) >= 2 and e.hi == 3 else 0)
-    why = list(yes) + (["two or more of these on a key element"] if len(yes) >= 2 and e.lo == 3 else [])
+def tall(a: dict) -> tuple[bool, str]:
+    """D284 (Enrique): more than 5 floors, above and under the ground (the map may only raise, rule 8), is C = 3 by
+    itself; touching the next building makes it worse (pounding), said in the words."""
+    b = a.get("building") or {}
+    floors = b.get("floors") if _valid(b.get("floors")) else None
+    under = b.get("under") if _valid(b.get("under")) else 0
+    mapped = b.get("floors_map") if _valid(b.get("floors_map")) else None
+    total = max(x for x in ((floors + under) if floors is not None else None, mapped) if x is not None) \
+        if floors is not None or mapped is not None else None
+    if total is None or total <= MANY_FLOORS:
+        return False, ""
+    return True, f"more than {MANY_FLOORS} floors" + (" and touching the next building" if b.get("touching") == "yes" else "")
+
+
+def floor_weight(a: dict) -> tuple[Range, str]:
+    """D285 (Luis, 15 Dec 2026): the crack's floor. The ground or first floor, or under the ground: +1 (they carry the
+    most); the top floor: -1 (only the roof above); the floors between: 0. A building of one or two floors: its ground
+    and first floor count as such, never as the top (the cautious reading). "I don't know": 0 to +1. From the drawing (0 is
+    the ground floor), else from the question after the photos."""
+    b = a.get("building") or {}
+    lv, n = b.get("level"), b.get("floors")
+    if _valid(lv) and not isinstance(lv, float):
+        if lv <= 1:
+            return Range.of(1), "the crack is on the ground or first floor" if lv >= 0 else "the crack is under the ground"
+        if _valid(n) and lv >= n - 1:
+            return Range.of(-1), "the crack is on the top floor"
+        return Range.of(0), ""
+    f = a.get("floor")
+    if f in ("ground", "below"):
+        return Range.of(1), "the crack is on the ground floor" if f == "ground" else "the crack is under the ground"
+    if f == "top":
+        return Range.of(-1), "the crack is on the top floor"
+    if f == DONT_KNOW or "level" in set(b.get("dunno") or ()):
+        return Range(0, 1), ""  # "I don't know": best 0, worst +1
+    return Range.of(0), ""  # not asked: no weight, as every other question
+
+
+def question_weights(a: dict, seismic: dict | None) -> list[tuple[str, Range, str, bool]]:
+    """D285: one weight per question asked before the photos: (question, weight at best and worst, words, next
+    earthquake only). The answers of one question give the question one weight, its largest."""
+    b = a.get("building") or {}
+    tri = lambda v: Range.of(1) if v == "yes" else Range(0, 1) if v == "maybe" else Range.of(0)  # noqa: E731
+    sign = dict(vulnerable_signs(a))
+    age_w = next(w for w in sign if w.startswith("built before"))
+    past = [w for w in ("floors added", "ground floor opened up (soft storey)", "heavier use than built for",
+                        "a wall removed or cut")]
+    pv = [sign[w] for w in past]
+    past_v = "yes" if "yes" in pv else "maybe" if "maybe" in pv else "no"
     p, pw = many_people(a)
-    lo, hi = lo + (p == "yes"), hi + (p != "no")
-    why += [pw] if p == "yes" else []
-    base = Range(min(lo, CONTEXT_CAP), min(hi, CONTEXT_CAP))
+    others, dunno = b.get("others"), set(b.get("dunno") or ())
+    if isinstance(others, list) and set(others) & MANY_OTHERS:  # D284 (Enrique): how the rest is doing
+        oth, ow = Range.of(2), "cracks on many elements or on other floors"
+    elif isinstance(others, list) and others:
+        oth, ow = Range.of(1), "cracks on other elements"
+    else:
+        oth, ow = (Range(0, 1) if "others" in dunno else Range.of(0)), ""
     z, zw = hazard(a, seismic)
-    full = Range(min(lo + (z == "yes"), CONTEXT_CAP), min(hi + (z != "no"), CONTEXT_CAP))
-    return base, full, why + ([zw] if z == "yes" else [])
+    fl, fw = floor_weight(a)
+    return [
+        ("place", tri(z), zw, True),
+        ("age", tri(sign[age_w]), age_w, False),
+        ("built", tri(sign["built without an expert"]), "built without an expert", False),
+        ("upper", tri(sign["overhang or tower on a base"]), "overhang or tower on a base", False),
+        ("flats", tri(p), pw, False),
+        ("past", tri(past_v), ", ".join(w for w, v in zip(past, pv) if v == "yes"), False),
+        ("others", oth, ow, False),
+        ("level", fl, fw, False),
+    ]
+
+
+def weigh(ws: list[int]) -> int:
+    """D285 (Luis): the questions' weights are weighed, not added: the weight most questions give is the context
+    (a tie: the higher, rule 2); three or more questions at +3 give +3. Questions at 0 do not vote. -1 to +3."""
+    ws = [w for w in ws if w]
+    if not ws:
+        return 0
+    if sum(w >= 3 for w in ws) >= 3:
+        return CONTEXT_CAP
+    top = max(ws.count(w) for w in set(ws))
+    return max(-1, min(CONTEXT_CAP, max(w for w in set(ws) if ws.count(w) == top)))
+
+
+def context_points(a: dict, seismic: dict | None, e: Range) -> tuple[Range, Range, list[str]]:
+    """C, context part (D285): (without the hazard, with it, words). Each question before the photos has one weight
+    (-1 to +3); the context is the weight most of them give (weigh), at most +3. More than 5 floors: C = 3 at once
+    (Enrique, D284). "I don't know": the context at its best and its worst."""
+    big, big_w = tall(a)
+    if big:
+        return Range.of(CONTEXT_CAP), Range.of(CONTEXT_CAP), [big_w]
+    qs = question_weights(a, seismic)
+
+    def both(rows):
+        lo, hi = weigh([r.lo for _, r, _, _ in rows]), weigh([r.hi for _, r, _, _ in rows])
+        return Range(min(lo, hi), max(lo, hi))  # a "don't know" never lowers the worst case (rule 2)
+    now = both([q for q in qs if not q[3]])
+    full = both(qs)
+    why = [f"{w} ({'+' if r.lo > 0 else ''}{r.lo})" for _, r, w, _ in qs if r.lo == r.hi and r.lo and w]
+    return now, full, why
 
 
 # ---- the score ------------------------------------------------------------------------------------------------------
@@ -377,7 +486,7 @@ def assess(pattern: str | None, element: str | None, width_mm: float | None, con
            material_confidence: float = 1.0, exposed_steel: bool = False, spalling: bool = False,
            rust_stain: bool = False, growing: bool = False, red_flags: tuple[str, ...] = (),
            answers: dict | None = None, seismic: dict | None = None, wall_from_model: bool = True,
-           finish_loss_only: bool = False, small_loss: bool = False) -> ScoreResult:
+           finish_loss_only: bool = False, small_loss: bool = False, balcony: bool = False) -> ScoreResult:
     """The category from E + M + S + C (matrix v1.1), after the gates. answers: the resident's answers, with the
     drawing's facts under "building" (app/builder.py). seismic: the place's earthquake context (D215)."""
     a = answers or {}
@@ -414,18 +523,24 @@ def assess(pattern: str | None, element: str | None, width_mm: float | None, con
     frame = b.get("frame")
     e, element_words = element_points(element, frame, wall_from_model)
     materials = materials_for(element, frame, wall_from_model)
-    m = mechanism_points(element, pattern, spalling)
+    balcony = bool(balcony) and element not in ("column", "load_bearing_wall")  # a column under it stays a column
+    if balcony:
+        e, element_words = Range.of(BALCONY_E), BALCONY_WORDS
+    m = mechanism_points(element, pattern, spalling, a.get("near_opening"))
     upper = width_mm + max(width_uncertainty_mm or 0.0, 0.0) if _valid(width_mm) and width_mm >= 0 else None
     s, s_estimated = severity_points(upper, materials, a.get("offset"), spalling, exposed_steel)
+    if (element in WALLS and a.get("near_joint") == "yes" and pattern in FINISH_JOINT_PATTERNS and upper is not None
+            and not width_estimated and s.hi == 0 and not spalling):
+        e, element_words = Range.of(0), "finishing layer along a joint"
     ch, ch_why = change_points(a, growing)
     ctx_now, ctx_full, ctx_why = context_points(a, seismic, e)
-    corrosion = pattern == "along_bar" and rust_stain and not spalling
+    corrosion = bool(rust_stain) and (pattern == "along_bar" or spalling)  # D284 (Enrique, C2): spalling from rust is slow damage
     c_now, c_full = (Range(*(min(max(v, C_MIN), C_MAX) for v in (r.lo, r.hi))) for r in (ch + ctx_now, ch + ctx_full))
 
     best, worst = _both(e, m, s, c_full, False, corrosion)
     now_b, now_w = _both(e, m, s, c_now, True, corrosion)
     # the doubt is read before the rule of a part at 0: it lowers a sure Category 3 to 2, it never makes a doubt sure
-    # (rule 2: an unclear crack type stays Expert needed)
+    # (rule 2: an unclear crack type stays Not sure yet)
     raw_b, raw_w = _both(e, m, s, c_full, False, corrosion, cap=False)
     raw_nb, raw_nw = _both(e, m, s, c_now, True, corrosion, cap=False)
     total = e + m + s + c_full
@@ -433,7 +548,8 @@ def assess(pattern: str | None, element: str | None, width_mm: float | None, con
              "C_change": [ch.lo, ch.hi], "C_context": [ctx_full.lo, ctx_full.hi], "total": [total.lo, total.hi],
              "best": best, "worst": worst, "S_estimated": s_estimated, "element": element_words,
              "materials": list(materials), "width_upper_mm": round(upper, 3) if upper is not None else None,
-             "spalling": bool(spalling), "offset": a.get("offset"), "raised_by": ch_why + ctx_why}  # D231: the proof
+             "spalling": bool(spalling), "offset": a.get("offset"), "raised_by": ch_why + ctx_why,
+             "balcony": balcony}  # D231: the proof
     level = best if best == worst and raw_b == raw_w else U
     now = now_b if now_b == now_w and raw_nb == raw_nw else None
     # D220: a width not measured is scored as the matrix says (S = 1, no card) or from a door (D116), and always marked
@@ -463,6 +579,8 @@ def assess(pattern: str | None, element: str | None, width_mm: float | None, con
         reason = (f"{parts}: {level}" + (", estimated" if estimated else "")
                   + (f", not Category 3 because {' and '.join(zeros)} {'is' if len(zeros) == 1 else 'are'} 0" if held else "")
                   + f" ({what}" + (f"; raised by: {', '.join(why)})." if why else ")."))
+    if balcony:
+        reason = reason.rstrip(".") + ". " + BALCONY_ADVICE
     return _result(level, reason, score=score, now=now, quake=level if level != U else None,
                    why_now=f"Without the earthquake hazard: {now or 'not known'}.",
                    why_quake=f"The full score: {level}.", raised_by=why, estimated=estimated)

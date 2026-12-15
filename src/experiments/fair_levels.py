@@ -26,7 +26,7 @@ OUT = ROOT / "data" / "private" / "fair_levels"
 FIELD = ROOT / "data" / "field" / "team"
 POP_B = ROOT / "data" / "inbox_cases" / "population_b.json"
 TEST_SET = ROOT / "data" / "inbox_cases" / "test_set.json"
-LEVELS = OUTPUTS  # Category 1, 2, 3, Expert needed, Retake: the five outputs (AGENTS.md)
+LEVELS = OUTPUTS  # Category 1, 2, 3, Not sure yet, Retake: the five outputs (AGENTS.md)
 SEEN = {"crack": "a real crack", "plaster": "fallen plaster or paint, no concrete",
         "spalling": "broken concrete (spalling)", "steel": "steel bars showing", "rust": "rust stains",
         "damp": "damp, stains or peeling paint", "joint": "a crack along a joint (column and wall, wall and slab)",
@@ -151,12 +151,12 @@ def merge(answer_sets: list[dict]) -> dict[str, dict]:
 
 def score(app: dict[str, str | None], fair: dict[str, dict], ids: list[str] | None = None) -> dict:
     """The app's level against the fair level on the agreed cases (of ids, when given). Rated cases (fair Category 1 to
-    3) go into the confusion table and the safety metrics of evaluate.py; a fair Expert needed or Retake is counted
+    3) go into the confusion table and the safety metrics of evaluate.py; a fair Not sure yet or Retake is counted
     apart. 'none': the app gave no level at all (a fault)."""
     keep = [i for i in (ids if ids is not None else fair) if i in fair and fair[i]["agree"] and i in app]
     rated = [i for i in keep if fair[i]["level"] in TRUTH]
     truth = [fair[i]["level"] for i in rated]
-    pred = [app[i] if app[i] in OUTPUTS else "Expert needed" for i in rated]  # no level: sent to a person
+    pred = [app[i] if app[i] in OUTPUTS else "Not sure yet" for i in rated]  # no level: sent to a person
     out = {"cases": len(keep), "rated": len(rated), "none": sum(app[i] not in OUTPUTS for i in keep),
            "same": sum(app[i] == fair[i]["level"] for i in keep)}
     out["same_share"] = round(out["same"] / len(keep), 3) if keep else None

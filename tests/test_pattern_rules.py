@@ -90,4 +90,4 @@ def test_overrides_and_unknowns():
 
 def test_suggestion_never_carries_a_level():
     d = suggest(shape(45), "column").to_dict()
-    assert not any(k in str(d) for k in ("Category", "Retake", "Expert needed", "safe"))
+    assert not any(k in str(d) for k in ("Category", "Retake", "Not sure yet", "safe"))

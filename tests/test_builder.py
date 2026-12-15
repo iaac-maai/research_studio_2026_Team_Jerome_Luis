@@ -12,7 +12,7 @@ from app.questions import BY_KEY
 
 def test_answers_are_only_what_was_said_and_are_known_options():
     a = builder.answers({"level": 1, "floors": 5, "added_said": "yes"})
-    assert a.pop("building") == {"floors": 5, "added_said": "yes"}  # D165, D168: the facts the rules read
+    assert a.pop("building") == {"floors": 5, "added_said": "yes", "level": 1}  # D165, D168, D285: the facts the rules read
     assert a == {"floor": "middle", "floors_above": "3+", "added_floors": "yes"}
     for k, v in a.items():
         assert v in dict(BY_KEY[k]["options"])
@@ -242,8 +242,8 @@ def test_the_end_is_one_model_with_every_answer():  # D176, D229: the scene besi
     assert 'class="pp-facts"' in end and 'class="pp-sec"' in end and 'data-k="shoot"' in end  # the passport, then the camera
     for gone in ("'.c1'", "'.c2'", "'.c3'", "'.c4'", "class=\"chain\""):
         assert gone not in end, gone
-    for group in ("'Place'", "'The crack'", "'Homes'", "'Staircases'"):
-        assert group in end, group
+    # Luis, 15 Dec 2026: the answers are not listed again (the questions show them); only what the map adds unasked
+    assert "From the map, not asked" in end and "all.map(" not in end
 
 
 def test_every_question_is_asked_straight_away():  # D178
@@ -355,7 +355,7 @@ def test_the_way_in_is_the_globe_with_a_location_button():
     js = builder.source()
     assert "function globeStart(el, h, o = {})" in js and "Share my location" in js and "gsnudge" in js
     assert "class=\"gsload\"" in js and ".gs.seeking .gsload{opacity:1}" in js
-    assert "map.flyTo(Object.assign({duration: dur" in js and "setProjection({type: 'globe'})" in js
+    assert "map.flyTo(Object.assign({duration: D1, curve: 1.5" in js and "setProjection({type: 'globe'})" in js
     assert "GS = globeStart(el," in js and "const g = GS; GS = null; if (g) g.stop();" in js
     assert "prefers-reduced-motion" in js
 
@@ -386,8 +386,10 @@ def test_floors_can_be_taken_away_and_taps_work_on_a_phone():
     assert "box.addEventListener('touchend'" in js and "e.pointerType !== 'touch'" in js
     tap = js.split("function stage3d(")[1].split("  function tap(")[1].split("\n  function ")[0]
     assert "within(x, y, hull2(pts))" in tap  # our drawing is tapped on the screen
-    # Luis, 14 Dec 2026: in the choice, a tap on no drawn building gives its place on the ground (no ray into the tiles)
-    assert "Raycaster" not in tap and "intersectPlane(" in tap and "onTap({at:" in tap and "ctx0.mode === 'pick'" in tap
+    # Luis, 14 Dec 2026: in the choice, a tap on no drawn building gives its place on the ground
+    assert "intersectPlane(" in tap and "onTap({at:" in tap and "ctx0.mode === 'pick'" in tap
+    # Luis, 15 Dec 2026: over Google's 3D the tap is read on Google's buildings, then the map's outline that holds the point
+    assert "rc.intersectObject(tiles.group, true)" in tap and "within(px, py, bb.outline)" in tap and "onTap({pick: i})" in tap
 
 
 def test_the_page_speaks_five_languages_from_one_table():
@@ -457,8 +459,8 @@ def test_the_phone_fills_the_screen_with_the_scene_under_the_logo():
     assert "top:var(--slbar,52px)" in phone and "height:calc(100dvh - var(--slbar,52px))" in phone and "width:100vw" in phone
     assert "pointer-events:none" in phone and "backdrop-filter:blur(16px)" in phone
     assert "[data-testid=\"stElementContainer\"]:has(.gh-header)" in js and "el.style.setProperty('--slbar'" in js
-    assert "h = open + h;" in js  # the open question first, the answers under it
-    assert "padding: {top: 0, bottom: cv, left: 0, right: 0}" in js and "cam.setViewOffset(w, h + cv, 0, cv, w, h)" in js
+    assert "h = open + (n ? `<details class=\"qall\"" in js  # the open question first, the answers under it, folded (15 Dec 2026)
+    assert "padding: {top: tp, bottom: cv, left: 0, right: 0}" in js and "cam.setViewOffset(w, h + cv, 0, cv, w, h)" in js  # tp: a little lower, under the buttons (15 Dec 2026)
     assert "z-index:70" not in js  # the scene no longer covers the logo
 
 
@@ -532,12 +534,16 @@ def test_every_answer_has_its_scene_in_3d():
 
 
 def test_the_crack_is_photographed_twice_from_the_drawing():
-    """A glowing camera on the last card: the phone's camera in the page with one card outline in blue (about 70 cm, then
-    about 5 m in a loupe); each photo sent at once; the answer only after both (second_look.py)."""
+    """A glowing camera on the last card: the phone's camera in the page with brackets around the card, blue when it fits
+    (about 70 cm, then the whole element, a loupe on a small card); each photo sent at once; the answer only after both."""
     js = builder.source()
     assert "builder_cam.js" in builder.FILES and "function camShoot(steps, send, done, quit)" in js
     assert "getUserMedia" in js and 'capture="environment"' in js and "CARD_MM = [85.6, 53.98]" in js
-    assert "metres: .7}" in js and "metres: 5}" in js and "function loupe(now)" in js and "function cardFit(src, sw, sh, cx, cy, wV, cv)" in js and "sendWhenOnline({n, data, id" in js
+    assert "function loupe(now)" in js and "sendWhenOnline({n, data, id" in js
+    # Luis, 15 Dec 2026: the brackets find the card where it lies and close around it; the sizes where it fits come
+    # from the team's field photos (photo 1 close, photo 2 the whole element with a loupe)
+    assert "function cardFind(src, sw, sh, cv, sizes, near)" in js and "card: [.07, .11, .16]}" in js and "card: [.05, .10, .30], loupe: true}" in js
+    assert "metres: 5}" not in js and "about 5 m away" not in js
     assert "animation:slglow" in js and "d.cam && d.cam.done" in js
     app = (builder.HERE / "second_look.py").read_text(encoding="utf-8")
     assert "on_photo_change=lambda: None" in app and "def camera_photo(photo)" in app and "Photo 2 is on its way" in app
@@ -561,7 +567,7 @@ def test_the_location_flight_always_lands():
     """The flight to the phone's place counts as done also when cut short or without motion, and at the latest after
     its time; GPS first, then the network's place."""
     js = builder.source()
-    assert "if (!dur) map.once('moveend', end);" in js and "t = setTimeout(end, dur + 2500);" in js and "if (map.getZoom() < 16) map.jumpTo(at);" in js
+    assert "if (!dur) { map.once('moveend', end);" in js and "t = setTimeout(end, D1 + D2 + 2500);" in js and "if (map.getZoom() < 16) map.jumpTo(at);" in js
     assert "locate(false)" in js and "enableHighAccuracy: false" in js
 
 
@@ -569,8 +575,8 @@ def test_questions_go_from_outside_to_inside_and_the_camera_follows():  # D239
     js = builder.source()
     flow = js.split("const FLOW = [")[1].split("];")[0]
     order = [k for k in re.findall(r"\['(\w+)'", flow) if k[0].islower()]
-    assert order == ["where", "pick", "age", "built", "floors", "upper", "flats", "past", "frame", "alarm",
-                     "others", "level", "side", "spot", "end"], order
+    assert order == ["where", "pick", "age", "built", "floors", "flats", "past", "frame", "alarm",
+                     "others", "level", "upper", "side", "spot", "end"], order
     stage = (builder.HERE / "builder_stage.js").read_text(encoding="utf-8")
     shots = stage.split("const SHOTS = {")[1].split("};")[0]
     for k in order[2:]:
@@ -586,7 +592,7 @@ def test_the_camera_takes_photos_from_the_gallery_as_they_are():  # D243; Luis, 
     card. The brackets only guide the camera in the page; the shutter never asks first."""
     cam = (builder.HERE / "builder_cam.js").read_text(encoding="utf-8")
     assert 'class="galin" accept="image/*" multiple' in cam and 'class="gal"' in cam  # the gallery, right of the shutter
-    assert "function cardIn(" not in cam and "for (const im of imgs) taken(" in cam
+    assert "function cardIn(" not in cam and "for (const f of fs) taken(await asIs(f));" in cam
     assert "Take it anyway" not in cam and "!fits && !forced" not in cam
 
 
@@ -599,8 +605,8 @@ def test_q9_is_drawn_the_room_is_seen_whole_and_the_landing_flows():
     assert "if (cut === 'xray' && !model.postC) cut = null;" in js
     assert "pitch = 44; yaw = 0;" in js and "lifts ? {elevation: f.c[2]} : {}" in js
     assert "zoom: z, pitch: 52, bearing: -24}" in js and "fly(lat, lon, () => give(then));" in js
-    assert "'fill-extrusion-opacity', ours() ? 0 : .88" in js and "el.classList.add('arrive')" in js
-    assert "R.setPixelRatio(2)" in js and "new T.PMREMGenerator(R)" in js
+    assert "'fill-extrusion-opacity', blocksO()" in js and "el.classList.add('arrive')" in js
+    assert "R.setPixelRatio(GL_PHONE ? 1.5 : 2)" in js and "new T.PMREMGenerator(R)" in js
 
 
 def test_the_way_in_is_short_and_still_the_logo_before_a_crack_then_the_globe():
@@ -663,7 +669,7 @@ def test_google_3d_tiles_only_on_the_residents_page_and_shown_only():  # Luis, 1
     js = builder.source()
     st = (builder.HERE / "builder_stage.js").read_text(encoding="utf-8")
     assert "TilesRenderer:" in builder.three() and "GoogleCloudAuthPlugin:" in builder.three()
-    assert "function tilesStart()" in st and "if (!gk ||" in st  # without a key the aerial photo and blocks stay
+    assert "function tilesStart()" in st and "if (paused || !gk ||" in st  # without a key the aerial photo and blocks stay
     assert '<div class="stgoo">Google</div>' in st and "tiles.getAttributions(" in st  # Google's logo and credits
     assert "tiles.group.visible = false" in st  # never shown floating before it stands on the ground
     assert "STAGE.gkey(d.gkey)" in js
@@ -682,7 +688,8 @@ def test_over_googles_tiles_the_building_is_a_blue_veil_at_the_real_height():  #
     # the choice stays on the map's own shapes (Google's 3D only after it), every one of them can be tapped
     assert "tilesNow(lat, lon, far)" in st
     # of Google's 3D only the chosen building stays (its footprint cut in the shader); the others the map's shapes in grey
-    assert "if (!inS) discard;" in st and "cutTo3d(cp)" in st and "grey: greyOf(cp)" in st and "TilesFadePlugin" not in st
+    assert "if (!slIn && slD < slFade) discard;" in st and "cutTo3d(cp)" in st and "grey: cp ? greyOf(cp) : []" in st
+    assert "TilesFadePlugin" not in st
     js = builder.source()
     assert "function joinTiles(srv, tl)" in js and "STAGE.tilesNow(S.lat, S.lon, 400)" in js
 
@@ -700,3 +707,94 @@ def test_the_building_names_a_crack_type_only_when_the_card_does():  # D281
     d = {"triage": {"element_name": "column", "pattern_name": None},
          "pattern_suggestion": {"pattern_name": "crack along a bar", "clear": False}}
     assert building_view.crack_words(d)["type"] is None
+
+
+def test_googles_3d_comes_in_smoothly_and_the_others_go_only_after_a_tap():  # Luis, 14 Dec 2026 (the video)
+    st = (builder.HERE / "builder_stage.js").read_text(encoding="utf-8")
+    # Google's 3D dissolves in while the map's blocks fade out over the same time; their shapes stay, unseen, to tap
+    assert "if (slD > slShow) discard;" in st and "tween(CUT.slShow, 1, 1400)" in st
+    assert "'fill-extrusion-opacity-transition', {duration: calm ? 0 : 1400, delay: 0}" in st
+    # Luis, 15 Dec 2026: no grey blocks while Google's 3D is expected; it starts on the flight down, close in
+    assert "ours() || shown3d || (gk && T && T.TilesRenderer && !late) ? 0 : .88" in st
+    assert "prime(m, lat, lon)" in st and "map.getZoom() >= 12.5" in st
+    # no footprint (nothing chosen): all of Google's 3D shows; a choice: the others dissolve, the grey shapes fade in
+    assert "if (slN > 0) { bool inS = false;" in st and "tween(CUT.slFade, 1, 900)" in st and "greyMats.forEach" in st
+    # the camera: tiles or a height coming in never move it; in the choice only a tap does, never further out
+    assert "go(true); }  // no camera move" in st and "if (moved) {\n        go(true);" in st and "performance.now() - still > 4000) focus(focusK, false)" in st and "if (keep) return;" in st
+    assert "Math.max(z0, Math.min(22.8, map.getZoom()))" in st
+    # the street's height is kept when the tiles are anchored again (no frame at the ellipsoid's height)
+    assert "premultiply(new T.Matrix4().makeTranslation(0, 0, -gz))" in st and "gz += z;" in st
+    js = builder.source()
+    assert "chosen = firstOf(list); show(); } }); }" not in js and "list = joinTiles(srvL, L); chosen = -1;" in js  # nothing chosen before a tap
+
+
+def test_the_landing_glides_and_sent_is_a_green_tick():  # Luis, 15 Dec 2026
+    g = (builder.HERE / "builder_globe.js").read_text(encoding="utf-8")
+    assert "h.prime(map, lat, lon)" in g and "glide(r0)" in g and "box.classList.add('landing')" in g
+    js = builder.source()
+    assert "prime: (map, lat, lon) => STAGE.prime(map, lat, lon)" in js
+    assert 'class="okmark"' in js and "'Both photos sent')}" in js and "@keyframes okdraw" in js
+
+
+def test_the_phone_gets_googles_3d_its_location_and_a_report():  # Luis, 15 Dec 2026: the phone, opened from the QR
+    st = (builder.HERE / "builder_stage.js").read_text(encoding="utf-8")
+    g = (builder.HERE / "builder_globe.js").read_text(encoding="utf-8")
+    js = builder.source()
+    # the street's height only from fine tiles (at most 40 m error) and only a possible one: the coarse first tiles
+    # had lifted Google's 3D by 27 km, out of view, and the page showed the flat aerial photo
+    assert "tileErr.set(e.scene, e.tile ? e.tile.geometricError : 1e9)" in st and "return g <= 40;" in st
+    assert "if (h && fine(h.object)) hits.push(h.point.z);" in st and "if (gz + z < -600 || gz + z > 6000) return;" in st
+    # a phone: the maps at most at twice its points, less of Google's 3D kept, its detail from its sharp screen
+    assert "const GL_RATIO = Math.min(window.devicePixelRatio || 1, GL_PHONE ? 2 : 3);" in g and g.count("pixelRatio: GL_RATIO") == 1
+    assert st.count("pixelRatio: GL_RATIO") == 1 and "tiles.lruCache.maxBytesSize = .15 * 2 ** 30" in st and "k = GL_PHONE ? GL_RATIO : 1" in st
+    # the pictures wait on a phone until the building is chosen
+    assert "if (GL_PHONE && (S.step === 'where' || S.step === 'pick')) return;" in js
+    # no place from the phone: the address opens at once, the words stand above the button, the iPhone's way to allow it
+    assert "toAddress(e.code !== 1 ?" in g and "Safari Websites › While Using the App" in g and "order:-1" in g
+    # what goes wrong on a phone reaches the laptop: never the place or the answers
+    assert "function slDiag(kind, info)" in js and "DIAG.send = (v) => setTriggerValue('diag', v);" in js and "slDiag('closed'" in js
+    assert "h.diag('geo', {ok: true, acc})" in g and "diag: slDiag" in js and "la, lo" not in js[js.index("function slDiag"):js.index("function diagLive")]
+    sl = (builder.HERE / "second_look.py").read_text(encoding="utf-8")
+    assert "on_diag_change=lambda: None" in sl and 'phone_diag(getattr(out, "diag", None))' in sl
+    i18n = (builder.HERE / "i18n.json").read_text(encoding="utf-8")
+    assert i18n.count("Location is off for this page. On the iPhone") == 5  # es, fr, pt, de, ar
+
+
+def test_the_phone_round_of_15_december():  # Luis, 15 Dec 2026: the iPhone screenshot at question 3
+    js = (builder.HERE / "builder.js").read_text(encoding="utf-8")
+    st = (builder.HERE / "builder_stage.js").read_text(encoding="utf-8")
+    lang = (builder.HERE / "builder_lang.js").read_text(encoding="utf-8")
+    # how it goes up: only for a crack on the ground or the first floor, asked after the floor
+    assert "['floors'], ['flats'], ['past']]]" in js
+    assert "['level'], ['upper', (S) => S.floors > 1 && (S.level === 0 || S.level === 1)]" in js
+    # the progress bar under "Question 5 of 13", not at the top of the scene
+    assert '<div class="qbar" role="progressbar"' in js and ".bb .qbar{flex-basis:100%;order:4" in js
+    assert ".gs .stbar{display:none" in st
+    # the open question is see-through on the phone: the question's bar and the answers solid
+    assert ".bb.staged .qc.now{background:none" in js and ".bb.staged.lite{--solid:#fff}" in js
+    # the usual sign for language (Material Icons' translate)
+    assert 'M12.87 15.07l-2.54-2.51' in lang and "circle cx=\"12\" cy=\"12\" r=\"9\"" not in lang
+    # the whole building: the roof Google's tiles show counts, and the camera frames it again when it comes in
+    assert "const zT = Math.max(zK(S, n), (shown3d && real.h(S.outline)) || 0);" in st
+    assert "Math.abs(f.top - framedTop) > Math.max(2, framedTop * .15)" in st
+    assert "padding: {top: tp, bottom: cv" in st
+
+
+def test_the_resident_name_moves_as_on_the_wall():  # Luis, 15 Dec 2026
+    from app import wall_look
+    css = wall_look.resident()
+    assert ".gh-header .logo .oo-frame { animation: sl-frame 2.8s" in css and "@keyframes sl-crack" in css
+    assert ":is(:hover, :active) .oo-frame { animation: sl-frame-again" in css and "prefers-reduced-motion" in css
+
+
+def test_the_scene_and_the_live_camera_rest_while_photos_are_chosen():  # Luis, 15 Dec 2026: the phone lagged
+    js = (builder.HERE / "builder.js").read_text(encoding="utf-8")
+    st = (builder.HERE / "builder_stage.js").read_text(encoding="utf-8")
+    cam = (builder.HERE / "builder_cam.js").read_text(encoding="utf-8")
+    assert "STAGE.pause(true);" in js and js.count("STAGE.pause(false);") == 2
+    assert "scene.remove(tiles.group); tiles.dispose();" in st and "if (!ctx0.origin || paused) return;" in st
+    assert "if (paused || !gk ||" in st and "if (!paused && !map.isMoving()" in st
+    assert "stop(); gal.click();" in cam and "gal.addEventListener('cancel', () => live());" in cam
+    # a gallery photo goes as it is (a JPEG read, not drawn again); the scene comes back with the answer
+    assert "f.type === 'image/jpeg' && f.size <= 9.5e6" in cam and "r.readAsDataURL(f)" in cam
+    assert "photoState = 'done'; STAGE.pause(false);" in js

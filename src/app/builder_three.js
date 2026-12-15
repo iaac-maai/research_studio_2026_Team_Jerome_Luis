@@ -45,19 +45,19 @@ function concreteCanvas(w, h, o = {}) {
   }
   return c;
 }
-// igloo.inc's text: letters that settle from random glyphs, left to right (D211). Never with "reduce motion".
-const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>_-+*#';
+// the question settles in, letter by letter, left to right (D211). Never with "reduce motion".
 function scramble(node, ms = 600) {
+  // Luis, 15 Dec 2026: letter by letter, without random signs (they read as a typing error in the videos): the letters
+  // not yet shown keep their place, unseen, so the lines do not move
   if (!node || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const texts = []; const walk = (n) => { for (const c of n.childNodes) { if (c.nodeType === 3) { if (c.textContent.trim()) texts.push([c, c.textContent]); } else walk(c); } }; walk(node);
+  const texts = []; const walk = (n) => { for (const c of n.childNodes) { if (c.nodeType === 3) { if (c.textContent.trim()) texts.push(c); } else walk(c); } }; walk(node);
+  const parts = texts.map((c) => { const s = c.textContent, a = document.createTextNode(''), b = document.createElement('span'); b.style.opacity = '0'; b.textContent = s; c.replaceWith(a, b); return [a, b, s, c]; });
   const t0 = performance.now(), id = (node.dataset.scr = String(Math.random()));
+  const end = () => parts.forEach(([a, b, s, c]) => { if (a.parentNode) { c.textContent = s; a.replaceWith(c); b.remove(); } });
   (function tick(now) {
-    if (node.dataset.scr !== id) return;
+    if (node.dataset.scr !== id) { end(); return; }
     const k = Math.min(1, (now - t0) / ms);
-    for (const [c, s] of texts) {
-      const fixed = Math.floor(s.length * k);
-      c.textContent = s.slice(0, fixed) + [...s.slice(fixed)].map((ch) => (ch === ' ' ? ' ' : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
-    }
-    if (k < 1) requestAnimationFrame(tick); else for (const [c, s] of texts) c.textContent = s;
+    for (const [a, b, s] of parts) { const fixed = Math.floor(s.length * k); a.textContent = s.slice(0, fixed); b.textContent = s.slice(fixed); }
+    if (k < 1) requestAnimationFrame(tick); else end();
   })(t0);
 }

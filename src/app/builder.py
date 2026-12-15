@@ -282,7 +282,7 @@ def crack_answers(b: dict) -> dict:
 
 
 FACT_KEYS = ("use", "people", "floors", "under", "kind", "base", "built", "frame", "added_said", "flats",
-             "stairsn", "age", "upper", "ground", "soil", "floors_map", "year_map")  # D219: what the score reads
+             "stairsn", "age", "upper", "ground", "soil", "floors_map", "year_map", "level")  # D219, D285 (the crack's floor)
 DUNNO_KEYS = ("age", "built", "upper", "frame", "flats", "floors", "ground", "past", "others", "state")  # D219
 # D219: the state now (A19) that the matrix v1.1 reads as a red flag: leans D1, the ground or one side went down D6,
 # pieces fall off D7; since the red flags show at most six pictures, the ground (D6) and gas, wires or flooding (D8) are
@@ -297,6 +297,12 @@ def building_facts(b: dict | None) -> dict:
         return {}
     out = {k: b[k] for k in FACT_KEYS if isinstance(b.get(k), (str, int)) and not isinstance(b.get(k), bool)
            and (isinstance(b[k], int) or (len(b[k]) <= 12 and b[k] != "unknown"))}  # "I don't know" says nothing
+    # D284 (Enrique): touching the next building (from the map, OpenStreetMap) and the country for its seismic code year
+    if isinstance(b.get("touch"), list):
+        out["touching"] = "yes" if b["touch"] else "no"
+    hh = b.get("hh") if isinstance(b.get("hh"), dict) else {}
+    if isinstance(hh.get("code"), str) and len(hh["code"]) == 2:
+        out["country"] = hh["code"].upper()
     for k in ("past", "others", "state"):  # D219: tap-all answers; None when not said
         if isinstance(b.get(k), list):
             out[k] = [p for p in b[k] if isinstance(p, str) and len(p) <= 12][:10]
@@ -342,7 +348,7 @@ def crack_card(result) -> dict:
     """What the photos showed, for the drawing's last card: {"words", "part", "key"}. The element is the app's own
     answer from the second photo and the type its written rules' suggestion: the resident is asked neither."""
     out = {"words": f"{result.statement}.", "part": None, "key": None}
-    if result.statement not in ("Crack found", "Expert needed"):
+    if result.statement not in ("Crack found", "Not sure yet"):
         return out
     from element.predict import matrix_element
     from triage.matrix import ELEMENTS, PATTERN_NAMES

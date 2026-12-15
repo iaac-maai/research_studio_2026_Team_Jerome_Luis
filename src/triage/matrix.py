@@ -41,12 +41,12 @@ SUPPORTED_MATERIALS = set(MATERIAL_BANDS)  # concrete (D17); masonry only on wal
 
 CONFIDENCE_THRESHOLD = 0.8  # illustrative; fixed here so callers cannot lower it
 MATERIAL_THRESHOLD = 0.8  # illustrative; below it the material counts as unsure
-NEEDS_ENGINEER = {"Category 3", "Expert needed"}
+NEEDS_ENGINEER = {"Category 3", "Not sure yet"}
 
 
 @dataclass(frozen=True)
 class Result:
-    level: str  # Category 1, Category 2, Category 3, Retake or Expert needed
+    level: str  # Category 1, Category 2, Category 3, Retake or Not sure yet
     reason: str
     engineer_review: bool
     next_step: str
@@ -170,28 +170,28 @@ def assess(pattern: str, element: str, width_mm: float, confidence: float, image
     if exposed_steel is True:  # D112: visible bars are critical whatever the crack looks like; no crack reading needed
         return _result("Category 3", STEEL_REASON)
     if not _valid(material_confidence) or not MATERIAL_THRESHOLD <= material_confidence <= 1:
-        return _result("Expert needed", "Material unclear from the photo: an expert decides.")
+        return _result("Not sure yet", "Material unclear from the photo: an expert decides.")
     if material not in SUPPORTED_MATERIALS:
-        return _result("Expert needed", f"Material not supported ({material}): an expert decides.")
+        return _result("Not sure yet", f"Material not supported ({material}): an expert decides.")
     if element not in ELEMENTS:
-        return _result("Expert needed", "Structural element not recognised.")
+        return _result("Not sure yet", "Structural element not recognised.")
     masonry_ok = MATERIAL_BANDS[material]["elements"]
     if masonry_ok != "all" and element not in masonry_ok:  # D166: masonry is read only on walls
-        return _result("Expert needed", f"A {material} {ELEMENTS[element]} is not read by these rules: an expert "
+        return _result("Not sure yet", f"A {material} {ELEMENTS[element]} is not read by these rules: an expert "
                                         "decides.")
     if pattern not in PATTERNS:
         thin = None if material != "concrete" else _thin_wall_crack(pattern, element, width_mm, width_uncertainty_mm,
                                                                     confidence, wall_angle_deg, escalators, place)
-        return thin or _result("Expert needed", "Crack pattern not recognised.")
+        return thin or _result("Not sure yet", "Crack pattern not recognised.")
     if not _allowed(pattern, element):
-        return _result("Expert needed",
+        return _result("Not sure yet",
                        f"A {PATTERN_NAMES[pattern]} on a {ELEMENTS[element]} does not fit: an expert decides.")
     if not _valid(confidence) or not 0 <= confidence <= 1:
-        return _result("Expert needed", "Model confidence missing or invalid.")
+        return _result("Not sure yet", "Model confidence missing or invalid.")
     if confidence < CONFIDENCE_THRESHOLD:
-        return _result("Expert needed", f"Model not confident enough ({confidence:.2f}).")
+        return _result("Not sure yet", f"Model not confident enough ({confidence:.2f}).")
     if not _valid(width_mm) or width_mm < 0 or not _valid(width_uncertainty_mm) or width_uncertainty_mm < 0:
-        return _result("Expert needed", "Crack width could not be measured.")
+        return _result("Not sure yet", "Crack width could not be measured.")
 
     upper = width_mm + width_uncertainty_mm  # the safe end of the measurement
     band = width_band(upper, material)
@@ -240,5 +240,5 @@ def assess(pattern: str, element: str, width_mm: float, confidence: float, image
 
 
 def triage(pattern: str, element: str, width_mm: float, confidence: float, image_ok: bool, **kwargs) -> str:
-    """Return Category 1, Category 2, Category 3, 'Retake' or 'Expert needed'."""
+    """Return Category 1, Category 2, Category 3, 'Retake' or 'Not sure yet'."""
     return assess(pattern, element, width_mm, confidence, image_ok, **kwargs).level

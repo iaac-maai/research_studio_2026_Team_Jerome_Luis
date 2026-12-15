@@ -18,15 +18,15 @@ STRUCTURAL = {"column", "beam"}
 WIDE_MM = 1.0  # illustrative until calibrated: from here the risk matrix can reach Category 3 (dispatch.py)
 VERY_WIDE_MM = 3.0  # illustrative until calibrated: the risk matrix's widest band
 NEAR_EDGE = 0.85  # illustrative until calibrated: a crack this close to its band's upper edge may cross it
-OVERDUE = {"Category 3": 7.0, "Expert needed": 7.0, "Category 2": 30.0, "Category 1": 183.0}  # days; as the wall's bands
-SOON = {"Category 3": 3.0, "Expert needed": 3.0}
+OVERDUE = {"Category 3": 7.0, "Not sure yet": 7.0, "Category 2": 30.0, "Category 1": 183.0}  # days; as the wall's bands
+SOON = {"Category 3": 3.0, "Not sure yet": 3.0}
 
 # per level, from the most to the least urgent: (key, name, one line under it)
 TIERS = {
     "Category 3": (("immediate", "Immediate attention", "steel bars, danger signs, very wide on a column or beam, or overdue"),
                    ("high", "High priority", "spalling, a column or beam, over 1 mm, or waiting 3 days or more"),
                    ("standard", "Standard priority", "confirm in the normal order")),
-    "Expert needed": (("first", "Review first", "it may be Category 3"),
+    "Not sure yet": (("first", "Review first", "it may be Category 3"),
                       ("standard", "Standard review", "the app was unsure: an expert decides")),
     "Category 2": (("watch", "Escalation watch", "may move to Category 3"),
                    ("routine", "Routine follow-up", "advice given, recheck in a month")),
@@ -97,7 +97,7 @@ def priority(level: str, stats: dict, days: float) -> tuple[str, str]:
         if days >= SOON[level]:
             return "high", f"waiting {int(days)} days"
         return "standard", "no extra sign"
-    if level == "Expert needed":
+    if level == "Not sure yet":
         if steel:
             return "first", "exposed steel bars"
         if signs & CAT3_SIGNS:

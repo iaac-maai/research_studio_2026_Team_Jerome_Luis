@@ -101,7 +101,7 @@ def test_an_estimated_width_never_gives_category_1():
     r = SimpleNamespace(crack=None, measured=False, test=False, estimate=None, confidence=0.95, statement="Crack found",
                         growth=None, exposed_steel=None, steel_element=None, answers={},
                         scale_estimate={"crack": {"width_max_mm": 0.05, "uncertainty_mm": 0.02}})
-    assert core.level_for(r, "infill_wall", "middle", "surface_map", confidence=0.95).level == "Expert needed"
+    assert core.level_for(r, "infill_wall", "middle", "surface_map", confidence=0.95).level == "Not sure yet"
     r.scale_estimate["crack"] = {"width_max_mm": 4.0, "uncertainty_mm": 0.5}
     # D219: an infill wall, diagonal, about 4 mm: E 1 + M 2 + S 1 (masonry scale) = 4, Category 2 (matrix v1.1)
     assert core.level_for(r, "infill_wall", "middle", "diagonal_shear", confidence=0.95).level == "Category 2"
@@ -166,7 +166,7 @@ def test_advice_is_concrete_never_says_safe_and_puts_steel_first():
     assert any("fridge" in s for s in a3) and LEAVE in a3
     st = advice("Category 1", steel=True)
     assert "steel" in st[0] and LEAVE in st
-    for lv in ("Category 1", "Category 2", "Category 3", "Expert needed", None):
+    for lv in ("Category 1", "Category 2", "Category 3", "Not sure yet", None):
         assert not any(" safe" in s.lower() for s in advice(lv))
     assert advice("Retake") == []
     assert any("water" in s for s in advice("Category 2", answers={"water": "yes"}))
@@ -316,7 +316,7 @@ def test_category_3_is_sorted_by_waiting_time():
     exec(compile(src[src.index("AGE_BANDS ="):src.index("def _wo_row(")], "bands", "exec"), ns)
     assert [ns["age_band"](d) for d in (0.2, 2.9, 3.0, 6.9, 7.0, 7.1, 30)] == \
         ["new", "new", "soon", "soon", "soon", "overdue", "overdue"]
-    assert [ns["age_band"](d, "Expert needed") for d in (1, 5, 8)] == ["new", "soon", "overdue"]
+    assert [ns["age_band"](d, "Not sure yet") for d in (1, 5, 8)] == ["new", "soon", "overdue"]
     assert [ns["age_band"](d, "Category 2") for d in (8, 22, 24, 31)] == ["new", "new", "soon", "overdue"]  # D141: 1 month
     assert [ns["age_band"](d, "Category 1") for d in (31, 180, 184)] == ["new", "soon", "overdue"]  # 6 months
     assert ns["age_days"]({"received_at": 1000.0}, now=1000.0 + 2 * 86400) == 2.0
@@ -329,7 +329,7 @@ def test_the_wall_holds_the_same_advice_as_the_phone():
 
     from app.core import told
     from triage.advice import LEAVE, advice
-    r = SimpleNamespace(statement="Expert needed", triage={"level": "Category 3", "element": "column"}, element=None,
+    r = SimpleNamespace(statement="Not sure yet", triage={"level": "Category 3", "element": "column"}, element=None,
                         answers={"sagging": "yes"}, exposed_steel={"seen": True, "causes": [{"kind": "roots"}]},
                         steel_element=None)
     assert told(r) == advice("Category 3", steel=True, causes=("roots",), element="column", answers={"sagging": "yes"})

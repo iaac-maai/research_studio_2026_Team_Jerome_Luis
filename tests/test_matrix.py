@@ -12,19 +12,19 @@ def test_bad_photo_asks_for_retake():
 
 
 def test_low_confidence_is_never_low():
-    assert triage("surface_map", "infill_wall", 0.1, 0.5, image_ok=True) == "Expert needed"
+    assert triage("surface_map", "infill_wall", 0.1, 0.5, image_ok=True) == "Not sure yet"
 
 
 @pytest.mark.parametrize("pattern, element", [("unknown", "beam"), ("flexural", "roof"), ("flexural", "")])
 def test_unknown_pattern_or_element_goes_to_expert(pattern, element):
-    assert triage(pattern, element, 1.0, 0.99, image_ok=True) == "Expert needed"
+    assert triage(pattern, element, 1.0, 0.99, image_ok=True) == "Not sure yet"
 
 
 @pytest.mark.parametrize("pattern, element", [("column_horizontal", "slab"), ("column_horizontal", "beam"),
                                               ("joint", "infill_wall"), ("joint", "slab")])
 def test_pattern_not_allowed_on_element_goes_to_expert(pattern, element):
     result = assess(pattern, element, 0.5, 0.99, True)
-    assert result.level == "Expert needed" and "does not fit" in result.reason
+    assert result.level == "Not sure yet" and "does not fit" in result.reason
 
 
 def test_diagonal_shear_crack_in_a_beam_over_0_3mm_is_high():
@@ -37,13 +37,13 @@ def test_fine_surface_map_cracking_is_low():
 
 @pytest.mark.parametrize("confidence", [math.nan, math.inf, -0.1, 1.5, None, "0.9", True])
 def test_invalid_confidence_goes_to_expert(confidence):
-    assert triage("surface_map", "slab", 0.1, confidence, image_ok=True) == "Expert needed"
+    assert triage("surface_map", "slab", 0.1, confidence, image_ok=True) == "Not sure yet"
 
 
 @pytest.mark.parametrize("width, uncertainty", [(math.nan, 0), (math.inf, 0), (-5, 0), (None, 0), ("0.1", 0),
                                                 (0.1, -0.1), (0.1, math.nan), (0.1, None)])
 def test_invalid_width_goes_to_expert(width, uncertainty):
-    assert triage("surface_map", "slab", width, 0.9, True, width_uncertainty_mm=uncertainty) == "Expert needed"
+    assert triage("surface_map", "slab", width, 0.9, True, width_uncertainty_mm=uncertainty) == "Not sure yet"
 
 
 @pytest.mark.parametrize("image_ok", [None, 1, "yes"])
@@ -119,7 +119,7 @@ def test_low_is_earned():
                                   ("flexural", "beam", 1, 0.1, True)])
 def test_high_and_referrals_need_engineer(args):
     result = assess(*args)
-    assert result.level in {"Category 3", "Expert needed"}
+    assert result.level in {"Category 3", "Not sure yet"}
     assert result.engineer_review
 
 
@@ -146,14 +146,14 @@ def test_matrix_is_marked_illustrative():
 @pytest.mark.parametrize("material", ["brick", "stone", "unknown", ""])
 def test_unsupported_material_goes_to_expert(material):
     result = assess("surface_map", "slab", 0.1, 0.99, True, material=material, material_confidence=0.95)
-    assert result.level == "Expert needed" and result.engineer_review
+    assert result.level == "Not sure yet" and result.engineer_review
     assert "Material not supported" in result.reason
 
 
 @pytest.mark.parametrize("material_confidence", [0.5, 0.79, math.nan, -1, 1.2, None])
 def test_unsure_material_goes_to_expert(material_confidence):
     result = assess("surface_map", "slab", 0.1, 0.99, True, material="concrete", material_confidence=material_confidence)
-    assert result.level == "Expert needed" and "Material unclear" in result.reason
+    assert result.level == "Not sure yet" and "Material unclear" in result.reason
 
 
 def test_confident_concrete_reaches_the_matrix():

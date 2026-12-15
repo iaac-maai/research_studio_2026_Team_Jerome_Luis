@@ -59,9 +59,9 @@ def test_a_clear_type_and_a_confident_element_give_a_category(shared_result):
     s = r.suggested_pattern()
     level = auto_triage(r)
     if s.clear:
-        assert level.level in LEVELS + ["Expert needed"] and r.triage["pattern"] == s.pattern
+        assert level.level in LEVELS + ["Not sure yet"] and r.triage["pattern"] == s.pattern
     else:
-        assert level.level == "Expert needed" and r.triage["pattern"] is None
+        assert level.level == "Not sure yet" and r.triage["pattern"] is None
 
 
 def test_unclear_type_is_never_a_category(shared_result):
@@ -71,7 +71,7 @@ def test_unclear_type_is_never_a_category(shared_result):
     s = r.suggested_pattern()
     level = auto_triage(r)
     if not s.clear:
-        assert level.level == "Expert needed" and level.engineer_review
+        assert level.level == "Not sure yet" and level.engineer_review
 
 
 @pytest.mark.parametrize("answer", ["unsure", "others"])
@@ -79,7 +79,7 @@ def test_no_element_is_expert_needed_with_the_model_reason(shared_result, answer
     r, _ = shared_result
     r.element = ElementAnswer(answer, answer == "unsure", 0.5, "The model is unsure (wall, 50%): a person decides.")
     level = auto_triage(r)
-    assert level.level == "Expert needed" and level.engineer_review
+    assert level.level == "Not sure yet" and level.engineer_review
     assert r.triage["element"] is None and "unsure" in r.triage["why"]
 
 
@@ -87,7 +87,7 @@ def test_without_a_card_it_is_expert_needed_and_says_why():
     r = run_measured(_plain_wall_with_line(), FakeModel())  # no bank card: no width, no direction
     r.element = ElementAnswer("beam", False, 0.95, "")
     level = auto_triage(r)
-    assert level.level == "Expert needed" and "bank card" in r.triage["why"]
+    assert level.level == "Not sure yet" and "bank card" in r.triage["why"]
 
 
 def test_the_element_models_doubt_lowers_the_confidence(shared_result):
@@ -108,7 +108,7 @@ def test_no_crack_gets_no_level():
 def test_element_photo_without_the_model_is_expert_needed(shared_result):
     r, wall = shared_result
     assert analyse_element(_jpeg(_demo(1.0)[0]), r, wall, None).element == "unsure"
-    assert r.triage["level"] == "Expert needed"
+    assert r.triage["level"] == "Not sure yet"
 
 
 def test_element_photo_must_be_a_photo(shared_result):
@@ -137,7 +137,7 @@ def test_category_3_and_expert_needed_say_an_engineer_must_confirm(shared_result
     for answer in ("column", "beam", "wall", "unsure"):
         r.element = ElementAnswer(answer, False, 0.95, "")
         level = auto_triage(r)
-        assert level.engineer_review == (level.level in ("Category 3", "Expert needed"))
+        assert level.engineer_review == (level.level in ("Category 3", "Not sure yet"))
 
 
 def test_never_says_safe(shared_result):

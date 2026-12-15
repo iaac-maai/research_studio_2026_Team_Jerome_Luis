@@ -55,7 +55,7 @@ def test_his_points_are_drawn_in_blue_with_the_apps_level_smaller():
 @pytest.mark.parametrize("t, gate", [
     ({"level": "Retake", "reason": "Photo not usable"}, "photo"),
     ({"level": "Category 3", "reason": "Exposed steel: an expert must look."}, "steel"),
-    ({"level": "Expert needed", "reason": "Model not confident enough (0.40): an expert decides."}, "model"),
+    ({"level": "Not sure yet", "reason": "Model not confident enough (0.40): an expert decides."}, "model"),
     ({"level": "Category 2", "score": {"E": [1, 1], "M": [1, 1], "S": [2, 2], "C": [0, 0], "total": [4, 4],
                                        "best": "Category 2", "worst": "Category 2"}}, "score"),
 ])

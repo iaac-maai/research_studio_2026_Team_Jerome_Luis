@@ -68,9 +68,10 @@ def next_question(answers: dict) -> dict | None:
 
 
 # UX round (14 Dec 2026): the yes-or-no questions on one screen, "tap all that apply"; short words for the taps
-TAP_WORDS = {"near_opening": "It starts at a window or door corner", "near_joint": "It is where the wall meets the floor, "
-             "ceiling or a column", "sticking": "Doors or windows near it stick", "sounds": "I heard cracking sounds",
-             "water": "The wall there is damp or drips", "changed": "It got longer or wider"}
+# Luis, 15 Dec 2026: shorter still, each readable at a glance on a phone
+TAP_WORDS = {"near_opening": "Starts at a window or door", "near_joint": "Where wall meets floor, ceiling or column",
+             "sticking": "Doors or windows nearby stick", "sounds": "I heard cracking",
+             "water": "Damp or dripping there", "changed": "It grew longer or wider"}
 
 
 def yes_no(q: dict) -> bool:
@@ -166,7 +167,7 @@ def knock_guess(t: dict | None) -> dict | None:
     p, r = float(t["pitch_hz"]), float(t["ring_ms"])
     why = f"pitch {p:.0f} Hz, rings {r:.0f} ms"
     if p < HOLLOW_PITCH_HZ and r > HOLLOW_RING_MS:
-        return {"guess": "hollow", "words": "Sounds hollow: the plaster or render may be loose from the wall", "why": why}
+        return {"guess": "hollow", "words": "Sounds hollow: the plaster may be loose from the wall", "why": why}
     if p > SOLID_PITCH_HZ and r < SOLID_RING_MS:
         return {"guess": "solid", "words": "Sounds solid: dense material right behind the surface", "why": why}
     return {"guess": "not clear", "words": "Not clear from this knock", "why": why}

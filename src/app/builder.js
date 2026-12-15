@@ -140,6 +140,14 @@ linear-gradient(var(--k),var(--k)) bottom right/var(--l) var(--w) no-repeat,line
 .bb .qc.done:hover,.bb .qc.done:focus-visible{border-color:var(--ac);background:var(--tile)}
 .bb .qc.done .no{height:30px;display:grid;place-items:center;border:1px solid var(--bd);font:500 12.5px/1 var(--mono);color:var(--mut)}
 .bb .qc.done .no svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Luis, 15 Dec 2026: the choice of the building on a phone: the scene and the question held still on the screen, the
+   scene under the logo's bar to the bottom, the question at the very bottom; the fingers move the map, not the page */
+@media (max-width:820px){
+.bb.staged.pickfix:not(.globing) > .gs{position:fixed;left:0;right:0;top:var(--slbar,52px);bottom:0;height:auto;z-index:20;touch-action:none;overscroll-behavior:none}
+.bb.staged.pickfix:not(.globing) > .col{position:fixed;left:0;right:0;bottom:0;padding:0 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:21;overscroll-behavior:none}
+.bb.staged.pickfix > .col .qall,.bb.staged.pickfix > .col .qch{display:none}
+}
+.bb .q > button.nothere,.bb.staged .qc.now .q > button.nothere{background:#c8372d!important;color:#fff!important;border-color:#c8372d!important}
 .bb details.cred{margin-top:8px}.bb details.cred summary{list-style:none;width:24px;height:24px;border-radius:12px;border:1px solid var(--bd);display:grid;place-items:center;font:italic 600 13px/1 Georgia,serif;color:var(--mut);cursor:pointer}
 .bb details.cred summary::-webkit-details-marker{display:none}
 .bb .qc.done .tx span{display:block;font-size:12.5px;line-height:1.3;color:var(--mut)}
@@ -159,7 +167,7 @@ linear-gradient(var(--k),var(--k)) bottom right/var(--l) var(--w) no-repeat,line
    and the open question lies in the picture under the building (--slsee: the building's part of the screen), as glass;
    the answers follow under it, over the scene, when the page is scrolled */
 @media (max-width:820px){
-.bb.staged:not(.globing):not(.playing){--slsee:36vh;--slsee:36dvh;grid-template-columns:minmax(0,1fr);width:100vw;margin-left:calc(50% - 50vw);border:0;border-radius:0;scroll-margin-top:var(--slbar,52px)}
+.bb.staged:not(.globing):not(.playing){--slsee:40vh;--slsee:40dvh;grid-template-columns:minmax(0,1fr);width:100vw;margin-left:calc(50% - 50vw);border:0;border-radius:0;scroll-margin-top:var(--slbar,52px)}
 .bb.staged:not(.globing) > .gs{grid-column:1;grid-row:1;position:sticky;top:var(--slbar,52px);height:calc(100vh - var(--slbar,52px));height:calc(100dvh - var(--slbar,52px));min-height:0;max-height:none;z-index:1;border:0}
 .bb.staged > .col{grid-column:1;grid-row:1;position:relative;z-index:2;padding:var(--slsee) 8px 34vh;pointer-events:none}
 .bb.staged > .col .qs > *{pointer-events:auto}
@@ -187,7 +195,8 @@ linear-gradient(var(--k),var(--k)) bottom right/var(--l) var(--w) no-repeat,line
 .bb .pp-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .bb .pp-f{border:1px solid var(--bd);padding:9px 10px 10px;min-height:78px;display:flex;flex-direction:column;gap:3px;background:var(--tile)}
 .bb .pp-f span{font:600 9.5px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
-.bb .pp-f b{font:500 21px/1.1 var(--mono);color:var(--fg);overflow-wrap:anywhere}
+.bb .pp-f b{font:500 21px/1.1 var(--mono);color:var(--fg);overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+@media (max-width:820px){.bb .pp-f b{font-size:17px}}  /* long German or Spanish words break with a hyphen, not anywhere (15 Dec 2026) */
 .bb .pp-f i{font-style:normal;font-size:12px;line-height:1.3;color:var(--mut)}
 .bb .pp-f.bad{border-color:#ff3b5c}.bb .pp-f.bad b{color:#ff3b5c}
 .bb .pp-sec{border:1px solid var(--bd);background:var(--tile)}
@@ -207,12 +216,31 @@ linear-gradient(var(--k),var(--k)) bottom right/var(--l) var(--w) no-repeat,line
 .bb .shot-st b{font-size:16px}.bb .shot-st i{font-style:normal;font-size:13px;color:var(--mut)}
 .bb .spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(34,211,238,.25);border-top-color:#22d3ee;animation:slspin 1s linear infinite}
 .bb .spin.ok{animation:none;border-color:#22d3ee;background:#22d3ee}
+/* Luis, 15 Dec 2026: sent: a green disc, its tick drawn, a soft ring; then a thin bar while the photos are read */
+.bb .shot-st.ok{border-color:#22c55e;background:linear-gradient(180deg,rgba(34,197,94,.14),rgba(34,197,94,.04));gap:10px;padding:24px 14px 20px}
+.bb .okmark{width:68px;height:68px;border-radius:50%;background:#22c55e;display:grid;place-items:center;box-shadow:0 10px 30px rgba(34,197,94,.35)}
+.bb .okmark svg{width:44px;height:44px;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.bb .shot-st.ok b{font-size:19px;letter-spacing:-.01em}
+.bb .shot-st.draw .okmark{animation:okpop .55s cubic-bezier(.2,1.5,.4,1) both,okring 1.4s ease-out .35s}
+.bb .shot-st.draw .okmark path{stroke-dasharray:36;stroke-dashoffset:36;animation:okdraw .45s cubic-bezier(.6,0,.3,1) .3s forwards}
+.bb .shot-st.draw b{animation:okup .5s ease .35s both}
+@keyframes okpop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes okdraw{to{stroke-dashoffset:0}}
+@keyframes okring{from{box-shadow:0 0 0 0 rgba(34,197,94,.55),0 10px 30px rgba(34,197,94,.35)}to{box-shadow:0 0 0 22px rgba(34,197,94,0),0 10px 30px rgba(34,197,94,.35)}}
+@keyframes okup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bb .okbar{display:block;width:min(220px,70%);height:3px;border-radius:2px;background:rgba(34,197,94,.2);overflow:hidden}
+.bb .okbar i{display:block;width:40%;height:100%;background:#22c55e;border-radius:2px;animation:okrun 1.3s ease-in-out infinite}
+@keyframes okrun{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){.bb .shot-st.draw .okmark,.bb .shot-st.draw b,.bb .okbar i{animation:none}.bb .shot-st.draw .okmark path{animation:none;stroke-dashoffset:0}}
 @keyframes slspin{to{transform:rotate(360deg)}}
 @media (max-width:380px){.bb .pp-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.bb .qc.fresh{animation:none}.bb.staged > .gs{transition:none}.bb .shoot .lens,.bb .spin{animation:none}}
 /* UX round (14 Dec 2026): how far and how long; inside or outside on the plan; one more crack; outdoors in the sun:
    darker hints, larger text and taps of at least 48 px */
+.bb .head{flex-wrap:wrap}  /* the line under the title wraps, the title keeps its width (15 Dec 2026) */
 .bb .eta{flex-basis:100%;order:3;margin:2px 0 0;font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--mut)}
+.bb .qbar{flex-basis:100%;order:4;height:4px;margin:6px 0 0;border-radius:2px;background:rgba(127,140,150,.25);overflow:hidden}
+.bb .qbar i{display:block;height:100%;width:0;background:#22d3ee;border-radius:2px;transition:width .6s cubic-bezier(.2,.7,.2,1)}
 .bb .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}
 .bb .segb{min-height:48px;border:1.5px solid var(--bd);border-radius:2px;background:var(--tile);color:var(--fg);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .bb .segb.on{border-color:#0a6cff;background:#0a6cff;color:#fff}
@@ -221,6 +249,48 @@ linear-gradient(var(--k),var(--k)) bottom right/var(--l) var(--w) no-repeat,line
 .bb.lite{--mut:#3d4650}
 .bb .small,.bb .qc.now .small{font-size:14px}
 .bb .qc.now .plain{min-height:48px}
+/* Luis, 15 Dec 2026: on the phone the open question is see-through: only the question's bar and the answers are solid
+   (white in the light look), the building shows between them */
+.bb.staged{--solid:#0b0d11}.bb.staged.lite{--solid:#fff}
+@media (max-width:820px){
+.bb.staged .qc.now{background:none;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+.bb.staged .qc.now::after{display:none}
+.bb.staged .qc.now .q{padding:0}
+.bb.staged .qc.now .q > :not(.grid):not(.msg):not(.go):not(.pp):not(.cred){background:var(--solid);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.bb.staged .qc.now .head{padding:12px;margin-bottom:8px;border:0}
+.bb.staged .qc.now .q > p{padding:8px 10px;margin:8px 0 0}
+.bb.staged .qc.now .grid{gap:8px}
+.bb.staged .qc.now .pic{background:var(--solid);border-radius:10px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.bb.staged .qc.now .msg:not(:empty){background:var(--solid);border-radius:10px;padding:8px 10px}
+/* the building's card at the end: see-through between its boxes too; Start again close under them; the photo on its own */
+.bb.staged .qc.now .q > .pp{background:none;box-shadow:none;border-radius:0;margin:0}
+.bb.staged .qc.now .pp-facts{background:none}  /* the gaps between the boxes show the building (15 Dec 2026) */
+.bb.staged .qc.now .pp-f,.bb.staged .qc.now .pp-sec{background:var(--solid);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.bb.staged .qc.now .q > .plain[data-k="again"]{margin-top:8px}
+.bb.staged .qc.now .q > .shoot{margin-top:28px}
+.bb.staged.at-end > .col{padding-bottom:12px}
+.bb.staged .qc.now .q > .cred{width:max-content;max-width:100%;margin:6px 0 0}  /* the photos' credits: a small round (i), not a bar */
+.bb.staged .qc.now .q > .cred > summary{background:var(--solid);border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.bb.staged .qc.now .q > .cred[open]{background:var(--solid);border-radius:12px;padding:6px 10px}
+/* the end card, as seen on a phone (15 Dec 2026): Start again stays before the photos (Luis, 12 Dec) but as a quiet
+   link, not a button as large as the photo's; the options tap at full height; the consent small and quiet */
+.bb.staged .qc.now .q > .plain[data-k="again"]{width:auto;min-height:40px;margin:8px 0 0 auto;display:block;padding:0 14px;border:0;font-size:14px;font-weight:500;color:var(--mut);box-shadow:none}
+.bb.staged .qc.now .q > .plain[data-k="again"]::before{content:"↺ "}
+.bb.staged .qc.now .q > .opt{min-height:48px;align-items:center;padding:6px 14px;margin:8px 0 0;font-size:15px;border-radius:12px}
+.bb.staged .qc.now .q > .opt input{width:24px;height:24px}
+.bb.staged .qc.now .q > p.small{font-size:12.5px !important;line-height:1.4;color:var(--mut);padding:8px 12px}
+}
+.bb .qall{margin-top:10px}
+.bb .qall > summary{list-style:none;display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:12px;background:var(--solid,var(--tile));border:1px solid var(--bd);cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.bb .qall > summary::-webkit-details-marker{display:none}
+.bb .qall > summary::after{content:"";margin-left:auto;flex:none;width:9px;height:9px;border-right:2px solid var(--ac);border-bottom:2px solid var(--ac);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.bb .qall[open] > summary::after{transform:rotate(225deg)}
+.bb .qa-i{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(34,211,238,.14);color:var(--ac)}
+.bb .qa-i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.bb .qa-t{display:flex;flex-direction:column;gap:2px;text-align:left}
+.bb .qa-t b{font-size:16px;font-weight:600;color:var(--fg)}
+.bb .qa-t em{font-style:normal;font-size:13px;color:var(--mut)}
+.bb .qall-in{display:grid;gap:6px;margin-top:6px}
 `;
 const I = {
   here: pic0(rc(0, 0, 160, 120, '#e6f0ff', 'stroke="none"') + `<path d="M80 12c-20 0-34 15-34 33 0 25 34 63 34 63s34-38 34-63c0-18-14-33-34-33z" fill="${C.red}"/><circle cx="80" cy="46" r="13" fill="#fff"/>`),
@@ -259,9 +329,10 @@ const FLOW = [['City', [['where'], ['pick']]],
   // D180: 'kind' (which one looks most like it) and 'deep' (the side in steps) are no longer asked; D182: nor 'use'; D183: nor 'blocks'; D184: nor 'front'; D185: nor 'uses', nor 'tall'; D186: nor soil, base, roof, stairs, core, start, made; D187: nor nexts; D188: 'added' and 'has' merged into 'past', soil into 'ground'; D189: nor near, nearside, stairsn, part, since, posts; 'others' first. All deleted, not hidden
   // D213: 'room' and 'nearby' are no longer asked; 'side' (inside or outside) instead. What nearby asked (the element, an opening, a joint, sticking, damp, sagging) is asked after the photo (D169)
   // D216: the red flags first (one question, any one is Category 3)
-  ['Building', [['age'], ['built'], ['floors'], ['upper', (S) => S.floors > 1], ['flats'], ['past']]],
-  ['Structure', [['frame'], ['alarm']]],  // D239: the red flags after what carries it (was first, D216); any one is still Category 3  // 'state' deleted: the red flags ask what it asked  // D219: 'short' and 'shaking' deleted; the earthquake comes from the place and the date (D215)
-  ['Floor', [['others'], ['level'], ['side', (S) => typeof S.level !== 'number'], ['spot', (S) => typeof S.level === 'number']]],  // UX round (14 Dec 2026): with the floor known, inside or outside is asked on the plan itself
+  ['Building', [['age'], ['built'], ['floors'], ['flats'], ['past']]],
+  ['Structure', [['frame'], ['alarm'], ['others']]],  // D284 (Enrique): how the rest is doing, early  // D239: the red flags after what carries it (was first, D216); any one is still Category 3  // 'state' deleted: the red flags ask what it asked  // D219: 'short' and 'shaking' deleted; the earthquake comes from the place and the date (D215)
+  // Luis, 15 Dec 2026: how it goes up only for a crack on the ground or the first floor, after the floor is known
+  ['Floor', [['level'], ['upper', (S) => S.floors > 1 && (S.level === 0 || S.level === 1)], ['side', (S) => typeof S.level !== 'number'], ['spot', (S) => typeof S.level === 'number']]],  // UX round (14 Dec 2026): with the floor known, inside or outside is asked on the plan itself
   ['Photo', [['end']]]];
 const STEPS = FLOW.flatMap(([, st]) => st);
 const chapterOf = (step) => FLOW.findIndex(([, st]) => st.some(([k]) => k === step));
@@ -594,6 +665,35 @@ const word = (set, k) => (set[k] ? set[k][0] : 'not known');
 const boot = new WeakMap();
 const PHONE = matchMedia('(max-width:820px)');  // as the CSS: the phone's layout
 
+// Luis, 15 Dec 2026: what goes wrong on a resident's phone reaches the laptop: the phone's browser and screen once,
+// page errors, a lost 3D picture, a refused location, and a page the phone closed (the step it was at). Never the
+// place, never the answers. Sent together, at most every 2 s; second_look.py writes them to data/results/app/phone_diag.log
+const DIAG = {q: [], send: null, t: 0, seen: new Set()};
+function slDiag(kind, info) {
+  const k = kind + JSON.stringify(info || {}); if (DIAG.seen.has(k) || DIAG.seen.size > 60) return; DIAG.seen.add(k);
+  DIAG.q.push(Object.assign({kind, at: Math.round(performance.now() / 100) / 10}, info || {}));
+  if (!DIAG.t) DIAG.t = setTimeout(diagFlush, 2000);
+}
+function diagFlush() {
+  DIAG.t = 0; if (!DIAG.q.length) return;
+  if (!DIAG.send) { DIAG.t = setTimeout(diagFlush, 2000); return; }
+  const items = DIAG.q.splice(0); try { DIAG.send({items, ticket: Date.now() + Math.random()}); } catch (e) {}
+}
+(() => {
+  let id = ''; try { id = sessionStorage.getItem('sl-diag-id') || ''; if (!id) { id = Math.random().toString(36).slice(2, 8); sessionStorage.setItem('sl-diag-id', id); } } catch (e) {}
+  DIAG.id = id;
+  slDiag('device', {id, ua: navigator.userAgent.slice(0, 200), dpr: window.devicePixelRatio, w: screen.width, h: screen.height, mem: navigator.deviceMemory || null});
+  try {  // the page before ended without closing (no pagehide): the phone's browser closed it, most likely for its memory
+    const was = JSON.parse(localStorage.getItem('sl-live') || 'null');
+    if (was && Date.now() - was.t < 20 * 60000) slDiag('closed', {id, before: was.id, step: was.step, secs: Math.round((Date.now() - was.t) / 1000)});
+  } catch (e) {}
+  addEventListener('error', (e) => slDiag('error', {message: String(e.message || '').slice(0, 200), file: String(e.filename || '').split('/').pop().slice(0, 60), line: e.lineno}));
+  addEventListener('unhandledrejection', (e) => slDiag('error', {message: String(e.reason && (e.reason.message || e.reason)).slice(0, 200), promise: true}));
+  addEventListener('webglcontextlost', () => slDiag('webgl', {lost: true}), true);
+  addEventListener('pagehide', () => { try { localStorage.removeItem('sl-live'); } catch (e) {} });
+})();
+function diagLive(step) { try { localStorage.setItem('sl-live', JSON.stringify({id: DIAG.id, step, t: Date.now()})); } catch (e) {} }
+
 export default function (component) {
   if (component.data && component.data.view) return showCase(component);  // the expert's page (builder_case.js)
   const {parentElement: root, data, setTriggerValue, setStateValue} = component;
@@ -601,6 +701,7 @@ export default function (component) {
   if (!B) { B = make(root); boot.set(root, B); }
   B.send = (n, v) => setTriggerValue(n, v);
   B.keep = (n, v) => setStateValue(n, v);
+  DIAG.send = (v) => setTriggerValue('diag', v);
   if (B.lang !== LANG) { B.lang = LANG; B.keep('lang', LANG); }  // D247: the questions after the photos in this language
   B.answer(data || {});
   return () => {};
@@ -619,11 +720,19 @@ function make(root) {
   let S = fresh(), list = [], aerial = null, streetPic = null, chosen = -1, busy = false, msg = '', typing = false, finished = false, GS = null, hotK = null, before = null, beforeK = null, seeking = false;
   const pending = new Set();  // the questions to the map still open: every answer is taken, not only the last one
   let notHere = false;  // "My building is not here": the map's buildings, if they come later, are not shown again
+  // Luis, 15 Dec 2026: a link with &new (the QR code) starts a new case each time it is opened; a reload (the phone
+  // closing the page for memory, pulling down) keeps the answers. Once per page load: the component may mount twice
+  try {
+    const nav = (performance.getEntriesByType('navigation')[0] || {}).type, load = String(performance.timeOrigin);
+    if (/[?&]new(&|=|$)/.test(location.search) && nav !== 'reload' && nav !== 'back_forward' && sessionStorage.getItem('sl-new-at') !== load) {
+      sessionStorage.setItem('sl-new-at', load); sessionStorage.removeItem('sl-builder-4'); sessionStorage.removeItem('sl-intro-1');
+    }
+  } catch (e) {}
   try { const k = sessionStorage.getItem('sl-builder-4'); if (k) S = Object.assign(fresh(), JSON.parse(k)); } catch (e) {}
   // D255: ?build&photos opens straight at the two photos and their guide, a made-up building already drawn (a trial
   // link for the team: what the drawing said is not the photographer's building)
   if (/[?&]photos(&|=|$)/.test(location.search) && !S.trail.includes('spot')) {
-    S = Object.assign(fresh(), {step: 'end', trail: ['where', 'pick', 'age', 'built', 'floors', 'upper', 'flats', 'past', 'frame', 'alarm', 'others', 'level', 'side', 'spot'],
+    S = Object.assign(fresh(), {step: 'end', trail: ['where', 'pick', 'age', 'built', 'floors', 'flats', 'past', 'frame', 'alarm', 'others', 'level', 'upper', 'side', 'spot'],
       lat: 41.3874, lon: 2.1686, from: 'typed', outline: [[-7, -5], [7, -5], [7, 5], [-7, 5]], age: 'old', built: 'mason', floors: 3, floorsSaid: true,
       upper: 'same', flats: 5, flatsBand: 'few', past: [], pastSaid: true, frame: 'infill', alarm: [], alarmSaid: true, others: [], othersSaid: true,
       level: 0, side: 'inside', spot: {x: 0, y: 0, kind: 'inside', street: false, touch: false}});
@@ -634,7 +743,11 @@ function make(root) {
   const B = {send() {}, keep() {}, answer};
 
   // the logo's bar (second_look.py, sticky at the top): the scene sits under it, so the name stays in view
-  const bar = () => { const b = document.querySelector('[data-testid="stElementContainer"]:has(.gh-header)') || document.querySelector('.gh-header');
+  // Luis, 15 Dec 2026: on the phone the name floats over the scene in a small bar (second_look.py, html.sl-float) and
+  // Google's 3D fills the screen up to its top edge: nothing of the scene is taken by the bar
+  const bar = () => { const fl = PHONE.matches; document.documentElement.classList.toggle('sl-float', fl);
+    if (fl) { el.style.setProperty('--slbar', '0px'); return; }
+    const b = document.querySelector('[data-testid="stElementContainer"]:has(.gh-header)') || document.querySelector('.gh-header');
     const hb = b ? Math.round(b.getBoundingClientRect().height) : 0; el.style.setProperty('--slbar', (hb > 20 && hb < 140 ? hb : 52) + 'px'); };
   bar(); setTimeout(bar, 600); addEventListener('resize', bar);
   PHONE.addEventListener('change', () => { if (el.isConnected && !el.classList.contains('globing')) show(); });
@@ -683,7 +796,7 @@ function make(root) {
     if (k === S.step) return;
     undone(); S.step = k; msg = ''; typing = false;
     if (k === 'pick') notHere = false;
-    if (k === 'pick' && !list.length && S.lat !== null) { ask('near', {lat: S.lat, lon: S.lon}); STAGE.tiles(S.lat, S.lon, (L) => { tileL = L; if (S.step === 'pick' && L.length) { list = joinTiles(srvL, L); chosen = firstOf(list); show(); } }); }  // the buildings again
+    if (k === 'pick' && !list.length && S.lat !== null) { ask('near', {lat: S.lat, lon: S.lon}); STAGE.tiles(S.lat, S.lon, (L) => { tileL = L; if (S.step === 'pick' && L.length) { list = joinTiles(srvL, L); chosen = -1; show(); } }); }  // the buildings again
     save(); show(true);
   }
   const prevOf = () => { const ks = pathSteps().filter((k) => S.trail.includes(k) && k !== 'where'), i = ks.indexOf(S.step); return i > 0 ? ks[i - 1] : i < 0 ? ks[ks.length - 1] || null : null; };
@@ -751,15 +864,32 @@ function make(root) {
   // UX round (14 Dec 2026): where the resident is; no time left shown (Luis, 14 Dec 2026)
   function etaOf() {
     const n = noOf(S.step), of = total(); if (!n || !of || S.step === 'end') return '';
-    return `<p class="eta">${trf('Question {a} of {b}', {a: n, b: of})}</p>`;
+    // Luis, 15 Dec 2026: the progress bar under "Question 5 of 13", so it is read as belonging to it (was at the top of the
+    // scene); it grows from where the last question left it
+    const w = Math.min(100, 100 * n / (of + 1));
+    return `<p class="eta">${trf('Question {a} of {b}', {a: n, b: of})}</p><div class="qbar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="${of}" aria-valuenow="${n}"><i style="width:${barW}%" data-w="${w}"></i></div>`;
+  }
+  let barW = 0;
+  // Luis, 15 Dec 2026: in the choice of the building (phone) the open question sits at the bottom of the screen: the
+  // building's part of the screen (--slsee, the stage frames inside it) grows to what the question leaves free
+  function low() {
+    const fit = () => {
+      if (!PHONE.matches || S.step !== 'pick') return;
+      const c = q.closest('.qc') || q, bar = parseFloat(el.style.getPropertyValue('--slbar')) || 52, h = c.getBoundingClientRect().height;
+      if (h > 40) el.style.setProperty('--slsee', Math.max(innerHeight * .4, innerHeight - bar - h - 10) + 'px');
+    };
+    requestAnimationFrame(() => requestAnimationFrame(fit)); setTimeout(fit, 700);
   }
   function page(title, body) {
+    if (S.step !== 'pick') el.style.removeProperty('--slsee');
+    el.classList.toggle('pickfix', S.step === 'pick');  // the choice held still on the screen (CSS, phone only)
     const MAPPED = {street: (S) => S.fromMap && S.fromMap.street !== null && S.street === S.fromMap.street, touch: (S) => S.fromMap && S.fromMap.touch.length, near: (S) => S.fromMap && S.fromMap.near.length};
     if (MAPPED[S.step] && MAPPED[S.step](S)) body = `<p class="frommap">Already marked from the map (OpenStreetMap). Check it, and change it if it is wrong.</p>` + body;  // D181
     if (streetPic && SV_STEPS.includes(S.step)) body = `<figure class="sv"><img src="${streetPic.src}" alt="The street near your building, from Google Street View"><figcaption>${tr('Your street, seen from the road')}${streetPic.date ? ' (' + streetPic.date + ')' : ''}. Google Street View, ${streetPic.credit}</figcaption></figure>` + body;  // D179
     S.titles = Object.assign({}, S.titles, {[S.step]: title});  // D229: the line it closes into keeps its question
     q.innerHTML = tint(`<div class="head">${prevOf() ? '<button class="back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M15 4l-8 8 8 8"/></svg></button>' : ''}<h2>${title}</h2>${etaOf()}<button class="say" aria-label="Read aloud"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l6 5V4L8 9z"/><path d="M18 8c2 2 2 6 0 8"/></svg></button></div>${body}<div class="msg" role="status">${msg}</div>`);  // D255: no "Skip to": "I don't know" is the way past a question
     trTree(q);  // D232: in the chosen language before the title settles
+    const qb = q.querySelector('.qbar i'); if (qb) { barW = +qb.dataset.w; requestAnimationFrame(() => requestAnimationFrame(() => { qb.style.width = barW + '%'; })); }
     scramble(q.querySelector('h2'), 450);  // D211: the question settles in, letter by letter
     const b = q.querySelector('.back'); if (b) b.onclick = back;
     q.querySelector('.say').onclick = () => say([tr(title)].concat([...q.querySelectorAll('.pic span')].map((s) => s.textContent)).join('. '));
@@ -819,8 +949,10 @@ function make(root) {
     const c = d.crack || null;  // what the photo showed, after it was read (builder.crack_card)
     if (JSON.stringify(c) !== JSON.stringify(B.crack || null)) { B.crack = c; if (S.step === 'end') show(); }
     if (d.gkey) STAGE.gkey(d.gkey);  // Luis, 14 Dec 2026: Google's photorealistic 3D tiles on the stage, shown only
-    B.demoCam = !!(d.cam && d.cam.demo);  // D245: the team's trial link: prepared photos, no camera
-    if (d.cam && d.cam.done && photoState !== 'done' && photoState !== 'none') { photoState = 'done'; if (S.step === 'end') show(); toAnswer(); }
+    B.demoCam = !!(d.cam && d.cam.demo);
+    // Luis, 15 Dec 2026: "Report another crack" on the closed case's page: the same building, a new crack (once per tap)
+    if (d.another && String(d.another) !== sessionStorage.getItem('sl-another')) { sessionStorage.setItem('sl-another', String(d.another)); if (S.step === 'end') anotherCrack(); }  // D245: the team's trial link: prepared photos, no camera
+    if (d.cam && d.cam.done && photoState !== 'done' && photoState !== 'none') { photoState = 'done'; STAGE.pause(false); if (S.step === 'end') show(); toAnswer(); }
     const r = d.reply;
     if (!r || r.ticket === undefined || !pending.has(r.ticket)) return;
     pending.delete(r.ticket); busy = pending.size > 0; if (r.kind !== 'street') msg = '';
@@ -845,10 +977,14 @@ function make(root) {
   // question never waits for its pictures
   let warmed = false;
   function warm() {
-    if (warmed) return; warmed = true;
+    if (warmed || S.lat === null && S.step === 'where') return;
+    // Luis, 15 Dec 2026: on a phone the pictures wait until the building is chosen, and come slower: the landing in
+    // Google's 3D needs the phone's memory and its graphics chip, and the tap on the building came while they were made
+    if (GL_PHONE && (S.step === 'where' || S.step === 'pick')) return;
+    warmed = true;
     const todo = [...P3_OF.entries()].flatMap(([o, n]) => Object.keys(o).map((k) => [n, k]));
     ['flat', 'slope', 'cut', 'top', 'low', 'fill'].forEach((k) => todo.splice(4, 0, ['ground', k]));
-    const one = () => { const t = todo.shift(); if (!t || !el.isConnected) return; try { p3img(t[0], t[1]); } catch (e) {} setTimeout(one, 70); };
+    const one = () => { const t = todo.shift(); if (!t || !el.isConnected) return; try { p3img(t[0], t[1]); } catch (e) {} setTimeout(one, GL_PHONE ? 350 : 70); };
     setTimeout(one, 2500);
   }
   function landed(lat, lon, from, acc) {
@@ -862,7 +998,7 @@ function make(root) {
     ask('near', {lat, lon});
     STAGE.tiles(lat, lon, (L) => {
       if (S.step !== 'pick' || list.length || notHere) return;
-      tileL = L; if (L.length) { list = joinTiles(srvL, L); chosen = firstOf(list); } else if (!pending.size) seeking = false;
+      tileL = L; if (L.length) { list = joinTiles(srvL, L); chosen = -1; } else if (!pending.size) seeking = false;  // nothing chosen before a tap (Luis, 14 Dec 2026)
       show();
     });
   }
@@ -885,7 +1021,7 @@ function make(root) {
       seeking = false; show(); return;
     }
     if (S.step === 'pick' || S.step === 'where') {
-      if (L.length && !notHere) { srvL = L; const was = chosen >= 0 && list[chosen] ? centre(list[chosen].outline) : null; list = joinTiles(L, tileL); chosen = was ? hit(list, was) : firstOf(list); }
+      if (L.length && !notHere) { srvL = L; const was = chosen >= 0 && list[chosen] ? centre(list[chosen].outline) : null; list = joinTiles(L, tileL); chosen = was ? hit(list, was) : -1; }
       seeking = false;
       if (!list.length && r.reason === 'unavailable') msg = 'The map does not answer now. Choose a shape.';
       if (S.step === 'where') next('pick'); else show();
@@ -945,7 +1081,10 @@ function make(root) {
     },
     pick() {
       if (list.length) {  // D229: the buildings stand in the scene; a tap there chooses one
-        page(chosen < 0 ? 'Tap your building' : 'Is this your building?', `<p class="lead3">${chosen < 0 ? 'Tap it in the picture.' : 'It is the cyan one. If it is not yours, tap yours in the picture.'}</p><button class="go" ${chosen < 0 ? 'disabled' : ''}>Yes, this one</button><button class="plain" data-k="none">My building is not here</button><details class="cred"><summary aria-label="Sources">i</summary><p class="small">${tr('The pin is the place you gave.')} ${aerial ? aerial.credit + '. ' : ''}Outlines © OpenStreetMap contributors</p></details>`);
+        // Luis, 15 Dec 2026: the question says it all (no second line); the three boxes at the bottom of the screen, so
+        // the picture keeps the most room; "not here" in red. The sources stay in the scene's (i)
+        page(chosen < 0 ? 'Tap your building in the picture' : 'Is this your building?', `<button class="go" ${chosen < 0 ? 'disabled' : ''}>Yes, this one</button><button class="plain nothere" data-k="none">My building is not here</button>`);
+        low();
         on(() => { list = []; seeking = false; notHere = true; show(); });
         go(() => {
           const b = list[chosen], c = centre(b.outline), move = (o) => o.map((p) => [p[0] - c[0], p[1] - c[1]]), others = list.filter((_, j) => j !== chosen);
@@ -1034,9 +1173,8 @@ function make(root) {
       const above = typeof S.level === 'number' && S.floorsSaid ? S.floors - 1 - S.level : null;
       // D176: one model with every answer in it, and one list of the answers under it, instead of five small cards
       const crack = c ? c.words : '';
-      const all = [['Place', row('Place', S.lat !== null ? S.lat.toFixed(4) + ', ' + S.lon.toFixed(4) + ' ' + who(S.from) : '') + (S.fromMap ? '' : row('Near', near || (S.nearSaid ? tr('nothing told') : '')) + row('Touches', S.touchSaid ? (S.touch.length ? trf(S.touch.length > 1 ? '{n} sides' : '{n} side', {n: S.touch.length}) + (NEXTS[S.nexts] ? ', ' + w1(NEXTS, S.nexts) : '') : tr('stands alone')) : '')) + row('Land', w1(GROUNDS, S.ground)) + row('Ground', w1(SOILS, S.soil))],
-        [USES[S.use] ? USES[S.use][0] : 'Building', row('Floors', S.floorsSaid ? S.floors + (S.under ? ' ' + trf('and {n} underground', {n: S.under}) : '') + (S.added.length ? ', ' + tr('built later') + ': ' + S.added.map(floorName).join(', ') : '') + (S.tall.length ? ', ' + tr('higher') + ': ' + S.tall.map(floorName).join(', ') : '') + ' ' + who(S.mapFloors === S.floors ? (S.trail.includes('floors') ? 'both' : 'map') : 'you') : '') + row('Age', (w1(AGES, S.age)) + (S.mapYear ? ' ' + trf('(the map says {n})', {n: S.mapYear}) : '')) + row('Bottom', w1(BASES, S.base)) + row('Form', w1(UPPERS, S.upper)) + row('Roof', w1(ROOFS, S.roof)) + row('Carried by', w1(FRAMES, S.frame)) + row('Red flags', list_(ALARMS, S.alarm)) + row('Built by', w1(BUILDERS, S.built)) + row('Homes', FLATS[S.flatsBand] ? tr(FLATS[S.flatsBand][0]) : typeof S.flats === 'number' ? String(S.flats) : '') + row('People', peopleWords(S) || w1(PEOPLE, S.people)) + row('Staircases', typeof S.stairsn === 'number' ? String(S.stairsn) : '') + row('Stairs', w1(CORES, S.core)) + row('Happened', list_(PAST, S.past)) + row('Now', list_(STATES, S.state))],
-        ['The crack', row('Floor', typeof S.level === 'number' ? levelWords(S) : '') + row('Inside or outside', w1(SIDES, S.side)) + row('On', w1(PARTS, S.part)) + row('Starts', w1(STARTS, S.start)) + row('Made of', w1(MADE, S.made)) + row('Near it', S.nearbySaid ? (S.nearby.length ? list_(NEARBY, S.nearby) : tr('none of these')) : '') + row('Since then', S.sinceSaid ? (S.since.length ? list_(SINCE, S.since) : tr('nothing')) : '') + row('Other cracks', S.othersSaid ? (S.others.length ? list_(OTHERS, S.others) : tr('none told')) : '') + row('Where', spot) + row('Above it', above !== null ? trf(above === 1 ? '{n} floor' : '{n} floors', {n: above}) : '') + row('Posts shown', S.postsSaid ? String(S.posts.length) : '') + row('From the photos', crack)]];
+      // Luis, 15 Dec 2026: the answers are not listed again here (the questions above show them, each with Change): only
+      // what the map adds unasked is shown; the rest goes with the case (exportS), unseen.
       // D241: what was read from the map and open data when the building was chosen, not asked: shown as such, with
       // whether the resident kept it (the street side and the sides that touch are never asked, D212, D217)
       const FM = S.fromMap, LM = S.landMap, sideNo = (j) => trf('side {n}', {n: j + 1}), mapEm = (t) => `<em>${tr(t)}</em>`;
@@ -1062,13 +1200,17 @@ function make(root) {
       ].join('');
       const sent = photoState !== 'none';
       const cam = sent
-        ? `<div class="shot-st" role="status"><span class="spin${photoState === 'done' ? ' ok' : ''}"></span><b>${tr(photoState === 'done' ? 'Your answer is below' : photoState === 'reading' ? 'Both photos sent. Reading them…' : 'Sending the photos…')}</b>${photoState === 'done' ? '<button class="plain" data-k="toanswer">See the answer ↓</button><button class="go another" type="button" data-k="another">' + tr('Report another crack in this building') + '</button>' : `<i>${tr('About a minute. The answer appears under this card.')}</i>`}</div>`
+        ? (photoState === 'sending'
+          ? `<div class="shot-st" role="status"><span class="spin"></span><b>${tr('Sending the photos…')}</b><i>${tr('About a minute. The answer appears under this card.')}</i></div>`
+          // Luis, 15 Dec 2026: sent is green, with a tick that draws itself (once; later pictures of the card keep it still)
+          : `<div class="shot-st ok${okDrawn ? '' : ' draw'}" role="status"><span class="okmark" aria-hidden="true"><svg viewBox="0 0 52 52"><path d="M15 27.5l7.5 7.5L38 19"/></svg></span><b>${tr(photoState === 'done' ? 'Your answer is below' : 'Both photos sent')}</b>${photoState === 'done' ? '<button class="plain" data-k="toanswer">See the answer ↓</button><button class="go another" type="button" data-k="another">' + tr('Report another crack in this building') + '</button>' : `<span class="okbar"><i></i></span><i>${tr('Reading them…')} ${tr('About a minute. The answer appears under this card.')}</i>`}</div>`)
         : `<button class="shoot" type="button" data-k="shoot"><span class="lens"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></span><b>${tr('Photograph the crack')}</b><i>${tr('Two photos: close with a card, then from 5 m')}</i></button>
           <label class="opt"><input type="checkbox" data-o="share" ${shareOn ? 'checked' : ''}> ${tr("Share with the experts' wall")}</label>
           <label class="opt"><input type="checkbox" data-o="where" ${whereOn ? 'checked' : ''} ${shareOn ? '' : 'disabled'}> ${tr('Share where it is (only experts see it, on their map)')}</label>
           <p class="small">${tr('By taking the photos you agree: you took them, they show no faces, house numbers or addresses, and they are analysed in memory, not saved.')}</p>`;
-      page('This is your building', `<div class="pp"><div class="pp-facts">${facts}</div>${mapRows ? `<details class="pp-sec" open><summary>${tr('From the map, not asked')}</summary><dl>${mapRows}</dl></details>` : ''}${all.map(([t, b]) => b ? `<details class="pp-sec"><summary>${tr(t)}</summary><dl>${b}</dl></details>` : '').join('')}</div>
-        <button class="plain" data-k="again">Start again</button><p class="small">${tr('A drawing, not to scale. It shows what you told us; an expert checks it.')}</p>${cam}`);  // Start again before the photos (Luis, 12 Dec 2026)
+      if (photoState !== 'sending' && sent && !okDrawn) { okDrawn = true; }
+      page('This is your building', `<div class="pp"><div class="pp-facts">${facts}</div>${mapRows ? `<details class="pp-sec" open><summary>${tr('From the map, not asked')}</summary><dl>${mapRows}</dl></details>` : ''}</div>
+        <button class="plain" data-k="again">Start again</button>${cam}`);  // Start again before the photos (Luis, 12 Dec 2026)
       q.querySelectorAll('[data-o]').forEach((x) => { x.onchange = () => { if (x.dataset.o === 'share') { shareOn = x.checked; if (!shareOn) whereOn = false; } else whereOn = x.checked; show(); }; });
       on((k) => {
         if (k === 'shoot') { shoot(); return; }
@@ -1079,7 +1221,7 @@ function make(root) {
     },
   };
   // the two photos (builder_cam.js): sent one by one as they are taken (second_look.py reads them), the answer after both
-  let photoState = 'none', shareOn = false, whereOn = false;
+  let photoState = 'none', shareOn = false, whereOn = false, okDrawn = false;
   // UX round (14 Dec 2026): one more crack in the same building: the building's answers stay, the crack's are asked
   // again (its floor, inside or outside, its place), then the two photos. The last answer goes from the page.
   const CRACK_KEYS = ['level', 'side', 'spot', 'part', 'start'], CRACK_SAID = ['nearby', 'since'];
@@ -1088,17 +1230,24 @@ function make(root) {
     CRACK_SAID.forEach((k) => { S[k] = []; S[k + 'Said'] = false; });
     S.dunno = (S.dunno || []).filter((k) => !CRACK_KEYS.includes(k));
     S.trail = S.trail.filter((k) => !['level', 'side', 'spot', 'end'].includes(k)); S.skip = (S.skip || []).filter((k) => !['level', 'side', 'spot'].includes(k));
-    S.step = 'level'; photoState = 'none'; finished = false; B.keep('building', null); B.crack = null;
+    S.step = 'level'; photoState = 'none'; okDrawn = false; finished = false; B.keep('building', null); B.crack = null;
     B.send('photo', {reset: true, ticket: Date.now() + Math.random()});
     save(); show(true);
   }
+  // Luis, 15 Dec 2026: the photos sent, the page goes straight to the scan of the photo (loading.py), which fills the
+  // screen; the answer then comes in at that same place (toAnswer)
+  function toWait() { let tries = 0; const go_ = () => { const w = document.querySelector('.sl-wait'); if (w) w.scrollIntoView({block: 'center', behavior: calm ? 'auto' : 'smooth'}); else if (tries++ < 80) setTimeout(go_, 250); }; go_(); }
   function toAnswer() { let tries = 0; const go_ = () => { const t = document.getElementById('ph-results'); if (t) t.scrollIntoView({block: 'start', behavior: calm ? 'auto' : 'smooth'}); else if (tries++ < 40) setTimeout(go_, 300); }; go_(); }
   // UX round (14 Dec 2026): without a connection the photos wait on the phone and go when it is back; a line says so
   const waiting = [];
-  function sendWhenOnline(p) { if (navigator.onLine === false) { waiting.push(p); offline(); return; } B.send('photo', p); }
+  // 15 Dec 2026: two photos sent in the same moment (both chosen at once in the gallery) reached the server as one,
+  // the second, and the page waited for photo 1 forever: each photo now goes 900 ms after the one before, as the demo's
+  let photoQ = Promise.resolve();
+  const sendPhoto = (p) => { photoQ = photoQ.then(() => { B.send('photo', p); return new Promise((ok) => setTimeout(ok, 900)); }); };
+  function sendWhenOnline(p) { if (navigator.onLine === false) { waiting.push(p); offline(); return; } sendPhoto(p); }
   function offline() { msg = navigator.onLine === false ? tr('No connection. Your answers stay on this phone; the photos are sent when the connection is back.') : ''; if (S.step === 'end' || msg) show(); }
   addEventListener('offline', offline);
-  addEventListener('online', () => { while (waiting.length) B.send('photo', waiting.shift()); offline(); });
+  addEventListener('online', () => { while (waiting.length) sendPhoto(waiting.shift()); offline(); });
   function shoot() {
     if (!finished) { finished = true; B.keep('building', exportS()); }
     const id = 'c' + Date.now().toString(36);
@@ -1108,30 +1257,38 @@ function make(root) {
       setTimeout(() => { photoState = 'reading'; show(); }, 1500);
       return;
     }
-    camShoot([{title: 'The crack, close', how: 'Put a bank card flat beside the crack, its number covered. Come close until the card fills the brackets: about 70 cm away, the length of an arm. They turn blue when it fits.', metres: .7},
-      {title: 'The whole element', how: 'Step back until the card fills the window in the middle, which shows it enlarged: about 5 m away. The brackets turn blue when it fits. The whole column, beam or wall in the picture.', metres: 5}],
+    STAGE.pause(true);  // Luis, 15 Dec 2026: the 3D scene rests while the camera is open
+    // Luis, 15 Dec 2026: card: the card's width over the photo's short side where it fits, from the team's Barcelona photos
+    // (photo 1: 6.9 to 15.5 % on 24 photos; photo 2: 5.5 to 28 % on the 6 where the card is found); illustrative until calibrated
+    camShoot([{title: 'The crack, close', how: 'Put a bank card flat beside the crack, its number covered. Come close: about 70 cm away, the length of an arm. The brackets find the card and turn blue when it fits.', card: [.07, .11, .16]},
+      {title: 'The whole element', how: 'Step back until the whole column, beam or wall is in the picture, the card still on it. The brackets find the card and turn blue when it fits.', card: [.05, .10, .30], loupe: true}],
     (n, data) => { photoState = 'sending'; sendWhenOnline({n, data, id, share: shareOn, where: shareOn && whereOn, ticket: Date.now() + Math.random()}); },
-    () => { photoState = 'reading'; show(); el.querySelector('.qc.now') && el.querySelector('.qc.now').scrollIntoView({block: 'center', behavior: calm ? 'auto' : 'smooth'}); },
-    (n) => { if (n > 0) { photoState = 'reading'; show(); } });
+    () => { photoState = 'reading';  // the scene rests on while the photos are read (Luis, 15 Dec 2026)
+      show(); toWait(); },
+    (n) => { if (n > 0) { photoState = 'reading'; show(); } else STAGE.pause(false); });
   }
   function exportS() {
-    const keys = 'lat lon from outline hole street ground soil use blocks age under base upper roof frame stairs level room side spot nexts kind built front deep people core made part start flats flatsBand stairsn hh dunno'.split(' '), o = {version: 4};
+    const keys = 'lat lon from outline hole street ground soil use blocks age under base upper roof frame stairs level room side spot nexts kind built front deep people core made part start flats flatsBand stairsn hh dunno touch'.split(' '), o = {version: 4};
     keys.forEach((k) => { o[k] = S[k] ?? null; });
     ['has', 'past', 'state', 'alarm', 'near', 'touch', 'tall', 'posts', 'others', 'nearby', 'since'].forEach((k) => { o[k] = S[k + 'Said'] ? S[k] : null; });
     return Object.assign(o, {accuracy_m: S.acc ?? null, outline_from: S.formFrom, floors: S.floorsSaid ? S.floors : null, floors_map: S.mapFloors, floors_from: S.floorsFrom ?? null, year_map: S.mapYear ?? null, around: S.around, floor_use: S.floorUse, near_at: S.nearAt, added: S.added, added_said: S.addedSaid, to_scale: false, said_by: 'resident', from_map: S.fromMap || null, land_map: S.landMap ? Object.assign({}, S.landMap, {said: S.landTouched ? 'changed' : 'map'}) : null, land_said: S.landMap ? (S.landTouched ? 'changed' : 'map') : null}, S.past.includes('openfloor') && !S.base ? {base: 'open'} : {}, S.past.includes('added') ? {added_said: 'yes'} : {});  // D188: from 'what happened'
   }
+  let allOpen = false;
   function show(moved) {  // D229: the list of the questions answered, the open one, and the scene beside them
-    el.classList.toggle('lite', !isDark());
+    el.classList.toggle('lite', !isDark()); el.lang = LANG;  // the language, for hyphens
+    diagLive(S.step); warm();
     if (beforeK !== S.step) { before = JSON.parse(JSON.stringify(S)); beforeK = S.step; }
     let h = '', ch = -1;
     const phone = PHONE.matches, open = `<section class="qc now${moved ? ' fresh' : ''}" data-s="${S.step}"><div class="q"></div></section>`;
     if (phone) {  // the phone: the open question first, under the building; the answers under it
+      let n = 0;
       pathSteps().forEach((k) => {
         if (k === S.step) return;
         const c = chapterOf(k); if (c !== ch) { ch = c; h += `<p class="qch"><span>${FLOW[c][0]}</span></p>`; }
-        h += line(k);
+        h += line(k); n += 1;
       });
-      h = open + h;
+      // Luis, 15 Dec 2026: the answers folded under one bar, opened with a tap (the screen stays for the question)
+      h = open + (n ? `<details class="qall"${allOpen ? ' open' : ''}><summary><span class="qa-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span class="qa-t"><b>${tr('Your answers')}</b><em>${trf('{n} answers · tap to check or change', {n})}</em></span></summary><div class="qall-in">${h}</div></details>` : '');
     } else pathSteps().forEach((k) => {
       const c = chapterOf(k);
       if (c !== ch) { ch = c; h += `<p class="qch"><span>${FLOW[c][0]}</span></p>`; }
@@ -1147,6 +1304,8 @@ function make(root) {
       setTimeout(() => gh.remove(), 900);
     }
     q = qs.querySelector('.qc.now .q') || qs;
+    const qa = qs.querySelector('.qall'); if (qa) qa.addEventListener('toggle', () => { allOpen = qa.open; });
+    el.classList.toggle('at-end', S.step === 'end');  // no room kept under the last card: the photo's scan follows at once
     qs.querySelectorAll('.qc.done').forEach((b) => {
       b.onclick = () => edit(b.dataset.s);
       b.onmouseenter = b.onfocus = () => STAGE.hot(b.dataset.s); b.onmouseleave = b.onblur = () => STAGE.hot(hotK);
@@ -1172,7 +1331,7 @@ function make(root) {
     place: (lat, lon, acc) => landed(lat, lon, 'phone', acc),  // down at the phone's place: tap the building at once
     find: (text) => ask('find', {text}),  // D219: typed on the globe: where it is, then it flies there too
     skip: () => { free(); busy = false; pending.clear(); list = []; seeking = false; next('pick'); },
-    adopt: (box, map) => STAGE.adopt(box, map)}, {hidden}); };
+    adopt: (box, map) => STAGE.adopt(box, map), prime: (map, lat, lon) => STAGE.prime(map, lat, lon), diag: slDiag}, {hidden}); };
   // the globe is made at once, under the crack's film, so it is there when the film's light fades and grows out of it
   if (start) { globe(true); if (!intro(el, () => GS && GS.reveal())) GS && GS.reveal(); }
   if (!start) warm();  // back on the page in the middle of the questions

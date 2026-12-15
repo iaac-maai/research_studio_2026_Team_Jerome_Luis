@@ -71,7 +71,7 @@ def test_bare_steel_without_a_crack_line_is_never_no_crack_found(monkeypatch):
     assert plain.statement == "No crack found"
     monkeypatch.setattr(core, "_check_steel", lambda full: {"seen": True, "score": 0.9, "prompt": "rebar", "defects": []})
     r = core.run_measured(wall, DEMO_MODEL)
-    assert r.statement == "Expert needed" and "exposed steel" in r.reason
+    assert r.statement == "Not sure yet" and "exposed steel" in r.reason
 
 
 def test_the_close_up_takes_a_weaker_bar_than_the_element_photo():  # D251

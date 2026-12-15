@@ -137,7 +137,7 @@ outcome = a.outcome
 if outcome == "Retake":
     st.error("**Retake the photo.** " + " ".join(a.retake))
 elif outcome == "Width not measured":
-    st.warning("**Width not measured.** The case goes to an expert (Expert needed), or retake with the crack "
+    st.warning("**Width not measured.** The case goes to an expert (Not sure yet), or retake with the crack "
                "clearly in the search box.")
 else:
     st.success("**Measured.** Check the overlay: the orange pixels must be the crack, and the red line its widest "

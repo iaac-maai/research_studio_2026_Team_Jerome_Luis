@@ -7,7 +7,7 @@ from app import ux
 
 
 def test_a_reminder_only_for_levels_the_resident_handles_alone():  # rule 4: Category 3 and referrals go to an engineer
-    assert ux.recheck_ics("Category 3", 1) is None and ux.recheck_ics("Expert needed", 1) is None
+    assert ux.recheck_ics("Category 3", 1) is None and ux.recheck_ics("Not sure yet", 1) is None
     assert ux.recheck_ics("Retake", 1) is None and ux.recheck_ics(None, 1) is None
 
 

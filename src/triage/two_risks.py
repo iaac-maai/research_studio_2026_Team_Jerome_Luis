@@ -1,6 +1,6 @@
 """D165: two risks beside the level, judged apart as Enrique Corres Sojo asked (call of 30 Nov 2026): for the normal
 use of the building now, and in the next earthquake. Written rules (rule 5), never in place of the level and never
-"safe" (rule 1): "Low" is said as "Low, not zero". Retake and Expert needed give "Not known": an expert decides.
+"safe" (rule 1): "Low" is said as "Low, not zero". Retake and Not sure yet give "Not known": an expert decides.
 The earthquake risk starts from the risk now and only goes up. Illustrative until calibrated on the rated cases.
 Spec: spec/features/enrique_rules.md."""
 

@@ -26,7 +26,7 @@ function p3kit() {
     const cv = document.createElement('canvas'); cv.width = P3_W; cv.height = P3_H;
     R = new T.WebGLRenderer({canvas: cv, antialias: true, preserveDrawingBuffer: true});
   } catch (e) { return false; }
-  R.setPixelRatio(2); R.setSize(P3_W, P3_H, false);  // sharp on a phone's screen
+  R.setPixelRatio(GL_PHONE ? 1.5 : 2); R.setSize(P3_W, P3_H, false);  // sharp on a phone's screen (a phone shows them about 170 points wide)
   R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.02;
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
   const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -178,12 +178,14 @@ function p3kit() {
       return;
     }
     scene.add(new T.HemisphereLight(0xe8eff5, 0x80766a, 1.05));
-    const sun = new T.DirectionalLight(0xfff1dc, 2.5), span = cam.shadow || 22; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0005; sun.shadow.normalBias = .02; sun.shadow.radius = 3;
+    const sun = new T.DirectionalLight(0xfff1dc, 2.5), span = cam.shadow || 22; sun.castShadow = true; sun.shadow.mapSize.set(GL_PHONE ? 1024 : 2048, GL_PHONE ? 1024 : 2048); sun.shadow.bias = -.0005; sun.shadow.normalBias = .02; sun.shadow.radius = 3;
     scene.add(sun, sun.target); sun.position.copy(at).add(V(...(cam.sun || [-9, 16, 12]))); sun.target.position.copy(at);
     Object.assign(sun.shadow.camera, {left: -span, right: span, top: span, bottom: -span, near: .5, far: 80}); sun.shadow.camera.updateProjectionMatrix();
   }
   function clean(scene, bg) {
-    scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) if (m.userData.own) { if (m.map) m.map.dispose(); m.dispose(); } });
+    // Luis, 15 Dec 2026: the sun's shadow map too (2048 x 2048, about 30 MB of the graphics memory each): it was never
+    // freed, so the pictures made ahead filled a phone's memory and the phone closed the page
+    scene.traverse((o) => { if (o.isLight && o.dispose) o.dispose(); if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) if (m.userData.own) { if (m.map) m.map.dispose(); m.dispose(); } });
     bg.dispose();
   }
 

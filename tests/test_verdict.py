@@ -13,7 +13,7 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "app" / "second_look.py"
 
 
 def test_every_answer_has_words_a_sign_and_a_colour():
-    for key in ("Category 3", "Expert needed", "Category 2", "Category 1", "Retake", "Crack found", "No crack found"):
+    for key in ("Category 3", "Not sure yet", "Category 2", "Category 1", "Retake", "Crack found", "No crack found"):
         head, line = PLAIN[key]
         assert head and line and key in ICONS and key in TONES
 
@@ -33,18 +33,18 @@ def test_width_in_words_has_one_decimal_at_most():
 
 
 def test_an_engineer_must_confirm_category_3_and_every_referral():  # rule 4
-    assert CONFIRM == {"Category 3", "Expert needed"}
-    for statement, level in (("Crack found", "Category 3"), ("Expert needed", None), ("Crack found", "Expert needed")):
+    assert CONFIRM == {"Category 3", "Not sure yet"}
+    for statement, level in (("Crack found", "Category 3"), ("Not sure yet", None), ("Crack found", "Not sure yet")):
         assert "An expert must confirm" in card_html(statement, level, "a reason")
     for statement, level in (("Crack found", "Category 1"), ("Crack found", "Category 2"), ("Retake", None)):
         assert "An expert must confirm" not in card_html(statement, level, "a reason")
 
 
 def test_doubt_never_reads_as_category_1():  # rule 2
-    assert answer("Expert needed", None) == "Expert needed"
+    assert answer("Not sure yet", None) == "Not sure yet"
     assert answer("Crack found", None) == "Crack found"  # no level yet: one more photo, never Category 1
-    assert answer("something new", None) == "Expert needed"
-    assert PLAIN["Category 1"][0] not in card_html("Expert needed", None, "unsure")
+    assert answer("something new", None) == "Not sure yet"
+    assert PLAIN["Category 1"][0] not in card_html("Not sure yet", None, "unsure")
 
 
 def test_the_level_from_the_rules_wins_over_the_statement():  # rule 5: the card only words the level
@@ -72,7 +72,7 @@ def test_text_is_escaped():
 
 
 def test_level_pills_carry_a_sign_as_well_as_a_colour():
-    assert "▲" in state("Category 3") and "?" in state("Expert needed") and "◆" in state("Category 2")
+    assert "▲" in state("Category 3") and "?" in state("Not sure yet") and "◆" in state("Category 2")
     assert "State--dot" in state("Something else")
 
 
@@ -113,7 +113,7 @@ def test_the_answer_and_what_to_do_stay_open_the_why_folds_away():  # UX round, 
 
 
 def test_expert_needed_is_not_worded_as_a_failure():
-    head, line = PLAIN["Expert needed"]
+    head, line = PLAIN["Not sure yet"]
     assert "expert" in head and "not a bad sign" in line.lower()  # Luis, 14 Dec 2026: "expert" for the resident
 
 
@@ -124,7 +124,7 @@ def test_the_answer_shows_pictures_and_says_expert():  # Luis, 14 Dec 2026
     assert 'vs-c vs-2 on' in html and 'class="vgauge"' in html and 'class="vr-bars"' in html
     assert "engineer" not in html.lower() and "Tell the expert" in html  # the resident reads "expert"
     assert html.index("Why, and more") < html.index("w1")  # the reasons fold away
-    assert "An expert decides" in scale_html("Expert needed") and scale_html("Retake") == ""
+    assert "An expert decides" in scale_html("Not sure yet") and scale_html("Retake") == ""
     assert gauge_html(None) == "" and expert("Engineers and an engineer") == "Experts and an expert"
 
 

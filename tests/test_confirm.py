@@ -9,7 +9,7 @@ def test_save_newest_wins_and_undo(tmp_path):
     f = tmp_path / "confirmed.jsonl"
     assert confirm.active(f) == {}
     confirm.save("a", 1, "Category 3", "Category 3", file=f)
-    confirm.save("b", 2, "Expert needed", "Category 2", "Plaster only, the wall carries nothing.", file=f)
+    confirm.save("b", 2, "Not sure yet", "Category 2", "Plaster only, the wall carries nothing.", file=f)
     confirm.save("a", 1, "Category 3", "Category 2", "Thin and old, no offset.", file=f)
     rows = confirm.active(f)
     assert rows["a"]["level"] == "Category 2" and rows["a"]["changed"] and rows["b"]["level"] == "Category 2"
@@ -20,11 +20,11 @@ def test_save_newest_wins_and_undo(tmp_path):
 def test_a_changed_level_needs_a_sentence():
     assert confirm.problem("Category 3", "Category 3", "") is None
     assert confirm.problem("Category 3", "Category 1", "  ") is not None
-    assert confirm.problem("Expert needed", "Category 2", "") is not None  # the expert decides, with a reason
+    assert confirm.problem("Not sure yet", "Category 2", "") is not None  # the expert decides, with a reason
     assert confirm.problem("Category 3", "Category 1", "Paint only.") is None
 
 
-@pytest.mark.parametrize("level", ["Safe", "Expert needed", "Retake", None])
+@pytest.mark.parametrize("level", ["Safe", "Not sure yet", "Retake", None])
 def test_only_a_category_is_accepted(level, tmp_path):
     assert confirm.problem("Category 2", level, "why") is not None
     with pytest.raises(ValueError):

@@ -320,7 +320,8 @@ def words(ctx: dict | None) -> list[str]:
         return []
     out = []
     h = ctx.get("hazard") or {}
-    out.append(f'Hazard: {h["band"]}, PGA {h["pga_g"]:.2f} g on rock with a 10% chance in 50 years (GEM 2023) [148].'
+    low = ' A low or moderate hazard is not a guarantee of safety (Enrique, D284).' if h.get("band") in ("low", "moderate") else ''
+    out.append(f'Hazard: {h["band"]}, PGA {h["pga_g"]:.2f} g on rock with a 10% chance in 50 years (GEM 2023) [148].{low}'
                if h.get("found") else "Hazard: not known here (no value in the GEM map, or the grid is not installed).")
     q = ctx.get("quakes") or {}
     if not q.get("found"):

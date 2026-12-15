@@ -13,7 +13,7 @@ from app.theme import ICONS, tone
 # (headline, the line under it) for each answer the resident can get
 PLAIN = {
     "Category 3": ("An expert must see this", "Your case goes to an expert now."),
-    "Expert needed": ("An expert will look at it", "Not a bad sign in itself: when the app is unsure, an expert "
+    "Not sure yet": ("An expert will look at it", "Not a bad sign in itself: when the app is unsure, an expert "
                       "reviews your case first."),
     "Category 2": ("Check it again in a month", "Simple steps now, then a new photo in a month."),
     "Category 1": ("Keep an eye on it", "Photograph it again in about 6 months."),
@@ -22,7 +22,7 @@ PLAIN = {
     "No crack found": ("No crack seen in this photo",
                        "This is not a safety check. If you see a crack, photograph it closer."),
 }
-CONFIRM = {"Category 3", "Expert needed"}  # rule 4: an engineer confirms every Category 3 and every referral
+CONFIRM = {"Category 3", "Not sure yet"}  # rule 4: an engineer confirms every Category 3 and every referral
 
 
 def expert(text: str) -> str:
@@ -42,12 +42,12 @@ SCALE = (("Category 1", "1", "Watch"), ("Category 2", "2", "Act"), ("Category 3"
 
 
 def scale_html(key: str) -> str:
-    """The three categories as one bar, this case's lit; "Expert needed" lights none and says an expert decides."""
-    if key not in ("Category 1", "Category 2", "Category 3", "Expert needed"):
+    """The three categories as one bar, this case's lit; "Not sure yet" lights none and says an expert decides."""
+    if key not in ("Category 1", "Category 2", "Category 3", "Not sure yet"):
         return ""
     cells = "".join(f'<span class="vs-c vs-{n}{" on" if key == lv else ""}"><b>{n}</b><i>{w}</i></span>' for lv, n, w in SCALE)
-    tag = '<span class="vs-q">? An expert decides</span>' if key == "Expert needed" else ""
-    return f'<div class="vscale{" vs-unsure" if key == "Expert needed" else ""}" aria-hidden="true">{cells}{tag}</div>'
+    tag = '<span class="vs-q">? An expert decides</span>' if key == "Not sure yet" else ""
+    return f'<div class="vscale{" vs-unsure" if key == "Not sure yet" else ""}" aria-hidden="true">{cells}{tag}</div>'
 
 
 def gauge_html(mm: float | None, estimated: bool = False) -> str:
@@ -64,10 +64,10 @@ def gauge_html(mm: float | None, estimated: bool = False) -> str:
 
 def answer(statement: str, level: str | None) -> str:
     """The answer the card speaks for: the level once given, else the statement. A crack the model is unsure about
-    stays Expert needed (rule 2)."""
+    stays Not sure yet (rule 2)."""
     if level in PLAIN and level != "Crack found":
         return level
-    return statement if statement in PLAIN else "Expert needed"
+    return statement if statement in PLAIN else "Not sure yet"
 
 
 def width_words(mm: float | None) -> str:
@@ -93,18 +93,28 @@ def element_line(element_name: str | None, role: str | None) -> str:
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
+def _t(s: str, **v) -> str:
+    """The resident's language when the page runs (result_blocks.tr); plain English elsewhere."""
+    try:
+        from app.result_blocks import tr
+        return tr(s, **v)
+    except Exception:  # noqa: BLE001 - outside the app, English
+        return s.format(**v) if v else s
+
+
 def quake_line(q: dict | None) -> str:
     """The last earthquake near the place (mcp_osm.seismic.last_quake), in one short line; empty when not known."""
     if not q:
         return ""
     if q.get("none"):
-        return f'No M{q.get("min_mag", 5):g}+ within {q.get("radius_km", 100)} km since {q.get("since", "1900")}'
+        return _t("No M{m}+ within {r} km since {y}", m=f'{q.get("min_mag", 5):g}', r=q.get("radius_km", 100),
+                  y=q.get("since", "1900"))
     try:
         y, m, d = (int(x) for x in str(q["date"]).split("-"))
-        day = f"{d} {MONTHS[m - 1]} {y}"
+        day = f"{d} {_t(MONTHS[m - 1])} {y}"
     except (KeyError, ValueError, IndexError):
         return ""
-    return f'Last nearby: M{q["mag"]:.1f} · {day} · {q["km"]:.0f} km away'
+    return _t("Last nearby: M{m} · {day} · {km} km away", m=f'{q["mag"]:.1f}', day=day, km=f'{q["km"]:.0f}')
 
 
 def risks_html(r: dict | None, quake: dict | None = None) -> str:
@@ -171,7 +181,7 @@ def card_html(statement: str, level: str | None, reason: str = "", todo: list[st
     if el:
         parts.append(f'<p class="verdict-element">{esc(el)}</p>')
     parts.append(f'<p class="verdict-head">{esc(head)}</p><p class="verdict-line">{esc(line)}</p>')
-    graded = key in ("Category 1", "Category 2", "Category 3", "Expert needed")
+    graded = key in ("Category 1", "Category 2", "Category 3", "Not sure yet")
     parts.append(scale_html(key))  # the level as a picture (Luis, 14 Dec 2026)
     g = gauge_html(width_mm, estimated)
     if g:

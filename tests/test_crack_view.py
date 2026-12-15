@@ -210,3 +210,9 @@ def test_a_case_without_a_crack_keeps_its_clean_photo(monkeypatch):
     assert e.marks is None and e.zoom is not None
     red, green, _ = Image.open(io.BytesIO(e.zoom)).convert("RGB").getpixel((20, 15))
     assert green > 150 > red  # the photo itself, not the picture with the app's marks
+
+
+def test_the_width_along_the_cracks_is_only_on_the_experts_wall():  # Luis, 14 Dec 2026
+    from app import crack_view
+    body = crack_view.PAGE.split("function spark()")[1].split("\n", 2)[1]
+    assert 'if (!ENG) { el.style.display = "none"; return; }' in body  # the resident's viewer has engineer=False

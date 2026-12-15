@@ -34,7 +34,7 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-LEVELS = ("Category 1", "Category 2", "Category 3", "Expert needed", "Retake")
+LEVELS = ("Category 1", "Category 2", "Category 3", "Not sure yet", "Retake")
 
 
 # ---------- the photos ----------
@@ -93,7 +93,7 @@ def run_app(cases: list[dict], base: Path) -> dict:
                         bool(c.get("card_placed")), test=False)
             r.real_photos = True  # D113: no width guessed from photo 2
             r_out["statement"] = r.statement
-            if r.statement in ("Crack found", "Expert needed"):
+            if r.statement in ("Crack found", "Not sure yet"):
                 try:
                     analyse_element(_jpeg(element, 4000), r, wall, element_model, device, gpu, scene_model,
                                     crack_model=model, spalling_model=spalling_model)
@@ -222,10 +222,10 @@ MATRIX = """
 <h2 class="page">2 · How the answers become a level (Assessment Matrix v1.1, our proposal)</h2>
 <div class="box"><b>Score = E + M + S + C</b> &nbsp;→&nbsp; 0–3: <b class="c1">Category 1</b> monitor (new photo in 6 months) ·
 4–5: <b class="c2">Category 2</b> expert soon · 6 or more: <b class="c3">Category 3</b> expert now ·
-best and worst case differ: <b class="cu">U, Expert needed</b>.</div>
+best and worst case differ: <b class="cu">U, Not sure yet</b>.</div>
 <h3>Decision order</h3>
 <p>1. <span class="r">Red flags</span> (any yes) → Category 3, leave the building. 2. E element, M mechanism, S severity, each 0–3.
-3. C: change modifiers (no cap) and context modifiers (together at most +2). 4. Score → category, then the overrides.
+3. C: change modifiers (no cap) and context modifiers (together at most +3; more than 5 floors is +3 at once). 4. Score → category, then the overrides.
 5. Unknown answers: best and worst case; same category → show it, different → U. 6. Risk now: without the hazard (B2, B3, A11);
 next earthquake: the full score. 7. A building takes the highest category of its cracks.</p>
 <h3>Overrides (always)</h3>
@@ -236,7 +236,7 @@ Last: if E, M or S is 0 → at most Category 2, also after E = 3 and M = 3.</p>
 <tr><td class="k">3</td><td>Column, load-bearing wall, beam–column joint, foundation or wall base</td><td class="k">0</td><td>&lt; 0.3 mm</td><td>&lt; 1 mm</td><td>hair-thin, visible only up close</td></tr>
 <tr><td class="k">2</td><td>Beam, slab, stairs, spandrel above a door</td><td class="k">1</td><td>0.3–1 mm</td><td>1–5 mm</td><td>visible from 2 m</td></tr>
 <tr><td class="k">1</td><td>Infill wall in a frame, partition, parapet, cladding</td><td class="k">2</td><td>1–3 mm</td><td>5–15 mm</td><td>a coin edge fits</td></tr>
-<tr><td class="k">0</td><td>Plaster or render only</td><td class="k">3</td><td>&gt; 3 mm, spalling, bars visible</td><td>&gt; 15 mm, loose bricks</td><td>you can see into it</td></tr></table>
+<tr><td class="k">0</td><td>Plaster or finishing layer only</td><td class="k">3</td><td>&gt; 3 mm, spalling, bars visible</td><td>&gt; 15 mm, loose bricks</td><td>you can see into it</td></tr></table>
 <p class="small">S: offset +1 a little, +2 clearly; spalling → S ≥ 2; at most 3.</p>
 <table><tr><th style="width:30mm">M · Element</th><th>Pattern → M (0 cosmetic · 1 bending · 2 moderate · 3 brittle)</th></tr>
 <tr><td>Any</td><td>fine random network, plaster crack at a window corner → 0 · along a bar (rust) → 1</td></tr>
@@ -250,7 +250,7 @@ Last: if E, M or S is 0 → at most Category 2, also after E = 3 and M = 3.</p>
 <table><tr><th>C · Modifiers</th><th style="width:16mm">Points</th></tr>
 <tr><td><b>Change</b> (no cap): 2–3 elements or several floors (C7); bigger since the earthquake, growing (C8, C9), doors stick or cracking sounds (C10)</td><td>+1 each</td></tr>
 <tr><td>There before the earthquake, unchanged (C8)</td><td>−1</td></tr>
-<tr><td><b>Context</b> (together at most +2): vulnerable (A3 before 1980, A4, A5, A7, A9, A15, A16; counts once)</td><td>+1</td></tr>
+<tr><td><b>Context</b> (together at most +3): vulnerable (A3 before 1980, A4, A5, A7, A9, A15, A16; counts once)</td><td>+1</td></tr>
 <tr><td>Two or more vulnerable answers and E = 3</td><td>+1</td></tr>
 <tr><td>Many people: more than 5 floors or more than 20 homes (A1, A8)</td><td>+1</td></tr>
 <tr><td>High hazard or aftershocks (B2, B3), soft or wet ground, edge of a drop (A11): <i>next-earthquake risk only</i></td><td>+1</td></tr></table>
@@ -272,10 +272,10 @@ _CAT = re.compile(r"Category (\d)")
 
 
 def estimate(a: dict) -> tuple[str | None, str | None, bool]:
-    """The category the score gives when the app says Expert needed: (worst, best, width estimated).
-    Expert needed comes from an estimated width or an unknown answer (best and worst case differ); the sheet shows the
+    """The category the score gives when the app says Not sure yet: (worst, best, width estimated).
+    Not sure yet comes from an estimated width or an unknown answer (best and worst case differ); the sheet shows the
     worst case, the cautious one, and names the best case beside it."""
-    if a.get("level") != "Expert needed":
+    if a.get("level") != "Not sure yet":
         return a.get("level"), None, False
     reason = a.get("reason") or ""
     cats = _CAT.findall(a.get("would") or "") or _CAT.findall(reason.split("(")[0])
@@ -306,7 +306,7 @@ def case_html(c: dict, app: dict | None, base: Path) -> str:
             if risks.get("now") else "")
     worst, best, est = estimate(a)
     extra = " · ".join(html.escape(x) for x in (a.get("model"), (f"Read: {seen}" if any(bits) else None)) if x) + risk
-    if a.get("level") == "Expert needed" and worst:
+    if a.get("level") == "Not sure yet" and worst:
         tags = ["estimated: no bank card, the width is guessed from the photo"] if est else []
         if best:
             tags.append(f"{best} if {_why_range(a.get('reason') or '')}")
@@ -314,7 +314,7 @@ def case_html(c: dict, app: dict | None, base: Path) -> str:
         reason = (a.get("reason") or "").replace(", so an expert decides", "").replace(
             ": the width needs a bank card next to the crack", "")
         app_line = (f'<span class="lvl {_lvl_class(worst)}">{shown}</span> — {html.escape(reason)}'
-                    f'<br><span class="small">{extra} · (the app itself says Expert needed until '
+                    f'<br><span class="small">{extra} · (the app itself says Not sure yet until '
                     f'{"the width is measured" if est else "the open answers are known"})</span>')
     elif app:
         app_line = (f'<span class="lvl {_lvl_class(a.get("level"))}">{html.escape(a.get("level") or "not run")}</span>'
@@ -335,7 +335,7 @@ def case_html(c: dict, app: dict | None, base: Path) -> str:
 ESTIMATE = """<h2 class="page">4 · Estimated categories: why the app is less exact here</h2>
 <p>The app measures the crack width in millimetres only when a bank card lies next to the crack: the card is 85.6 mm wide and gives the
 scale. Without a card the width can only be <b>estimated</b> from the photo (S in the score), and a guess can be wrong by a whole step on the
-width scale, e.g. 0.3 mm read as 1 mm. The app itself then does not give a category: it says <b>Expert needed</b>, because any doubt goes to an
+width scale, e.g. 0.3 mm read as 1 mm. The app itself then does not give a category: it says <b>Not sure yet</b>, because any doubt goes to an
 expert. Most photos in this sheet have no card, so to let you compare we show the category the score gives with the estimated width,
 marked \u201cestimated\u201d. Where an answer is open (most often whether a wall carries load), the score has a best and a worst case; we show
 the worst case, the cautious one, and name the best case beside it.</p>

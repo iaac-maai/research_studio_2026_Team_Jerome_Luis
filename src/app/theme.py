@@ -20,7 +20,7 @@ TOKENS = {"fg": "#eef1f5", "muted": "#8b95a3", "canvas": "rgba(18, 21, 26, 0.88)
           "page": "#0a0c0f"}
 
 # One colour per answer. Never green: green reads as "safe", which the tool never says (rule 1).
-TONES = {"Retake": "muted", "Expert needed": "done", "Category 1": "info", "Category 2": "attention",
+TONES = {"Retake": "muted", "Not sure yet": "done", "Category 1": "info", "Category 2": "attention",
          "Category 3": "danger", "Crack found": "done", "No crack found": "muted"}  # D155: a crack without a level is a referral (rule 2), not red
 LEVEL_KINDS = ("info", "accent", "attention", "severe", "danger", "done")
 
@@ -36,8 +36,8 @@ def label(text: str, kind: str | None = None) -> str:
 
 # D155: a sign for each answer, so a level is never told by its colour alone (colour-blind readers, projectors)
 # one colour per category, the same on the tabs, the legend and the map (never green: it reads as "safe")
-CATEGORY_HEX = {"Category 3": "#f85149", "Expert needed": "#b180d7", "Category 2": "#e5a50a", "Category 1": "#86c5ff"}
-ICONS = {"Category 3": "▲", "Expert needed": "?", "Category 2": "◆", "Category 1": "●", "Retake": "↺",
+CATEGORY_HEX = {"Category 3": "#f85149", "Not sure yet": "#b180d7", "Category 2": "#e5a50a", "Category 1": "#86c5ff"}
+ICONS = {"Category 3": "▲", "Not sure yet": "?", "Category 2": "◆", "Category 1": "●", "Retake": "↺",
          "Crack found": "◌", "No crack found": "○"}
 
 
@@ -531,7 +531,7 @@ LIGHT_CONCRETE = _light_concrete()
 
 # ---- The expert wall in the phone page's design (review 26 Nov 2026), in VS Code's own colours --------------------
 # Dark Modern and Light Modern, VS Code's default themes: their backgrounds, text, borders and blue accent. The levels
-# keep their own colours (Category 3 red, Expert needed violet, Category 2 amber, Category 1 blue), never green.
+# keep their own colours (Category 3 red, Not sure yet violet, Category 2 amber, Category 1 blue), never green.
 VSCODE_DARK = {"fg": "#cccccc", "muted": "#9d9d9d", "canvas": "rgba(31, 31, 31, 0.92)", "solid": "#1f1f1f",
                "subtle": "rgba(255, 255, 255, 0.04)", "border": "#2b2b2b", "border-strong": "#3c3c3c",
                "accent": ACCENT_DARK, "info": "#86c5ff", "attention": "#e5a50a", "severe": "#d18616",

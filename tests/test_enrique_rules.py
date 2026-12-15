@@ -41,9 +41,9 @@ def test_the_signs_still_count_in_full_after_the_step_down():
 
 
 def test_category_1_for_a_partition_is_still_earned():
-    assert triage("flexural", "partition_wall", 0.5, 0.79, True, location="middle") == "Expert needed"
+    assert triage("flexural", "partition_wall", 0.5, 0.79, True, location="middle") == "Not sure yet"
     assert triage("flexural", "partition_wall", 0.5, 0.9, False, location="middle") == "Retake"
-    assert triage("flexural", "partition_wall", float("nan"), 0.9, True) == "Expert needed"
+    assert triage("flexural", "partition_wall", float("nan"), 0.9, True) == "Not sure yet"
 
 
 def test_the_models_wall_stays_main():
@@ -64,7 +64,7 @@ def test_the_risk_now_follows_the_level(level):
     assert risks(level)["now"] == FROM_LEVEL[level]
 
 
-@pytest.mark.parametrize("level", ["Retake", "Expert needed", None, "nonsense"])
+@pytest.mark.parametrize("level", ["Retake", "Not sure yet", None, "nonsense"])
 def test_not_known_without_a_category(level):
     r = risks(level, "diagonal_shear", "column", {"built": "family"})
     assert r["now"] == r["quake"] == "Not known"
@@ -109,10 +109,10 @@ def test_masonry_is_looser_than_concrete():
 
 
 def test_masonry_only_on_walls_and_only_when_sure():
-    assert triage("flexural", "column", 0.2, 0.9, True, material="masonry") == "Expert needed"
+    assert triage("flexural", "column", 0.2, 0.9, True, material="masonry") == "Not sure yet"
     assert triage("flexural", "infill_wall", 0.2, 0.9, True, material="masonry",
-                  material_confidence=0.6) == "Expert needed"
-    assert triage("flexural", "infill_wall", 0.2, 0.9, True, material="stone") == "Expert needed"
+                  material_confidence=0.6) == "Not sure yet"
+    assert triage("flexural", "infill_wall", 0.2, 0.9, True, material="stone") == "Not sure yet"
 
 
 def test_the_app_never_passes_masonry_itself():
@@ -165,7 +165,7 @@ def test_unknown_raises_nothing():
 
 
 def test_consequence_never_touches_retake_or_expert_needed():
-    assert triage("flexural", "beam", 0.5, 0.5, True, consequences=("gathering",)) == "Expert needed"
+    assert triage("flexural", "beam", 0.5, 0.5, True, consequences=("gathering",)) == "Not sure yet"
     assert triage("flexural", "beam", 0.5, 0.9, False, consequences=("gathering",)) == "Retake"
     assert triage("diagonal_shear", "column", 5, 0.9, True, consequences=("gathering",)) == "Category 3"
     with pytest.raises(ValueError):

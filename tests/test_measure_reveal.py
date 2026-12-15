@@ -40,7 +40,7 @@ def test_the_data_cannot_close_the_script_and_motion_can_stop():
 
 def test_no_level_word_in_the_moment():  # it shows the measurement, never a level (rule 5)
     html = page_html(payload(JPEG, [[[0, 0], [1, 1]]], None, 0.5))
-    for word in ("Category", "Expert needed", "safe"):
+    for word in ("Category", "Not sure yet", "safe"):
         assert word not in html
 
 

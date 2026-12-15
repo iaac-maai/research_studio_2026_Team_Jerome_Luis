@@ -14,8 +14,8 @@ from segmentation.train import build_model
     ("Crack found", False, "false_alarm"),
     ("No crack found", True, "missed_crack"),
     ("No crack found", False, "no_crack_found"),
-    ("Expert needed", True, "expert_needed"),
-    ("Expert needed", False, "expert_needed"),
+    ("Not sure yet", True, "expert_needed"),
+    ("Not sure yet", False, "expert_needed"),
 ])
 def test_every_statement_lands_in_one_outcome(statement, has_crack, expected):
     assert outcome(statement, has_crack) == expected

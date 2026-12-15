@@ -14,6 +14,9 @@ const ST_FLOOR_M = 4;  // the drawing: one floor 4 m high (as builder.js FLOOR_M
 const ST_CSS = `
 .bb .gs.st3{border-radius:0;touch-action:pan-y}
 .gs.st3 > .gshead,.gs.st3 > .gstitle,.gs.st3 > .gsact,.gs.st3 > .gsrings,.gs.st3 > .gsload,.gs.st3 > .gsstars{display:none}
+/* Luis, 15 Dec 2026: at the landing the globe's head and words fade out, not cut */
+.gs.st3.landing > .gshead,.gs.st3.landing > .gsact{display:flex;animation:stout .7s ease both;pointer-events:none}
+@keyframes stout{to{opacity:0}}
 .gs.st3 .maplibregl-canvas-container,.gs.st3 .maplibregl-canvas,.gs.st3 canvas.stgl{touch-action:pan-y!important;cursor:grab}
 .gs.st3 canvas.stgl{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gs.st3 .maplibregl-ctrl-bottom-right{display:none}
@@ -21,7 +24,7 @@ const ST_CSS = `
 .gs .stv svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .gs .stv path{fill:none;stroke-width:1}
 .gs .stv circle{stroke:none}
-.gs .stbar{position:absolute;left:16px;right:60px;top:16px;height:4px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}
+.gs .stbar{display:none;position:absolute;left:16px;right:60px;top:16px;height:4px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}  /* Luis, 15 Dec 2026: the bar is under the question's number now (.qbar) */
 .gs .stbar i{display:block;height:100%;width:0;background:#22d3ee;border-radius:2px;transition:width .6s cubic-bezier(.2,.7,.2,1)}
 .gs .sttag{position:absolute;left:0;top:0;max-width:min(240px,36%);padding:6px 9px 7px;background:rgba(6,9,13,.78);border:1px solid rgba(255,255,255,.14);border-left:2px solid var(--t,#22d3ee);color:#eef1f5;font-size:12.5px;line-height:1.25;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .35s,border-color .35s;will-change:transform}
 .gs .sttag i{display:block;font:600 9.5px/1.2 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--t,#22d3ee);margin-bottom:2px;font-style:normal}
@@ -54,9 +57,9 @@ const ST_CSS = `
 @media (max-width:560px){.gs .stsay{padding:30px 14px 26px}.gs .stsay b{font-size:17px}.gs .stsay em{font-size:12.5px}}
 @media (max-width:820px){
 .bb.staged .gs .stbar{top:12px;left:12px;right:56px}
-.bb.staged .gs .stctl{top:8px;right:8px}
+.bb.staged .gs .stctl{top:62px;right:8px}  /* under the name's bar, which spans the top (15 Dec 2026) */
 .bb.staged .gs .stsay{display:none}  /* the answer is on its label in the scene and in the list: the building stays free */
-.bb.staged .gs .stcr,.bb.staged .gs .stinfo{bottom:auto;top:calc(var(--slsee,36dvh) - 34px)}
+.bb.staged .gs .stcr,.bb.staged .gs .stinfo{bottom:auto;top:calc(var(--slsee,40dvh) - 34px)}
 }
 @media (prefers-reduced-motion:reduce){.gs .stsay,.gs .sttag{transition:none}}
 `;
@@ -153,6 +156,9 @@ function stModel(T, S, ctx) {
   // Luis, 14 Dec 2026: over Google's 3D tiles (ctx.real) the drawing is a veil over the real building: blue, see-through,
   // its floors as thick lines that show through trees and roofs, scaled to the height the tiles show (drawing only)
   const real = ctx.real || null;
+  // Luis, 15 Dec 2026: after the choice Google's 3D is hidden; the drawing (as without Google) takes the height of the
+  // real building from it (ctx.fit), so ten floors said in a lower building make the floors lower, not the house taller
+  const fit = !real && ctx.fit ? ctx.fit : null;
   const ring = (parent, poly, zs, w, c, o, posts) => {
     const m = new T.MeshBasicMaterial({color: c, transparent: true, opacity: o, depthTest: false, depthWrite: false});
     zs.forEach((z) => poly.forEach((p, j) => { const q = poly[(j + 1) % poly.length], b = bar([p[0], p[1], z], [q[0], q[1], z], w, m); b.renderOrder = 9; parent.add(b); }));
@@ -170,8 +176,10 @@ function stModel(T, S, ctx) {
     return {g, A, pick, floors, pulse, FL, inner, spotN, kz: g.scale.z, postC: !!(S.outline && (ST_POSTS[S.frame] || (Array.isArray(S.past) && S.past.includes('openfloor')) || S.base === 'open')), cutL: typeof S.level === 'number' ? S.level : null};
   };
 
-  const greys = (parent) => (ctx.grey || []).forEach((b) => {  // the buildings around, as the map's shapes in grey
-    const me = prism(b.outline, 0, Math.min(b.h, 150), std('#b4bac0', 1, {roughness: .95})); me.renderOrder = 1; parent.add(me); parent.add(edges(me, '#eef1f4', .45));
+  const greys = (parent) => (ctx.grey || []).forEach((b) => {  // the buildings around, as the map's shapes in grey, faded in with the choice
+    const m = std('#b4bac0', 1, {roughness: .95}), me = prism(b.outline, 0, Math.min(b.h, 150), m), l = edges(me, '#eef1f4', .45);
+    [m, l.material].forEach((x) => { x.transparent = true; x.userData.o = x.opacity; if (ctx.greyM) ctx.greyM.push(x); });
+    me.renderOrder = 1; parent.add(me); parent.add(l);
   });
   if (ctx.mode === 'pick') {  // the buildings around the place given; the one chosen in cyan
     if (real) greys(g);
@@ -210,7 +218,7 @@ function stModel(T, S, ctx) {
   const greyG = new T.Group(); g.add(greyG); if (real) greys(greyG);  // not stretched with the building (below)
   (real ? [] : S.around || []).forEach((o, i) => {
     if (!Array.isArray(o) || o.length < 3) return;
-    const me = prism(o, 0, (S.aroundH || [])[i] || 6, std(ST.pale, .36)); me.renderOrder = 1; g.add(me); g.add(edges(me, '#ffffff', .25));
+    const me = prism(o, 0, (fit && fit.h(o)) || (S.aroundH || [])[i] || 6, std(ST.pale, .36)); me.renderOrder = 1; greyG.add(me); greyG.add(edges(me, '#ffffff', .25));
   });
   if (ctx.place) { pin(g, ctx.place, 0, 4, ST.cy); mark(g, 'where', ctx.place[0], ctx.place[1], 4); }
   else mark(g, 'where', -d[0] * R * 1.4, -d[1] * R * 1.4, 0);
@@ -243,22 +251,8 @@ function stModel(T, S, ctx) {
     mark(g, 'ground', -d[0] * r * .92, -d[1] * r * .92, .2);
   }
 
-  // the street side in blue, with its name written on it (from the map, D212, D217); the sides that touch another
-  // building are not drawn: the buildings around show them
-  if (Number.isInteger(S.street) && out[S.street]) {
-    const j = S.street, p = out[j], q = out[(j + 1) % N], o = outOf(out, j);
-    g.add(prism([[p[0], p[1]], [q[0], q[1]], [q[0] + o.n[0] * 5, q[1] + o.n[1] * 5], [p[0] + o.n[0] * 5, p[1] + o.n[1] * 5]], .03, .05, flat(ST.blue, .42)));
-    g.add(bar([p[0], p[1], .12], [q[0], q[1], .12], .35, flat(ST.blue)));
-    const L = Math.max(3, Math.min(12, Math.hypot(q[0] - p[0], q[1] - p[1]) * .8)), word = String(tr('Street')).toUpperCase();
-    const c = document.createElement('canvas'); c.width = 1024; c.height = 160; const x2 = c.getContext('2d');
-    x2.font = '700 104px -apple-system,"Helvetica Neue",Arial,sans-serif'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.fillStyle = '#ffffff';
-    if ('letterSpacing' in x2) x2.letterSpacing = '18px'; x2.fillText(word, 512, 84);
-    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
-    const me = new T.Mesh(new T.PlaneGeometry(L, L * 160 / 1024), new T.MeshBasicMaterial({map: t, transparent: true, depthWrite: false}));
-    me.position.set((p[0] + q[0]) / 2 + o.n[0] * 2.6, (p[1] + q[1]) / 2 + o.n[1] * 2.6, .09);
-    me.rotation.z = Math.atan2(o.n[0], -o.n[1]);  // the letters' tops towards the building: read from the street
-    g.add(me);
-  }
+  // Luis, 15 Dec 2026: the street side is no longer drawn (no blue band with STREET under the questions); it is kept
+  // only in the answers (S.street, from the map, D212, D217), for the camera's views and the expert
 
   // the building; it leans when the resident said so (drawn larger than it is: a sign, not a measure)
   const lean = said('alarm', 'lean') || said('alarm', 'sinks') || said('state', 'leans') || said('state', 'half');  // 'sinks': D1 or D6 (red_flags.py)
@@ -438,6 +432,9 @@ function stModel(T, S, ctx) {
   if (real) {  // as wide as the real building and a little more (the veil lies outside its walls), as high as the tiles show
     const H = real.h(out), k = H ? Math.max(.45, Math.min(2.4, H / zTop)) : 1, kx = (R + .5) / Math.max(R, 1);
     g.scale.set(kx, kx, k); greyG.scale.set(1 / kx, 1 / kx, 1 / k);
+  } else if (fit) {  // as high as the real building in Google's 3D, the floors lower or higher; the buildings around as they are
+    const H = fit.h(out), k = H ? Math.max(.3, Math.min(5, H / zTop)) : 1;
+    g.scale.set(1, 1, k); greyG.scale.set(1, 1, 1 / k);
   }
   return done();
 }
@@ -587,8 +584,10 @@ function stage3d(el) {
   // the aerial photo and the grey blocks. Shown only: nothing is read from them (D179, rules 5, 6, 8). Google's logo
   // and its data credits stay on the picture, as its terms ask. Without a key, a T without the renderer, or no tiles
   // at the place, the aerial photo and the blocks stay.
-  let gk = null, tiles = null, lodCam = null, tilesAt = '', ground = null, shown3d = false, measT = 0;
+  let gk = null, tiles = null, lodCam = null, tilesAt = '', ground = null, shown3d = false, measT = 0, gz = 0, framedTop = 0, paused = false, reveal = null, fadeT = 0;  // gz: the street's height under the ellipsoid frame, kept when the tiles move
   const heights = new Map();  // an outline -> the height of its roof in the tiles (m above the street), drawing only
+  const tileErr = new WeakMap();  // a tile's scene -> its geometric error (m)
+  const fine = (o) => { for (let x = o; x; x = x.parent) { const g = tileErr.get(x); if (g !== undefined) return g <= 40; } return false; };
   const ENU = (lat, lon, h) => {  // the earth-centred frame (WGS84) -> east, north, up in metres around (lat, lon, h)
     const f = lat * Math.PI / 180, l = lon * Math.PI / 180, a = 6378137, e2 = 6.69437999014e-3, N = a / Math.sqrt(1 - e2 * Math.sin(f) ** 2);
     const P = [(N + h) * Math.cos(f) * Math.cos(l), (N + h) * Math.cos(f) * Math.sin(l), (N * (1 - e2) + h) * Math.sin(f)];
@@ -597,48 +596,82 @@ function stage3d(el) {
     return new T.Matrix4().set(E[0], E[1], E[2], d(E), Nn[0], Nn[1], Nn[2], d(Nn), U[0], U[1], U[2], d(U), 0, 0, 0, 1);
   };
   function tilesStart() {
-    if (!gk || !T || !T.TilesRenderer || !scene || !map || !ctx0.origin) return;
+    if (paused || !gk || !T || !T.TilesRenderer || !scene || !map || !ctx0.origin) return;
     const at = ctx0.origin.map((v) => v.toFixed(5)).join(',');
     if (tiles && at === tilesAt) return;
     if (tiles) {  // the same tiles, anchored at the new place (the building's centre after the choice): no reload
-      tilesAt = at; ground = null; heights.clear();
-      tiles.group.matrix.copy(ENU(ctx0.origin[1], ctx0.origin[0], 0)); tiles.group.matrixWorldNeedsUpdate = true; settle(); return;
+      tilesAt = at; ground = null; heights.clear();  // the street's height kept: no frame at the ellipsoid's height (a jump)
+      tiles.group.matrix.copy(ENU(ctx0.origin[1], ctx0.origin[0], 0)).premultiply(new T.Matrix4().makeTranslation(0, 0, -gz)); tiles.group.matrixWorldNeedsUpdate = true; settle(); return;
     }
     tilesAt = at; ground = null;
     try {
       tiles = new T.TilesRenderer();
       tiles.registerPlugin(new T.GoogleCloudAuthPlugin({apiToken: gk, autoRefreshToken: true}));
-      tiles.registerPlugin(new T.GLTFExtensionsPlugin({dracoLoader: new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/')}));
+      tiles.registerPlugin(new T.GLTFExtensionsPlugin({dracoLoader: new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/').setWorkerLimit(GL_PHONE ? 1 : 4)}));
       tiles.errorTarget = 10;
-    } catch (e) { console.warn('3d tiles:', e); tiles = null; return; }
+      // Luis, 15 Dec 2026: on a phone less of Google's 3D is kept (0.25 GB, not 0.4): the page stays inside the phone's memory
+      if (GL_PHONE && tiles.lruCache && 'maxBytesSize' in tiles.lruCache) { tiles.lruCache.maxBytesSize = .15 * 2 ** 30; tiles.lruCache.minBytesSize = .1 * 2 ** 30; }
+    } catch (e) { console.warn('3d tiles:', e); slDiag('tiles', {start: String(e).slice(0, 160)}); tiles = null; return; }
     tiles.group.matrixAutoUpdate = false; tiles.group.matrix.copy(ENU(ctx0.origin[1], ctx0.origin[0], 0)); tiles.group.renderOrder = -2; tiles.group.visible = false;  // shown once it stands on our ground (settle)
     lodCam = lodCam || new T.PerspectiveCamera(); tiles.setCamera(lodCam);
-    tiles.addEventListener('load-model', (e) => { if (e && e.scene) e.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach(cutMat); }); if (map) map.triggerRepaint(); });
-    tiles.addEventListener('tiles-load-end', () => { settle(); measure(); if (map) map.triggerRepaint(); });
-    tiles.addEventListener('load-error', (e) => console.warn('3d tiles:', e && e.error && e.error.message));
+    let soon = 0;  // Luis, 15 Dec 2026: while the camera still comes down the loads never end: the ground is tried as pieces come
+    // Luis, 15 Dec 2026: on a phone each tile's picture is let go once it is in the graphics memory (it was kept twice)
+    const letGo = (t) => { if (t && t.image && typeof t.image.close === 'function' && !t.onUpdate) t.onUpdate = () => { try { t.image.close(); } catch (e) {} }; };
+    tiles.addEventListener('load-model', (e) => { if (e && e.scene) { e.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { cutMat(m); if (GL_PHONE) letGo(m.map); }); }); tileErr.set(e.scene, e.tile ? e.tile.geometricError : 1e9); } if (map) map.triggerRepaint();
+      if (!shown3d && !soon) soon = setTimeout(() => { soon = 0; settle(); }, 250); });
+    tiles.addEventListener('tiles-load-end', () => { settle(); measure(); if (map) map.triggerRepaint(); if (reveal && ground) setTimeout(() => reveal && reveal(), 400); });  // back from the photos: shown once it stands
+    tiles.addEventListener('load-error', (e) => { console.warn('3d tiles:', e && e.error && e.error.message); slDiag('tiles', {error: String(e && e.error && e.error.message).slice(0, 160)}); });
     scene.add(tiles.group);
   }
   // Luis, 14 Dec 2026: of Google's 3D only the chosen building stays: each tile's shader drops what lies outside its
   // footprint (a little wider, for the eaves), seen from above; the buildings around are the map's shapes in grey
-  const CUT = {slP: {value: Array.from({length: 64}, () => new T.Vector2())}, slN: {value: 0}};
+  // Luis, 14 Dec 2026 (the video): no jump; Google's 3D dissolves in as the map's blocks fade out (slShow), the
+  // buildings' shapes stay unseen for the tap, and only after a tap the others dissolve into grey shapes (slFade)
+  const CUT = {slP: {value: Array.from({length: 64}, () => new T.Vector2())}, slN: {value: 0}, slShow: {value: 0}, slFade: {value: 0}};
   function cutMat(m) {
     if (!m || m.userData.slCut) return; m.userData.slCut = true;
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.slP = CUT.slP; sh.uniforms.slN = CUT.slN;
+      sh.uniforms.slP = CUT.slP; sh.uniforms.slN = CUT.slN; sh.uniforms.slShow = CUT.slShow; sh.uniforms.slFade = CUT.slFade;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSlW;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvSlW = (modelMatrix * vec4(transformed, 1.0)).xy;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSlW;\nuniform vec2 slP[64];\nuniform int slN;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSlW;\nuniform vec2 slP[64];\nuniform int slN;\nuniform float slShow;\nuniform float slFade;')
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        { bool inS = false; for (int i = 0; i < 64; i++) { if (i >= slN) break; int j = i == 0 ? slN - 1 : i - 1; vec2 a = slP[i], b = slP[j];
-          if ((a.y > vSlW.y) != (b.y > vSlW.y) && vSlW.x < (b.x - a.x) * (vSlW.y - a.y) / (b.y - a.y) + a.x) inS = !inS; }
-          if (!inS) discard; }`)
-        .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.86, .89, .92), .35);');  // Google's building a little faded, so the drawing reads over it
+        bool slIn = true;
+        if (slN > 0) { bool inS = false; for (int i = 0; i < 64; i++) { if (i >= slN) break; int j = i == 0 ? slN - 1 : i - 1; vec2 a = slP[i], b = slP[j];
+          if ((a.y > vSlW.y) != (b.y > vSlW.y) && vSlW.x < (b.x - a.x) * (vSlW.y - a.y) / (b.y - a.y) + a.x) inS = !inS; } slIn = inS; }
+        float slD = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
+        if (slD > slShow) discard;
+        if (!slIn && slD < slFade) discard;`)
+        .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.86, .89, .92), slIn ? .35 * slFade : .6 * slFade);');  // the chosen building a little faded, so the drawing reads over it; the others greyer as they go
     };
     m.customProgramCacheKey = () => 'slcut'; m.needsUpdate = true;
   }
-  function cutTo3d(poly) {  // the footprint to keep, in metres from the origin; none: nothing of Google's 3D shows
-    const P = poly && poly.length > 2 ? real.grow(poly, 1.2).slice(0, 64) : [];
-    P.forEach((p, i) => CUT.slP.value[i].set(p[0], p[1])); CUT.slN.value = P.length;
+  // a uniform eased to a value (smoothstep); the grey shapes follow slFade
+  let greyMats = [];
+  const greyO = () => { const v = CUT.slFade.value; greyMats.forEach((m) => { m.opacity = m.userData.o * v; m.depthWrite = v > .95; m.visible = v > .01; }); };
+  function tween(u, to, ms, then) {
+    const from = u.value, t0 = performance.now(), id = (u.id = (u.id || 0) + 1);
+    const step = () => {
+      if (u.id !== id) return;
+      const t = calm || ms <= 0 ? 1 : Math.min(1, (performance.now() - t0) / ms), e = t * t * (3 - 2 * t);
+      u.value = from + (to - from) * e; if (u === CUT.slFade) greyO(); if (map) map.triggerRepaint();
+      if (t < 1) requestAnimationFrame(step); else if (then) then();
+    };
+    step();
+  }
+  // the footprint to keep, in metres from the origin; none (no building chosen yet): all of Google's 3D shows. A new
+  // footprint at another place: the buildings come back, then the others go again; the same place in a new frame (the
+  // building's centre after "Yes"): at once
+  let cutAt = null;
+  function cutTo3d(poly) {
+    const P = poly && poly.length > 2 ? real.grow(poly, 1.2).slice(0, 64) : [], o = ctx0.origin || [0, 0];
+    const c = P.length ? centre(P) : null, at = c ? [o[0] + c[0] / (111320 * Math.cos(o[1] * Math.PI / 180)), o[1] + c[1] / 110540] : null;
+    const set = () => { P.forEach((p, i) => CUT.slP.value[i].set(p[0], p[1])); CUT.slN.value = P.length; cutAt = at; };
+    const same = at && cutAt && Math.hypot((at[0] - cutAt[0]) * 111320 * Math.cos(at[1] * Math.PI / 180), (at[1] - cutAt[1]) * 110540) < 2.5;
+    if (same || (!at && !cutAt)) { set(); return; }
+    if (CUT.slShow.value < .05) { set(); CUT.slFade.value = at ? 1 : 0; greyO(); return; }  // Google's 3D not seen yet: as it will be, no flicker
+    if (cutAt && CUT.slFade.value > .01) tween(CUT.slFade, 0, 450, () => { set(); if (at) tween(CUT.slFade, 1, 900); });
+    else { set(); if (at) tween(CUT.slFade, 1, 900); }
   }
   // the map's own shapes around, in grey, without the chosen building's (its pieces in the tiles)
   function greyOf(poly) {
@@ -647,28 +680,34 @@ function stage3d(el) {
     return stTileBuildings(map, o[1], o[0], 250).filter((b) => { if (!poly) return true; const c = centre(b.outline); return !within(c[0], c[1], poly) && !within(c0[0], c0[1], b.outline); })
       .map((b) => ({outline: b.outline, h: b.draw_h || 6}));
   }
-  const chosenPoly = () => (ctx0.mode === 'pick' ? (ctx0.list && ctx0.list[ctx0.chosen] ? ctx0.list[ctx0.chosen].outline : null) : S0 && S0.outline && S0.outline.length > 2 ? S0.outline : null);
+  // Luis, 15 Dec 2026: in the choice nothing of Google's 3D is cut away (the chosen one only in blue); after "Yes" it is hidden
+  const chosenPoly = () => (ctx0.mode === 'pick' ? null : S0 && S0.outline && S0.outline.length > 2 ? S0.outline : null);
   // the ground: the tiles' heights are above the ellipsoid; the lowest third of a ring of rays around the building is the
   // street, moved to our 0 (the floors stand on it). Again after each load, until it is sure.
+  // Luis, 15 Dec 2026: only from fine tiles. The first tiles of the flight down are coarse: flat faces cut through the
+  // Earth, kilometres under the street. A ground read from them lifted Google's 3D by 27 km (Barcelona), out of the
+  // camera's view; nothing was drawn or refined again, and the page kept the flat aerial photo. A hit counts only on a
+  // tile whose error is at most 40 m, and a street lies between -600 m and 6 km above the ellipsoid.
   function settle() {
     if (!tiles || (ground && ground.sure)) return;
     tiles.group.updateMatrixWorld(true);
     const rc = new T.Raycaster(), hits = [], R = Math.max(18, (S0 && S0.outline ? radius(S0.outline) : 10) * 1.8);
-    for (let k = 0; k < 16; k++) {
-      const a = k * Math.PI / 8; rc.set(new T.Vector3(R * Math.cos(a), R * Math.sin(a), 3000), new T.Vector3(0, 0, -1));
-      const h = rc.intersectObject(tiles.group, true)[0]; if (h) hits.push(h.point.z);
+    for (let k = 0; k < 16; k++) {  // from 9 km up, so a city in the mountains is under the rays too
+      const a = k * Math.PI / 8; rc.set(new T.Vector3(R * Math.cos(a), R * Math.sin(a), 9000), new T.Vector3(0, 0, -1));
+      const h = rc.intersectObject(tiles.group, true)[0]; if (h && fine(h.object)) hits.push(h.point.z);
     }
     if (hits.length < 5) return;
     hits.sort((x, y) => x - y); const z = hits[Math.floor(hits.length / 6)];
+    if (gz + z < -600 || gz + z > 6000) return;
     tiles.group.matrix.premultiply(new T.Matrix4().makeTranslation(0, 0, -z)); tiles.group.matrixWorldNeedsUpdate = true;
-    ground = {sure: hits.length >= 10 && Math.abs(z) < .5};
+    gz += z; ground = {sure: hits.length >= 10 && Math.abs(z) < .5};
     tiles.group.visible = true;
-    if (!shown3d) { shown3d = true; dressTiles(); go(); }
+    if (!shown3d) { shown3d = true; slDiag('tiles', {shown: true}); tween(CUT.slShow, 1, 1400); dressTiles(); go(true); }  // no camera move: the resident may be zooming
     measure();
   }
   // the roof over an outline: rays straight down at its middle and around it, the median hit above our ground
   function roofOf(poly) {
-    if (!tiles || !ground || !tiles.group.visible) return null;
+    if (!tiles || !ground) return null;  // hidden after the choice, still measured
     const c = centre(poly), rc = new T.Raycaster(), hits = [], pts = [c];
     poly.forEach((p) => [.35, .7].forEach((f) => pts.push([c[0] + (p[0] - c[0]) * f, c[1] + (p[1] - c[1]) * f])));
     pts.slice(0, 25).forEach((p) => { rc.set(new T.Vector3(p[0], p[1], 3000), new T.Vector3(0, 0, -1)); const h = rc.intersectObject(tiles.group, true)[0]; if (h) hits.push(h.point.z); });
@@ -677,7 +716,8 @@ function stage3d(el) {
     return z >= 2.5 && z <= 300 ? z : null;
   }
   const hKey = (poly) => poly.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(';');
-  const real = {h: (poly) => heights.get(hKey(poly)) || null,
+  const kept = new Map();  // the heights read in the choice, carried to the building's own frame after "Yes"
+  const real = {h: (poly) => heights.get(hKey(poly)) || kept.get(hKey(poly)) || null,
     grow: (poly, m = .5) => { const c = centre(poly), R = Math.max(1, radius(poly)), k = (R + m) / R; return poly.map((p) => [c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k]); }};
   // after each load: the heights again; the drawing again when one changed by more than a metre (not more than every 1.2 s)
   function measure() {
@@ -687,14 +727,26 @@ function stage3d(el) {
       const polys = ctx0.mode === 'pick' ? (ctx0.list || []).map((b) => b.outline).filter((o) => Array.isArray(o) && o.length > 2) : S0.outline && S0.outline.length > 2 ? [S0.outline] : [];
       let moved = false;
       polys.forEach((o) => { const k = hKey(o), z = roofOf(o), was = heights.get(k); if (z && (!was || Math.abs(z - was) > 1)) { heights.set(k, z); moved = true; } });
-      if (moved) go();
+      // the roofs of the nearest buildings around, so the camera can look past them (inSight); the drawing stays
+      let near = false;
+      if (ctx0.mode !== 'pick') (S0.around || []).filter((o) => Array.isArray(o) && o.length > 2).map((o) => [o, Math.hypot(...centre(o))]).filter((x) => x[1] < 120)
+        .sort((a, b) => a[1] - b[1]).slice(0, 12).forEach(([o]) => { const k = hKey(o), z = roofOf(o), was = heights.get(k); if (z && (!was || Math.abs(z - was) > 1)) { heights.set(k, z); near = true; } });
+      if (near && !moved) go(true);
+      if (near && !moved && focusK && !inside && lastF && performance.now() - still > 4000) {
+        const f = frameOf(focusK); if (f && (Math.abs(f.bear - lastF.bear) > 1 || Math.abs(f.pitch - lastF.pitch) > 1)) focus(focusK, false);
+      }
+      if (moved) {
+        go(true);
+        const f = ctx0.mode !== 'pick' && focusK && !inside ? frameOf(focusK) : null;  // the roof came in: framed again, unless the resident is moving the scene
+        if (f && Math.abs(f.top - framedTop) > Math.max(2, framedTop * .15) && performance.now() - still > 4000) focus(focusK, false);
+      }
     }, 1200);
   }
   // the aerial photo and the map's blocks: shown while the building is chosen, hidden under Google's 3D after
   function paintMap() {
     if (!map || !shown3d) return;
     if (map.getLayer('st-sat')) map.setLayoutProperty('st-sat', 'visibility', 'visible');  // the ground around the cut
-    if (map.getLayer('gs-bld')) { map.setLayoutProperty('gs-bld', 'visibility', 'visible'); map.setPaintProperty('gs-bld', 'fill-extrusion-opacity', 0); }  // ours in grey instead (greyOf); still loaded, so its shapes can be read
+    if (map.getLayer('gs-bld')) { map.setLayoutProperty('gs-bld', 'visibility', 'visible'); map.setPaintProperty('gs-bld', 'fill-extrusion-opacity-transition', {duration: calm ? 0 : 1400, delay: 0}); map.setPaintProperty('gs-bld', 'fill-extrusion-opacity', 0); }  // unseen, still loaded, so its shapes can be read and tapped
   }
   function dressTiles() {  // the tiles are there: the aerial photo and the map's grey blocks give way, Google's credits show
     paintMap();
@@ -713,7 +765,10 @@ function stage3d(el) {
     const C = pt(0, 0, 1, 0), mid = pt(0, 0, 0, 1), up = pt(0, .5, 0, 1).sub(mid).normalize();
     lodCam.position.copy(C); lodCam.up.copy(up); lodCam.lookAt(mid); lodCam.updateMatrixWorld(true);
     lodCam.projectionMatrix.multiplyMatrices(m4, lodCam.matrixWorld); lodCam.projectionMatrixInverse.copy(lodCam.projectionMatrix).invert();
-    tiles.setResolution(lodCam, Math.max(1, box.clientWidth), Math.max(1, box.clientHeight));
+    // Luis, 15 Dec 2026: on a phone the detail follows its sharp screen (twice its points): counted in points alone, a
+    // phone 393 points wide got far less detail than a laptop, and Google's 3D looked flat
+    const c = box || (map && map.getContainer()), k = GL_PHONE ? GL_RATIO : 1;
+    tiles.setResolution(lodCam, Math.max(1, (c ? c.clientWidth : innerWidth) * k), Math.max(1, (c ? c.clientHeight : innerHeight) * k));  // on the flight down: the globe's map
   }
 
   function ui() {  // the overlay: step, labels, the line that says what changed, credits, zoom
@@ -760,16 +815,35 @@ function stage3d(el) {
     return {id: 'sl-3d', type: 'custom', renderingMode: '3d',
       onAdd(m, gl) { this.r = new T.WebGLRenderer({canvas: m.getCanvas(), context: gl, antialias: true}); this.r.autoClear = false; this.cam = new T.Camera(); },
       render(gl, a) {
-        if (!ctx0.origin) return;
+        if (!ctx0.origin || paused) return;
         const raw = Array.isArray(a) || ArrayBuffer.isView(a) ? a : (a.defaultProjectionData && a.defaultProjectionData.mainMatrix) || a.modelViewProjectionMatrix;
         const o = ctx0.origin, mc = maplibregl.MercatorCoordinate.fromLngLat(o, 0), s = mc.meterInMercatorCoordinateUnits();
         mvp = new T.Matrix4().fromArray(raw).multiply(new T.Matrix4().makeTranslation(mc.x, mc.y, mc.z).scale(new T.Vector3(s, -s, s)));
         this.cam.projectionMatrix.copy(mvp); this.cam.projectionMatrixInverse.copy(mvp).invert();
-        if (tiles) { try { lodFrom(mvp); tiles.update(); if (shown3d) credits(); } catch (e) { console.warn('3d tiles:', e); } }
+        const near = map && map.getZoom() >= 12.5;  // Luis, 15 Dec 2026: the tiles load and show only close in, during the flight down
+        if (tiles) { tiles.group.visible = near && !!ground && !ours(); if (near) { try { lodFrom(mvp); tiles.update(); if (shown3d) credits(); } catch (e) { console.warn('3d tiles:', e); } } }
         this.r.resetState(); this.r.render(scene, this.cam); frame();
       }};
   }
+  // Luis, 15 Dec 2026: on the flight down, before the landing: the aerial photo, our layer and Google's 3D start on the
+  // globe's map, so the real buildings dissolve in while the camera still comes down (no switch after it)
+  function prime(m, lat, lon) {
+    if (!T || !m || map) return;
+    map = m; scene = scene || sceneOf(); if (!ctx0.origin) ctx0 = Object.assign({}, ctx0, {origin: [lon, lat]});
+    const go_ = () => {
+      const under = m.getStyle().layers.find((l) => l.type === 'symbol');
+      if (!m.getSource('st-sat')) {
+        m.addSource('st-sat', {type: 'raster', tiles: [ST_SAT], tileSize: 256, maxzoom: 19, attribution: 'Esri, Maxar, Earthstar Geographics'});
+        m.addLayer({id: 'st-sat', type: 'raster', source: 'st-sat', paint: {'raster-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0, 15.5, 1], 'raster-saturation': -.2, 'raster-fade-duration': 400}}, under && under.id);
+      }
+      if (m.getLayer('gs-bld')) { m.setPaintProperty('gs-bld', 'fill-extrusion-color', '#d9dee2'); m.setPaintProperty('gs-bld', 'fill-extrusion-opacity', blocksO()); }
+      if (!m.getLayer('sl-3d')) m.addLayer(mapLayer());
+      tilesStart();
+    };
+    if (m.isStyleLoaded()) go_(); else m.once('idle', go_);
+  }
   function dress(m) {  // the globe's map, landed: the aerial photo close in, its grey blocks give way to ours
+    if (GL_PHONE) try { if (m.getLayer('gs-earth')) m.removeLayer('gs-earth'); if (m.getSource('gs-earth')) m.removeSource('gs-earth'); } catch (e) {}  // the Earth from space, no longer seen: its tiles freed on a phone
     const under = m.getStyle().layers.find((l) => l.type === 'symbol');
     if (!m.getSource('st-sat')) {
       m.addSource('st-sat', {type: 'raster', tiles: [ST_SAT], tileSize: 256, maxzoom: 19, attribution: 'Esri, Maxar, Earthstar Geographics'});
@@ -777,7 +851,7 @@ function stage3d(el) {
     }
     if (m.getLayer('gs-bld')) {  // the map's own 3D blocks stay, light, until ours are drawn (go): no empty moment after the flight
       m.setPaintProperty('gs-bld', 'fill-extrusion-color', '#d9dee2'); m.setPaintProperty('gs-bld', 'fill-extrusion-opacity-transition', {duration: 900, delay: 0});
-      m.setPaintProperty('gs-bld', 'fill-extrusion-opacity', ours() ? 0 : .88);
+      m.setPaintProperty('gs-bld', 'fill-extrusion-opacity', blocksO());
     }
     if (!m.getLayer('sl-3d')) m.addLayer(mapLayer());
     tilesStart();
@@ -790,7 +864,7 @@ function stage3d(el) {
       if (map || !box) return;
       const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = GL_LIB + '.css'; box.prepend(link);
       const div = document.createElement('div'); div.className = 'gsmap'; box.insertBefore(div, view);
-      const m = new maplibregl.Map({container: div, center: o, zoom: 17.6, pitch: 58, bearing: -24, maxPitch: 75, attributionControl: false,
+      const m = new maplibregl.Map({container: div, center: o, zoom: 17.6, pitch: 58, bearing: -24, maxPitch: 75, attributionControl: false, pixelRatio: GL_RATIO, ...(GL_PHONE ? {maxTileCacheSize: 32, maxTileCacheZoomLevels: 3} : {}),
         style: {version: 8, sources: {}, layers: [{id: 'bg', type: 'background', paint: {'background-color': '#0b0d10'}}]}});
       m.on('error', (e) => console.warn('stage map:', e && e.error && e.error.message));
       m.once('load', () => { if (solo) { solo.stop(); solo = null; } map = m; dress(m); go(); focus(focusK || 'whole', 'jump'); });
@@ -848,7 +922,7 @@ function stage3d(el) {
   }
   const W = () => box.clientWidth, H = () => box.clientHeight;
   const PH = matchMedia('(max-width:820px)');
-  const cover = () => (PH.matches && el.classList.contains('staged') ? Math.max(0, H() - innerHeight * .36 + 8) : 0);
+  const cover = () => (PH.matches && el.classList.contains('staged') ? Math.max(0, H() - (parseFloat(el.style.getPropertyValue('--slsee')) || innerHeight * .40) + 8) : 0);  // the question's part (lower in the choice of the building)
   function toScreen(v) {
     if (!mvp) return null;
     const e = mvp.elements, w = e[3] * v.x + e[7] * v.y + e[11] * v.z + e[15];
@@ -879,6 +953,22 @@ function stage3d(el) {
     if (!model || !mvp) return;
     const r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, e_ = mvp.elements;
     let best = null;
+    // Luis, 15 Dec 2026: in the choice, over Google's 3D, the tap is read on Google's buildings themselves: the point hit
+    // on them, and the map's outline that holds it. (The unseen blocks at the map's heights stood in front of the
+    // building tapped, and another one turned blue.)
+    if (ctx0.mode === 'pick' && shown3d && tiles && tiles.group.visible) {
+      const inv = mvp.clone().invert(), nx = x / W() * 2 - 1, ny = 1 - y / H() * 2;
+      const a = new T.Vector4(nx, ny, -1, 1).applyMatrix4(inv), b = new T.Vector4(nx, ny, 1, 1).applyMatrix4(inv);
+      const A_ = new T.Vector3(a.x / a.w, a.y / a.w, a.z / a.w), B_ = new T.Vector3(b.x / b.w, b.y / b.w, b.z / b.w);
+      const rc = new T.Raycaster(A_, B_.sub(A_).normalize()), hit = rc.intersectObject(tiles.group, true)[0];
+      if (hit) {
+        const L = ctx0.list || [], px = hit.point.x, py = hit.point.y;
+        let i = L.findIndex((bb) => Array.isArray(bb.outline) && bb.outline.length > 2 && within(px, py, bb.outline));
+        if (i < 0) i = L.findIndex((bb) => Array.isArray(bb.outline) && bb.outline.length > 2 && within(px, py, real.grow(bb.outline, 1.5)));
+        if (i >= 0) { onTap({pick: i}); return; }
+        if (hit.point.z > 2) { onTap({at: [px, py]}); return; }  // on a roof the map has no outline for here: its shape at that place
+      }
+    }
     for (const o of model.pick.concat(model.floors)) {
       const H_ = o.userData.hull; if (!H_) continue;
       const m = o.parent ? o.parent.matrixWorld : null, pts = [];
@@ -914,7 +1004,7 @@ function stage3d(el) {
   }
   function spin() {  // it turns slowly by itself until touched, faster at the end, never with "reduce motion"
     if (!map || calm) return;
-    const step = () => { if (!map) return; if (!map.isMoving() && !inside && performance.now() - still > 5000 && !document.hidden && el.isConnected) map.setBearing(map.getBearing() + (focusK === 'end' ? .09 : .04)); requestAnimationFrame(step); };
+    const step = () => { if (!map) return; if (!paused && !map.isMoving() && !inside && performance.now() - still > 5000 && !document.hidden && el.isConnected) map.setBearing(map.getBearing() + (focusK === 'end' ? .09 : .04)); requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
   // where the camera goes for each question: the whole building, the ground around, the crack's floor, the choice
@@ -927,7 +1017,10 @@ function stage3d(el) {
       return {c: [c[0], c[1], b ? ((shown3d && real.h(b.outline)) || stHeight(b)) / 2 : 0], span, pitch: 52};
     }
     if (!S || !S.outline) return {c: [0, 0, 0], span: 60, pitch: 55};
-    const R = radius(S.outline), n = Math.max(1, S.floors || 1), kz = model.kz || 1, zK = (S_, i) => zOf(S_, i) * kz, zT = zK(S, n), zB = zK(S, -(S.under || 0));
+    // Luis, 15 Dec 2026: the whole building, bottom to top: the roof Google's tiles show counts, not only the floors
+    // answered (before the floors question the drawing has one floor, the real house may have six)
+    const R = radius(S.outline), n = Math.max(1, S.floors || 1), kz = model.kz || 1, zK = (S_, i) => zOf(S_, i) * kz, zB = zK(S, -(S.under || 0));
+    const zT = Math.max(zK(S, n), (shown3d && real.h(S.outline)) || 0);
     const lv = typeof S.level === 'number' ? S.level : null, d = streetDir(S), deg = 180 / Math.PI;
     let [yaw, pitch, what, cut] = SHOTS[k] || [0, 58, 'whole'];
     // D239: from the crack's floor on, the camera stays close to that floor; it goes into the room only when the crack
@@ -948,10 +1041,67 @@ function stage3d(el) {
     else if (what === 'spot') { const a = model.A.spot; c = [a.x, a.y, a.z]; span = Math.max(R * 1.1, 11); if (model.spotN) bear = Math.atan2(-model.spotN[0], -model.spotN[1]) * deg + yaw; }
     else if (what === 'face') { c = [0, 0, zT / 2]; span = Math.max(2 * R, zT * 1.15, 18); }
     else c = [0, 0, (zT + Math.min(0, zB)) / 2], span = Math.max(2.5 * R, (zT - Math.min(0, zB)) * 1.35, 22);
-    return {c, span, pitch, bear, cut: cut ? {mode: cut, L: lv} : null};
+    if (cut !== 'in') ({bear, pitch} = inSight({c, span, pitch, bear}, S, zT, what));
+    return {c, span, pitch, bear, top: zT, cut: cut ? {mode: cut, L: lv} : null};
+  }
+  // Luis, 15 Dec 2026: the building in focus stays in sight between the questions: the camera is not put behind a
+  // building next to it. The rays from the camera to the point looked at and to the building's corners (low, middle,
+  // roof) are tried against the buildings around (the map's outlines; their roofs in Google's 3D once measured, else the
+  // map's height). From the shot's own turn and pitch, the nearest view from which the point looked at and most of the
+  // building show: turned a little, else seen more from above. Drawing only: nothing is read from it (rules 5, 6).
+  function camD(span) {  // the camera's distance to the point looked at, as focus() will set it (m)
+    const cv = cover();
+    if (map) { const px = Math.max(120, Math.min(W(), H() - cv - (cv ? 64 : 0))); return 1.5 * H() * span / px; }
+    const vis = Math.max(120, Math.min(W(), H() - cv)); return (H() + cv) / 2 / Math.tan(18 * Math.PI / 180) * span / (.62 * vis);
+  }
+  function hidden(P, Q, b) {  // does the prism b (outline o, height h from the street) stand between P and Q?
+    const o = b.o, ts = [0, 1], dx = Q[0] - P[0], dy = Q[1] - P[1];
+    if (Math.max(P[0], Q[0]) < b.x0 || Math.min(P[0], Q[0]) > b.x1 || Math.max(P[1], Q[1]) < b.y0 || Math.min(P[1], Q[1]) > b.y1) return false;
+    if (Math.min(P[2], Q[2]) >= b.h) return false;
+    for (let i = 0; i < o.length; i++) {
+      const a = o[i], c = o[(i + 1) % o.length], ex = c[0] - a[0], ey = c[1] - a[1], den = dx * ey - dy * ex;
+      if (Math.abs(den) < 1e-9) continue;
+      const t = ((a[0] - P[0]) * ey - (a[1] - P[1]) * ex) / den, u = ((a[0] - P[0]) * dy - (a[1] - P[1]) * dx) / den;
+      if (t > 0 && t < 1 && u >= 0 && u <= 1) ts.push(t);
+    }
+    ts.sort((x, y) => x - y);
+    for (let i = 0; i + 1 < ts.length; i++) {
+      const t0 = ts[i], t1 = ts[i + 1]; if (t1 - t0 < 1e-6) continue;
+      const tm = (t0 + t1) / 2; if (!within(P[0] + dx * tm, P[1] + dy * tm, o)) continue;
+      if (Math.min(P[2] + (Q[2] - P[2]) * t0, P[2] + (Q[2] - P[2]) * t1) < b.h) return true;
+    }
+    return false;
+  }
+  function inSight(f, S, zT, what) {
+    const own = S.outline || [], R = radius(own), D = camD(f.span), reach = D + R + 5;
+    const nb = (S.around || []).map((o, i) => ({o, h: real.h(o) || (S.aroundH || [])[i] || 6})).filter((b) => Array.isArray(b.o) && b.o.length > 2)
+      .map((b) => Object.assign(b, {x0: Math.min(...b.o.map((p) => p[0])), x1: Math.max(...b.o.map((p) => p[0])), y0: Math.min(...b.o.map((p) => p[1])), y1: Math.max(...b.o.map((p) => p[1]))}))
+      .filter((b) => Math.hypot(Math.max(b.x0, Math.min(0, b.x1)), Math.max(b.y0, Math.min(0, b.y1))) < reach);
+    if (!nb.length || !own.length) return f;
+    // the points that should show: on the whole building its corners at three heights; on a floor or the spot, around it
+    const step = Math.max(1, Math.ceil(own.length / 8)), cs = own.filter((_, i) => i % step === 0).map((p) => [p[0] * .97, p[1] * .97]);
+    const zs = what === 'whole' || what === 'face' || what === 'site' ? [Math.min(2, zT * .25), zT * .55, zT * .97] : [f.c[2]];
+    const pts = [].concat(...zs.map((z) => cs.map((p) => [p[0], p[1], z])));
+    const seen = (bear, pitch) => {
+      const b = bear * Math.PI / 180, p = pitch * Math.PI / 180, C = [f.c[0] - D * Math.sin(b) * Math.sin(p), f.c[1] - D * Math.cos(b) * Math.sin(p), f.c[2] + D * Math.cos(p)];
+      if (nb.some((n) => hidden(C, f.c, n))) return -1;  // the point looked at itself behind a neighbour: never
+      return pts.filter((q) => !nb.some((n) => hidden(C, q, n))).length / pts.length;
+    };
+    const first = seen(f.bear, f.pitch); if (first >= .8) return f;
+    const turns = what === 'spot' || what === 'level' ? [0, 15, -15, 30, -30, 45, -45] : [0, 20, -20, 40, -40, 60, -60, 90, -90, 120, -120, 150, -150, 180];
+    let best = {bear: f.bear, pitch: f.pitch, v: first, cost: 0};
+    for (const dp of [0, 8, 16, 24, 32]) {
+      const pitch = Math.max(28, f.pitch - dp);
+      for (const dy of turns) {
+        const v = seen(f.bear + dy, pitch), cost = Math.abs(dy) / 20 + dp / 8 * 1.4;
+        if (v >= .8 && (best.v < .8 || cost < best.cost)) best = {bear: f.bear + dy, pitch, v, cost};
+        else if (best.v < .8 && v > best.v + .05) best = {bear: f.bear + dy, pitch, v, cost};
+      }
+    }
+    return best;
   }
   // D239: the floors above the room lifted off ('in'), or the walls made glass so what carries it shows ('xray'); faded
-  let cutId = 0, cutKey = '', cutModel = null, inside = false;
+  let cutId = 0, cutKey = '', cutModel = null, inside = false, lastF = null;
   function cutTo(c, jump) {
     if (!model || !model.FL) return;
     const key = c ? c.mode + ':' + c.L : '', same = key === cutKey && model !== cutModel; cutKey = key; cutModel = model; inside = !!(c && c.mode === 'in');
@@ -972,16 +1122,17 @@ function stage3d(el) {
     step();
   }
   function focus(k, now) {
-    focusK = k; const f = frameOf(k); if (!f) return;
+    focusK = k; const f = frameOf(k); if (!f) return; framedTop = f.top || 0; lastF = f;
     const dur = calm || now === 'jump' ? 0 : 2100;
     cutTo(f.cut, dur === 0);
     if (map && ctx0.origin) {
-      const cv = cover(), lat = ctx0.origin[1], px = Math.min(W(), H() - cv), z = Math.max(14, Math.min(22.8, Math.log2(78271.5 * Math.cos(lat * Math.PI / 180) * px / f.span)));
+      const cv = cover(), tp = cv ? 64 : 0, lat = ctx0.origin[1], px = Math.min(W(), H() - cv - tp), z0 = Math.max(14, Math.min(22.8, Math.log2(78271.5 * Math.cos(lat * Math.PI / 180) * px / f.span)));
+      const z = ctx0.mode === 'pick' && now !== 'jump' ? Math.max(z0, Math.min(22.8, map.getZoom())) : z0;  // a tap in the choice: never further out than the resident zoomed
       const ppm = Math.pow(2, z) / (78271.5 * Math.cos(lat * Math.PI / 180)), lifts = typeof map.setCenterClampedToGround === 'function';
       // the camera looks at the point's own height (MapLibre 5: a centre above the ground), else the old shift on the screen
       if (lifts) map.setCenterClampedToGround(false);
-      const oy = lifts ? 0 : Math.min((H() - cv) * .3, f.c[2] * Math.sin(f.pitch * Math.PI / 180) * ppm);
-      map.easeTo(Object.assign({center: stLL(ctx0.origin, f.c), zoom: z, pitch: f.pitch, offset: [0, oy]}, lifts ? {elevation: f.c[2]} : {}, { padding: {top: 0, bottom: cv, left: 0, right: 0}, duration: dur, essential: true,
+      const oy = lifts ? 0 : Math.min((H() - cv - tp) * .3, f.c[2] * Math.sin(f.pitch * Math.PI / 180) * ppm);
+      map.easeTo(Object.assign({center: stLL(ctx0.origin, f.c), zoom: z, pitch: f.pitch, offset: [0, oy]}, lifts ? {elevation: f.c[2]} : {}, { padding: {top: tp, bottom: cv, left: 0, right: 0}, duration: dur, essential: true,
         easing: (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)}, typeof f.bear === 'number' ? {bearing: f.bear} : {}));
     } else if (solo) {
       // the span over about .62 of the free part of the picture (room for the labels beside it); the covered part of a
@@ -992,28 +1143,77 @@ function stage3d(el) {
       if (typeof f.bear === 'number') { const y = -f.bear * Math.PI / 180, o = solo.o; to.yaw = o.yaw + Math.atan2(Math.sin(y - o.yaw), Math.cos(y - o.yaw)); }
     }
   }
+  // the roofs read in the choice, to the outlines after "Yes" (moved to the building's centre and simplified): by centre
+  function carry(was, o, polys) {
+    const lat = o[1] * Math.PI / 180, dx = (o[0] - was.origin[0]) * 111320 * Math.cos(lat), dy = (o[1] - was.origin[1]) * 110540;
+    const known = (was.list || []).filter((b) => Array.isArray(b.outline) && b.outline.length > 2 && real.h(b.outline)).map((b) => { const c = centre(b.outline); return [c[0] - dx, c[1] - dy, real.h(b.outline)]; });
+    polys.filter((p) => Array.isArray(p) && p.length > 2).forEach((p) => {
+      const c = centre(p); let best = null, d0 = 3;
+      known.forEach((k) => { const d = Math.hypot(k[0] - c[0], k[1] - c[1]); if (d < d0) { d0 = d; best = k; } });
+      if (best) kept.set(hKey(p), best[2]);
+    });
+  }
   const ours = () => !!(S0 && ctx0.mode !== 'pick' && S0.outline && S0.outline.length > 2);  // in the choice the map's blocks stay (Luis, 14 Dec 2026)
-  function go() {  // the model again, once there is a host
+  // Luis, 15 Dec 2026: no grey blocks before Google's 3D (no switch from the one to the other); they show only when
+  // Google's 3D does not come (no key, no tiles at the place) a few seconds after the landing
+  let late = false;
+  const blocksO = () => (ours() || shown3d || (gk && T && T.TilesRenderer && !late) ? 0 : .88);
+  let pickSig = null;
+  function go(keep) {  // the model again, once there is a host; keep: the camera stays (the tiles or a height came in)
     if (!scene || !S0) return;
-    if (map && map.getLayer('gs-bld')) map.setPaintProperty('gs-bld', 'fill-extrusion-opacity', ours() ? 0 : .88);
-    if (model) { scene.remove(model.g); model.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+    if (map && map.getLayer('gs-bld')) map.setPaintProperty('gs-bld', 'fill-extrusion-opacity', blocksO());
+    if (model) { scene.remove(model.g); model.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); }  // Luis, 15 Dec 2026: the labels' pictures too, at each redraw
     const cp = chosenPoly(); if (shown3d) cutTo3d(cp);
-    model = stModel(T, S0, shown3d ? Object.assign({}, ctx0, {real, grey: greyOf(cp)}) : ctx0); scene.add(model.g);
+    // Luis, 15 Dec 2026: the tapped building at once as high as Google's 3D shows it (no OpenStreetMap height first and a
+    // jump a few seconds later, when the next measure came): its roof read now, at the tap
+    if (shown3d && ctx0.mode === 'pick' && ctx0.list && ctx0.list[ctx0.chosen]) {
+      const o = ctx0.list[ctx0.chosen].outline;
+      if (Array.isArray(o) && o.length > 2 && !heights.get(hKey(o))) { const z = roofOf(o); if (z) heights.set(hKey(o), z); }
+    }
+    const gm = [];  // the grey shapes appear with the choice (slFade), none before it
+    model = stModel(T, S0, ours() ? Object.assign({}, ctx0, {fit: real}) : shown3d ? Object.assign({}, ctx0, {real, grey: cp ? greyOf(cp) : [], greyM: gm}) : ctx0); scene.add(model.g);
+    greyMats = gm; greyO();
     paintMap();
     tilesStart();
     if (solo) solo.floor();
     if (map) map.triggerRepaint();
     // the camera goes again to what the question is about: a new choice, a new floor, the model grown
-    const k = want || focusK, first = !!want; want = null; if (k) focus(k, first ? 'jump' : false);
+    const k = want || focusK, first = !!want; want = null; if (!k) return;
+    const sig = ctx0.mode === 'pick' ? 'pick:' + ctx0.chosen + ':' + (ctx0.origin || []).join(',') : null;
+    if (first) { pickSig = sig; focus(k, sig && map ? false : 'jump'); return; }  // landed from the globe: eased, not set at once
+    if (keep) return;
+    if (sig) { if (sig === pickSig) return; pickSig = sig; }  // in the choice only a tap (or a new place) moves the camera
+    focus(k, false);
   }
 
   const last = {};  // what was said while there was no box yet (the globe), shown when it comes
   const api = {
     get held() { return held; },
+    // Luis, 15 Dec 2026: while the camera is open the scene rests: nothing is drawn, Google's 3D is let go (its memory
+    // goes to the photos; the phone lagged), and it loads again after the photos
+    // Luis, 15 Dec 2026: smooth both ways: it fades out, and Google's 3D is let go only once it is unseen; back, the
+    // tiles load unseen and the scene fades in once they stand (or after 8 s), never piece by piece
+    pause(on) {
+      if (paused === !!on) return; paused = !!on; clearTimeout(fadeT); reveal = null;
+      if (!box) return;
+      box.style.transition = 'opacity ' + (on ? .6 : 1.1) + 's ease';
+      if (on) {
+        box.style.opacity = '0';
+        fadeT = setTimeout(() => { box.style.visibility = 'hidden'; if (tiles) { try { scene.remove(tiles.group); tiles.dispose(); } catch (e) {} tiles = null; tilesAt = ''; ground = null; } }, calm ? 0 : 650);
+        return;
+      }
+      box.style.opacity = '0'; box.style.visibility = '';
+      tilesStart(); if (map) map.triggerRepaint();
+      const show = () => { reveal = null; clearTimeout(fadeT); if (!paused && box) requestAnimationFrame(() => { box.style.opacity = '1'; }); };
+      if (!tiles) { show(); return; }
+      reveal = show; fadeT = setTimeout(show, 8000);
+    },
     hold(v) { held = v; if (!v && last.S) api.update(last.S, last.ctx); },
     adopt(gs, m) {  // the globe landed: its box and its map become the stage
       held = false; if (!T) { gs.remove(); m.remove(); return; }
+      setTimeout(() => { late = true; if (map && map.getLayer('gs-bld')) map.setPaintProperty('gs-bld', 'fill-extrusion-opacity', blocksO()); }, 3500);
       box = gs; box.classList.add('st3'); ui(); map = m; scene = scene || sceneOf();
+      if (shown3d) dressTiles();  // Google's 3D came in on the flight down: its name and credits on the stage now
       if (m.isStyleLoaded()) dress(m); else m.once('idle', () => dress(m));
       el.insertBefore(box, el.querySelector('.col'));
       replay();
@@ -1026,6 +1226,7 @@ function stage3d(el) {
       // on the map the model keeps the last place it had (a drawn shape stands where the resident is)
       const o = ctx.origin || (map ? ctx0.origin : null), k = JSON.stringify([S.outline, S.hole, S.around, S.aroundH, S.floors, S.under, S.level, S.spot, S.street, S.touch,
         S.frame, S.flats, S.upper, S.added, S.past, S.state, S.alarm, S.others, S.ground, S.soil, S.base, S.tall, ctx.mode, ctx.chosen, (ctx.list || []).length, o, ctx.place, !!ctx.aerial]);
+      if (ctx0.mode === 'pick' && ctx.mode !== 'pick' && ctx0.origin && o && S.outline) carry(ctx0, o, [S.outline].concat(S.around || []));
       S0 = S; ctx0 = Object.assign({}, ctx, {origin: o});
       if (!map && !solo) solo = soloHost();  // at once; the map replaces it when it has loaded
       if (o && !map && !askedMap) { askedMap = true; ownMap(o); }
@@ -1057,6 +1258,7 @@ function stage3d(el) {
       clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove('on'), 7000);
     },
     onTap(f) { onTap = f; },
+    prime(m, lat, lon) { prime(m, lat, lon); },
     gkey(k) { if (typeof k === 'string' && /^[\w-]{20,60}$/.test(k) && k !== gk) { gk = k; tilesStart(); } },
     tilesNow(lat, lon, far) { return map ? stTileBuildings(map, lat, lon, far || 90) : []; },
     tiles(lat, lon, cb) {
@@ -1066,7 +1268,7 @@ function stage3d(el) {
       look(); setTimeout(() => end(stTileBuildings(m, lat, lon)), 6000);
     },
   };
-  el.__st = () => ({focusK, cutKey, inside, model, map: !!map, solo: !!solo, cam: map ? {zoom: +map.getZoom().toFixed(2), pitch: Math.round(map.getPitch()), max: map.getMaxZoom()} : null});  // for checks in a test browser only
+  el.__st = () => ({g3: shown3d ? +CUT.slShow.value.toFixed(2) : -1, focusK, cutKey, inside, model, map: !!map, solo: !!solo, cam: map ? {zoom: +map.getZoom().toFixed(2), pitch: Math.round(map.getPitch()), max: map.getMaxZoom()} : null});  // for checks in a test browser only
   function replay() { if (last.step) api.step(...last.step); if (last.labels) api.labels(...last.labels); }
   return api;
 }

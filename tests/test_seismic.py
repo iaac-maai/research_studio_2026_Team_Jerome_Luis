@@ -231,12 +231,12 @@ def test_hazard_and_event_together():
 
 @pytest.mark.parametrize("c", [None, {"found": False}, ctx(0.05), ctx(0.2), ctx(event=WEAK), ctx()])
 def test_low_or_unknown_changes_nothing(c):
-    for level in ("Category 1", "Category 2", "Category 3", "Expert needed", "Retake"):
+    for level in ("Category 1", "Category 2", "Category 3", "Not sure yet", "Retake"):
         assert risks(level, None, "wall", None, c) == risks(level, None, "wall")
 
 
 def test_never_lowers_and_not_known_stays():
-    r = risks("Expert needed", None, "column", None, ctx(0.9, STRONG))
+    r = risks("Not sure yet", None, "column", None, ctx(0.9, STRONG))
     assert r["now"] == r["quake"] == "Not known"
     assert risks("Category 3", "diagonal_shear", "column", None, ctx(0.9, STRONG))["quake"] == "High"
 

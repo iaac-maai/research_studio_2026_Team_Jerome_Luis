@@ -1,0 +1,8 @@
+{
+  "note": "D284 (Enrique, 15 Dec 2026): a building is vulnerable when it was built before its country's seismic code, not before a fixed year. The year of the country's first seismic design code, by ISO alpha-2 code. A country not listed keeps 1980 (an assumption). Illustrative until checked with Enrique: which code counts (the first or the first strict one) is his call.",
+  "default_year": 1980,
+  "countries": {
+    "ES": {"year": 1974, "code": "PDS-1 (1974), Decree 3209/1974, BOE 21 Nov 1974; NCSE-94 (Real Decreto 2543/1994) is stricter", "source": "https://www.boe.es/boe/dias/1974/11/21/pdfs/A23585-23601.pdf"},
+    "HT": {"year": 2012, "code": "Code National du Bâtiment d'Haïti (2012), seismic provisions after the 2010 earthquake", "source": "https://craterre.org/en/case/revision-du-code-national-du-batiment-haitien/"}
+  }
+}

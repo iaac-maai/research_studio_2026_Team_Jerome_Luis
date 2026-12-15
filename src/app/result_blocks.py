@@ -86,15 +86,24 @@ def save_corrections(result, corr: dict, wall=None) -> dict:
     return entry
 
 
+VIEWER_WORDS = ("Widest", "Narrowest", "Length", "Width", "Crack", "Scale", "Show all", "bank card",
+                "none · add a bank card", "no line to measure")
+
+
+def viewer_words() -> dict:
+    """The viewer's chips in the resident's language; English stays English."""
+    return {w: tr(w) for w in VIEWER_WORDS if tr(w) != w}
+
+
 def explore(result, key: str, height: int = 560, wall=None) -> None:
     """The crack to explore (D83, D118), with corrections (D119)."""
     cache = st.session_state.setdefault("explore", {})
-    rev = (key, bool(result.scale_estimate), result.link_down is not None, (result.triage or {}).get("element"),
+    rev = (key, st.session_state.get("lang"), bool(result.scale_estimate), result.link_down is not None, (result.triage or {}).get("element"),
            bool(result.growth))
     if cache.get(key, (None,))[0] != rev:
         cache[key] = (rev, crack_view.viewer_html(crack_view.photo_jpeg(result.photo), crack_view.view_data(result),
                                                   crack_view.photo_jpeg(crack_view.mask_image(result.overlay), 1400),
-                                                  engineer=False))  # the resident's phone: no edits, no heatmap
+                                                  engineer=False, words=viewer_words()))  # the resident's phone: no edits, no heatmap
     corr = viewer(cache[key][1], f"viewer_{key}", height)
     seen = st.session_state.setdefault("corr_seen", {})
     if corr and seen.get(key) != json.dumps(corr, sort_keys=True):
@@ -292,14 +301,14 @@ def ask(result, key: str, wall=None) -> None:
     total = len(left)
     d = _dir()
     with st.container(key=f"ask_{key}"):
-        st.markdown(f'<p class="m-head"{d}>{tr("A few questions · {a} of {b}", a=done, b=total)}</p>',
+        st.markdown(f'<p class="m-head"{d}>{tr("About the crack · {a} of {b} answered", a=done, b=total)}</p>',
                     unsafe_allow_html=True)
         taps = [x for x in questions.taps_left(a) if x["key"] not in drawn]
         if q is None:
             st.markdown(f'<p class="note"{d}>{tr("Thank you. Your answers are with the result.")}</p>',
                         unsafe_allow_html=True)
         elif taps:  # UX round (14 Dec 2026): every yes-or-no question on one screen, tap all that apply
-            st.markdown(f'<p class="lead-s"{d}>{tr("Tap all that are true")} <span class="note">{tr("(optional)")}</span>'
+            st.markdown(f'<p class="lead-s"{d}>{tr("Tap what is true. Skip if unsure.")}'
                         '</p>', unsafe_allow_html=True)
             keys = [x["key"] for x in taps]
             words = {k: tr(questions.TAP_WORDS.get(k, questions.BY_KEY[k]["text"])) for k in keys}
@@ -324,7 +333,7 @@ def ask(result, key: str, wall=None) -> None:
                     _after_answer(result, wall)
                     st.rerun()
         if a:
-            with st.expander(tr("Your answers")):
+            with st.expander(tr("Change these answers")):  # not "Your answers": the drawing's list is called so (15 Dec 2026)
                 for text, ans in questions.words(a):
                     st.markdown(f'<p class="note"{d}>{tr(text)} <b>{tr(ans)}</b></p>', unsafe_allow_html=True)
                 if st.button(tr("Start the questions again"), key=f"q_reset_{key}"):
@@ -335,7 +344,7 @@ def ask(result, key: str, wall=None) -> None:
 def knock(result, key: str, wall=None) -> None:
     """D120: knock on the wall next to the crack and record it; the numbers are kept, not the sound."""
     d = _dir()
-    with st.expander(tr("Knock on the wall (optional)")):
+    with st.container(key="sl-knock"), st.expander(tr("Knock on the wall (optional)")):  # a card to tap (Luis, 15 Dec 2026); no icon: its name showed as letters
         st.markdown(f'<p class="note"{d}>' + tr("Knock firmly with a knuckle or a spoon right next to the crack, 2 or 3 "
                     "times, and record it. Experts listen for a hollow sound. The app keeps the numbers of the "
                     "sound, not the recording.") + '</p>', unsafe_allow_html=True)
