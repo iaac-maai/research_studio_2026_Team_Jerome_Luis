@@ -9,7 +9,7 @@ photo leads the level. The photos were never taken there: the case stays marked 
 Usage, from the repository root (needs the internet, a few seconds a place; run again to fill the gaps):
     py src/app/fill_buildings.py
 Writes data/inbox_cases/demo_buildings.json, local and never committed (real buildings, rule 9);
-src/app/simulate.py --places reads it.
+src/app/simulate.py reads it (every case at a demo place, D299).
 """
 
 from __future__ import annotations

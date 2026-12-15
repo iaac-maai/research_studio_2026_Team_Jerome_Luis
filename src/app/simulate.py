@@ -11,7 +11,7 @@ Usage, from the repository root, with the app running (py src/app/launch.py):
     py src/app/simulate.py --final          # the final batch: the 36 field pairs 2 to 37, at demo places
     py src/app/simulate.py --no-field   # without the team's own field photos
     py src/app/simulate.py --showcase   # also the six drawn showcase cases (photo 1 only, D90, D91)
-    py src/app/simulate.py --places     # every case at a demo place, a city's centre, for the globe (D254)
+    py src/app/simulate.py --no-places  # without a place: by default every case is at a demo place, a city's centre (D254, D299)
     py src/app/simulate.py --test-set   # the 74 real survey cases reviewed by eye (D94), after the field photos
 
 Every run first sends the team's own field photo pairs with a bank card (data/field/<folder>/pair_N_crack.jpg and
@@ -279,7 +279,8 @@ def main(argv=None) -> None:
     ap.add_argument("--visit", help="only the field photos of one visit, a folder in data/field/ (D258)")
     ap.add_argument("--final", action="store_true", help="the final batch: the 36 field pairs 2 to 37, at demo places")
     ap.add_argument("--pairs", help="with --visit: only these pairs, for example 2-37")
-    ap.add_argument("--places", action="store_true", help="every case at a demo place, for the globe (D254)")
+    ap.add_argument("--no-places", dest="places", action="store_false",
+                    help="cases without a place (D299: by default every case is at a demo place, for the globe; D254)")
     args = ap.parse_args(argv)
     if args.final:
         args.visit, args.pairs, args.places, args.delay = "*", "2-37", True, min(args.delay, 1.0)

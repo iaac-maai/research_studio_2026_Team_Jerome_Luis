@@ -159,3 +159,17 @@ def test_the_team_can_say_the_element_when_no_photo_shows_it(tmp_path):  # D280
     assert b["element"] is None and b["triage"] is None and c["triage"] is None  # nothing said, nothing decided
     from app.case_panel import tiles
     assert "told by the team" in tiles(a) and "100%" not in tiles(a).split("Crack type")[0]
+
+
+def test_every_simulated_case_has_a_place_by_default(tmp_path, monkeypatch):  # D299
+    import json
+    monkeypatch.setattr(simulate, "INBOX", tmp_path / "inbox")
+    monkeypatch.setattr(simulate, "_buildings", dict)
+    monkeypatch.setattr(simulate, "card_cases", lambda n: [(Image.new("RGB", (40, 40)), None, {"card_placed": True, "kind": "k"})] * n)
+    simulate.main(["--synthetic", "--no-field", "--n", "2", "--delay", "0"])
+    metas = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((tmp_path / "inbox").glob("*/case.json"))]
+    assert len(metas) == 2 and all(m["demo"]["place"]["city"] and m["simulated"] for m in metas)
+    monkeypatch.setattr(simulate, "INBOX", tmp_path / "bare")
+    simulate.main(["--synthetic", "--no-field", "--no-places", "--n", "1", "--delay", "0"])
+    meta, = [json.loads(p.read_text(encoding="utf-8")) for p in (tmp_path / "bare").glob("*/case.json")]
+    assert "demo" not in meta

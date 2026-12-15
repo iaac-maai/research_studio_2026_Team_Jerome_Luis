@@ -981,3 +981,6 @@ Enrique, on B2: a low or moderate hazard is "not necessarily safe". The earthqua
 
 ## D298 (2026-12-15): the movement arrows can be seen
 Jerome, on the video: the arrows of the movement (opening and sliding) were too small to see. They were drawn in the photo's own pixels, so on a large photo they were a pixel or two on the screen. Now each arrow is at least 14 screen pixels long when the whole photo is shown, grows when one zooms in, and is drawn thicker on a dark edge. Look only: the numbers of the movement do not change.
+
+## D299 (2026-12-15): every simulated case has a place
+Jerome: cases sent with plain `simulate.py` came to the wall without a location, so they were missing from the globe. Only `--places` and `--final` gave them a demo place. Now every simulated case is at a demo place by default (a city's centre from `demo_places.json`, D254; the team's field pairs keep their own place, D261); `--no-places` turns it off. The place is still a demo, marked TEST and "demo place", and never changes a level.
