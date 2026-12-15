@@ -156,7 +156,7 @@ table.q td, table.q th { font-size: 8.4pt; padding: 1mm 1.6mm; }
 # Source: R = the resident (drawn questions), P = the place and the date, M = our models, - = not asked.
 QUESTIONS = [
     ("A · The building", [
-        ("A1", "Floors above and under the ground", "R P", "Drawn floor by floor; the map (OpenStreetMap) suggests a number to confirm.", "C +1 if more than 5 floors"),
+        ("A1", "Floors above and under the ground", "R P", "Drawn floor by floor; the map (OpenStreetMap) suggests a number to confirm.", "C = 3 if more than 5 floors (D295)"),
         ("A2", "Structural system: what carries it", "R", "Pictures: concrete frame, frame with block infill, brick or block walls, concrete walls, stone, steel, wood, earth.", "No points; tells infill (E 1) from load-bearing (E 3)"),
         ("A3", "Year built", "R P", "Age in plain steps; the map's year where mapped.", "C +1 vulnerable if before 1980 or unknown"),
         ("A4", "Floors added on top later", "R", "“What happened?”, a picture.", "C +1 vulnerable"),
@@ -252,7 +252,8 @@ Last: if E, M or S is 0 → at most Category 2, also after E = 3 and M = 3.</p>
 <tr><td>There before the earthquake, unchanged (C8)</td><td>−1</td></tr>
 <tr><td><b>Context</b> (together at most +2): vulnerable (A3 before 1980, A4, A5, A7, A9, A15, A16; counts once)</td><td>+1</td></tr>
 <tr><td>Two or more vulnerable answers and E = 3</td><td>+1</td></tr>
-<tr><td>Many people: more than 5 floors or more than 20 homes (A1, A8)</td><td>+1</td></tr>
+<tr><td>More than 5 floors (A1, D295)</td><td>C = 3</td></tr>
+<tr><td>Many people: more than 20 homes or a public use (A8)</td><td>+1</td></tr>
 <tr><td>High hazard or aftershocks (B2, B3), soft or wet ground, edge of a drop (A11): <i>next-earthquake risk only</i></td><td>+1</td></tr></table>
 <p class="small">Example: a column (E 3) with a horizontal crack at the top (M 1), 0.5 mm in concrete (S 1), in a block of flats from 1975 with 6 floors
 (A3 +1, A1 +1): 3 + 1 + 1 + 2 = 7 → Category 3. Without the building questions it would be 5, Category 2.</p>

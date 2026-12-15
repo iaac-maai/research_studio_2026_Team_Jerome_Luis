@@ -39,7 +39,7 @@ def test_the_four_steps_left_the_short_path_but_stay_in_tell_us_more():
     js = builder.source()
     assert "nearby()" not in js and "room()" not in js  # D213: deleted, asked after the photo instead
     short = js[js.index("const SHORT = new Set(["):].split("\n", 1)[0]
-    for k in ("'part'", "'start'", "'nearby'", "'since'", "'others'", "'room'", "'spot'"):
+    for k in ("'part'", "'start'", "'nearby'", "'since'", "'room'", "'spot'"):  # D294: 'others' on the short path
         assert k not in short
     assert "['made']" not in js and "['start'" not in js  # D186: deleted
     for name in ("const NEARBY",):  # the others stay in builder_art.js for older cases

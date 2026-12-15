@@ -198,6 +198,14 @@ def test_words_for_the_engineer(tmp_path):
     assert "Aftershocks: active" in text and "at least 3 earthquakes" in text  # AFTER1 is M5.9 too
 
 
+def test_d297_a_low_hazard_is_no_guarantee():
+    for pga, said in ((0.05, True), (0.2, True), (0.3, False), (0.5, False)):
+        c = {"found": True, "hazard": {"found": True, "pga_g": pga, "band": s.band(pga)}, "quakes": {"found": False}}
+        line = s.words(c)[0]
+        assert ("no guarantee" in line) == said, line
+        assert "safe" not in line.lower()
+
+
 # ---------- the two risks (rule 8: only up, never the level) ----------
 
 def ctx(pga=None, event=None):

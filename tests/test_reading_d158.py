@@ -76,7 +76,7 @@ def test_the_code_lookup_needs_a_shared_place():
 def test_the_drawing_asks_every_new_question():
     js = builder.source()
     for words in ("Who built it?", "How many people sleep or work here?",
-                  "Are there more cracks? Where?"):  # D184, D186, D189: deleted or reworded
+                  "Are the other walls and columns OK?"):  # D184, D186, D189, D294: deleted or reworded
         assert words in js, words
     assert "How strong was the earthquake" not in js and "const SHAKES = " not in js  # D219: from the place and date
     for name in ("KINDS", "PACES", "PEOPLE", "BUILDERS", "CORES", "MADE", "OTHERS"):

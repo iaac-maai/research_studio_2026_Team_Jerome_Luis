@@ -62,7 +62,7 @@ def test_the_short_path_keeps_what_the_engineer_needs():  # D161, reviewed in D1
     short = js.split("const SHORT = new Set([")[1].split("]")[0]
     for step in ("floors", "flats", "frame", "stairsn", "level", "end"):
         assert f"'{step}'" in short, step
-    for step in ("built", "others", "spot"):  # D172, D174: asked, not on the short path
+    for step in ("built", "spot"):  # D172, D174: asked, not on the short path (D294: 'others' is)
         assert f"'{step}'" not in short and f"['{step}'" in js, step
     assert "Tell us more" in js
 

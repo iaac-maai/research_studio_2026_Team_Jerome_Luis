@@ -28,7 +28,8 @@ TIMEOUT_S = 20
 CACHE_TTL_S = 3600
 
 # all illustrative until calibrated (spec/features/seismic_context.md)
-BANDS = ((0.08, "low"), (0.24, "moderate"), (0.40, "high"), (math.inf, "very high"))  # PGA in g, upper ends
+BANDS = ((0.08, "low"), (0.24, "moderate"), (0.40, "high"), (math.inf, "very high"))
+LOWER = {"low", "moderate"}  # D297 (Enrique): "not necessarily safe"  # PGA in g, upper ends
 RAISING_BANDS = {"high", "very high"}
 EVENT_MIN_MAG, EVENT_RADIUS_KM, EVENT_DAYS = 4.5, 300, 730
 STRONG = ((7.0, 200.0), (6.0, 80.0), (5.0, 30.0))  # (from magnitude, within km): strong near the place
@@ -302,6 +303,8 @@ def words(ctx: dict | None) -> list[str]:
     out = []
     h = ctx.get("hazard") or {}
     out.append(f'Hazard: {h["band"]}, PGA {h["pga_g"]:.2f} g on rock with a 10% chance in 50 years (GEM 2023) [148].'
+               + (f" A {h['band']} hazard is no guarantee: an earthquake can still happen here (D297)."
+                  if h["band"] in LOWER else "")
                if h.get("found") else "Hazard: not known here (no value in the GEM map, or the grid is not installed).")
     q = ctx.get("quakes") or {}
     if not q.get("found"):

@@ -1,5 +1,6 @@
 """The building drawn by the resident (spec/features/building_builder.md). No network: the map is replaced."""
 
+import json
 import math
 import re
 from pathlib import Path
@@ -138,8 +139,8 @@ def test_photos_replace_drawings_only_with_a_credit(tmp_path, monkeypatch):
 def test_the_short_path_of_3_december():
     js = builder.source()
     short = re.search(r"const SHORT = new Set\(\[([^\]]*)\]\)", js).group(1)
-    assert [k.strip(" '") for k in short.split(",")] == ["where", "pick", "alarm", "floors", "flats", "frame", "stairsn",
-                                                        "past", "state", "level", "end"]  # D174: made out; D180: kind out; D216: alarm; D219: short, shaking out
+    assert [k.strip(" '") for k in short.split(",")] == ["where", "pick", "others", "alarm", "floors", "flats", "frame",
+                                                        "stairsn", "past", "state", "level", "end"]  # D294: others; D174: made out; D180: kind out; D216: alarm; D219: short, shaking out
     assert "Hit by a car or truck" not in js and "Where is the crack?" in js
     assert "counter('How many flats or homes" in js  # D174: a number; D189: the stairs question deleted
 
@@ -292,13 +293,13 @@ def test_the_cracks_place_feeds_the_written_rules():  # D189
 def test_d189_questions_deleted_and_more_cracks_first():
     js = builder.source()
     flow = js.split("const FLOW = [")[1].split("];")[0]
-    assert "[['where'], ['pick']]" in flow  # D239: 'others' moved to the crack's floor (outside to inside)
+    assert "[['where'], ['pick']]" in flow and "['Building', [['others']" in flow  # D294: the other walls and columns first
     for k in ("['near']", "['nearside'", "['stairsn']", "['part']", "['since']", "['posts'"):
         assert k not in flow, k
     for t in ("What is around the building? Tap all", "How many stairs does the building have?", "What is the crack on?",
               "Since you first saw the crack", "Tap each post you can see"):
         assert t not in js, t
-    assert "Are there more cracks? Where?" in js  # D213: "where exactly" deleted
+    assert "Are the other walls and columns OK?" in js  # D213: "where exactly" deleted; D294: reworded
     for k in ("col_end", "joint", "beam_mid", "beam_end", "slab", "wall_x", "opening", "wall_edge", "corner", "wall_mid"):
         assert f"  {k}: ['" in js, k
 
@@ -613,12 +614,21 @@ def test_the_location_flight_always_lands():
     assert "locate(false)" in js and "enableHighAccuracy: false" in js
 
 
+def test_d294_the_other_walls_and_columns_are_asked_first_on_every_path():
+    js = builder.source()
+    assert "'others'" in js.split("const SHORT = new Set([")[1].split("]);")[0]
+    assert "Are the other walls and columns OK? Tap where there are cracks too" in js
+    tr = json.loads((builder.HERE / "i18n.json").read_text(encoding="utf-8"))
+    assert "Are there more cracks? Where? Tap all" not in json.dumps(tr, ensure_ascii=False)
+    assert json.dumps(tr, ensure_ascii=False).count('"Are the other walls and columns OK? Tap where there are cracks too"') == 5
+
+
 def test_questions_go_from_outside_to_inside_and_the_camera_follows():  # D239
     js = builder.source()
     flow = js.split("const FLOW = [")[1].split("];")[0]
     order = [k for k in re.findall(r"\['(\w+)'", flow) if k[0].islower()]
-    assert order == ["where", "pick", "age", "built", "floors", "upper", "flats", "past", "frame", "alarm",
-                     "others", "level", "side", "spot", "end"], order
+    assert order == ["where", "pick", "others", "age", "built", "floors", "upper", "flats", "past", "frame", "alarm",
+                     "level", "side", "spot", "end"], order  # D294: the other walls and columns first
     stage = (builder.HERE / "builder_stage.js").read_text(encoding="utf-8")
     shots = stage.split("const SHOTS = {")[1].split("};")[0]
     for k in order[2:]:

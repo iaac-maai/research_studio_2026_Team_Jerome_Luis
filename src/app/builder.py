@@ -242,6 +242,8 @@ def building_facts(b: dict | None) -> dict:
         return {}
     out = {k: b[k] for k in FACT_KEYS if isinstance(b.get(k), (str, int)) and not isinstance(b.get(k), bool)
            and (isinstance(b[k], int) or (len(b[k]) <= 12 and b[k] != "unknown"))}  # "I don't know" says nothing
+    if isinstance(b.get("touch"), list):  # D296: how many sides touch another building (map, confirmed)
+        out["touching"] = len(b["touch"][:10])
     for k in ("past", "others", "state"):  # D219: tap-all answers; None when not said
         if isinstance(b.get(k), list):
             out[k] = [p for p in b[k] if isinstance(p, str) and len(p) <= 12][:10]

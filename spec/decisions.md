@@ -966,3 +966,15 @@ Found on a field photo with several cracks: the slider read a wider value on one
 
 ## D293 (2026-12-15): the width heat map shows every crack
 Found while checking the field photos: the width heat map coloured only the longest crack, so the widest point could be missing from it. Now every crack is coloured by its own widths; a stretch where no width was read within 15 mm stays grey, never a guessed colour. Its title was cut off and is shorter now. Look only.
+
+## D294 (2026-12-15): the other walls and columns are asked first
+Enrique's notes on the matrix and the fifty cases (15 Dec 2026, kept local): on many cases he asks "are the other load-bearing walls and columns intact?", and says it should be asked at the beginning. The question "Are there more cracks?" is now "Are the other walls and columns OK? Tap where there are cracks too", asked first after the building is chosen, on the short path too, in the five languages. Its answers and its points do not change: cracks elsewhere still give C +1. "None of these" means they look fine.
+
+## D295 (2026-12-15): more than 5 floors makes C 3
+Enrique, on A1: "C = 3 if more than 5 floors". Was +1, with the many people. Now more than 5 floors (above and under the ground, or from the map, which only raises) makes the context part of C 3 by itself. An old crack unchanged since the earthquake still takes 1 away; E, M or S at 0 still keeps a case out of Category 3 (D237). "I don't know" on the floors is read from 0 to 3. More than 20 homes and a public use stay +1. Illustrative until calibrated. This raises levels only.
+
+## D296 (2026-12-15): a tall building touching the next one
+Enrique, on A8: touching the next building and more than 5 floors is a problem, C = 3: in an earthquake they can hit each other. The sides that touch (from the map, confirmed by the resident, D181) now reach the score as "touching". With more than 5 floors the reason says so; C is already 3 by D295, so the number is the same. Touching alone, in a lower building, still adds nothing: he did not ask for it.
+
+## D297 (2026-12-15): a low hazard is no guarantee
+Enrique, on B2: a low or moderate hazard is "not necessarily safe". The earthquake block for the expert now says, for a low or moderate hazard: "no guarantee: an earthquake can still happen here". A low hazard still lowers nothing. Not done yet from his notes, after the final: a crack only in the plaster (he rates these 1; this lowers levels, so it needs more cases), the building code and not only the year, "most of the walls or a few", short columns and "after an earthquake?".

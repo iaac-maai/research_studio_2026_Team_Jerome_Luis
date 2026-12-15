@@ -241,6 +241,8 @@ IRREGULAR_UP = {"out", "tower"}
 GATHERING_USES = {"school", "clinic", "prayer", "hall", "market", "mall", "hotel"}
 SOFT_GROUND = {"wetland", "fill"}
 MANY_FLOORS, MANY_HOMES, BEFORE = 5, 20, 1980  # "> 5 floors", "> 20 homes", "built before 1980": proposal
+TALL_C = 3  # D295 (Enrique, 15 Dec 2026): "C = 3 if more than 5 floors"; illustrative until calibrated
+POUNDING = "it touches the next building: in an earthquake they can hit each other"  # D296 (Enrique, A8)
 
 
 def _tri(yes: bool, maybe: bool = False) -> str:
@@ -273,23 +275,29 @@ def vulnerable_signs(a: dict) -> list[tuple[str, str]]:
     ]
 
 
-def many_people(a: dict) -> tuple[str, str]:
-    """(yes|maybe|no, words): a school, hospital or other public use, more than 5 floors, more than 20 homes."""
+def tall(a: dict) -> tuple[str, str]:
+    """D295: (yes|maybe|no, words): more than 5 floors, above and under the ground; the map may only raise (rule 8)."""
     b = a.get("building") or {}
-    dunno = set(b.get("dunno") or ())
     floors = b.get("floors") if _valid(b.get("floors")) else None
     under = b.get("under") if _valid(b.get("under")) else 0
     mapped = b.get("floors_map") if _valid(b.get("floors_map")) else None
+    total = (floors + under) if floors is not None else mapped
+    if total is not None and total > MANY_FLOORS:
+        return "yes", f"more than {MANY_FLOORS} floors"
+    return _tri(False, total is None and "floors" in set(b.get("dunno") or ())), ""
+
+
+def many_people(a: dict) -> tuple[str, str]:
+    """(yes|maybe|no, words): a school, hospital or other public use, more than 20 homes. More than 5 floors is
+    its own rule since D295 (tall)."""
+    b = a.get("building") or {}
+    dunno = set(b.get("dunno") or ())
     flats = b.get("flats") if _valid(b.get("flats")) else None
     if b.get("use") in GATHERING_USES:
         return "yes", "many people gather in it"
-    total = (floors + under) if floors is not None else mapped  # the map may only raise (rule 8)
-    if total is not None and total > MANY_FLOORS:
-        return "yes", f"more than {MANY_FLOORS} floors"
     if flats is not None and flats > MANY_HOMES:
         return "yes", f"more than {MANY_HOMES} homes"
-    maybe = (flats is None and "flats" in dunno) or (floors is None and "floors" in dunno)
-    return _tri(False, maybe), ""
+    return _tri(False, flats is None and "flats" in dunno), ""
 
 
 def hazard(a: dict, seismic: dict | None) -> tuple[str, str]:
@@ -310,7 +318,8 @@ def hazard(a: dict, seismic: dict | None) -> tuple[str, str]:
 
 def context_points(a: dict, seismic: dict | None, e: Range) -> tuple[Range, Range, list[str]]:
     """C, context part (at most +2): (without hazard, with hazard, words). Vulnerable +1 once; two or more
-    vulnerabilities on a key element (E = 3) +1; many people +1; hazard +1 (next earthquake only)."""
+    vulnerabilities on a key element (E = 3) +1; many people +1; hazard +1 (next earthquake only). D295: more than 5
+    floors makes the context 3 by itself; D296: touching the next building is named with it (pounding)."""
     vul = vulnerable_signs(a)
     yes = [w for w, v in vul if v == "yes"]
     maybe = [w for w, v in vul if v == "maybe"]
@@ -320,9 +329,19 @@ def context_points(a: dict, seismic: dict | None, e: Range) -> tuple[Range, Rang
     p, pw = many_people(a)
     lo, hi = lo + (p == "yes"), hi + (p != "no")
     why += [pw] if p == "yes" else []
-    base = Range(min(lo, CONTEXT_CAP), min(hi, CONTEXT_CAP))
+    t, tw = tall(a)
+    cap_lo = cap_hi = CONTEXT_CAP
+    if t == "yes":
+        lo, cap_lo = TALL_C, TALL_C
+        why.append(tw)
+        touching = (a.get("building") or {}).get("touching")
+        if _valid(touching) and touching > 0:
+            why.append(POUNDING)
+    if t != "no":
+        hi, cap_hi = TALL_C, TALL_C
+    base = Range(min(lo, cap_lo), min(hi, cap_hi))
     z, zw = hazard(a, seismic)
-    full = Range(min(lo + (z == "yes"), CONTEXT_CAP), min(hi + (z != "no"), CONTEXT_CAP))
+    full = Range(min(lo + (z == "yes"), cap_lo), min(hi + (z != "no"), cap_hi))
     return base, full, why + ([zw] if z == "yes" else [])
 
 

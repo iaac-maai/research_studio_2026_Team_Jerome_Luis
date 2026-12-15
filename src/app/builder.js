@@ -200,15 +200,15 @@ const FLOW = [['City', [['where'], ['pick']]],
   // D180: 'kind' (which one looks most like it) and 'deep' (the side in steps) are no longer asked; D182: nor 'use'; D183: nor 'blocks'; D184: nor 'front'; D185: nor 'uses', nor 'tall'; D186: nor soil, base, roof, stairs, core, start, made; D187: nor nexts; D188: 'added' and 'has' merged into 'past', soil into 'ground'; D189: nor near, nearside, stairsn, part, since, posts; 'others' first. All deleted, not hidden
   // D213: 'room' and 'nearby' are no longer asked; 'side' (inside or outside) instead. What nearby asked (the element, an opening, a joint, sticking, damp, sagging) is asked after the photo (D169)
   // D216: the red flags first (one question, any one is Category 3)
-  ['Building', [['age'], ['built'], ['floors'], ['upper', (S) => S.floors > 1], ['flats'], ['past']]],
+  ['Building', [['others'], ['age'], ['built'], ['floors'], ['upper', (S) => S.floors > 1], ['flats'], ['past']]],
   ['Structure', [['frame'], ['alarm']]],  // D239: the red flags after what carries it (was first, D216); any one is still Category 3  // 'state' deleted: the red flags ask what it asked  // D219: 'short' and 'shaking' deleted; the earthquake comes from the place and the date (D215)
-  ['Floor', [['others'], ['level'], ['side'], ['spot', (S) => typeof S.level === 'number']]],
+  ['Floor', [['level'], ['side'], ['spot', (S) => typeof S.level === 'number']]],
   ['Photo', [['end']]]];
 const STEPS = FLOW.flatMap(([, st]) => st);
 const chapterOf = (step) => FLOW.findIndex(([, st]) => st.some(([k]) => k === step));
 // D161: the short path asks only these; "Tell us more" (S.full) asks everything
 // D172: the photo from above answers which building and its street; the map gives the floors when it has them
-const SHORT = new Set(['where', 'pick', 'alarm', 'floors', 'flats', 'frame', 'stairsn', 'past', 'state', 'level', 'end']);  // D174: what it is made of, off it
+const SHORT = new Set(['where', 'pick', 'others', 'alarm', 'floors', 'flats', 'frame', 'stairsn', 'past', 'state', 'level', 'end']);  // D174: what it is made of, off it
 const asked = (S, k) => !(k === 'floors' && S.mapFloors) && (S.full || SHORT.has(k));  // D186: the map's floors are not asked again
 const UNNUMBERED = new Set(['pick']);  // D172: the photo from above is part of question 1
 // D170: the question's number on the path the resident is on, as the numbered boxes of sui.io
@@ -901,7 +901,7 @@ function make(root) {
       counter('How many flats or homes are in the building?', 'flats', 1, 2000, 1, (n) => (n === 1 ? 'home' : 'homes'),
         (n) => (S.hh ? trf('About {n} people live here: {s} per home on average in {c} (UN, {y}).', {n: Math.ceil(n * S.hh.size), s: S.hh.size, c: S.hh.country, y: S.hh.year}) : tr('A guess is fine.')));
     },
-    others() { several('Are there more cracks? Where? Tap all', OTHERS, 'others'); },  // D189: asked first, after the building
+    others() { several('Are the other walls and columns OK? Tap where there are cracks too', OTHERS, 'others'); },  // D294 (Enrique): asked first, on every path: are the other load-bearing elements intact?
     past() { several('What happened to the building? Tap all', PAST, 'past', () => { S.added = []; S.addedSaid = S.past.includes('added') ? 'yes' : null; }); },  // D188: with floors built on top and the ground floor opened up
     state() { several('How is it now? Tap all', STATES, 'state'); },
     level() {

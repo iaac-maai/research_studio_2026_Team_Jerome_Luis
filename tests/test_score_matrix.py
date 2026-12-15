@@ -25,7 +25,7 @@ def run(pattern, element, width, answers=None, **kw):
      "Category 3", 7),
     ("column, diagonal 0.3 mm, before 1980", ("diagonal_shear", "column", 0.3), B(age="old"), {}, "Category 3", 8),
     ("column, horizontal at top, 0.5 mm, 1975, 6 floors", ("column_horizontal", "column", 0.5),
-     B(age="old", floors=6), {}, "Category 3", 7),
+     B(age="old", floors=6), {}, "Category 3", 8),  # the sheet's 7 with C +1; D295: more than 5 floors, C 3
     ("same crack, family-built, ground floor opened, 3 floors", ("column_horizontal", "column", 0.5),
      B(built="family", past=["openfloor"], floors=3), {}, "Category 3", 7),
 ])
@@ -82,11 +82,38 @@ def test_e_m_or_s_at_zero_keeps_it_out_of_category_3_but_not_c():
 
 
 def test_context_counts_at_most_two_and_vulnerable_once():
-    many = B(age="old", built="family", upper="tower", past=["added", "heavier", "opened"], floors=8, flats=40)
+    many = B(age="old", built="family", upper="tower", past=["added", "heavier", "opened"], floors=4, flats=40)
     r = run("flexural", "beam", 0.5, many)
     assert r.score["C_context"] == [2, 2]  # capped
     one = run("flexural", "beam", 0.5, B(built="family", upper="tower"))  # two vulnerabilities, but E = 2
     assert one.score["C_context"] == [1, 1]
+
+
+def test_d295_more_than_five_floors_makes_the_context_3():
+    low = run("flexural", "beam", 0.5, B(floors=5))
+    assert low.score["C_context"] == [0, 0]
+    tall = run("flexural", "beam", 0.5, B(floors=6))  # 2 + 1 + 1 + 3 = 7
+    assert tall.score["C_context"] == [3, 3] and tall.level == "Category 3"
+    assert "more than 5 floors" in tall.reason
+    under = run("flexural", "beam", 0.5, B(floors=4, under=2))  # floors under the ground count too
+    assert under.score["C_context"] == [3, 3]
+    mapped = run("flexural", "beam", 0.5, B(floors_map=7))  # the map may only raise
+    assert mapped.score["C_context"] == [3, 3]
+    unknown = run("flexural", "beam", 0.5, B(dunno=["floors"]))
+    assert unknown.score["C_context"] == [0, 3] and unknown.level == "Expert needed"
+    hairline = run("flexural", "beam", 0.1, B(floors=8))  # S at 0 still keeps it out of Category 3 (D237)
+    assert hairline.level == "Category 2"
+    old = run("flexural", "beam", 0.5, {"building": {"floors": 8}, "earthquake": "yes", "changed": "no"})
+    assert old.score["C"] == [2, 2]  # an old unchanged crack still takes 1 away
+
+
+def test_d296_touching_the_next_building_is_named_when_tall():
+    tall = run("flexural", "beam", 0.5, B(floors=7, touching=1))
+    assert score.POUNDING in tall.reason and tall.score["C_context"] == [3, 3]
+    low = run("flexural", "beam", 0.5, B(floors=2, touching=2))
+    assert score.POUNDING not in low.reason and low.score["C_context"] == [0, 0]
+    assert builder.building_facts({"touch": [0, 2]})["touching"] == 2
+    assert "touching" not in builder.building_facts({"floors": 3})
 
 
 def test_dont_know_gives_u_only_when_the_category_changes():
