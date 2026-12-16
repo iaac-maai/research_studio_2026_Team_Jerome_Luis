@@ -27,7 +27,7 @@ Residents of old concrete buildings see cracks every day but cannot tell a harml
 
 ![One case on two screens, one minute: on the left the resident's phone finds the building, answers the questions and sends the two photos of the crack; on the right the expert's wall on a laptop receives the case, flies down from the globe to the building, opens it and reads the crack, its width, how it moved, the risk matrix, the element and the building](docs/images/video_phone_and_expert.webp)
 
-<sub>One case, one minute, both screens at once: the resident sends it, the expert opens it from the globe and reads it. The video of the final presentation, slide 19. A column from the team's own field visit in Barcelona, shown at a demo place in Paris, a two-floor building like the one in the photo (D254, D299). The card beside the crack is a real bank card, shown here with the IAAC card's face at the same size and place, so the scale in mm is unchanged.</sub>
+<sub>One case, one minute, both screens at once: the resident sends it, the expert opens it from the globe and reads it. A column from the team's own field visit in Barcelona, shown at a demo place in Paris, a two-floor building like the one in the photo (D254, D299). The card beside the crack is a real bank card, shown here with the IAAC card's face at the same size and place, so the scale in mm is unchanged.</sub>
 
 ## The problem
 
@@ -54,11 +54,9 @@ The phone page at `/?build`, in five languages. The resident types nothing.
 </tr>
 </table>
 
-<sub>The video of the final presentation, slide 10: a case from the team's field visit in Barcelona.</sub>
-
 ## The expert's interface
 
-![The expert's wall: the globe with every case in its level's colour; the cases sorted by risk, the list with the score behind each level, the cards; a case opened: the crack in mm, the photo alone, the movement of the crack, the risk matrix and the building the resident drew](docs/images/video_expert.webp)
+![The expert's wall: the globe with every case in its level's colour; the cases sorted by risk, the list with the score behind each level, the cards; a case opened: the crack in mm, the photo alone, the movement of the crack, the risk matrix and the building the resident drew](docs/images/video_expert_v3.webp)
 
 The wall at `/?wall`, on the expert's own computer only. It opens on a globe: the real Earth in black and white, every shared case glowing in its level's colour, the most urgent first. A click flies down to the building in 3D among its neighbours; a second click opens the case:
 
@@ -71,23 +69,23 @@ The wall at `/?wall`, on the expert's own computer only. It opens on a globe: th
 
 **It can also:** sort the cases by risk, as a list with the score behind each level or as cards · filter by level and priority (exposed steel, a case waiting more than 7 days) · count the open cases, those that need an expert and those over the limit · switch the globe to a flat map · play the resident's knock on the wall · remove a false crack, draw a missed crack or spalling, and save it so the model learns · change any point of the matrix and see the level change · confirm a case, which moves it to Confirmed.
 
-<sub>The video of the final presentation, slide 14.</sub>
-
 ### The expert corrects a case
 
-![The expert corrects a case the app was not sure of: removes the pipe the model took for a crack, draws the piece of crack it missed, saves it so the model learns, sets the risk matrix, writes a short review and confirms Category 1; the case moves to Confirmed](docs/images/video_expert_corrects.webp)
+![The expert corrects a case the app was not sure of: removes the pipe the model took for a crack, draws the piece of crack it missed, saves it so the model learns, sets the risk matrix, writes a short review and confirms Category 1; the case moves to Confirmed](docs/images/video_expert_corrects_v3.webp)
 
 The expert has the last word. Here the app was not sure: the expert removes a pipe the model took for a crack, draws the piece it missed and presses **Save & learn**: the correction retrains the crack model behind a check (D133). Then the level: the expert sets the matrix, writes why and confirms. Every Category 3 and every "Not sure yet" waits for this step.
 
-<sub>The video of the final presentation, right after the interface.</sub>
-
 ### How the crack moved
 
-| Up close: opening and sliding | Read like an expert |
-|---|---|
-| ![Up close on the field crack: blue double arrows across the crack show how far its two faces moved apart; chips at the top give the opening, the sliding and the reading](docs/images/crack_movement.jpg) | ![The Read like an expert panel in the app's result window: how the crack moved, how sure the width is, and what this rests on](docs/images/engineer_panel.png) |
+![The expert's crack view, zoomed in: blue double arrows across the crack show how far its two faces moved apart, yellow arrows how far they slid; at the top the opening 0.85 mm, the sliding 0.25 mm and "mostly opening"; below, the width along each crack with the widest and the narrowest point](docs/images/crack_movement_v2.jpg)
 
-Each result has a panel, **Read like an expert**: how the crack moved, how sure the width is, what a crack along a steel bar means for the bar's grip, whether it has grown since an earlier photo, and the sources it rests on. A crack measured twice with a bank card that has grown by more than the two photos' errors raises the level by one step (E. Corres Sojo's rule: only growth beyond the error counts); nothing in the panel ever lowers a level.
+A crack's two faces were once one surface: the bumps of one match the hollows of the other. Matching them gives how far the crack **opened** (blue) and how far it **slid** along itself (yellow), at every point. The bar below reads the width along each crack, with its error. A crack measured twice with a bank card that has grown by more than the two photos' errors raises the level by one step (E. Corres Sojo's rule: only growth beyond the error counts); the movement itself is shown only and never lowers a level.
+
+### On real photos
+
+The crack model (v5) on the team's own field photos in Barcelona, each crack it found in its own colour. These are the model's raw results, mistakes included: it also traces graffiti, a fence and the edges of broken plaster, which is why the expert can remove a false crack and draw a missed one. Cards blurred; photos used with the team members' consent.
+
+![Twenty close-ups of cracked concrete columns and walls from the team's field visit, each crack the model found drawn in its own colour on the darkened photo](docs/images/cracks_field.jpg)
 
 ### On real elements
 
