@@ -81,11 +81,17 @@ The expert has the last word. Here the app was not sure: the expert removes a pi
 
 A crack's two faces were once one surface: the bumps of one match the hollows of the other. Matching them gives how far the crack **opened** (blue) and how far it **slid** along itself (yellow), at every point. The bar below reads the width along each crack, with its error. A crack measured twice with a bank card that has grown by more than the two photos' errors raises the level by one step (E. Corres Sojo's rule: only growth beyond the error counts); the movement itself is shown only and never lowers a level.
 
-### On real photos
+### Three models, one case each line
 
-The crack model (v5) on the team's own field photos in Barcelona, each crack it found in its own colour. These are the model's raw results, mistakes included: it also traces graffiti, a fence and the edges of broken plaster, which is why the expert can remove a false crack and draw a missed one. Cards blurred; photos used with the team members' consent.
+Ten cases from the team's field visit in Barcelona, two per line. Each model does one job, and none of them decides the level:
 
-![Twenty close-ups of cracked concrete columns and walls from the team's field visit, each crack the model found drawn in its own colour on the darkened photo](docs/images/cracks_field.jpg)
+- **U-Net** (our crack model v5) finds every crack on photo 1, the close-up with the card; each crack in its own colour.
+- **SAM 3.1** names the parts on photo 2, the whole element: column, wall, beam, slab, window.
+- **ConvNeXt** says which element photo 2 shows, and whether there is spalling (illustrative threshold, D61).
+
+![Ten field cases, each as three pictures side by side: U-Net's cracks on the close-up in colours; SAM 3.1's parts on the whole element (columns red, walls green, beams yellow, slabs blue); ConvNeXt's element and spalling with their percentages](docs/images/three_models_field.jpg)
+
+These are the models' raw results, mistakes included: U-Net also traces a fence and the edges of broken plaster, which is why the expert can remove a false crack and draw a missed one. Cards blurred; photos used with the team members' consent.
 
 ### On real elements
 
