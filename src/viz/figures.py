@@ -1590,7 +1590,7 @@ def pipeline_simple():
 # Figure 01d: the two-minute explanation of the pipeline, drawn as a pipeline with its own words.
 # Same colour logic as 01b and 01c: white = photos and people, grey = written rules, black = learned models.
 def pipeline_story():
-    """The spoken pipeline in three rows: report, field visit, decision; stops, categories and loops."""
+    """The spoken pipeline in three rows: the resident's phone, the rules and the answer, the expert's wall."""
     fig = plt.figure(figsize=(24, 13.5), facecolor="white")
     ax = fig.add_axes([0, 0, 1, 1])  # units of 0.1 inch
     ax.set_xlim(0, 240)
@@ -1640,82 +1640,56 @@ def pipeline_story():
             "soon.", size=18, colour=FLOW_TEXT, weight="bold", ha="left")
     _flow_key(fig)
 
-    # row 1: the report
-    y1, h1 = 97, 24
-    card(25, y1, 40, h1, "photo", "person", "RESIDENT", "Notices a crack, opens the app,\ntakes one photo and answers a\n"
-         "few simple questions. Never\nasked the material, the element\nor the type of crack.", "1")
-    card(67, y1, 34, h1, "rule", "check", "PHOTO CHECK", "Blurred or too dark?\nWe never guess from\na bad photo.", "2")
-    stop(67, y1 - h1 / 2, "RETAKE", "")
-    card(105, y1, 26, h1, "model", "network", "MODEL", "Finds the\ncrack.", "3")
-    card(144, y1, 36, h1, "rule", "rulebook", "WRITTEN RULE", "Not the AI: decides\nwhether someone\nneeds to go.", "4")
-    arrow([(45.6, y1), (49.4, y1)])
-    arrow([(84.6, y1), (91.4, y1)])
-    arrow([(118.6, y1), (125.4, y1)])
-    visits = [(106.5, "V1", "a field worker within a week,\nthe expert is told today"),
-              (97, "V2", "a visit within a month"),
-              (87.5, "V3", "no visit yet; the resident\nrechecks in a month")]
-    for vy, code_, text_ in visits:
-        ax.add_patch(FancyBboxPatch((180, vy - 4.0), 54, 8.0, boxstyle="round,pad=0,rounding_size=1.0",
-                                    facecolor="white", edgecolor=K, lw=1.6, zorder=4))
-        t.label(182.2, vy, code_, size=15, weight="bold", ha="left")
-        t.label(190, vy, text_, size=11.5, ha="left")
-        arrow([(162.6, y1), (179.4, vy)], lw=1.8)
-    t.label(203, 80.8, "We can't send someone to every crack, so this rule decides where people go first.", size=11.5,
-            colour=FLOW_TEXT, style="italic")
+    # row 1: the resident's phone, from the building to what the models see (D147 to D236)
+    y1, h1 = 95, 26
+    card(26, y1, 42, h1, "photo", "person", "RESIDENT", "Opens the app, finds the\nbuilding on the globe and\n"
+         "taps it, answers about twelve\nquestions as pictures.\nTypes nothing.", "1")
+    card(72, y1, 42, h1, "photo", "camera", "TWO PHOTOS", "The crack close up with a\nbank card as the scale; then\n"
+         "the whole column, beam\nor wall from about 5 m.", "2")
+    card(117, y1, 36, h1, "rule", "check", "PHOTO CHECK", "Sharp? A close-up?\nCard found? Never a\nguess from "
+         "a bad photo.", "3")
+    stop(108, y1 - h1 / 2, "RETAKE", "")
+    card(176, y1, 66, h1, "model", "network", "MODELS ONLY SEE", "U-Net finds every crack; SAM 3.1\nextends it and "
+         "names the parts;\nConvNeXt: which element, spalling.\nEach says how sure it is; none decides.", "4")
+    stop(150, y1 - h1 / 2, "NOT SURE YET", "")
+    t.label(213, 79.5, "BUILDING DATA from OpenStreetMap (our MCP server):\ncontext only, never lowers a level",
+            size=10.5, colour=FLOW_TEXT, ha="center", va="top")
+    arrow([(47.6, y1), (50.4, y1)])
+    arrow([(93.6, y1), (98.4, y1)])
+    arrow([(135.6, y1), (142.4, y1)])
 
-    # row 2: the field visit (V1 or V2)
-    y2, h2 = 58, 24
-    ax.plot([234.6, 237.5, 237.5], [106.5, 106.5, 76.5], color=K, lw=2.6, zorder=2)
-    ax.plot([234.6, 237.5], [97, 97], color=K, lw=2.6, zorder=2)
-    arrow([(237.5, 76.5), (25, 76.5), (25, y2 + h2 / 2 + 2.6)], lw=2.6)
-    t.label(130, 78.3, "V1 OR V2", size=12, weight="bold")
-    card(25, y2, 40, h2, "photo", "worker", "FIELD WORKER", "Brings a reliable phone and\na scale card, and looks at\n"
-         "three scales:", "5")
-    for cx, icon, head, body in ((70, "house", "BUILDING", "A short case\nfile, answered\nonce."),
-                                 (104, "column", "ELEMENT", "A photo of each\ncracked beam,\ncolumn or wall."),
-                                 (138, "crack", "CRACK", "A close-up\nof each one.")):
-        card(cx, y2, 30, h2, "photo", icon, head, body)
-    arrow([(45.6, y2), (54.4, y2)])
-    arrow([(85.6, y2), (88.4, y2)])
-    arrow([(119.6, y2), (122.4, y2)])
-    arrow([(153.6, y2), (163.4, y2)])
-    ax.add_patch(FancyBboxPatch((164, y2 - h2 / 2), 70, h2, boxstyle="round,pad=0,rounding_size=1.4",
-                                facecolor="white", edgecolor=K, lw=2.0, ls=(0, (4, 3)), zorder=3))
-    t.label(199, y2 + 7.5, "EVERY SCALE, THE SAME FIVE STEPS", size=14, weight="bold")
-    for k, (kind, word) in enumerate((("photo", "CAPTURE"), ("rule", "CHECK"), ("model", "PERCEIVE"),
-                                      ("rule", "DECIDE"), ("photo", "ACT"))):
-        chip(171.5 + k * 13.75, y2 - 2.5, 12.0, 8.0, kind, word, size=10.5)
-
-    # row 3: perceive, decide, act, and the expert at the end
-    y3, h3 = 24, 22
-    arrow([(199, y2 - h2 / 2), (199, 40), (31, 40), (31, y3 + h3 / 2 + 0.6)], lw=2.6)
-    card(31, y3, 46, h3, "model", "network", "MODELS PERCEIVE", "They find the crack, measure\nits width in mm and "
-         "recognise\nits pattern, each with a\nconfidence.", "6")
-    stop(14, y3 - h3 / 2, "NOT SURE YET", "")
-    t.label(16.8, 5.2, "if a model is unsure: never \"fine\"", size=12, colour=FLOW_TEXT, ha="left")
-    card(80, y3, 40, h3, "rule", "rulebook", "DECISION", "A written, auditable\nrisk matrix gives\nCategory 1, 2 or 3.",
-         "7")
-    arrow([(54.6, y3), (59.4, y3)])
-    cats = [(31.0, "CATEGORY 1 · monitor", "photo"), (24.0, "CATEGORY 2 · low-cost advice + recheck", "rule"),
-            (17.0, "CATEGORY 3 · an expert must confirm", "model")]
+    # row 2: measured, scored by written rules, answered on the phone
+    y2, h2 = 52, 22
+    arrow([(176, y1 - h1 / 2), (176, 70), (30, 70), (30, y2 + h2 / 2 + 0.6)], lw=2.6)
+    card(30, y2, 48, h2, "rule", "ruler", "MEASURE", "Width in mm at every point\nfrom the card, length, angle;\n"
+         "how the crack moved.", "5")
+    card(85, y2, 50, h2, "rule", "rulebook", "RISK MATRIX", "Written rules, not the AI:\nScore = E + M + S + C,\n"
+         "red flags. Context can\nonly raise.", "6")
+    arrow([(54.6, y2), (59.4, y2)])
+    cats = [(59.0, "CATEGORY 1 · monitor", "photo"), (52.0, "CATEGORY 2 · advice + recheck", "rule"),
+            (45.0, "CATEGORY 3 · an expert must confirm", "model")]
     for cy, text_, kind in cats:
-        chip(129, cy, 44, 6.0, kind, text_, size=10.5)
-        arrow([(100.6, y3), (104, y3), (104, cy), (106.4, cy)], lw=1.8)
-    card(176, y3, 38, h3, "rule", "bars", "BUILDING SCORE", "Crack categories add\nup to a building score:\n"
-         "the expert's\npriority list.", "8")
-    arrow([(151.6, y3), (156.4, y3)])
-    card(218, y3, 36, h3, "photo", "hardhat", "EXPERT", "Confirms every\nCategory 3 and\nevery Expert\nneeded, on site.",
-         "9")
-    arrow([(195.6, y3), (199.4, y3)])
+        chip(140, cy, 42, 6.0, kind, text_, size=10.5)
+        arrow([(110.6, y2), (114, y2), (114, cy), (118.4, cy)], lw=1.8)
+    card(203, y2, 56, h2, "photo", "person", "THE ANSWER, ON THE PHONE", "In about a minute: the level in\nplain words, "
+         "one reason, the width\nand the one thing to do now.", "7")
+    arrow([(161.6, y2), (174.4, y2)])
 
+    # row 3: the expert's wall
+    y3, h3 = 15, 18
+    arrow([(128, 41.6), (128, y3 + h3 / 2 + 0.6)], lw=2.6)
+    t.label(130.0, 29.0, "CATEGORY 3 AND\nNOT SURE YET", size=10.5, weight="bold", ha="left")
+    card(78, y3, 110, h3, "photo", "hardhat", "THE EXPERT'S WALL", "Every shared case on a globe, the most urgent "
+         "first. The expert confirms\nevery Category 3 and every Not sure yet, removes a false crack or draws\na "
+         "missed one, sets the matrix and writes why.", "8")
     # learn: the expert's corrections go back to the models (dashed)
-    arrow([(218, y3 - h3 / 2), (218, 4.2), (47, 4.2), (47, y3 - h3 / 2 - 0.6)], ls=(0, (4, 3)), lw=2.2)
-    t.label(132, 6.6, "LEARN: every correction the expert makes retrains the models, for better accuracy and "
-            "precision", size=12.5, weight="bold")
-    # recheck: categories 1 and 2 bring the same crack back to the resident (dashed)
-    arrow([(129, 34.0), (129, 37.9), (2.6, 37.9), (2.6, y1), (4.4, y1)], ls=(0, (4, 3)), lw=2.2)
-    t.label(4.8, 43.2, "RECHECK: the same crack is photographed again; if it grows, its category goes up", size=11.5,
-            weight="bold", ha="left")
+    arrow([(133.6, y3 - 4), (236, y3 - 4), (236, y1), (209.6, y1)], ls=(0, (4, 3)), lw=2.2)
+    t.label(232, 15.5, "LEARN: every correction the expert saves\nretrains the crack model, behind a check", size=11.5,
+            weight="bold", ha="right")
+    # recheck: the resident photographs the same crack again (dashed)
+    arrow([(203, y2 - h2 / 2), (203, 34.0), (2.6, 34.0), (2.6, y1), (4.4, y1)], ls=(0, (4, 3)), lw=2.2)
+    t.label(4.8, 36.4, "RECHECK: the same crack photographed again; growth beyond the error raises the level",
+            size=11.5, weight="bold", ha="left")
     return fig
 
 
