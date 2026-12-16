@@ -25,9 +25,9 @@ Residents of old concrete buildings see cracks every day but cannot tell a harml
 
 <p align="center"><b>The model measures, rules decide, an expert confirms.</b></p>
 
-![One case on two screens, one minute: on the left the resident's phone finds the building, answers the questions and sends the two photos of the crack; after about twenty seconds the case reaches the expert's wall on the right, which flies down from the globe to the building, opens the case and reads the crack, its width, how it moved, the risk matrix, the element, the heat maps and the building](docs/images/video_phone_and_expert.webp)
+![One case on two screens, one minute: on the left the resident's phone finds the building, answers the questions and sends the two photos of the crack; on the right the expert's wall on a laptop receives the case, flies down from the globe to the building, opens it and reads the crack, its width, how it moved, the risk matrix, the element and the building](docs/images/video_phone_and_expert.webp)
 
-<sub>One case, one minute, both screens at once: the resident sends it at about 20 s, the expert opens it from the globe and reads it. A column from the team's own field visit in Barcelona, shown at a demo place in Paris, a two-floor building like the one in the photo (D254, D299). The card beside the crack is a real bank card, shown here with the IAAC card's face at the same size and place, so the scale in mm is unchanged.</sub>
+<sub>One case, one minute, both screens at once: the resident sends it, the expert opens it from the globe and reads it. The video of the final presentation, slide 19. A column from the team's own field visit in Barcelona, shown at a demo place in Paris, a two-floor building like the one in the photo (D254, D299). The card beside the crack is a real bank card, shown here with the IAAC card's face at the same size and place, so the scale in mm is unchanged.</sub>
 
 ## The problem
 
@@ -79,7 +79,7 @@ The wall at `/?wall`, on the expert's own computer only. It opens on a globe: th
 
 The expert has the last word. Here the app was not sure: the expert removes a pipe the model took for a crack, draws the piece it missed and presses **Save & learn**: the correction retrains the crack model behind a check (D133). Then the level: the expert sets the matrix, writes why and confirms. Every Category 3 and every "Not sure yet" waits for this step.
 
-<sub>The video of the final presentation, slide 20.</sub>
+<sub>The video of the final presentation, right after the interface.</sub>
 
 ### How the crack moved
 
