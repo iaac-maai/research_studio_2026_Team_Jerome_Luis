@@ -907,9 +907,12 @@ def phone_page(header: bool = True) -> None:
             wait = st.empty()  # D161: the resident's photo and the app's steps, not a bare spinner
             wait.markdown(loading.panel(loading.photo_steps(card_placed), loading.thumb(upload.getvalue())),
                           unsafe_allow_html=True)
+            read = st.session_state.setdefault("read_of", {})  # D302: the same photo read again keeps its number
             try:
                 done[key] = analyse(upload.getvalue(), consent, share, wall, model, device, gpu,
-                                    scene_model, card_placed, previous=previous, share_location=share_location)
+                                    scene_model, card_placed, previous=previous, share_location=share_location,
+                                    replaces=read.get(upload.file_id))
+                read[upload.file_id] = done[key].wall_number
             finally:
                 wait.empty()
         except (ConsentMissing, PhotoRejected) as e:

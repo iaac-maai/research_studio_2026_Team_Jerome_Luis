@@ -941,8 +941,10 @@ class Wall:
     _next: int = 1
 
     def add(self, statement: str, image: Image.Image, stats: dict | None = None, views: dict | None = None,
-            photo: Image.Image | None = None, marks: dict | None = None) -> int:
-        """Keeps a small JPEG for the wall, a larger one and the stats for the result's own page (added in the
+            photo: Image.Image | None = None, marks: dict | None = None, replaces: int | None = None) -> int:
+        """replaces: the number of an earlier reading of the same photo; it leaves the wall and its number is
+        kept (D302: one photo, one case).
+        Keeps a small JPEG for the wall, a larger one and the stats for the result's own page (added in the
         copy). Returns the result's number. The wall sorts by risk, so it shows the photo without the statement's
         band ("CRACK FOUND", D78); the sender's phone keeps it."""
         if image.info.get("photo_height"):
@@ -957,8 +959,12 @@ class Wall:
 
         thumb, large = jpeg(WALL_THUMB), jpeg(WALL_LARGE)
         with self._lock:
-            n = self._next
-            self._next += 1
+            old = self._take(replaces)
+            if old is not None:
+                n = old.number
+            else:
+                n = self._next
+                self._next += 1
             entry = WallEntry(n, statement, thumb, large, stats or {}, marks=marks)
             if photo is not None:  # the crack viewer's photo (D83), in memory only as the others
                 from app.crack_view import photo_jpeg
@@ -974,6 +980,19 @@ class Wall:
                 self._items.pop()
             self._counts[statement] += 1
         return n
+
+    def _take(self, number: int | None) -> WallEntry | None:
+        """Takes an entry off the wall (the lock held by the caller)."""
+        e = next((e for e in self._items if e.number == number), None) if number is not None else None
+        if e is not None:
+            self._items.remove(e)
+            self._counts[e.statement] -= 1
+        return e
+
+    def remove(self, number: int) -> bool:
+        """An earlier reading leaves the wall when its sender stops sharing (D302)."""
+        with self._lock:
+            return self._take(number) is not None
 
     def items(self) -> list[tuple[str, bytes]]:
         """(statement, small JPEG), newest first: as the original."""
@@ -1029,9 +1048,12 @@ class Wall:
 
 def analyse(data: bytes, consent: bool, share: bool, wall: Wall, model, device: str = "cpu",
             gpu: threading.Lock | None = None, scene_model=None, card_placed: bool = False,
-            test: bool = False, previous: int | None = None, share_location: bool = False) -> MeasuredResult:
+            test: bool = False, previous: int | None = None, share_location: bool = False,
+            replaces: int | None = None) -> MeasuredResult:
     """One upload, as the original: consent, size and format, then the pipeline. Only pixels are read.
-    previous: the wall number of an earlier photo of the same crack, to compare with (D99)."""
+    previous: the wall number of an earlier photo of the same crack, to compare with (D99).
+    replaces: the wall number of an earlier reading of this same photo (an option changed): the new reading takes
+    its place and number, or, not shared, takes it off the wall (D302)."""
     if not consent:
         raise ConsentMissing("Tick the consent box first.")
     photo = _open_photo(data)
@@ -1055,7 +1077,9 @@ def analyse(data: bytes, consent: bool, share: bool, wall: Wall, model, device: 
         # D253: the clean photo also when no crack was found, so a missed crack or spalling can be drawn on the wall
         clean = result.photo if result.photo is not None else ImageOps.exif_transpose(photo).convert("RGB")
         result.wall_number = wall.add(result.statement, result.overlay, result.to_dict(), result.views,
-                                      clean, view_data(result))
+                                      clean, view_data(result), replaces=replaces)
+    elif replaces is not None:
+        wall.remove(replaces)
     steel_first(result, wall)  # D115: exposed steel is Category 3 at once, before photo 2
     return result
 

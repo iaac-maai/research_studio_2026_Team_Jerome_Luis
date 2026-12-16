@@ -53,6 +53,8 @@ Model v3 (brick no-crack photos added, D32) still read 28 of the 30 as "Crack fo
 10 Nov (D51): the model still marked the line between a wall and a ceiling as a crack. A written rule now ignores a long straight line that reaches a side of the photo (`spec/features/segmentation.md`, "Straight edges are not cracks"); the answer says so in its reason.
 
 ## Tests (`tests/test_app_core.py`)
+**One photo, one case (D302).** When an option changes after the photo (share, share where it is, the card), the photo is read again; the new reading replaces the earlier one on the wall and keeps its number, and if sharing is switched off the earlier one leaves the wall.
+
 Consent is required, only shared results reach the wall, the wall keeps the newest 24, counts, wall key check, link read from the tunnel's output, QR code made.
 
 ## Simulated residents: the test inbox (11 Nov, D59)

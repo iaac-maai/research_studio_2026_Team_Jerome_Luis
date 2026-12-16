@@ -41,6 +41,25 @@ def test_only_shared_results_reach_the_wall():
     assert wall.counts()["No crack found"] == 1 and wall.counts()["Crack found"] == 0
 
 
+def test_the_same_photo_read_again_keeps_its_number():
+    # D302: an option changed after the photo, so it is read again: one case, one number, not two
+    wall = Wall()
+    first = analyse(_jpeg(), consent=True, share=True, wall=wall, model=FakeModel())
+    again = analyse(_jpeg(), consent=True, share=True, wall=wall, model=FakeModel(), share_location=True,
+                    replaces=first.wall_number)
+    assert again.wall_number == first.wall_number and len(wall.entries()) == 1
+    assert wall.counts()["Crack found"] == 1
+    nxt = analyse(_jpeg(crack=False), consent=True, share=True, wall=wall, model=FakeModel())
+    assert nxt.wall_number == first.wall_number + 1
+
+
+def test_a_photo_no_longer_shared_leaves_the_wall():
+    wall = Wall()
+    first = analyse(_jpeg(), consent=True, share=True, wall=wall, model=FakeModel())
+    analyse(_jpeg(), consent=True, share=False, wall=wall, model=FakeModel(), replaces=first.wall_number)
+    assert wall.entries() == [] and wall.counts()["Crack found"] == 0
+
+
 def test_wall_keeps_the_newest_and_small_copies():
     wall = Wall(size=3)
     for i in range(5):
