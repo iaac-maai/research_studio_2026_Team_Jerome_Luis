@@ -81,7 +81,7 @@ The expert has the last word. Here the app was not sure: the expert removes a pi
 
 A crack's two faces were once one surface: the bumps of one match the hollows of the other. Matching them gives how far the crack **opened** (blue) and how far it **slid** along itself (yellow), at every point. The bar below reads the width along each crack, with its error. A crack measured twice with a bank card that has grown by more than the two photos' errors raises the level by one step (E. Corres Sojo's rule: only growth beyond the error counts); the movement itself is shown only and never lowers a level.
 
-### Three models, one case each line
+### Three models, three jobs
 
 Ten cases from the team's field visit in Barcelona, two per line. Each model does one job, and none of them decides the level:
 
