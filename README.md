@@ -1,4 +1,9 @@
-<p align="center"><img src="docs/images/logo_wordmark.png" width="440" alt="Second Look: the word mark, with the two O's of Look drawn as scan frames, one white and one cyan"></p>
+<p align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/logo_dark.png">
+<img src="docs/images/logo_light.png" width="440" alt="Second Look: the word mark, the two O's of Look drawn as two small cyan scan frames with a crack between them">
+</picture>
+</p>
 
 <p align="center">
 Crack triage for ageing concrete homes, from two phone photos<br>
@@ -16,54 +21,65 @@ IAAC MaAI · Research Studio "Operable Futures" · 2026/27 · Stage 4, Operation
 <a href="src/mcp_osm/"><img alt="Building data over MCP from OpenStreetMap" src="https://img.shields.io/badge/MCP-OpenStreetMap-0a0c0f?style=flat-square&logo=openstreetmap&logoColor=white"></a>
 </p>
 
-Residents of old concrete buildings see cracks every day but cannot tell a harmless one from a warning sign, and experts are too few to look at them all. Second Look sorts them. A resident first shows where the building is: the globe flies down to it, and the building stays on the screen in 3D while the questions come beside it, one under the other; each answer is drawn into the building with its number (D229). The real outline comes from the map, then what is around it, its floors and the floor of the crack. Then they photograph the crack with a bank card beside it, and the whole beam, column or wall. The app traces every crack, measures its width in millimetres at every point and reads its pattern; written rules give one of five answers with its reason. An expert finds each case on a globe, flies down to its building in 3D, sees it with its priority, and confirms every serious one.
+Residents of old concrete buildings see cracks every day but cannot tell a harmless one from a warning sign, and experts are too few to look at them all. Second Look connects the two. The resident shows the building, answers a few short questions and photographs the crack with a bank card beside it. The app measures the crack in millimetres, written rules give it a level, and the case appears on an expert's wall, where the expert checks it, corrects it and confirms it. It never says a building is safe.
 
 <p align="center"><b>The model measures, rules decide, an expert confirms.</b></p>
 
-![The expert's wall in 15 seconds, in light mode: the real Earth in black and white, the cases glowing on it; a click on the point in Kenya flies down to the place in 3D among the real buildings, and Kenya under the map turns bold in red, the case's level; a second click on the same point opens the crack card: the crack measured in mm on the left with the bank card blurred; on the right the building the resident drew, its 3D model, its floor plan and its picture cards, then the SAM 3.1 map of the whole element, the wall in green; closing flies back up to the globe, and the 2D switch flattens the world](docs/images/app_tour_15s.webp)
+![One case on two screens, one minute: on the left the resident's phone finds the building, answers the questions and sends the two photos of the crack; after about twenty seconds the case reaches the expert's wall on the right, which flies down from the globe to the building, opens the case and reads the crack, its width, how it moved, the risk matrix, the element, the heat maps and the building](docs/images/video_phone_and_expert.webp)
 
-<sub>The expert's wall on 7 December 2026, on the team's own photos with a bank card beside the crack (the cards blurred). The six places are a demo chosen by the team on six continents to prepare for real cases, marked DEMO in the app: the places, the building's answers and the knock sounds are the team's; the widths and the levels are the app's own reading of the photos. For this video the Kenya case was put in a public park in Nairobi, so the 3D marks no one's home (D203). No resident's photo appears in this repository.</sub>
+<sub>One case, one minute, both screens at once: the resident sends it at about 20 s, the expert opens it from the globe and reads it. A column from the team's own field visit in Barcelona, shown at a demo place in Paris, a two-floor building like the one in the photo (D254, D299). The card beside the crack is a real bank card, shown here with the IAAC card's face at the same size and place, so the scale in mm is unchanged.</sub>
 
 ## The problem
 
 Residents of old buildings see cracks every day but cannot tell a harmless one from a sign of structural failure, and experts are too few to inspect every building.
 Tripoli, February 2026: two blocks collapsed on 8 February (14 to 15 dead, per AFP and Reuters), and 114 buildings were ordered evacuated.
-Rana Plaza, Dhaka, 2013: cracks were visible the day before the collapse.
 
-## The app
+## The resident's app
 
-### The building and its surroundings, tap by tap
+<table>
+<tr>
+<td width="34%"><img src="docs/images/video_resident.webp" alt="The resident's app on a phone: the crack, the logo, the building found from above on the map; the questions as drawings: floors, other cracks, the crack's floor, inside or outside; the two photos taken in the page, the crack with a bank card then the whole column; the answer, Category 2, check it again in a month, about 5 mm; the case sent to an expert"></td>
+<td>
 
-Before the photo, the resident shows the building, typing nothing. The phone's place (or a typed address) finds the real building outlines around it through our own MCP server on OpenStreetMap; the resident taps theirs. Then, on drawings: the street side, what is around and on which side (water, a hill, a steep edge, a big road, a train, digging, trees, a broken pipe, close homes, a factory, a holding wall, water after rain, filled ground), the sides that touch a neighbour and how high it is, the land and the ground; what the building is, its parts and its age, its floors above and underground, what is on each floor, a floor higher than the others, floors built later, the bottom, how it goes up, the roof, what carries it, what it has, what happened to it and how it is now; and on the floor of the crack: the room, the posts the resident sees and the crack's place. A transparent 3D model that turns and the plan of the floor build up with each tap. The element and the crack are never asked: the photos show them. Every screen has "I don't know"; nothing here moves a level (`spec/features/building_builder.md`).
+The phone page at `/?build`, in five languages. The resident types nothing.
 
-After the call with the expert Enrique Corres Sojo (D158), more is asked the same way: which drawing looks most like the building, who built it, the front and the side in steps, how many people sleep or work there, what is around the stairs or lift, how strong the earthquake was (what was felt), what the cracked part is made of and whether other walls are cracked. On the wall, every answer left open is listed with its worse reading, and the expert answers his questions in his order (does the crack fit the element, which element, does it carry the building, which damage mode) and then rates two risks apart: for the normal use now and for the next earthquake. Red flags (leaning, collapse, bent bars, an X crack in a column, stairs torn away, ground movement, loose parts, gas or wires) are one question with pictures: any one is Category 3 at once, with what to do now (D216). From the shared place and the photo's date the app reads the earthquake hazard (GEM 2023), the last strong earthquake, its aftershocks and the history since 1900 (USGS), for the expert; it can only raise the risk in the next earthquake (D215). The readings are saved on the laptop and download as one table (`spec/features/engineer_reading.md`, sources in `docs/literature/enrique_followup.md`). The wall has two views, "To review" and "Confirmed": the expert confirms each case, or corrects its level with one sentence why, and it moves to his own "Confirmed" view under his level, beside the app's (D227). Confirming also saves his crack edits and retrains the crack model, and his answer to "Which element is it?" is kept as a label for the element model (D228, `spec/features/engineer_confirm.md`).
+1. **Where.** The phone's place, or a typed address. The globe flies down to the street and the resident taps their building on the 3D map; its outline, floors and neighbours come from OpenStreetMap through our own MCP server.
+2. **The questions.** About twelve, each one a picture: how old, who built it, how many homes, what happened to it, what carries it, the danger signs, other cracks, the crack's floor, inside or outside, the wall. Every answer is drawn into the building in 3D.
+3. **Two photos.** The crack close up with a bank card as the scale, then the whole column, beam or wall from about 5 m. Brackets in the camera turn blue when the card fits.
+4. **The answer.** In about a minute: the level in plain words, the width in mm, the risk for daily use and for the next earthquake, and the one thing to do now. Category 3 and "Not sure yet" go to an expert.
 
-The short path after our reviews of 3 December (D172, D174): the place opens on an aerial photo with the map's outlines, the building already chosen to confirm; the floors come from the map (its parts and roof floors too) and are drawn as an architect's elevation; the resident types how many homes and how many stairs, and the app estimates the people from the country's average household size (UN DESA 2022); what carries the building is chosen from real photos; what happened and how it is now are elevations of the building; then "Where is the crack?", where a missing floor can be added. The rest stays under "Tell us more" (`spec/features/building_builder.md`).
+**It can also:** read every question aloud · let the resident change any answer, or say "I don't know" · ask for a retake, with pictures of a good photo · measure without a card, in pixels, and say so · warn at once when steel bars are exposed · ask after the photo what the crack does (does it grow, does it sound hollow when knocked) · show the case's progress (sent, an expert looks, answer) · save the answer as a picture or PDF · share the photo with the experts' wall and the place only when the resident ticks it.
 
-The finish (D159 to D161): the phone page opens with two ways in (the building first, or just the photo), shows the resident's own photo and the app's steps while it works, the three steps on top of the result, pictures of a good photo on Retake, and the crack in magenta on every photo, so red means Category 3 only. The user app has a short path and "Tell us more". On the wall, pictures rise and fade in as you scroll, the case opens in tabs (Building, Crack, Your reading, 3D), and rated cases carry a mark (`spec/features/clean_finish.md`).
+</td>
+</tr>
+</table>
 
-The path today, step by step (7 Dec 2026): the address or the phone's place, then "Seen from above: is this your building?" on the aerial photo; more cracks; the street side and what is around, already marked from the map for the resident to check; the sides that touch; the land; the age and who built it; the floors from the map; what carries it, chosen from real photos; what happened and how it is now; the floor of the crack, tapped on the elevation; the room; where exactly the crack is, chosen on the expert's drawings of a frame; where it is on the plan; and then the photo. A 3D model that turns and the plan from above build up at the top with each tap.
+<sub>The video of the final presentation, slide 10: a case from the team's field visit in Barcelona.</sub>
 
-![The user app in five steps: seen from above, is this your building, on the aerial photo; the street side, already marked from the map; what carries it, chosen from real photos; where is the crack, tap its floor on the elevation; where exactly is the crack, on drawings of a frame](docs/images/app_user_steps.jpg)
+## The expert's interface
 
-### The photo
+![The expert's wall: the globe with every case in its level's colour; the cases sorted by risk, the list with the score behind each level, the cards; a case opened: the crack in mm, the photo alone, the movement of the crack, the risk matrix and the building the resident drew](docs/images/video_expert.webp)
 
-A resident opens the phone page, ticks what applies (a bank card next to the crack, share with the experts' wall, share the place), presses Confirm and sends the photo. First the measuring moment plays over the photo: a scan line, the card's corners locking on, the crack traced and the width counting up (D157). The answer comes back as one card in plain words, in the level's colour and with its sign: a headline such as "Check it again in a month", the width rounded ("about 0.5 mm wide"), the rule's reason under "Why" and the one thing to do now; the exact numbers fold away under "Details for the expert" (D155). Then come a few short questions, and the crack to explore: zoom, drag, click the widest or narrowest point for a loupe with the width there. Then the app asks for a photo of the whole element, finds the crack on it, and gives the level.
+The wall at `/?wall`, on the expert's own computer only. It opens on a globe: the real Earth in black and white, every shared case glowing in its level's colour, the most urgent first. A click flies down to the building in 3D among its neighbours; a second click opens the case:
 
-![The phone page in three parts: the start page with the three rules Close, Card, Wall only and the boxes to tick; the answer, Crack found and Category 2 with its reason, and what to do now; the photo of the whole element with the wall in light blue and the crack in red](docs/images/app_phone.jpg)
+- **The crack** in mm at every point: a loupe at the widest point, every crack in its own colour, the width along each crack with its error.
+- **How it moved:** opening and sliding, read from the crack's two faces.
+- **The risk matrix:** element, mechanism, severity and context, the score and the level, each point a click to change.
+- **The element:** photo 2 with its parts named by SAM 3.1.
+- **The heat maps:** where the model sees the crack and how sure it is.
+- **The building:** as the resident drew it, in 3D, in plan and in section, with what is still not known.
 
-| The crack to explore | What the app told the resident, as the expert sees it |
-|---|---|
-| ![The crack viewer on the team's field photo: the loupe at the widest point with the calliper and the width in millimetres; chips for widest, length, scale and number of cracks; the width along every crack with its grey error band](docs/images/app_crack_viewer.jpg) | ![The box What the app told the resident, in red: five pieces of simple advice, marked as general precautions and not an expert's assessment](docs/images/app_told.jpg) |
+**It can also:** sort the cases by risk, as a list with the score behind each level or as cards · filter by level and priority (exposed steel, a case waiting more than 7 days) · count the open cases, those that need an expert and those over the limit · switch the globe to a flat map · play the resident's knock on the wall · remove a false crack, draw a missed crack or spalling, and save it so the model learns · change any point of the matrix and see the level change · confirm a case, which moves it to Confirmed.
 
-What the viewer shows:
+<sub>The video of the final presentation, slide 14.</sub>
 
-- **Every crack.** Independent cracks are told apart and coloured by width, by angle or by crack; a crack the model found in pieces with small gaps stays one crack. The widest point over all of them decides the level.
-- **The width at every point.** In millimetres with the bank card, in pixels without it, never invented.
-- **The crack's shape.** Its angle, how straight it runs, its branches and the closed cells of a network, which the written rules read to suggest its type.
-- **What looks different from sound concrete.** The autoencoder's heatmap, as a separate layer.
-- **How the crack moved, as a crack expert reads it.** Blue arrows across the crack show its opening, amber arrows along it its sliding, read from the crack's two faces: they were one surface, so the bumps of one match the hollows of the other. This is the method of Pantoja-Rosero et al. (EPFL, 2022) used in E. Corres Sojo's PhD thesis on cracks in reinforced concrete (EPFL, 2024), written as our own code and checked on the authors' published test cracks.
-- **How sure each width is.** A grey band of ± 1 pixel on the width chart: on a 50-year-old crack, photo widths matched a crack microscope within one pixel (Corres Sojo, ch. 5.2).
+### The expert corrects a case
+
+![The expert corrects a case the app was not sure of: removes the pipe the model took for a crack, draws the piece of crack it missed, saves it so the model learns, sets the risk matrix, writes a short review and confirms Category 1; the case moves to Confirmed](docs/images/video_expert_corrects.webp)
+
+The expert has the last word. Here the app was not sure: the expert removes a pipe the model took for a crack, draws the piece it missed and presses **Save & learn**: the correction retrains the crack model behind a check (D133). Then the level: the expert sets the matrix, writes why and confirms. Every Category 3 and every "Not sure yet" waits for this step.
+
+<sub>The video of the final presentation, slide 20.</sub>
 
 ### How the crack moved
 
@@ -83,47 +99,6 @@ The second photo shows the whole element. The app carries the crack across, trac
 
 With a bank card, the crack is measured in millimetres, with how it moved (`src/measure/kinematics.py`).
 
-### The expert's wall
-
-The wall opens on a globe: the real Earth from NASA's Blue Marble, in black and white, lit from the top left, turning slowly; every shared case glows on it in its level's colour, and the four levels are counted above it, each with its sign (D196 to D201). A 2D switch flattens it into one world map. A click on a point flies down to the place in 3D, among the buildings around it from OpenStreetMap, the case's own building in cyan as tall as its floors, and its country under the map turns bold in the level's colour; a second click opens the case, and closing it flies back up to the globe. The map adds context only: it never changes a level.
-
-| The globe | A click: down to the place in 3D |
-|---|---|
-| ![The expert's wall: the Earth in black and white with six glowing cases, the levels counted above it with their signs, faint rings around the globe, a 2D and 3D switch, and the countries under it by continent](docs/images/app_wall_globe.jpg) | ![The same map after a click on Kenya: Nairobi in 3D, a park and the city's buildings around a cyan block with the case's red point; Kenya under the map in bold red](docs/images/app_wall_fly.jpg) |
-
-```mermaid
-flowchart LR
-    A["Globe<br/>every case glows<br/>in its level's colour"] -- "click a point" --> B["3D<br/>down to the place,<br/>the buildings around,<br/>its country in colour"]
-    B -- "click again" --> C["The case<br/>the crack in mm,<br/>the building, the heatmaps,<br/>the expert's reading"]
-    C -- "close" --> A
-    A <-- "2D / 3D" --> D["Flat world map"]
-    classDef map fill:#ffffff,stroke:#111111,color:#111111
-    classDef case fill:#111111,stroke:#111111,color:#ffffff
-    class A,B,D map
-    class C case
-```
-
-Below the map: a strip with the open cases, those waiting for an expert, those over their time limit, exposed steel and how many were measured in mm; then one tab per answer, each with its sign. Each case carries a line of numbers for the expert: widest width ± error, median, length, angle to vertical, model confidence and camera angle. Inside each tab the cases are sorted by priority, from the most to the least urgent, and each counter is a filter: in Category 3, *Immediate attention* (exposed steel bars, a danger sign, a very wide crack on a column or beam, or a case waiting more than 7 days), *High priority* and *Standard priority*; in Not sure yet, *Review first* (it may be Category 3) and *Standard review*; in Category 2, *Escalation watch* (it may move to Category 3) and *Routine follow-up*. The priority comes from written rules (`src/triage/priority.py`), illustrative until calibrated, and never changes the level.
-
-![The wall below the map: the strip of counters, the four level tabs with their signs, and Category 3 open with its priority filters: Immediate attention, High priority, Standard priority](docs/images/app_wall_priority.jpg)
-
-A case opens beside the crack, under the app's name: the crack to explore on the left, measured in mm; on the right the level and its reason, and tabs that stay pinned while the panel scrolls: Building, Crack, Heatmaps, Your reading (D195, D204). The Building tab shows five lines from city to crack, the 3D to turn, the crack's floor from above with north, a cut through the floors with what is on each, what is around, the signs told as pictures, and what is still not known, to ask. A knock on the wall can be heard, with a first guess, hollow or solid, by a written rule (illustrative until calibrated, shown only).
-
-![A case opened on the wall: the field crack in mm on the left, the bank card blurred, with the widest and narrowest points and the width along every crack; on the right Category 3 with its reason and the Building tab: the building in 3D with the crack's floor, the floor plan, the floors and what is around](docs/images/app_case_building.jpg)
-
-<sub>To prepare for real cases, the team's own photos measured in mm are shown at real places on six continents (Haiti, Brazil, Kenya, India, Italy, Fiji), with the building's answers filled by the team: everything not from the photos or the map is marked DEMO (D152).</sub>
-
-Shared results appear on the live wall, one tab per answer, as rows (type, width, place on the element, how long the case waits) or as cards. An expert can correct the crack with the pencil; the correction retrains the crack model behind a check (D133). Earlier views of the wall:
-
-| As rows | As cards |
-|---|---|
-| ![The live wall, Not sure yet tab, as rows: three real results with type, width, place on the element and the days until the 7-day limit](docs/images/app_wall.jpg) | ![The same tab as cards: each crack traced in red with its element photo in the corner](docs/images/app_wall_cards.jpg) |
-
-| A result opened over the wall: the field crack, in mm | The EPFL wall, in pixels (no card) |
-|---|---|
-| ![The field crack opened over the wall: the crack viewer in mm on the left; on the right Category 2, the element (load-bearing wall), the position from photo 2, the type not clear, the reason, and what the app told the resident in red](docs/images/app_result.jpg) | ![The EPFL wall opened over the wall: the cracks coloured by width without a scale, two possible pipes marked; on the right Not sure yet, element not clear, surface map cracking, and the reason](docs/images/app_result_epfl.jpg) |
-
-<sub>Real photos only: the team's own field cracks and two buildings cracked by earthquakes from the EPFL test photos (CC BY 4.0). Three of the four answer "Not sure yet", each for its reason: an element the model is not sure of, or a crack pattern the written rules do not recognise. The app does not guess.</sub>
 
 ## How it works
 
@@ -150,7 +125,7 @@ flowchart LR
 - **The building first.** The resident taps drawings: the outline and the neighbours come from OpenStreetMap through our MCP server; the rest is what the resident sees. It is context for the expert and never lowers a level.
 - **Two photos.** Photo 1 is the crack close up with a bank card (85.60 × 53.98 mm) as the scale; photo 2 is the whole element. The card links them, so the app knows where the crack sits on the element.
 - **Models only see.** The crack model finds the crack and decides whether there is one; SAM 3.1 extends it along faint branches; other models say whether the photo is a close-up and which element it shows. Any model that is unsure sends the case to "Not sure yet".
-- **Rules decide.** Since D219 the category is the score of our crack assessment matrix v1.1: Score = E + M + S + C (element, mechanism, severity, change and context), 0 to 3 Category 1, 4 to 5 Category 2, 6 or more Category 3, with overrides and red flags; an answer the resident does not know is scored at both ends, and if the category differs an expert decides (`src/triage/score.py`, `spec/features/score_matrix.md`). On a checking set of 96 real cases with the team's fair levels the app now gives the same level in 45 (31 before), none lower and no Category 3 missed; the rest are mostly Not sure yet (D222 to D225, `spec/features/fair_levels.md`). Before it, the risk matrix v3 crossed the crack pattern with the width; the element, the place on it, the place in the building (low floors or the outside wall, D190), a joint the resident tapped (D191) and warning signs can only raise the level. We look only at reinforced-concrete homes in informal areas; hospitals and factories carry other loads. After the call with the expert Enrique Corres Sojo the element comes first: a crack in a column, beam, slab or load-bearing wall is at least Category 2, one in a partition or infill wall a step lower; shear and joint cracks count as brittle (Category 3 on a carrying element); masonry walls are read with looser widths than concrete; a school, clinic, many people or a tall building raise the level one step. Beside the level the app gives two risks, for daily use now and for the next earthquake, and each crack type is drawn with how it fails (D164 to D168, `spec/features/enrique_rules.md`). The priority inside a level is written rules too. Every value is illustrative until our expert partners calibrate it (`src/triage/risk_matrix_v3.json`, `src/triage/priority.py`).
+- **Rules decide.** Since D219 the category is the score of our crack assessment matrix v1.1: Score = E + M + S + C (element, mechanism, severity, change and context; the context is weighed, not added, D301), 0 to 3 Category 1, 4 to 5 Category 2, 6 or more Category 3, with overrides and red flags; an answer the resident does not know is scored at both ends, and if the category differs an expert decides (`src/triage/score.py`, `spec/features/score_matrix.md`). On a checking set of 96 real cases with the team's fair levels the app now gives the same level in 45 (31 before), none lower and no Category 3 missed; the rest are mostly Not sure yet (D222 to D225, `spec/features/fair_levels.md`). Before it, the risk matrix v3 crossed the crack pattern with the width; the element, the place on it, the place in the building (low floors or the outside wall, D190), a joint the resident tapped (D191) and warning signs can only raise the level. We look only at reinforced-concrete homes in informal areas; hospitals and factories carry other loads. After the call with the expert Enrique Corres Sojo the element comes first: a crack in a column, beam, slab or load-bearing wall is at least Category 2, one in a partition or infill wall a step lower; shear and joint cracks count as brittle (Category 3 on a carrying element); masonry walls are read with looser widths than concrete; a school, clinic, many people or a tall building raise the level one step. Beside the level the app gives two risks, for daily use now and for the next earthquake, and each crack type is drawn with how it fails (D164 to D168, `spec/features/enrique_rules.md`). The priority inside a level is written rules too. Every value is illustrative until our expert partners calibrate it (`src/triage/risk_matrix_v3.json`, `src/triage/priority.py`).
 - **Five answers only.** Retake, Not sure yet, Category 1 (monitor), Category 2 (low-cost advice and a recheck), Category 3 (an expert must confirm). There is no "safe".
 
 ## Where AI is used
@@ -175,15 +150,13 @@ Learned models only see. Every level comes from written rules in `src/triage/`, 
 
 These are scores on public photos, not on our own. Success means beating an expert's visual check on held-out, expert-labelled photos while missing almost no Category 3 cases; we stop or redesign if the tool misses Category 3 cases that experts would flag. Details: `docs/experiments/`.
 
-## Where we are (10 Dec 2026)
+## Where we are (16 Dec 2026)
 
-- **Working:** photo check, crack model with SAM 3.1 tracing, bank-card measurement, every crack in its own colour, element and scene models, the two linked photos, the risk matrix with the element first and the two risks, the crack viewer with each crack's opening and sliding, the autoencoder heatmap, growth since an earlier photo, the building drawn tap by tap and read from the map, the live wall with its globe.
-- **New on 10 Dec:** the phone shows the 3D scene full screen with the questions in it; the answers are small 3D scenes or credited photos, the red flags six pictures (D233, D234); the crack's two photos are taken in the page, with brackets that turn blue when the bank card fills them (D235); the way in: the name breaks along its crack, the crack grows in the wall and the globe comes out of its light (D236); in the risk matrix an element, mechanism or severity of 0 keeps a crack out of Category 3 (D237, D248); the matrix sheet is in [`docs/matrix/`](docs/matrix/) (D238).
-- **New on 9 Dec:** one 3D scene from the globe to the photo: the globe stays after the flight and zooms in to the building, the buildings around stand on the aerial photo, the resident taps theirs, then every answer is drawn into it (Three.js on the map) with a numbered label, the questions run beside it and close into a list, and one line says what changed, after the team's FRAME FIT change film (D229).
-- **New since 2 Dec:** from the meeting with our structural expert, the questions cut and made specific, the building read from the map, Street View of the chosen building and one 3D model at the end (D155 to D189); the place in the building (low floors, the outside wall) and a joint tapped by the resident now raise the level (D190, D191); the wall's name stays at the top, a case opens under it with its tabs pinned (D192 to D195); the wall's map became a globe of the real Earth that flies down to the building in 3D, with a 2D switch (D196 to D201); light is the app's default look (D202).
-- **Not yet:** spalling, rust and damp as areas; a material model; other languages; every threshold and every priority is still to be calibrated with our expert partners.
-- **Next:** real cases with the building drawn by residents, expert-labelled photos for the baseline comparison, the app online.
-- The full history: `docs/status_history.md` and `spec/decisions.md`. This week: `docs/weekly_todo.md`. The plan to the final presentation on 17 Dec: `spec/constitution/roadmap.md`.
+- **Working:** the resident's app from the globe to the answer, in five languages; the photo check, the crack model with SAM 3.1 tracing, the bank-card measurement in mm, every crack in its own colour, how each crack moved; the element and scene models; the risk matrix with the two risks and the red flags; the expert's wall with its globe, its corrections that retrain the crack model, and Confirmed cases.
+- **New this week:** the expert's notes after our meeting: other walls and columns asked first, more than five floors raises the context, a tall building touching the next, a low earthquake hazard is no guarantee (D294 to D297); the context weighed, not added, and the crack's floor counts (D300, D301); every simulated case has a place on the globe (D299); the same photo read twice stays one case with one number (D302).
+- **Not yet:** spalling, rust and damp as areas; a material model; every threshold and every priority is still to be calibrated with expert-rated cases.
+- **Next:** real cases from residents, expert-labelled photos for the comparison with an expert's visual check, the app online.
+- The full history: `docs/status_history.md` and `spec/decisions.md`. This week: `docs/weekly_todo.md`.
 
 ## Run it
 
@@ -229,7 +202,7 @@ The concept is cracks in buildings in slum-like, informal neighbourhoods. See `d
 - Building and masonry crack images: METU, Darbhanga, Strathclyde (crack / no crack, no scale).
 - Generic crack pixels for pre-training: CrackSeg9k, crack-seg. Bridge and pavement sets are off-concept.
 - From the EPFL group of E. Corres Sojo, our reference crack expert: photos of plastered and masonry buildings cracked by earthquakes, with crack masks (TOPO-Loss, CC BY 4.0), lab walls with crack masks (DIC, CC BY 4.0), and test cracks with known movements (crack kinematics, CC BY 4.0). Crack model v5 learned from the first two.
-- Our own: the team's field photos with a bank card (in the README and its video with the cards blurred, with the team members' consent). On the wall, six of them are shown at real places chosen by the team (population C, D152); the places and the building's answers are a demo, not data.
+- Our own: the team's field photos with a bank card, with the team members' consent; in the top video the card is shown with the IAAC card's face at its real size and place. On the wall, six of them are shown at real places chosen by the team (population C, D152); the places and the building's answers are a demo, not data.
 - The globe and the maps: NASA's Blue Marble (public domain), CARTO's dark map and OpenFreeMap's buildings, both from OpenStreetMap ([143] to [145] in `docs/sources.md`).
 - Still to collect: our own phone photos with a bank card next to the crack, rated by a structural expert.
 
@@ -244,7 +217,7 @@ Raw data is not committed; `data/` stays empty in the repository.
 | Tools | Claude Code (agent) |
 | Why | to move fast on models, measurement and an app that were new to us, and for first drafts of the specs and texts |
 | Where | the training and evaluation scripts, the measurement code, the risk matrix and priority code from our written rules, the app, the building drawings and the crack viewer, the autoencoder, SAM 3.1's extension, the globe on the wall, the figures and the images and video of this README, and first drafts of the specs and the decisions log |
-| How | every feature starts as a spec in `spec/`, then code, then tests (2619 pass); every model is scored on photos it never saw and against the plain way; thresholds are chosen on validation photos and reported on test photos; the levels come only from written rules; the team reads every decision in `spec/decisions.md` |
+| How | every feature starts as a spec in `spec/`, then code, then tests (about 2,900); every model is scored on photos it never saw and against the plain way; thresholds are chosen on validation photos and reported on test photos; the levels come only from written rules; the team reads every decision in `spec/decisions.md` |
 
 Lessons learned:
 - **A number that looks good can hide a blind model.** The autoencoder's first threshold flagged almost nothing on real plaster; it was set on rough concrete. Look at the pictures, not only the score.
